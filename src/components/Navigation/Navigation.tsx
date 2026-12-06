@@ -12,6 +12,7 @@ const navLinks = [
   { href: '/generate', label: 'Make Your Own', highlight: true },
   { href: '/led-twin', label: 'LED Twin' },
   { href: '/twin', label: 'Digital Twin' },
+  { href: '/classroom', label: 'Classroom' },
   { href: '/schematics', label: 'Schematics' },
 ];
 
