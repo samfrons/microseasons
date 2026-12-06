@@ -338,3 +338,101 @@ html {
 :focus:not(:focus-visible) {
   outline: none;
 }
+
+/* ------------------------------------------------------------------
+ * Commons design system (home + /classroom). Scoped to .ms so the
+ * legacy theme switcher and the drafting-plate pages are untouched.
+ * Earth palette: paper, peat ink, mud, silt, algae, water; one signal
+ * colour (vermilion) is reserved for current: electrons, today, links.
+ * ------------------------------------------------------------------ */
+.ms {
+  --paper: #f3eee4;
+  --paper-2: #ebe4d6;
+  --ink: #1c1814;
+  --ink-2: #574e44;
+  --ink-3: #8a7f72;
+  --rule: #d6cbba;
+  --peat: #16130f;
+  --peat-2: #231e18;
+  --mud: #5c4331;
+  --silt: #a88b6a;
+  --algae: #4e7a45;
+  --water: #4a7585;
+  --signal: #e2502c;
+  --signal-soft: rgba(226, 80, 44, 0.12);
+  --spring: #7f9c6c;
+  --summer: #c99a3e;
+  --autumn: #b0603f;
+  --winter: #5f7688;
+  background: var(--paper);
+  color: var(--ink);
+  font-feature-settings: 'ss01' 1, 'cv11' 1;
+}
+.ms ::selection { background: var(--signal); color: var(--paper); }
+.ms .mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+.ms .label {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ms .display {
+  font-family: var(--font-eb-garamond), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.ms .grain { position: relative; }
+/* One paper-grain overlay for the whole page, so sections never band. */
+.ms::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.ms .ms-dark { background: var(--peat); color: #efe8dc; }
+.ms .link-u {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ms .link-u:hover, .ms .link-u:focus-visible { background-size: 100% 1px; }
+.ms a:focus-visible, .ms button:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+@keyframes ms-flow { to { stroke-dashoffset: -40; } }
+@keyframes ms-marquee { to { transform: translateX(-50%); } }
+@keyframes ms-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes ms-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.ms .flow { stroke-dasharray: 2 8; animation: ms-flow 1.6s linear infinite; }
+.ms .marquee { animation: ms-marquee 120s linear infinite; }
+.ms .marquee-wrap:hover .marquee { animation-play-state: paused; }
+.ms .pulse { animation: ms-pulse 2.4s ease-in-out infinite; }
+.ms .rise { animation: ms-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .ms .flow, .ms .marquee, .ms .pulse, .ms .rise { animation: none; }
+}
+
+/* Tables in the commons pages */
+.ms .ms-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.ms .ms-table th {
+  text-align: left; font-weight: 400; padding: 0 24px 12px 0; color: var(--ink-3);
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.ms .ms-table td { padding: 18px 24px 18px 0; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.55; color: var(--ink-2); }
+.ms .ms-table td:first-child { color: var(--ink); }
+.ms .ms-table tbody tr { transition: background-color 0.2s; }
+.ms .ms-table tbody tr:hover { background: var(--signal-soft); }
+.ms .ms-dark .ms-table th { color: #a89c8c; border-color: #efe8dc; }
+.ms .ms-dark .ms-table td { color: #c9beaf; border-color: #3a3229; }
+.ms .ms-dark .ms-table td:first-child { color: #efe8dc; }

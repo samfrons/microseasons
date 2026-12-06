@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter, EB_Garamond } from 'next/font/google'
+import { Inter, EB_Garamond, IBM_Plex_Mono } from 'next/font/google'
 import { Navigation } from '@/components/Navigation'
 import { AuthProvider, AuthModal } from '@/components/Auth'
 import './globals.css'
@@ -20,10 +20,17 @@ const ebGaramond = EB_Garamond({
   adjustFontFallback: true,
 })
 
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-plex-mono',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
-  title: 'Microseasons Calendar | 七十二候',
-  description: 'A beautiful, customizable calendar showcasing the Japanese 72 microseasons overlaid with the Western calendar system.',
-  keywords: ['calendar', 'microseasons', '七十二候', 'Japanese calendar', '3D calendar'],
+  title: 'Microseasons | An open calendar of living ground',
+  description: 'An open blueprint for a calendar a community writes about its own ground: local microseasons, living mud cells read once per season, and every reading shared in an open scientific record.',
+  keywords: ['microseasons', '七十二候', 'microbial fuel cell', 'classroom', 'citizen science', 'open science', 'phenology'],
 }
 
 export default function RootLayout({
@@ -32,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${ebGaramond.variable}`}>
+    <html lang="en" className={`${inter.variable} ${ebGaramond.variable} ${plexMono.variable}`}>
       <body className="antialiased">
         <AuthProvider>
           <Navigation />

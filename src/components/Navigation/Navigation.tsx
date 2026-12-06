@@ -7,13 +7,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MobileMenu } from './MobileMenu';
 import { UserMenu } from '@/components/Auth';
 
-const navLinks = [
+const navLinks: { href: string; label: string; highlight?: boolean }[] = [
   { href: '/', label: 'Home' },
-  { href: '/generate', label: 'Make Your Own', highlight: true },
-  { href: '/led-twin', label: 'LED Twin' },
-  { href: '/twin', label: 'Digital Twin' },
   { href: '/classroom', label: 'Classroom' },
+  { href: '/twin', label: 'Digital Twin' },
   { href: '/schematics', label: 'Schematics' },
+  { href: '/led-twin', label: 'LED Twin' },
+  { href: '/generate', label: 'Make Your Own' },
 ];
 
 /**
@@ -57,7 +57,7 @@ export function Navigation() {
         className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
         style={{
           backgroundColor: isScrolled
-            ? 'rgba(250, 248, 245, 0.85)'
+            ? 'rgba(243, 238, 228, 0.86)'
             : 'transparent',
           backdropFilter: isScrolled ? 'blur(12px)' : 'none',
           borderBottom: isScrolled
