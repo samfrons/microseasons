@@ -1,127 +1,124 @@
 /**
- * Cross-section of one classroom panel: a jar of local mud with a buried
- * anode, a cathode in the oxygenated water above, and an outside circuit
- * through one fixed resistor with a voltmeter across it. The dashed line is
- * the current, flowing anode → resistor → cathode. Numbers match the parts
- * list rendered beside it (src/data/classroom.ts).
+ * Cross-section of one classroom panel, drawn as a blueprint (blueprints
+ * were cyanotypes): bone lines and stipple on Prussian blue. A jar of local
+ * mud with a buried anode, a cathode in the oxygenated water above, and an
+ * outside circuit through one fixed resistor with a voltmeter across it. The
+ * iron-red dashes are the current, anode → resistor → cathode. Callout
+ * numbers match mudCellParts.
  */
 
-function speckles() {
-  // Deterministic, so server and client render the same mud.
-  let s = 7;
-  const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-  return Array.from({ length: 150 }, () => ({
-    x: 136 + r() * 268,
-    y: 248 + r() * 264,
-    r: 0.6 + r() * 1.8,
-    o: 0.15 + r() * 0.45,
-  }));
+const BONE = '#f1ece1';
+const FAINT = '#b9c8da';
+
+function dots(seed: number, n: number, x0: number, x1: number, y0: number, y1: number) {
+  let s = seed;
+  const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  return Array.from({ length: n }, () => {
+    const y = y0 + Math.pow(r(), 0.8) * (y1 - y0);
+    return { x: x0 + r() * (x1 - x0), y, r: 0.5 + r() * 1.3, o: 0.25 + ((y - y0) / (y1 - y0)) * 0.6 };
+  });
 }
 
 function bacteria() {
   let s = 3;
-  const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-  return Array.from({ length: 36 }, () => ({
+  const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  return Array.from({ length: 40 }, () => ({
     x: 184 + r() * 172,
     y: r() > 0.5 ? 420 + r() * 8 : 456 + r() * 8,
     a: r() * 180,
   }));
 }
 
-const Badge = ({ x, y, n }: { x: number; y: number; n: number }) => (
+const Callout = ({ x, y, n }: { x: number; y: number; n: number }) => (
   <g>
-    <circle cx={x} cy={y} r={11} fill="var(--signal)" />
-    <text x={x} y={y + 0.5} className="mono" fontSize={11} fill="#fff" textAnchor="middle" dominantBaseline="middle">
+    <circle cx={x} cy={y} r={10.5} fill="none" stroke={BONE} strokeWidth={1} />
+    <text x={x} y={y + 0.5} className="mono" fontSize={11} fill={BONE} textAnchor="middle" dominantBaseline="middle">
       {n}
     </text>
   </g>
 );
 
-export function MudCell({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
-  const line = tone === 'dark' ? '#efe8dc' : 'var(--ink)';
-  const faint = tone === 'dark' ? '#8f8476' : 'var(--ink-3)';
+export function MudCell() {
   const circuit = 'M360 441 H520 V330 l-10 -6 l20 -12 l-20 -12 l20 -12 l-20 -12 l20 -12 l-10 -6 V164 H360';
   return (
     <svg
-      viewBox="0 0 660 560"
+      viewBox="-40 0 700 560"
       className="w-full h-auto"
       role="img"
       aria-label="Cross-section of a mud cell: a lidded jar with water over mud, a cathode in the water, an anode buried in the mud, and a wire from the anode through a resistor to the cathode, with a voltmeter across the resistor."
     >
       <defs>
-        <linearGradient id="mud" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#6e5139" />
-          <stop offset="0.55" stopColor="#3f2e21" />
-          <stop offset="1" stopColor="#1f1711" />
-        </linearGradient>
-        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#6f98a6" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#4a7585" stopOpacity="0.55" />
-        </linearGradient>
-        <pattern id="felt" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" fill="#26211c" />
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#4a4239" strokeWidth="2" />
+        <pattern id="mc-felt" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="5" stroke={BONE} strokeWidth="1" />
         </pattern>
+        <pattern id="mc-water" width="22" height="9" patternUnits="userSpaceOnUse">
+          <path d="M0 5 q5.5 -3 11 0 t11 0" fill="none" stroke={FAINT} strokeWidth="0.6" opacity="0.55" />
+        </pattern>
+        <filter id="mc-rough">
+          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="2" />
+          <feDisplacementMap in="SourceGraphic" scale="1.6" />
+        </filter>
       </defs>
 
-      {/* layer labels */}
-      {[
-        { y: 40, t: 'AIR' },
-        { y: 158, t: 'WATER · O₂' },
-        { y: 380, t: 'MUD · NO O₂' },
-      ].map((l) => (
-        <text key={l.t} x={112} y={l.y} className="mono" fontSize={10} fill={faint} textAnchor="end" letterSpacing="1.4">
-          {l.t}
+      <g filter="url(#mc-rough)">
+        {/* layer notes */}
+        {[
+          { y: 40, t: 'air' },
+          { y: 158, t: 'water, with oxygen' },
+          { y: 380, t: 'mud, no oxygen' },
+        ].map((l) => (
+          <text key={l.t} x={116} y={l.y} className="mono" fontSize={11} fill={FAINT} textAnchor="end">
+            {l.t}
+          </text>
+        ))}
+
+        {/* water: ripple hatching; mud: stipple, denser with depth */}
+        <rect x={133} y={75} width={274} height={166} fill="url(#mc-water)" />
+        <path d="M132 242 Q 200 232 270 242 T 408 240" fill="none" stroke={BONE} strokeWidth={1} />
+        {dots(7, 520, 136, 404, 246, 514).map((p, i) => (
+          <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={BONE} opacity={p.o} />
+        ))}
+        {[[200, 110], [226, 96], [300, 120], [322, 100], [270, 88]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={3 + (i % 2)} fill="none" stroke={BONE} strokeWidth={0.8} />
+        ))}
+
+        {/* electrodes */}
+        <rect x={180} y={150} width={180} height={14} fill="var(--cyan)" />
+        <rect x={180} y={150} width={180} height={14} fill="url(#mc-felt)" stroke={BONE} strokeWidth={1} />
+        <rect x={176} y={426} width={188} height={30} fill="var(--cyan)" />
+        <rect x={180} y={430} width={180} height={22} fill="url(#mc-felt)" stroke={BONE} strokeWidth={1} />
+        {bacteria().map((b, i) => (
+          <ellipse key={i} cx={b.x} cy={b.y} rx={3.4} ry={1.3} transform={`rotate(${b.a} ${b.x} ${b.y})`} fill="none" stroke={BONE} strokeWidth={0.8} />
+        ))}
+
+        {/* jar and lid */}
+        <rect x={132} y={74} width={276} height={444} fill="none" stroke={BONE} strokeWidth={1.5} />
+        <rect x={122} y={56} width={296} height={18} fill="none" stroke={BONE} strokeWidth={1.5} />
+        <line x1={122} x2={418} y1={65} y2={65} stroke={BONE} strokeWidth={0.6} opacity={0.6} />
+
+        {/* circuit + voltmeter */}
+        <path d={circuit} fill="none" stroke={BONE} strokeWidth={1.4} />
+        <path d="M520 330 H600 V314 M600 266 V250 H520" fill="none" stroke={BONE} strokeWidth={1.4} />
+        <circle cx={600} cy={290} r={24} fill="none" stroke={BONE} strokeWidth={1.4} />
+        <text x={600} y={291} className="serif" fontSize={20} fontStyle="italic" fill={BONE} textAnchor="middle" dominantBaseline="middle">
+          V
         </text>
-      ))}
+        <circle cx={408} cy={441} r={3} fill={BONE} />
+        <circle cx={408} cy={164} r={3} fill={BONE} />
+      </g>
 
-      {/* water and mud */}
-      <rect x={132} y={74} width={276} height={168} fill="url(#water)" />
-      <path d="M132 242 Q 200 232 270 242 T 408 240 V516 H132 Z" fill="url(#mud)" />
-      {speckles().map((p, i) => (
-        <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#c9a987" opacity={p.o} />
-      ))}
-      {/* oxygen bubbles */}
-      {[[200, 110], [226, 96], [300, 120], [322, 100], [270, 88]].map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={3 + (i % 2)} fill="none" stroke="#cfe3ea" strokeWidth={1} opacity={0.8} />
-      ))}
+      {/* the current: the only colour on the plate */}
+      <path d={circuit} fill="none" stroke="var(--signal)" strokeWidth={2.6} className="flow" strokeLinecap="round" />
+      <text x={466} y={430} className="mono" fontSize={11} fill="var(--signal)">e⁻ →</text>
+      <text x={436} y={156} className="mono" fontSize={11} fill="var(--signal)">← e⁻</text>
 
-      {/* electrodes */}
-      <rect x={180} y={150} width={180} height={14} fill="url(#felt)" stroke={line} strokeWidth={1} />
-      <rect x={180} y={430} width={180} height={22} fill="url(#felt)" stroke={line} strokeWidth={1} />
-      {bacteria().map((b, i) => (
-        <ellipse key={i} cx={b.x} cy={b.y} rx={3.2} ry={1.4} transform={`rotate(${b.a} ${b.x} ${b.y})`} fill="#a9c48f" opacity={0.9} />
-      ))}
-
-      {/* jar and lid */}
-      <rect x={132} y={74} width={276} height={444} fill="none" stroke={line} strokeWidth={1.5} />
-      <rect x={122} y={56} width={296} height={18} fill={line} />
-
-      {/* circuit */}
-      <path d={circuit} fill="none" stroke={line} strokeWidth={1.5} />
-      <path d={circuit} fill="none" stroke="var(--signal)" strokeWidth={3} className="flow" strokeLinecap="round" />
-      {/* voltmeter across the resistor */}
-      <path d="M520 330 H600 V314 M600 266 V250 H520" fill="none" stroke={line} strokeWidth={1.5} />
-      <circle cx={600} cy={290} r={24} fill="none" stroke={line} strokeWidth={1.5} />
-      <text x={600} y={291} className="mono" fontSize={14} fill={line} textAnchor="middle" dominantBaseline="middle">
-        V
-      </text>
-      {/* wall grommets */}
-      <circle cx={408} cy={441} r={3} fill={line} />
-      <circle cx={408} cy={164} r={3} fill={line} />
-
-      {/* e⁻ arrows */}
-      <text x={470} y={430} className="mono" fontSize={11} fill="var(--signal)">e⁻ →</text>
-      <text x={440} y={156} className="mono" fontSize={11} fill="var(--signal)">← e⁻</text>
-
-      {/* numbered callouts, matching the parts list */}
-      <Badge n={1} x={420} y={48} />
-      <Badge n={2} x={150} y={208} />
-      <Badge n={3} x={168} y={140} />
-      <Badge n={4} x={160} y={300} />
-      <Badge n={5} x={168} y={470} />
-      <Badge n={6} x={548} y={290} />
-      <Badge n={7} x={634} y={262} />
+      <Callout n={1} x={432} y={48} />
+      <Callout n={2} x={152} y={208} />
+      <Callout n={3} x={164} y={136} />
+      <Callout n={4} x={156} y={300} />
+      <Callout n={5} x={160} y={476} />
+      <Callout n={6} x={550} y={290} />
+      <Callout n={7} x={636} y={262} />
     </svg>
   );
 }

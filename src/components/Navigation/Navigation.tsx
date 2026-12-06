@@ -22,6 +22,8 @@ const navLinks: { href: string; label: string; highlight?: boolean }[] = [
  * use the plate's paper-white ink instead until the cream bar fades in.
  */
 const DARK_PLATE_ROUTES = ['/twin', '/schematics', '/led-twin'];
+/** Pages that open on a full-bleed cyanotype; exact match only. */
+const DARK_HERO_PAGES = ['/'];
 
 export function Navigation() {
   const pathname = usePathname();
@@ -44,7 +46,8 @@ export function Navigation() {
 
   const onDarkPlate =
     !isScrolled &&
-    DARK_PLATE_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+    (DARK_HERO_PAGES.includes(pathname) ||
+      DARK_PLATE_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`)));
   const inkPrimary = onDarkPlate ? '#F4FAFE' : 'var(--color-textPrimary)';
   const inkSecondary = onDarkPlate ? '#A9C6D8' : 'var(--color-textSecondary)';
 
@@ -57,7 +60,7 @@ export function Navigation() {
         className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
         style={{
           backgroundColor: isScrolled
-            ? 'rgba(243, 238, 228, 0.86)'
+            ? 'rgba(237, 231, 218, 0.88)'
             : 'transparent',
           backdropFilter: isScrolled ? 'blur(12px)' : 'none',
           borderBottom: isScrolled

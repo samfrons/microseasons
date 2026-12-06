@@ -1,49 +1,41 @@
 /**
- * Shared layout pieces for the commons pages (home, /classroom). Server
+ * Shared layout pieces for the almanac pages (home, /classroom). Server
  * components; all colour comes from the .ms tokens in globals.css.
  */
 import Link from 'next/link';
 import { microseasons } from '@/data/microseasons';
+import { plateCredit, plates } from '@/data/plates';
 
 export function Container({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-[1400px] px-5 md:px-10 lg:px-14 ${className}`}>{children}</div>;
 }
 
-/** Section header: a numbered mono label on the left rail, the title beside it. */
+/** Section opening: a short running head, a large serif title, an optional standfirst. */
 export function SectionHead({
-  index,
-  label,
+  kicker,
   title,
   intro,
   dark = false,
+  wide = false,
 }: {
-  index: string;
-  label: string;
+  kicker: string;
   title: React.ReactNode;
   intro?: React.ReactNode;
   dark?: boolean;
+  wide?: boolean;
 }) {
   return (
-    <header className="grid grid-cols-12 gap-x-6 gap-y-4 mb-14 lg:mb-20">
-      <div className="col-span-12 lg:col-span-3 flex lg:block items-baseline gap-4 pt-3">
-        <span className="label" style={{ color: 'var(--signal)' }}>
-          {index}
-        </span>
-        <span className="label lg:block lg:mt-2" style={{ color: dark ? '#a89c8c' : 'var(--ink-3)' }}>
-          {label}
-        </span>
-      </div>
-      <div className="col-span-12 lg:col-span-9">
-        <h2 className="display text-[clamp(2.4rem,5.2vw,4.6rem)]">{title}</h2>
-        {intro && (
-          <p
-            className="mt-6 max-w-[62ch] text-[17px] leading-[1.65]"
-            style={{ color: dark ? '#c9beaf' : 'var(--ink-2)' }}
-          >
-            {intro}
-          </p>
-        )}
-      </div>
+    <header className={`mb-14 lg:mb-20 ${wide ? '' : 'max-w-[1080px]'}`}>
+      <p className="label mb-6 flex items-center gap-3" style={{ color: dark ? 'var(--bone-2)' : 'var(--ink-3)' }}>
+        <span className="inline-block w-8 h-px" style={{ background: 'currentColor' }} />
+        {kicker}
+      </p>
+      <h2 className="display text-[clamp(2.6rem,6vw,5.8rem)]">{title}</h2>
+      {intro && (
+        <p className="mt-8 max-w-[60ch] text-[17px] leading-[1.7]" style={{ color: dark ? '#d3dce6' : 'var(--ink-2)' }}>
+          {intro}
+        </p>
+      )}
     </header>
   );
 }
@@ -51,22 +43,25 @@ export function SectionHead({
 export function Arrow({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 16 16" width="14" height="14" className={className} aria-hidden="true">
-      <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.3" />
     </svg>
   );
 }
 
-export function PrimaryLink({ href, children }: { href: string; children: React.ReactNode }) {
-  const external = href.startsWith('http');
-  const cls =
-    'group inline-flex items-center gap-3 px-6 py-4 text-[15px] transition-colors duration-300 bg-[color:var(--ink)] text-[color:var(--paper)] hover:bg-[color:var(--signal)]';
+const buttonTones = {
+  ink: 'bg-[color:var(--ink)] text-[color:var(--bone)] hover:bg-[color:var(--cyan)]',
+  bone: 'bg-[color:var(--bone)] text-[color:var(--ink)] hover:bg-white',
+};
+
+export function PrimaryLink({ href, children, tone = 'ink' }: { href: string; children: React.ReactNode; tone?: 'ink' | 'bone' }) {
+  const cls = `group inline-flex items-center gap-4 pl-6 pr-5 py-4 text-[15px] transition-colors duration-500 ${buttonTones[tone]}`;
   const inner = (
     <>
       {children}
-      <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />
+      <Arrow className="transition-transform duration-500 group-hover:translate-x-1" />
     </>
   );
-  return external ? (
+  return href.startsWith('http') ? (
     <a href={href} className={cls}>
       {inner}
     </a>
@@ -82,7 +77,7 @@ export function TextLink({ href, children, className = '' }: { href: string; chi
   const inner = (
     <>
       <span className="link-u pb-0.5">{children}</span>
-      <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />
+      <Arrow className="transition-transform duration-500 group-hover:translate-x-1" />
     </>
   );
   return href.startsWith('http') ? (
@@ -99,23 +94,20 @@ export function TextLink({ href, children, className = '' }: { href: string; chi
 /** All 72 kō, scrolling slowly; pauses on hover, still under reduced motion. */
 export function KoMarquee() {
   const items = microseasons.map((m) => (
-    <span key={m.id} className="inline-flex items-baseline gap-3 pr-10 whitespace-nowrap">
+    <span key={m.id} className="inline-flex items-baseline gap-4 pr-14 whitespace-nowrap">
       <span className="label" style={{ color: 'var(--ink-3)' }}>
-        {String(m.id).padStart(2, '0')}
+        {m.id}
       </span>
-      <span className="font-serif text-[22px]" lang="ja">
+      <span className="serif text-[26px]" lang="ja">
         {m.nameJa}
       </span>
-      <span className="font-serif italic text-[22px]" style={{ color: 'var(--ink-2)' }}>
+      <span className="serif italic text-[26px]" style={{ color: 'var(--ink-2)' }}>
         {m.nameEn}
-      </span>
-      <span aria-hidden="true" style={{ color: 'var(--signal)' }}>
-        ·
       </span>
     </span>
   ));
   return (
-    <div className="marquee-wrap overflow-hidden border-y py-5" style={{ borderColor: 'var(--ink)' }} aria-label="The 72 Japanese kō">
+    <div className="marquee-wrap overflow-hidden border-y py-6" style={{ borderColor: 'var(--rule)' }} aria-label="The 72 Japanese kō">
       <div className="marquee flex w-max">
         <div className="flex">{items}</div>
         <div className="flex" aria-hidden="true">
@@ -126,51 +118,21 @@ export function KoMarquee() {
   );
 }
 
-/* Line icons, drawn for this site (no emoji, no icon font). */
-export const Icon = {
-  notice: (
-    <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
-      <path d="M6 24c5-8 11-12 18-12s13 4 18 12c-5 8-11 12-18 12S11 32 6 24Z" />
-      <circle cx="24" cy="24" r="6" />
-      <path d="M24 4v4M24 40v4" />
-    </svg>
-  ),
-  measure: (
-    <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
-      <path d="M8 34a16 16 0 1 1 32 0" />
-      <path d="M24 34l8-11" />
-      <circle cx="24" cy="34" r="2" fill="currentColor" />
-      <path d="M12 26l2 1M36 26l-2 1M24 18v2M17 20l1 2M31 20l-1 2" />
-    </svg>
-  ),
-  share: (
-    <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
-      <circle cx="12" cy="14" r="4" />
-      <circle cx="36" cy="12" r="4" />
-      <circle cx="24" cy="34" r="4" />
-      <circle cx="40" cy="36" r="3" />
-      <path d="M15 16l7 14M33 15l-7 15M28 35l9 1M16 14l16-2" />
-    </svg>
-  ),
-};
-
 export function SiteFooter() {
   return (
-    <footer className="ms-dark grain pt-24 pb-12">
+    <footer className="pt-24 pb-10 border-t" style={{ borderColor: 'var(--ink)' }}>
       <Container>
-        <div className="grid grid-cols-12 gap-6 pb-20 border-b" style={{ borderColor: '#3a3229' }}>
-          <div className="col-span-12 md:col-span-6">
-            <p className="display text-[clamp(2.6rem,6vw,5.5rem)]">
-              Every place keeps
-              <br />
-              its own <em className="italic" style={{ color: 'var(--signal)' }}>time</em>.
+        <div className="grid grid-cols-12 gap-x-6 gap-y-12">
+          <div className="col-span-12 md:col-span-5">
+            <p className="lead text-[clamp(1.5rem,2.4vw,2.1rem)] max-w-[22ch]">
+              An open almanac of living ground, written by the places that keep it.
             </p>
           </div>
-          <nav className="col-span-6 md:col-span-3" aria-label="Footer">
-            <p className="label mb-5" style={{ color: '#a89c8c' }}>
+          <nav className="col-span-6 md:col-span-2 md:col-start-7" aria-label="Footer">
+            <p className="label mb-5" style={{ color: 'var(--ink-3)' }}>
               This site
             </p>
-            <ul className="space-y-3 text-[15px]">
+            <ul className="space-y-2.5 text-[15px]">
               {[
                 ['/classroom', 'Classroom blueprint'],
                 ['/twin', 'Digital twin'],
@@ -179,39 +141,63 @@ export function SiteFooter() {
                 ['/generate', 'Make your own'],
               ].map(([href, label]) => (
                 <li key={href}>
-                  <Link href={href} className="link-u">
+                  <Link href={href} className="hover:text-[color:var(--cyan)] transition-colors">
                     {label}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <div className="col-span-6 md:col-span-3">
-            <p className="label mb-5" style={{ color: '#a89c8c' }}>
+          <div className="col-span-6 md:col-span-2">
+            <p className="label mb-5" style={{ color: 'var(--ink-3)' }}>
               The open record
             </p>
-            <ul className="space-y-3 text-[15px]">
+            <ul className="space-y-2.5 text-[15px]">
               <li>
-                <a href="https://messai.io" className="link-u">
+                <a href="https://messai.io" className="hover:text-[color:var(--cyan)] transition-colors">
                   MESSAI
                 </a>
               </li>
               <li>
-                <a href="https://messai.io/learn/lessons" className="link-u">
+                <a href="https://messai.io/learn/lessons" className="hover:text-[color:var(--cyan)] transition-colors">
                   Open lessons
                 </a>
               </li>
               <li>
-                <a href="https://messai.io/collaborate" className="link-u">
+                <a href="https://messai.io/collaborate" className="hover:text-[color:var(--cyan)] transition-colors">
                   Pilot it with your class
                 </a>
               </li>
             </ul>
           </div>
+          <div className="col-span-12 md:col-span-2">
+            <p className="label mb-5" style={{ color: 'var(--ink-3)' }}>
+              Status
+            </p>
+            <p className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+              Concept. Classroom pilot 2027–28. Nothing measured yet.
+            </p>
+          </div>
         </div>
-        <div className="pt-8 flex flex-wrap justify-between gap-4 label" style={{ color: '#8f8476' }}>
-          <span>Microseasons · 七十二候</span>
-          <span>Concept · pilot 2027–28 · nothing measured yet</span>
+
+        <p
+          className="display mt-24 select-none whitespace-nowrap text-[clamp(4rem,15.2vw,15rem)] leading-[0.8] -ml-[0.04em]"
+          aria-hidden="true"
+          style={{ color: 'var(--cyan)' }}
+        >
+          Microseasons
+        </p>
+
+        <div className="mt-10 pt-6 border-t grid grid-cols-12 gap-6 label" style={{ borderColor: 'var(--rule)', color: 'var(--ink-3)' }}>
+          <p className="col-span-12 md:col-span-4">七十二候 · Microseasons</p>
+          <p className="col-span-12 md:col-span-8 md:text-right">
+            Plates: Anna Atkins, cyanotypes, 1843–54, from <em>Photographs of British Algae</em> and her plant studies. The Metropolitan
+            Museum of Art, Open Access, public domain.{' '}
+            <a className="link-u" href={plates.himanthalia.metUrl} title={plateCredit(plates.himanthalia)}>
+              Records at metmuseum.org
+            </a>
+            .
+          </p>
         </div>
       </Container>
     </footer>
