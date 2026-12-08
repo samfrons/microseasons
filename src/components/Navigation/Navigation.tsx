@@ -9,6 +9,7 @@ import { UserMenu } from '@/components/Auth';
 
 const navLinks: { href: string; label: string; highlight?: boolean }[] = [
   { href: '/', label: 'Home' },
+  { href: '/observatory', label: 'Observatory' },
   { href: '/classroom', label: 'Classroom' },
   { href: '/twin', label: 'Digital Twin' },
   { href: '/schematics', label: 'Schematics' },
@@ -50,6 +51,9 @@ export function Navigation() {
       DARK_PLATE_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`)));
   const inkPrimary = onDarkPlate ? '#F4FAFE' : 'var(--color-textPrimary)';
   const inkSecondary = onDarkPlate ? '#A9C6D8' : 'var(--color-textSecondary)';
+
+  // The observatory carries its own header, in its own visual language.
+  if (pathname.startsWith('/observatory')) return null;
 
   return (
     <>

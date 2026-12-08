@@ -460,3 +460,43 @@ html {
 .ms .ms-dark .ms-table th { color: var(--bone-2); border-color: var(--bone); }
 .ms .ms-dark .ms-table td { color: #d3dce6; border-color: rgba(241, 236, 225, 0.18); }
 .ms .ms-dark .ms-table td:first-child { color: var(--bone); }
+
+/* ── Observatory (/observatory): white ground, near-black, one acid accent ── */
+.obs {
+  --obs-ink: #0b0b0b;
+  --obs-2: #5c5c5c;
+  --obs-3: #9a9a9a;
+  --obs-line: #e4e4e4;
+  --obs-soft: #f4f4f2;
+  --obs-acid: #dfff3d;
+  background: #fff;
+  color: var(--obs-ink);
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.obs-dark { --obs-acid: #dfff3d; background: #000; color: #fff; }
+.obs-label {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.obs-title { font-weight: 400; letter-spacing: -0.035em; line-height: 0.98; }
+.obs sup.count { font-family: var(--font-plex-mono), monospace; font-size: 0.26em; letter-spacing: 0; vertical-align: super; margin-left: 0.25em; top: -0.9em; position: relative; }
+.obs-chip { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; }
+.obs-chip.solid { background: var(--obs-ink); color: #fff; border-color: var(--obs-ink); }
+.obs-chip.acid { background: var(--obs-acid); color: #000; border-color: var(--obs-acid); }
+.obs-chip.ghost { border-style: dashed; color: var(--obs-2); }
+.obs-hatch { background-image: repeating-linear-gradient(135deg, var(--obs-ink) 0 1.5px, transparent 1.5px 5px); }
+.obs-cell { aspect-ratio: 1; border-radius: 4px; border: 1px solid var(--obs-line); position: relative; transition: transform 0.2s ease; }
+.obs-cell:hover { transform: scale(1.18); z-index: 2; }
+.obs-cell[aria-pressed='true'] { outline: 3px solid var(--obs-acid); outline-offset: 1px; border-color: var(--obs-ink); z-index: 3; }
+.obs-cell:focus-visible, .obs button:focus-visible, .obs a:focus-visible, .obs input:focus-visible { outline: 2px solid var(--obs-ink); outline-offset: 3px; }
+.obs-card { border-radius: 16px; background: var(--obs-soft); padding: 24px; }
+.obs-input { width: 100%; border: 0; border-bottom: 1px solid var(--obs-ink); background: transparent; padding: 8px 0; font: inherit; }
+.obs-input::placeholder { color: var(--obs-3); }
+.obs-btn { border: 1px solid var(--obs-ink); border-radius: 999px; padding: 6px 14px; transition: background 0.2s ease, color 0.2s ease; }
+.obs-btn:hover, .obs-btn[aria-pressed='true'] { background: var(--obs-ink); color: #fff; }
+.obs-btn.acid[aria-pressed='true'] { background: var(--obs-acid); color: #000; border-color: var(--obs-ink); }
+@media (prefers-reduced-motion: reduce) { .obs-cell { transition: none; } }
