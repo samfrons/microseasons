@@ -8,11 +8,18 @@
  * item carries a chip saying what kind of thing it is. What a visitor adds
  * stays in their browser.
  */
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, type PlaceKey } from '@/lib/observatory';
+import type { LitMode } from '@/lib/hall';
 import { Globe } from './Globe';
+
+const Hall = dynamic(() => import('./Hall'), {
+  ssr: false,
+  loading: () => <p className="obs-label absolute inset-0 flex items-center justify-center">Opening the hall</p>,
+});
 
 type Mode = 'seen' | 'green' | 'temp';
 type NoteKind = 'verdict' | 'name' | 'watch';
@@ -62,6 +69,8 @@ export function Observatory() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [draftName, setDraftName] = useState('');
   const [draftWatch, setDraftWatch] = useState('');
+  const [lit, setLit] = useState<LitMode>('all');
+  const [walking, setWalking] = useState(false);
 
   // Open on the microseason that holds today's month and day.
   useEffect(() => {
@@ -108,6 +117,7 @@ export function Observatory() {
   const localName = mine.find((n) => n.kind === 'name')?.value;
   const watches = mine.filter((n) => n.kind === 'watch');
   const isKyoto = place === 'kyoto';
+  const written = useMemo(() => Array.from(new Set(notes.filter((n) => n.place === place).map((n) => n.ko))), [notes, place]);
 
   const cells = useMemo(() => {
     const ts = p.spans.map((s) => s.tMean);
@@ -145,7 +155,8 @@ export function Observatory() {
             Microseasons
           </Link>
           <nav className="obs-label flex gap-5 md:gap-8" aria-label="Site">
-            <a href="#instrument">Observatory</a>
+            <a href="#hall">Hall</a>
+            <a href="#instrument">Entries</a>
             <Link href="/classroom">Classroom</Link>
             <Link href="/twin">Drawings</Link>
           </nav>
@@ -182,6 +193,101 @@ export function Observatory() {
             72 spans of about five days and named each for something a person could notice. This observatory sets the two side by side,
             for one place and one span at a time, and keeps a fourth column for what nobody saw.
           </p>
+        </div>
+      </section>
+
+      {/* ── The hall ── */}
+      <section id="hall" className="obs-dark relative h-[100svh] min-h-[640px] overflow-hidden" onKeyDown={onKey}>
+        <div className="absolute inset-0">
+          <Hall
+            place={p}
+            ko={ko}
+            mode={lit}
+            written={written}
+            walking={walking}
+            onPick={(id) => {
+              setKo(id);
+              setWalking(true);
+            }}
+          />
+        </div>
+        {/* Keeps the labels readable when a lit panel sits behind them. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.86) 100%)',
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 md:p-10">
+          <div className="flex flex-wrap items-start justify-between gap-6">
+            <div>
+              <p className="obs-label">Installation | concept render | {p.name}</p>
+              <h2 className="obs-title mt-4 max-w-[12ch] text-[clamp(2.2rem,5vw,4.6rem)]">A year you can walk between.</h2>
+            </div>
+            <div className="pointer-events-auto flex flex-wrap gap-2 md:justify-end" role="group" aria-label="Light the panels by">
+              {(
+                [
+                  ['all', 'Every panel'],
+                  ['seen', 'What the satellite saw'],
+                  ['yours', 'What you wrote'],
+                ] as [LitMode, string][]
+              ).map(([m, label]) => (
+                <button
+                  key={m}
+                  className="obs-label rounded-full border px-3.5 py-1.5 transition-colors"
+                  style={{ borderColor: '#fff', background: lit === m ? 'var(--obs-acid)' : 'transparent', color: lit === m ? '#000' : '#fff' }}
+                  aria-pressed={lit === m}
+                  onClick={() => setLit(m)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-12 items-end gap-6">
+            <div className="col-span-12 md:col-span-7" aria-live="polite">
+              <p className="obs-label">
+                Panel {ko} of 72 | {day(span.from)} — {day(span.to, true)}
+              </p>
+              <p className="obs-title mt-2 text-[clamp(1.5rem,2.8vw,2.6rem)]">{ms.nameEn}</p>
+              <p className="mt-2 max-w-[52ch]" style={{ color: '#b5b5b5' }}>
+                {lit === 'seen'
+                  ? look.inSpan
+                    ? `Lit: the satellite saw this ground on ${day(look.inSpan.day as string)}.`
+                    : look.blocked
+                      ? `Faint: the satellite looked and met ${RELIABILITY[look.blocked.reliability].toLowerCase()}.`
+                      : 'Dark: no usable look from orbit in these days.'
+                  : lit === 'yours'
+                    ? written.includes(ko)
+                      ? 'Lit: you wrote on this one.'
+                      : 'Dark until someone here writes on it.'
+                    : 'Algae above, living mud below, its galleries drawn like a map.'}
+              </p>
+              <div className="pointer-events-auto mt-5 flex flex-wrap gap-2">
+                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => step(-1)} aria-label="Previous panel">
+                  ←
+                </button>
+                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => step(1)} aria-label="Next panel">
+                  →
+                </button>
+                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => setWalking((w) => !w)}>
+                  {walking ? 'Step back' : 'Walk up'}
+                </button>
+                <a className="obs-label rounded-full border border-white px-3.5 py-1.5" href="#instrument">
+                  Read this entry ↓
+                </a>
+              </div>
+            </div>
+            <p className="obs-label col-span-12 md:col-span-5 md:text-right" style={{ color: '#8a8a8a' }}>
+              Click a panel to walk up. Drag to look round.
+              <br />
+              The light is a mains backlight. The algae and mud are alive; the light is not theirs.
+              <br />
+              72 panels, 55 by 86 cm, in a ring 16 m across. Nothing here is built.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -557,55 +663,6 @@ export function Observatory() {
               </p>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* ── The object ── */}
-      <section className="obs-dark px-5 py-24 md:px-10 md:py-32">
-        <div className="grid grid-cols-12 items-center gap-y-14 md:gap-x-10">
-          <div className="col-span-12 md:col-span-5">
-            <p className="obs-label">Installation | concept</p>
-            <h2 className="obs-title mt-5 text-[clamp(2.4rem,5.4vw,5rem)]">An observatory you can walk up to.</h2>
-            <p className="mt-8 max-w-[44ch] text-[clamp(1.05rem,1.4vw,1.25rem)] leading-[1.5]" style={{ color: '#b5b5b5' }}>
-              Seventy-two glass panels on a freestanding frame, 1.3 by 1.6 metres, one panel for each microseason. Each holds living mud
-              and a small cell that is read once per span. One panel is lit: now. The light runs from the mains; the cells are measured,
-              not used for power.
-            </p>
-            <div className="obs-label mt-10 flex flex-wrap gap-6">
-              <Link href="/twin" className="border-b pb-1">
-                The drawing set →
-              </Link>
-              <Link href="/classroom" className="border-b pb-1">
-                The classroom jar →
-              </Link>
-            </div>
-          </div>
-          <div className="col-span-12 md:col-span-6 md:col-start-7">
-            <div className="grid grid-cols-2 gap-5 md:gap-8">
-              {[0, 36].map((off) => (
-                <div key={off}>
-                  <div className="grid grid-cols-6 gap-1.5">
-                    {Array.from({ length: 36 }, (_, i) => {
-                      const id = off + i + 1;
-                      return (
-                        <button
-                          key={id}
-                          aria-label={`Panel ${id}, ${microseasons[id - 1].nameEn}`}
-                          aria-pressed={id === ko}
-                          onClick={() => setKo(id)}
-                          className="aspect-[18/11] border transition-colors duration-300"
-                          style={{ borderColor: id === ko ? 'var(--obs-acid)' : '#3a3a3a', background: id === ko ? 'var(--obs-acid)' : 'transparent' }}
-                        />
-                      );
-                    })}
-                  </div>
-                  <p className="obs-label mt-3" style={{ color: '#8a8a8a' }}>
-                    Face {off ? 'B | autumn, winter' : 'A | spring, summer'}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
