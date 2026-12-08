@@ -211,7 +211,7 @@ function useGL(canvas: React.RefObject<HTMLCanvasElement>, on: boolean, u: { mod
   }, [canvas, on]);
 }
 
-export default function Scales({ placeKey, place, ko }: { placeKey: PlaceKey; place: Place; ko: number }) {
+export default function Scales({ placeKey, place, ko, annotate }: { placeKey: PlaceKey; place: Place; ko: number; annotate?: (target: string) => React.ReactNode }) {
   const [scale, setScale] = useState<ScaleKey>('satellite');
   const [look, setLook] = useState(1);
   const [overlay, setOverlay] = useState(false);
@@ -344,7 +344,7 @@ export default function Scales({ placeKey, place, ko }: { placeKey: PlaceKey; pl
         g.fillText(v.toFixed(1), X(0) - 8 * dpr, Y(v) + 4 * dpr);
       }
       g.textAlign = 'left';
-      g.fillText('VOLTS, OPEN CIRCUIT', X(0), m.t - 14 * dpr);
+      g.fillText('VOLTS, UNDER LOAD', X(0), m.t - 14 * dpr);
       g.textAlign = 'right';
       g.fillText('DAYS SINCE FILLING', X(30), Y(0) + 38 * dpr);
       // Every microseason of this place, faint: the year as a family of curves.
@@ -406,9 +406,9 @@ export default function Scales({ placeKey, place, ko }: { placeKey: PlaceKey; pl
 
   const captions: Record<ScaleKey, string> = {
     satellite: `Every square is one ${area.pixelM} m pixel of NASA's MODIS instrument, ${area.n} across. Pale squares are cloud or snow: the satellite looked and the ground was hidden. The outlined pixel is the one this calendar follows.`,
-    terrain: `The same square as ground: ${relief.lo} to ${relief.hi} m above sea level, lit from the north-west, with contour lines. Elevation from the open Terrain Tiles archive.`,
+    terrain: `The same ground as relief: ${relief.lo} to ${relief.hi} m above sea level, lit from the north-west, with contour lines. Surface heights, so buildings and treetops count. ${placeKey === 'kyoto' ? 'SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey' : 'Produced using Copernicus data and information funded by the European Union, EU-DEM layers'}, via Terrain Tiles.`,
     tomography: 'What an X-ray CT scan of one cell would show: dense grains bright, water and galleries dark, the felt anode a fibrous band, the cathode mesh a row of bright dots. Drawn, not scanned: no cell exists yet.',
-    kinetics: `How fast microbes would colonise the anode at ${soilT.toFixed(1)} °C soil: a logistic curve whose rate doubles every 10 °C. The faint lines are all 72 microseasons of ${place.name}. A model with assumed parameters; nothing is measured.`,
+    kinetics: `How fast microbes would colonise the anode at ${soilT.toFixed(1)} °C soil: a logistic curve whose rate doubles every 10 °C. The plateau, the rate and the starting point are all assumed. The faint lines are all 72 microseasons of ${place.name}. A model with assumed parameters; nothing is measured.`,
     microscopy: 'What a microscope would show on the anode: rod-shaped bacteria gathered along carbon fibres, and round algal cells. In fluorescence a DNA stain lights the rods and chlorophyll glows red. Drawn, not photographed.',
   };
 
@@ -571,6 +571,7 @@ export default function Scales({ placeKey, place, ko }: { placeKey: PlaceKey; pl
               </div>
             </div>
           )}
+          {annotate?.(`scale.${scale}`)}
         </div>
       </div>
     </section>

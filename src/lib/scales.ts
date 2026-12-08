@@ -22,7 +22,9 @@ export interface Area {
   pixelM: number;
   looks: AreaLook[];
   elevN: number;
-  /** Elevation in metres on an elevN by elevN grid over the same square. */
+  /** Width of the elevation grid, km: slightly wider than the satellite square, same centre. */
+  elevKm: number;
+  /** Elevation in metres on an elevN by elevN grid. */
   elev: number[];
 }
 export const areas = raw as unknown as Record<'berlin' | 'leipzig' | 'kyoto', Area>;
@@ -45,6 +47,10 @@ export function usableShare(look: AreaLook): number {
 /** Elevation at a point of the square, u and v from 0 to 1 (north-west origin), bilinear. */
 export function elevationAt(a: Area, u: number, v: number): number {
   const n = a.elevN;
+  // The elevation grid covers a slightly wider square than the satellite one.
+  const k = a.km / a.elevKm;
+  u = 0.5 + (u - 0.5) * k;
+  v = 0.5 + (v - 0.5) * k;
   const x = Math.max(0, Math.min(n - 1.001, u * (n - 1)));
   const y = Math.max(0, Math.min(n - 1.001, v * (n - 1)));
   const x0 = Math.floor(x);
@@ -61,7 +67,7 @@ export const R25 = 0.5;
 export const V0_SHARE = 0.02;
 
 /**
- * Open-circuit voltage of a mud cell over its first days at a steady soil
+ * Voltage of a mud cell under its resistor over its first days at a steady soil
  * temperature: logistic colonisation of the anode, with the rate doubling per
  * 10 °C and the plateau from modelVoltage. A textbook-shaped model with
  * assumed parameters; no cell has been measured.

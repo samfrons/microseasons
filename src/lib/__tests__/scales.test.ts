@@ -21,7 +21,8 @@ describe('area grids', () => {
   });
   it('reads elevation between grid points and at the corners', () => {
     const a = areas.kyoto;
-    expect(elevationAt(a, 0, 0)).toBeCloseTo(a.elev[0], 0);
+    expect(a.elevKm).toBeGreaterThan(a.km);
+    expect(elevationAt(a, 0.5, 0.5)).toBeCloseTo((a.elev[31 * 64 + 31] + a.elev[31 * 64 + 32] + a.elev[32 * 64 + 31] + a.elev[32 * 64 + 32]) / 4, 0);
     const mid = elevationAt(a, 0.5, 0.5);
     expect(mid).toBeGreaterThan(Math.min(...a.elev) - 1);
     expect(mid).toBeLessThan(Math.max(...a.elev) + 1);

@@ -1,0 +1,109 @@
+/**
+ * Where every number and picture on the observatory page comes from, and what
+ * kind of knowledge it is. Each thing a visitor can annotate (a "datum")
+ * points at one source, so a note is always attached to a citable origin and
+ * to a stated kind: measured, modelled, illustrated, or interpreted.
+ *
+ * Citations, DOIs and licences were checked against the providers on the
+ * `accessed` date; `rawUrl` rebuilds the request a visitor can open themselves.
+ */
+
+/** The kinds of knowledge the page keeps apart. */
+export const GROUPS = {
+  measured: { label: 'Measured', note: 'Recorded by an instrument. Can still be wrong, coarse or missing.' },
+  model: { label: 'Model', note: 'Computed, not observed. As good as its assumptions and its grid.' },
+  illustration: { label: 'Illustration', note: 'Drawn to show what an instrument would see. No data behind it yet.' },
+  interpretation: { label: 'Interpretation', note: 'A reading of the data by a person or a tradition.' },
+  local: { label: 'Local knowledge', note: 'What someone who lives there knows.' },
+  speculation: { label: 'Speculation', note: 'A proposal for what to watch or try. Untested.' },
+} as const;
+export type Group = keyof typeof GROUPS;
+
+export interface Source {
+  id: string;
+  title: string;
+  provider: string;
+  /** One formatted line, as the provider asks to be cited. */
+  citation: string;
+  doi: string | null;
+  url: string;
+  licence: string;
+  licenceUrl: string | null;
+  /** Wording the provider requires, if any. */
+  attribution: string | null;
+  resolution: string | null;
+  group: Group;
+  accessed: string;
+  caveats: string[];
+}
+
+export interface SitePoint {
+  lat: number;
+  lon: number;
+}
+
+/** What a visitor can attach a note to. `perKo` data belong to one microseason of one place. */
+export interface Datum {
+  id: string;
+  label: string;
+  source: string;
+  group: Group;
+  perKo: boolean;
+}
+
+export const DATA: Datum[] = [
+  { id: 'satellite.pixel', label: 'Satellite greenness of the site pixel', source: 'mod13q1', group: 'measured', perKo: true },
+  { id: 'model.weather', label: 'Modelled air, rain, snow and cloud', source: 'open-meteo', group: 'model', perKo: true },
+  { id: 'model.soil', label: 'Modelled soil temperature and moisture', source: 'open-meteo', group: 'model', perKo: true },
+  { id: 'model.voltage', label: 'Mud-cell voltage', source: 'cell-model', group: 'model', perKo: true },
+  { id: 'calendar.name', label: 'The borrowed season name', source: 'shichijuniko', group: 'interpretation', perKo: true },
+  { id: 'scale.satellite', label: 'Satellite image of the square', source: 'mod13q1', group: 'measured', perKo: false },
+  { id: 'scale.terrain', label: 'Terrain of the square', source: 'terrain-tiles', group: 'measured', perKo: false },
+  { id: 'scale.tomography', label: 'CT slice of a cell', source: 'drawn', group: 'illustration', perKo: false },
+  { id: 'scale.kinetics', label: 'Start-up curve', source: 'cell-model', group: 'model', perKo: false },
+  { id: 'scale.microscopy', label: 'Microscope view', source: 'drawn', group: 'illustration', perKo: false },
+];
+
+/** How a visitor can respond to a datum. */
+export const STANCES = {
+  confirm: 'Matches what I saw',
+  dispute: 'Does not match',
+  uncertain: 'Not sure it can be trusted',
+  blindspot: 'It misses something',
+  context: 'Add context',
+} as const;
+export type Stance = keyof typeof STANCES;
+
+export interface DatumNote {
+  target: string;
+  stance: Stance;
+  text: string;
+}
+
+/** A note needs a known target, a known stance and something said. */
+export function validNote(n: DatumNote): boolean {
+  return DATA.some((d) => d.id === n.target) && n.stance in STANCES && n.text.trim().length > 0 && n.text.length <= 280;
+}
+
+export const datum = (id: string) => DATA.find((d) => d.id === id);
+export const sourceOf = (datumId: string, sources: Source[]) => sources.find((s) => s.id === datum(datumId)?.source);
+
+/** The request a visitor can open to get the same raw data for a site, or null where there is none. */
+export function rawUrl(sourceId: string, site: SitePoint): string | null {
+  const { lat, lon } = site;
+  switch (sourceId) {
+    case 'mod13q1':
+    case 'ornl-subset':
+      return `https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset?latitude=${lat}&longitude=${lon}&band=250m_16_days_NDVI&startDate=A2025161&endDate=A2025161&kmAboveBelow=0&kmLeftRight=0`;
+    case 'open-meteo':
+      return `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=2025-02-04&end_date=2026-02-03&daily=temperature_2m_mean,temperature_2m_min,precipitation_sum,snowfall_sum,soil_temperature_0_to_7cm_mean,soil_moisture_0_to_7cm_mean,cloud_cover_mean&timezone=UTC`;
+    case 'terrain-tiles': {
+      const n = 2 ** 12;
+      const x = Math.floor(((lon + 180) / 360) * n);
+      const y = Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n);
+      return `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/${x}/${y}.png`;
+    }
+    default:
+      return null;
+  }
+}
