@@ -48,3 +48,32 @@ describe('litLevels', () => {
     expect(lit[39]).toBe(1);
   });
 });
+
+import { panelRecipes, describeRecipe, ALGAE_STYLES, MUD_STYLES } from '@/lib/hall';
+
+describe('panelRecipes', () => {
+  for (const key of ['berlin', 'leipzig', 'kyoto'] as const) {
+    const rs = panelRecipes(observatory.places[key]);
+    it(`${key}: gives every microseason its own composition`, () => {
+      expect(rs).toHaveLength(72);
+      const sig = rs.map((r) => `${r.algae}|${r.mud}|${r.horizon.toFixed(2)}|${r.tilt.toFixed(2)}|${r.rough.toFixed(2)}`);
+      for (let i = 1; i < 72; i++) expect(sig[i]).not.toBe(sig[i - 1]);
+    });
+    it(`${key}: uses a real variety of cultures and muds across the year`, () => {
+      expect(new Set(rs.map((r) => r.algae)).size).toBeGreaterThanOrEqual(4);
+      expect(new Set(rs.map((r) => r.mud)).size).toBeGreaterThanOrEqual(3);
+    });
+    it(`${key}: stays inside the glass`, () => {
+      for (const r of rs) {
+        expect(r.horizon).toBeGreaterThanOrEqual(0.22 - 1e-9);
+        expect(r.horizon).toBeLessThanOrEqual(0.62 + 1e-9);
+        expect(Math.abs(r.tilt)).toBeLessThanOrEqual(1);
+        expect(ALGAE_STYLES).toContain(r.algae);
+        expect(MUD_STYLES).toContain(r.mud);
+      }
+    });
+  }
+  it('describes a panel in a sentence', () => {
+    expect(describeRecipe(panelRecipes(observatory.places.berlin)[0])).toMatch(/ over .+anode in the mud, cathode in the culture\.$/);
+  });
+});

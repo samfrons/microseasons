@@ -13,7 +13,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, type PlaceKey } from '@/lib/observatory';
-import type { LitMode } from '@/lib/hall';
+import { describeRecipe, panelRecipes, type LitMode } from '@/lib/hall';
 import { Globe } from './Globe';
 
 const Hall = dynamic(() => import('./Hall'), {
@@ -117,6 +117,7 @@ export function Observatory() {
   const localName = mine.find((n) => n.kind === 'name')?.value;
   const watches = mine.filter((n) => n.kind === 'watch');
   const isKyoto = place === 'kyoto';
+  const recipes = useMemo(() => panelRecipes(p), [p]);
   const written = useMemo(() => Array.from(new Set(notes.filter((n) => n.place === place).map((n) => n.ko))), [notes, place]);
 
   const cells = useMemo(() => {
@@ -263,7 +264,7 @@ export function Observatory() {
                     ? written.includes(ko)
                       ? 'Lit: you wrote on this one.'
                       : 'Dark until someone here writes on it.'
-                    : 'Algae above, living mud below, its galleries drawn like a map.'}
+                    : describeRecipe(recipes[ko - 1])}
               </p>
               <div className="pointer-events-auto mt-5 flex flex-wrap gap-2">
                 <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => step(-1)} aria-label="Previous panel">
@@ -284,6 +285,8 @@ export function Observatory() {
               Click a panel to walk up. Drag to look round.
               <br />
               The light is a mains backlight. The algae and mud are alive; the light is not theirs.
+              <br />
+              Each panel is drawn from that microseason&apos;s modelled weather; its colour is the calendar&apos;s palette, not a measured pigment.
               <br />
               72 panels, 55 by 86 cm, in a ring 16 m across. Nothing here is built.
             </p>
