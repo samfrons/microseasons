@@ -286,7 +286,7 @@ export function Observatory() {
               <br />
               The light is a mains backlight. The algae and mud are alive; the light is not theirs.
               <br />
-              Each panel is drawn from that microseason&apos;s modelled weather; its colour is the calendar&apos;s palette, not a measured pigment.
+              Each panel is drawn from that microseason&apos;s modelled weather; its colour is a design choice, not a measured pigment.
               <br />
               72 panels, 55 by 86 cm, in a ring 16 m across. Nothing here is built.
             </p>

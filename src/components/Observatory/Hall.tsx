@@ -19,21 +19,32 @@ import { modelVoltage, V_PLATEAU, type Place } from '@/lib/observatory';
 import { microseasons } from '@/data/microseasons';
 
 /**
- * Each microseason's three colours, turned into light: a deep tone for thick
- * culture, a bright one where the backlight comes through. The hue is the
- * calendar's own palette, a design choice and not a measured pigment.
+ * One slow gradient round the year instead of 72 separate colours: ice, first
+ * green, deep green, olive, amber, rust, grey, and back to ice. Each panel
+ * leans a little toward its own microseason's colour from the calendar. A
+ * design choice, not a measured pigment.
  */
-const PALETTE = microseasons.slice(0, 72).map((m) => {
+const YEAR: [number, string][] = [
+  [0, '#b9c6cb'], [9, '#c9cfa4'], [18, '#9dbb6c'], [29, '#4f8f58'], [39, '#7f9448'],
+  [48, '#b98f4c'], [55, '#9c5f44'], [63, '#807c80'], [72, '#b9c6cb'],
+];
+const PALETTE = microseasons.slice(0, 72).map((m, i) => {
+  const k = YEAR.findIndex(([at]) => at > i);
+  const [a0, c0] = YEAR[k - 1];
+  const [a1, c1] = YEAR[k];
+  const tone = new THREE.Color(c0).lerp(new THREE.Color(c1), (i - a0) / (a1 - a0)).lerp(new THREE.Color(m.colors[1] ?? m.colors[0]), 0.16);
   const hsl = { h: 0, s: 0, l: 0 };
-  new THREE.Color(m.colors[2] ?? m.colors[0]).getHSL(hsl);
-  const deep = new THREE.Color().setHSL(hsl.h, Math.min(1, Math.max(0.55, hsl.s * 1.6)), 0.07);
-  new THREE.Color(m.colors[1] ?? m.colors[0]).getHSL(hsl);
-  const bright = new THREE.Color().setHSL(hsl.h, Math.min(1, Math.max(0.6, hsl.s * 1.8)), 0.6);
+  tone.getHSL(hsl);
+  const bright = new THREE.Color().setHSL(hsl.h, Math.min(0.5, hsl.s * 1.15), 0.56);
+  const deep = new THREE.Color().setHSL(hsl.h, Math.min(0.45, hsl.s), 0.035);
   return { deep, bright };
 });
 
+
 const PANELS = hallLayout();
 const TOP = HALL.eye + HALL.panelH / 2;
+
+const WHITE = new THREE.Color(1, 1, 1);
 
 const VERT = /* glsl */ `
 attribute float aSeed;
@@ -104,14 +115,14 @@ vec2 voro(vec2 p) {
 void main() {
   const vec3 ACID = vec3(0.74, 1.0, 0.16);
   float aspect = ${(HALL.panelW / HALL.panelH).toFixed(4)};
-  vec2 bw = vec2(0.042, 0.027);
+  vec2 bw = vec2(0.020, 0.013);
   vec2 edge = min(vUv, 1.0 - vUv);
   bool face = abs(vN.z) > 0.5;
   vec3 col;
 
   if (!face || edge.x < bw.x || edge.y < bw.y) {
     // Frame: near-black metal; the chosen panel's frame is the acid accent.
-    col = mix(vec3(0.012), ACID, vSel * (face ? 1.0 : 0.6));
+    col = mix(vec3(0.010), ACID, vSel * (face ? 0.95 : 0.4));
   } else {
     vec2 p = (vUv - bw) / (1.0 - 2.0 * bw);
     vec2 q = vec2(p.x * aspect, p.y);
@@ -139,7 +150,7 @@ void main() {
       float bold = smoothstep(0.035, 0.0, min(fb, 1.0 - fb));
       vec3 sand = mix(vEarth * 4.2, vBright, 0.22);
       col = mix(vEarth * 0.09, vEarth, band * band * 2.2);
-      col += fine * sand * 0.20 + bold * sand * 0.42;
+      col += fine * sand * 0.11 + bold * sand * 0.26;
 
       float gallery = 0.0;
       float flow = 0.0;
@@ -150,13 +161,13 @@ void main() {
         float g2 = abs(noise(q * vec2(29.0, 41.0) + s * 4.3) - 0.5);
         float side = smoothstep(0.030, 0.012, g2) * smoothstep(0.16, 0.05, g1);
         float chamber = smoothstep(0.80, 0.83, noise(q * vec2(9.0, 13.0) + s * 2.9)) * smoothstep(0.12, 0.03, g1);
-        gallery = max(max(smoothstep(0.034, 0.016, g1), side * 0.8), chamber);
+        gallery = max(max(smoothstep(0.026, 0.012, g1), side * 0.7), chamber * 0.8);
         flow = noise(t1 * 1.7);
       } else if (mud == 1) {
         // Dry: the mud cracks into plates, each its own tone.
         vec2 v = voro(q * 8.5 + s);
-        gallery = smoothstep(0.055, 0.015, v.y);
-        col *= 0.75 + 0.6 * hash(floor(q * 8.5 + s) + 3.0);
+        gallery = smoothstep(0.022, 0.006, v.y);
+        col *= 0.85 + 0.3 * hash(floor(q * 8.5 + s) + 3.0);
         flow = v.x * 2.0;
       } else if (mud == 2) {
         // Cold: nothing moves; only the contours and a few old runs.
@@ -168,14 +179,14 @@ void main() {
         vec2 t1 = vec2(q.x * 3.0, q.y * 21.0) + s + vec2(0.0, 2.4 * fbm(q * vec2(2.5, 1.0) + s));
         float g1 = abs(noise(t1) - 0.5);
         float g2 = abs(noise(t1 * vec2(1.7, 1.3) + 9.0) - 0.5);
-        gallery = max(smoothstep(0.07, 0.03, g1), smoothstep(0.04, 0.015, g2) * 0.7);
+        gallery = max(smoothstep(0.045, 0.02, g1), smoothstep(0.028, 0.010, g2) * 0.6);
         flow = noise(t1 * 1.3) + q.x * 0.4;
       }
       gallery = clamp(gallery, 0.0, 1.0);
       // Slow sparks along the runs: livelier where the model says warmer soil.
       float spark = pow(0.5 + 0.5 * sin(flow * 50.0 - uTime * 1.4), 12.0) * vMud * (0.35 + 1.3 * smoothstep(0.22, 0.0, abs(p.y - max(0.07, vShape.x * 0.42))));
-      col = mix(col, sand * 0.85, gallery);
-      col += gallery * spark * mix(vec3(1.0, 0.40, 0.08), vBright, 0.35) * 1.6;
+      col = mix(col, sand * 0.62, gallery * 0.9);
+      col += gallery * spark * mix(vec3(1.0, 0.62, 0.30), vBright, 0.5) * 0.9;
       col *= 0.6 + 0.4 * clamp(p.y / max(h, 0.05), 0.0, 1.0);
     } else if (p.y < 0.93) {
       // The culture. g is how much light gets through at this point.
@@ -187,7 +198,7 @@ void main() {
         vec2 v = voro(q * 5.5 + s);
         vec2 v2 = voro(q * 15.0 - s);
         g = 0.30 + 0.30 * fbm(q * 3.0 + s) + 0.10 * hash(floor(q * 5.5 + s));
-        add = (smoothstep(0.045, 0.0, v.y) * 0.75 + smoothstep(0.03, 0.0, v2.y) * 0.22) * mix(vBright, vec3(1.0), 0.6);
+        add = (smoothstep(0.016, 0.0, v.y) * 0.5 + smoothstep(0.012, 0.0, v2.y) * 0.14) * mix(vBright, vec3(1.0), 0.6);
       } else if (algae == 1) {
         // Rain: long vertical streaks running down the culture.
         float st = noise(vec2(q.x * 46.0 + s, q.y * 2.4 + uTime * 0.5));
@@ -213,7 +224,7 @@ void main() {
         vec2 v = voro(q * 10.0 + s + vec2(0.0, -uTime * 0.03));
         float size = 0.25 + 0.22 * fbm(q * 2.0 + s);
         g = 0.16 + 0.8 * smoothstep(size, size - 0.14, v.x);
-        add = smoothstep(0.025, 0.0, abs(v.x - size)) * vBright * 0.5;
+        add = smoothstep(0.012, 0.0, abs(v.x - size)) * vBright * 0.25;
       } else {
         // Snow: a milky culture with flakes sinking through it.
         g = 0.34 + 0.28 * fbm(q * 2.4 + s + vec2(0.0, uTime * 0.015));
@@ -221,7 +232,7 @@ void main() {
         vec2 id = floor(gp); vec2 fr = fract(gp) - 0.5;
         if (hash(id + s) > 0.6) {
           vec2 off = (vec2(hash(id + 1.3), hash(id + 2.7)) - 0.5) * 0.6;
-          add = vec3(smoothstep(0.11, 0.03, length(fr - off)) * 0.8);
+          add = vec3(smoothstep(0.07, 0.02, length(fr - off)) * 0.5);
         }
       }
       col = mix(vDeep, vBright, clamp(g * g, 0.0, 1.0)) * (0.40 + 0.85 * vGreen) + add * (0.5 + 0.5 * vGreen);
@@ -230,16 +241,16 @@ void main() {
         vec2 id = floor(gp); vec2 fr = fract(gp) - 0.5;
         if (hash(id + s) > 0.78) {
           vec2 off = (vec2(hash(id + 1.3), hash(id + 2.7)) - 0.5) * 0.5;
-          float rad = 0.05 + 0.07 * hash(id + 5.1);
+          float rad = 0.03 + 0.05 * hash(id + 5.1);
           float dd = length(fr - off);
-          col += (smoothstep(rad, rad * 0.75, dd) * 0.10 + smoothstep(0.02, 0.0, abs(dd - rad * 0.85)) * 0.45) * vBright;
+          col += (smoothstep(rad, rad * 0.75, dd) * 0.04 + smoothstep(0.012, 0.0, abs(dd - rad * 0.85)) * 0.2) * vBright;
         }
       }
       col = mix(col, vEarth * 1.1, smoothstep(h + 0.06, h, p.y) * 0.65);
     } else {
       col = vDeep * 0.25 + vec3(0.008);
     }
-    col += smoothstep(0.006, 0.0, abs(p.y - 0.93)) * vBright * 0.55;
+    col += smoothstep(0.003, 0.0, abs(p.y - 0.93)) * vBright * 0.4;
 
     // The cell itself, the same in every panel: a carbon-felt anode buried in
     // the mud, a mesh cathode up in the culture, and a wire from each to a
@@ -249,23 +260,23 @@ void main() {
     vec3 metal = mix(vBright, vec3(1.0), 0.45);
     for (int e = 0; e < 2; e++) {
       float y0 = e == 0 ? ya : yc;
-      float th = e == 0 ? 0.028 : 0.017;
-      float wx = e == 0 ? 0.935 : 0.065;
-      float inX = step(0.09, p.x) * step(p.x, 0.91);
+      float th = e == 0 ? 0.013 : 0.006;
+      float wx = e == 0 ? 0.95 : 0.05;
+      float inX = step(0.12, p.x) * step(p.x, 0.88);
       float dy = abs(p.y - y0);
       float body = step(dy, th) * inX;
       // Felt is a dense weave; the cathode an open mesh.
-      vec2 cell = fract(vec2(p.x * (e == 0 ? 60.0 : 30.0), (p.y - y0) / th * (e == 0 ? 2.0 : 1.0)));
-      float weave = e == 0 ? 0.35 * step(0.5, fract(cell.x + cell.y)) : step(0.78, max(cell.x, abs(cell.y - 0.5) * 2.0));
+      vec2 cell = fract(vec2(p.x * (e == 0 ? 90.0 : 44.0), (p.y - y0) / th * (e == 0 ? 2.0 : 0.5)));
+      float weave = e == 0 ? 0.35 * step(0.5, fract(cell.x + cell.y)) : step(0.72, cell.x);
       vec3 ec = mix(vec3(0.010), metal * 0.55, e == 0 ? weave * 0.25 : weave);
-      col = mix(col, ec, body * (e == 0 ? 0.92 : 0.8));
-      col += smoothstep(0.004, 0.0, abs(dy - th)) * inX * metal * 0.5;
+      col = mix(col, ec, body * (e == 0 ? 0.95 : 0.55));
+      col += smoothstep(0.0022, 0.0, abs(dy - th)) * inX * metal * 0.38;
       // Lead wire up the side to its terminal in the headspace.
-      float lead = smoothstep(0.0045, 0.002, abs(p.x - wx)) * step(y0, p.y) * step(p.y, 0.965);
-      float link = smoothstep(0.004, 0.0015, dy) * step(min(wx, 0.5), p.x) * step(p.x, max(wx, 0.5)) * (1.0 - inX);
-      col = mix(col, metal * 0.75, max(lead, link));
-      float term = smoothstep(0.016, 0.011, length((p - vec2(wx, 0.965)) * vec2(aspect, 1.0)));
-      col = mix(col, e == 0 ? vec3(0.9, 0.25, 0.12) : vec3(0.92), term);
+      float lead = smoothstep(0.0022, 0.0008, abs(p.x - wx)) * step(y0, p.y) * step(p.y, 0.965);
+      float link = smoothstep(0.0018, 0.0006, dy) * step(min(wx, 0.5), p.x) * step(p.x, max(wx, 0.5)) * (1.0 - inX);
+      col = mix(col, metal * 0.6, max(lead, link) * 0.8);
+      float term = smoothstep(0.008, 0.005, length((p - vec2(wx, 0.965)) * vec2(aspect, 1.0)));
+      col = mix(col, e == 0 ? vec3(0.25) : vec3(0.85), term);
     }
     col *= mix(0.022, 1.15, vLit);
     // A streak of reflection so it reads as glass even when dark.
@@ -364,7 +375,7 @@ function Panels({ place, ko, mode, written, onPick }: SceneProps) {
       // Earth: grey clay when cold, red-brown when warm; pale when dry, dark when wet.
       const warm = Math.max(0, Math.min(1, s.soilT / 24));
       const wet = Math.max(0, Math.min(1, (s.soilM - 0.05) / 0.3));
-      earth.setHSL(0.6 - 0.54 * Math.min(1, warm * 2.2), 0.18 + 0.42 * warm, 0.2 - 0.09 * wet).lerp(bright, 0.12);
+      earth.setHSL(0.09 + 0.02 * (1 - warm), 0.14 + 0.3 * warm, 0.17 - 0.08 * wet).lerp(bright, 0.08);
       A('aLit').setX(i, lit[i]);
       A('aGreen').setX(i, r.density);
       A('aMud').setX(i, modelVoltage(s.soilT) / V_PLATEAU);
@@ -374,9 +385,9 @@ function Panels({ place, ko, mode, written, onPick }: SceneProps) {
       A('aBright').setXYZ(i, bright.r, bright.g, bright.b);
       A('aEarth').setXYZ(i, earth.r, earth.g, earth.b);
       const k = (lit[i] > 0.5 ? lit[i] : 0) * (0.45 + 0.55 * r.density);
-      c.copy(bright).multiplyScalar(0.3 * k);
+      c.copy(bright).lerp(WHITE, 0.35).multiplyScalar(0.17 * k);
       halo.current?.setColorAt(i, c);
-      c.copy(bright).multiplyScalar(0.18 * k);
+      c.copy(bright).lerp(WHITE, 0.35).multiplyScalar(0.1 * k);
       pool.current?.setColorAt(i, c);
     });
     for (const n of ['aLit', 'aGreen', 'aMud', 'aShape', 'aStyle', 'aDeep', 'aBright', 'aEarth']) A(n).needsUpdate = true;
@@ -419,7 +430,7 @@ function Panels({ place, ko, mode, written, onPick }: SceneProps) {
 const ARC_LIGHT = [0, 1, 2, 3].map((a) => {
   const c = new THREE.Color(0, 0, 0);
   PALETTE.slice(a * 18, a * 18 + 18).forEach((p) => c.add(p.bright));
-  return c.multiplyScalar(1 / 18);
+  return c.multiplyScalar(1 / 18).lerp(WHITE, 0.4);
 });
 
 /** Cables to the ceiling, and the culture line sagging from panel to panel. */
