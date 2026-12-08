@@ -1,0 +1,639 @@
+'use client';
+
+/**
+ * The observatory prototype: pick a place and one of the 72 microseasons and
+ * read four layers that are never mixed. From above (a satellite's look, a
+ * climate model), from below (soil, and a mud cell that does not exist yet),
+ * from here (what people call these days), and what nothing observed. Every
+ * item carries a chip saying what kind of thing it is. What a visitor adds
+ * stays in their browser.
+ */
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { microseasons } from '@/data/microseasons';
+import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, type PlaceKey } from '@/lib/observatory';
+import { Globe } from './Globe';
+
+type Mode = 'seen' | 'green' | 'temp';
+type NoteKind = 'verdict' | 'name' | 'watch';
+interface Note {
+  place: PlaceKey;
+  ko: number;
+  kind: NoteKind;
+  value: string;
+  at: string;
+}
+
+const STORE = 'ms-observatory-v1';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = (iso: string, year = false) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]}${year ? ` ${y}` : ''}`;
+};
+const num = (v: number, digits = 1) => v.toFixed(digits).replace('-', '−');
+const coord = (lat: number, lon: number) => `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
+
+const NOTE_LABEL: Record<NoteKind, string> = {
+  verdict: 'Interpretation',
+  name: 'Local knowledge',
+  watch: 'Speculation',
+};
+
+function Chip({ children, tone = 'line' }: { children: React.ReactNode; tone?: 'line' | 'solid' | 'acid' | 'ghost' }) {
+  return <span className={`obs-chip obs-label ${tone === 'line' ? '' : tone}`}>{children}</span>;
+}
+
+function Row({ k, v, unit }: { k: string; v: string; unit?: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-b py-2.5" style={{ borderColor: 'var(--obs-line)' }}>
+      <span style={{ color: 'var(--obs-2)' }}>{k}</span>
+      <span className="tabular-nums">
+        {v}
+        {unit && <span style={{ color: 'var(--obs-2)' }}> {unit}</span>}
+      </span>
+    </div>
+  );
+}
+
+export function Observatory() {
+  const [place, setPlace] = useState<PlaceKey>('berlin');
+  const [ko, setKo] = useState(1);
+  const [mode, setMode] = useState<Mode>('seen');
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [draftName, setDraftName] = useState('');
+  const [draftWatch, setDraftWatch] = useState('');
+
+  // Open on the microseason that holds today's month and day.
+  useEffect(() => {
+    const now = new Date();
+    const md = (now.getMonth() + 1) * 100 + now.getDate();
+    const hit = microseasons.find((m) => {
+      const a = m.startDate.month * 100 + m.startDate.day;
+      const b = m.endDate.month * 100 + m.endDate.day;
+      return a <= b ? md >= a && md <= b : md >= a || md <= b;
+    });
+    if (hit) setKo(hit.id);
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE) ?? '[]');
+      if (Array.isArray(saved)) setNotes(saved);
+    } catch {
+      /* a blocked or corrupt store just means no saved notes */
+    }
+  }, []);
+
+  const save = useCallback((next: Note[]) => {
+    setNotes(next);
+    try {
+      localStorage.setItem(STORE, JSON.stringify(next));
+    } catch {
+      /* private mode: keep it for this visit only */
+    }
+  }, []);
+
+  const addNote = (kind: NoteKind, value: string) => {
+    const v = value.trim();
+    if (!v) return;
+    const rest = kind === 'watch' ? notes : notes.filter((n) => !(n.place === place && n.ko === ko && n.kind === kind));
+    save([...rest, { place, ko, kind, value: v, at: new Date().toISOString() }]);
+  };
+
+  const p = observatory.places[place];
+  const span = p.spans[ko - 1];
+  const ms = microseasons[ko - 1];
+  const look = useMemo(() => lookFor(p.looks, span.from, span.to), [p, span]);
+  const seenCount = useMemo(() => coverage(p), [p]);
+  const volts = modelVoltage(span.soilT);
+  const mine = notes.filter((n) => n.place === place && n.ko === ko);
+  const verdict = mine.find((n) => n.kind === 'verdict')?.value;
+  const localName = mine.find((n) => n.kind === 'name')?.value;
+  const watches = mine.filter((n) => n.kind === 'watch');
+  const isKyoto = place === 'kyoto';
+
+  const cells = useMemo(() => {
+    const ts = p.spans.map((s) => s.tMean);
+    const lo = Math.min(...ts);
+    const hi = Math.max(...ts);
+    return p.spans.map((s) => {
+      const l = lookFor(p.looks, s.from, s.to);
+      return { s, l, warm: (s.tMean - lo) / (hi - lo) };
+    });
+  }, [p]);
+
+  const step = (d: number) => setKo((k) => ((k - 1 + d + 72) % 72) + 1);
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowLeft') step(-1);
+    else return;
+    e.preventDefault();
+  };
+
+  // Year charts: x by span index, 72 columns.
+  const CW = 720;
+  const x = (i: number) => ((i + 0.5) / 72) * CW;
+  const tMin = Math.min(...p.spans.map((s) => s.tMean));
+  const tMax = Math.max(...p.spans.map((s) => s.tMean));
+  const ty = (t: number) => 46 - ((t - tMin) / (tMax - tMin)) * 40;
+  const t0 = Date.parse(`${observatory.cycle.from}T00:00:00Z`);
+  const lx = (iso: string) => ((Date.parse(`${iso}T00:00:00Z`) - t0) / 86_400_000 / 365) * CW;
+
+  return (
+    <div className="obs">
+      {/* ── Hero ── */}
+      <section className="obs-dark relative flex min-h-[100svh] flex-col overflow-hidden">
+        <header className="relative z-10 flex items-center justify-between px-5 pt-6 md:px-10">
+          <Link href="/" className="obs-label">
+            Microseasons
+          </Link>
+          <nav className="obs-label flex gap-5 md:gap-8" aria-label="Site">
+            <a href="#instrument">Observatory</a>
+            <Link href="/classroom">Classroom</Link>
+            <Link href="/twin">Drawings</Link>
+          </nav>
+        </header>
+        <div className="absolute inset-0 flex items-center justify-center md:justify-end md:pr-[6vw]">
+          <div className="w-[min(92vw,78svh)]">
+            <Globe place={place} onPlace={setPlace} />
+          </div>
+        </div>
+        <div className="pointer-events-none relative z-10 mt-auto grid grid-cols-12 items-end gap-6 px-5 pb-8 md:px-10 md:pb-10">
+          <div className="col-span-12 md:col-span-8">
+            <h1 className="obs-title text-[clamp(3.2rem,10.5vw,10rem)]">
+              Microseasons
+              <br />
+              Observatory
+            </h1>
+          </div>
+          <p className="obs-label col-span-12 md:col-span-4 md:text-right">
+            Prototype | 72 microseasons
+            <br />
+            4 Feb 2025 — 3 Feb 2026
+            <br />
+            Berlin, Leipzig, Kyoto
+          </p>
+        </div>
+      </section>
+
+      {/* ── Thesis ── */}
+      <section className="px-5 py-24 md:px-10 md:py-36">
+        <p className="obs-title max-w-[20ch] text-[clamp(2.2rem,5.6vw,5.4rem)]">Who gets to say what season it is?</p>
+        <div className="mt-14 grid grid-cols-12 gap-6">
+          <p className="col-span-12 text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
+            Satellites and climate models decide what counts as observed. An old Japanese almanac did it differently: it cut the year into
+            72 spans of about five days and named each for something a person could notice. This observatory sets the two side by side,
+            for one place and one span at a time, and keeps a fourth column for what nobody saw.
+          </p>
+        </div>
+      </section>
+
+      {/* ── Instrument ── */}
+      <section id="instrument" className="scroll-mt-6 px-5 pb-24 md:px-10" onKeyDown={onKey}>
+        <div className="flex flex-wrap items-end justify-between gap-6 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          <h2 className="obs-title text-[clamp(2rem,4.4vw,4rem)]">
+            {p.name}
+            <sup className="count">72</sup>
+          </h2>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Place">
+            {placeKeys.map((key) => (
+              <button key={key} className="obs-btn acid obs-label" aria-pressed={key === place} onClick={() => setPlace(key)}>
+                {observatory.places[key].name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="obs-label mt-3" style={{ color: 'var(--obs-2)' }}>
+          {p.site} | {coord(p.lat, p.lon)}
+        </p>
+
+        <p className="mt-12 max-w-[30ch] text-[clamp(1.4rem,2.6vw,2.4rem)] leading-[1.15] tracking-[-0.02em]">
+          The satellite got a usable look in <span className="whitespace-nowrap" style={{ background: 'var(--obs-acid)' }}>&nbsp;{seenCount} of 72&nbsp;</span>{' '}
+          microseasons here.
+        </p>
+
+        {/* year charts */}
+        <div className="mt-12 hidden md:block">
+          <svg viewBox={`0 0 ${CW} 150`} className="w-full" role="img" aria-label={`Three year-long series for ${p.name}: modelled air temperature, satellite greenness, and a modelled mud-cell voltage.`}>
+            <rect x={x(ko - 1) - CW / 144} y={0} width={CW / 72} height={150} fill="var(--obs-acid)" />
+            <polyline fill="none" stroke="var(--obs-ink)" strokeWidth={1} points={p.spans.map((s, i) => `${x(i)},${ty(s.tMean)}`).join(' ')} />
+            {p.looks
+              .filter((l) => l.day && l.ndvi !== null && lx(l.day) >= 0 && lx(l.day) <= CW)
+              .map((l) => {
+                const cy = 98 - (l.ndvi as number) * 40;
+                const cx = lx(l.day as string);
+                if (l.reliability >= 2) return <path key={l.window} d={`M${cx - 3} ${cy - 3}l6 6m0 -6l-6 6`} stroke="var(--obs-3)" strokeWidth={1} />;
+                return <circle key={l.window} cx={cx} cy={cy} r={3} fill={l.reliability === 0 ? 'var(--obs-ink)' : '#fff'} stroke="var(--obs-ink)" strokeWidth={1} />;
+              })}
+            <polyline
+              fill="none"
+              stroke="var(--obs-3)"
+              strokeWidth={1}
+              strokeDasharray="3 3"
+              points={p.spans.map((s, i) => `${x(i)},${146 - (modelVoltage(s.soilT) / V_PLATEAU) * 34}`).join(' ')}
+            />
+          </svg>
+          <div className="obs-label mt-2 grid grid-cols-3 gap-4" style={{ color: 'var(--obs-2)' }}>
+            <span>— Air temperature | model</span>
+            <span>● Greenness, good ○ marginal × cloud or snow | satellite</span>
+            <span>┄ Mud cell voltage | model, not measured</span>
+          </div>
+        </div>
+
+        {/* the 72 */}
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Colour the cells by">
+            {(
+              [
+                ['seen', 'What the satellite saw'],
+                ['green', 'Greenness'],
+                ['temp', 'Temperature'],
+              ] as [Mode, string][]
+            ).map(([m, label]) => (
+              <button key={m} className="obs-btn obs-label" aria-pressed={mode === m} onClick={() => setMode(m)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
+            {mode === 'seen' && '■ usable look  ▨ looked, saw cloud or snow  □ no look'}
+            {mode === 'green' && 'Darker = greener. Empty = no usable look.'}
+            {mode === 'temp' && 'Darker = warmer (model). Dot = mean below 0 °C.'}
+          </p>
+        </div>
+        <div className="mt-4 grid grid-cols-12 gap-1 md:grid-cols-[repeat(36,minmax(0,1fr))] md:gap-1.5" role="group" aria-label="The 72 microseasons">
+          {cells.map(({ s, l, warm }) => {
+            let bg = '#fff';
+            let hatch = false;
+            if (mode === 'seen') {
+              if (l.inSpan) bg = 'var(--obs-ink)';
+              else if (l.blocked) hatch = true;
+            } else if (mode === 'green') {
+              if (l.inSpan?.ndvi != null) bg = `rgba(11,11,11,${Math.max(0.08, Math.min(1, (l.inSpan.ndvi - 0.15) / 0.75))})`;
+            } else bg = `rgba(11,11,11,${0.06 + warm * 0.94})`;
+            return (
+              <button
+                key={s.id}
+                className={`obs-cell ${hatch ? 'obs-hatch' : ''}`}
+                style={hatch ? undefined : { background: bg }}
+                aria-pressed={s.id === ko}
+                aria-label={`Microseason ${s.id}, ${microseasons[s.id - 1].nameEn}, ${day(s.from)} to ${day(s.to)}`}
+                title={`${s.id} · ${microseasons[s.id - 1].nameEn}`}
+                onClick={() => setKo(s.id)}
+              >
+                {mode === 'temp' && s.tMean < 0 && <span className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black" />}
+              </button>
+            );
+          })}
+        </div>
+        <div className="obs-label mt-2 hidden grid-cols-2 md:grid" style={{ color: 'var(--obs-3)' }}>
+          <span>1—36 spring, summer | face A of the object</span>
+          <span className="text-right">face B | autumn, winter 37—72</span>
+        </div>
+
+        {/* the entry */}
+        <div className="mt-16 grid grid-cols-12 items-end gap-6 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }} aria-live="polite">
+          <div className="col-span-12 md:col-span-8">
+            <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
+              Microseason {ko} of 72 | {day(span.from)} — {day(span.to, true)} | {p.name}
+            </p>
+            <h3 className="obs-title mt-3 text-[clamp(2.2rem,5vw,4.6rem)]">{ms.nameEn}</h3>
+          </div>
+          <div className="col-span-12 flex items-center gap-3 md:col-span-4 md:justify-end">
+            <span className="mr-3 text-[clamp(1.4rem,2.2vw,2rem)]" lang="ja">
+              {ms.nameJa}
+            </span>
+            <button className="obs-btn obs-label" onClick={() => step(-1)} aria-label="Previous microseason">
+              ←
+            </button>
+            <button className="obs-btn obs-label" onClick={() => step(1)} aria-label="Next microseason">
+              →
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {/* 1 from above */}
+          <article className="obs-card">
+            <p className="obs-label">01 | From above</p>
+            <div className="mt-6">
+              <Chip tone="solid">Measured | satellite</Chip>
+              {look.inSpan ? (
+                <>
+                  <p className="mt-4 text-[2.6rem] leading-none tracking-[-0.03em] tabular-nums">{num(look.inSpan.ndvi as number, 2)}</p>
+                  <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
+                    Greenness (NDVI, 0 to 1) on {day(look.inSpan.day as string)}. Quality: {RELIABILITY[look.inSpan.reliability].toLowerCase()}. One
+                    pixel, {p.pixelM} m wide.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-4 text-[2.6rem] leading-none tracking-[-0.03em]" style={{ color: 'var(--obs-3)' }}>
+                    No look
+                  </p>
+                  <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
+                    {look.blocked
+                      ? `It looked on ${day(look.blocked.day as string)} and saw ${RELIABILITY[look.blocked.reliability].toLowerCase()}.`
+                      : 'No usable pass of this pixel in these days.'}{' '}
+                    {look.nearest &&
+                      `Nearest: ${num(look.nearest.look.ndvi as number, 2)}, ${Math.abs(look.nearest.days)} day${Math.abs(look.nearest.days) === 1 ? '' : 's'} ${look.nearest.days < 0 ? 'before' : 'after'}.`}
+                  </p>
+                </>
+              )}
+            </div>
+            <div className="mt-8">
+              <Chip>Model | reanalysis</Chip>
+              <div className="mt-3">
+                <Row k="Air, mean" v={num(span.tMean)} unit="°C" />
+                <Row k="Air, lowest" v={num(span.tMin)} unit="°C" />
+                <Row k="Rain and snow" v={num(span.precip)} unit="mm" />
+                <Row k="Snowfall" v={num(span.snow)} unit="cm" />
+                <Row k="Cloud cover" v={String(span.cloud)} unit="%" />
+              </div>
+              <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
+                Grid cell at {coord(p.modelGrid.lat, p.modelGrid.lon)}, about 9 to 25 km wide
+              </p>
+            </div>
+          </article>
+
+          {/* 2 from below */}
+          <article className="obs-card">
+            <p className="obs-label">02 | From below</p>
+            <div className="mt-6">
+              <Chip tone="ghost">Not measured</Chip>
+              <p className="mt-4 text-[2.6rem] leading-none tracking-[-0.03em] tabular-nums" style={{ color: 'var(--obs-3)' }}>
+                {num(volts, 2)} V
+              </p>
+              <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
+                What a jar of {p.name} mud might read: bacteria on a buried electrode, giving a small voltage. A guess from soil temperature
+                alone. No jar has been built here.
+              </p>
+              <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
+                Assumed: {V_PLATEAU} V plateau, halves per 10 °C below 25 °C
+              </p>
+            </div>
+            <div className="mt-8">
+              <Chip>Model | reanalysis</Chip>
+              <div className="mt-3">
+                <Row k="Soil, 0 to 7 cm" v={num(span.soilT)} unit="°C" />
+                <Row k="Soil water" v={num(span.soilM, 2)} unit="m³/m³" />
+              </div>
+            </div>
+          </article>
+
+          {/* 3 from here */}
+          <article className="obs-card">
+            <p className="obs-label">03 | From here</p>
+            <div className="mt-6">
+              <Chip tone="solid">Local knowledge | {isKyoto ? 'Japanese almanac' : 'from Japan'}</Chip>
+              <p className="mt-4 text-[1.7rem] leading-[1.1] tracking-[-0.02em]">“{ms.nameEn}”</p>
+              <p className="mt-3" style={{ color: 'var(--obs-2)' }}>
+                {isKyoto ? 'Did it hold in Kyoto this year?' : `Written for Japan. Does it hold in ${p.name}?`}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Your reading">
+                {['Held', 'Did not', "Can't tell"].map((v) => (
+                  <button key={v} className="obs-btn acid obs-label" aria-pressed={verdict === v} onClick={() => addNote('verdict', v)}>
+                    {v}
+                  </button>
+                ))}
+              </div>
+              {verdict && (
+                <p className="mt-3">
+                  <Chip tone="acid">Interpretation | yours</Chip>
+                </p>
+              )}
+            </div>
+            <div className="mt-8">
+              <Chip tone={localName ? 'acid' : 'ghost'}>{localName ? 'Local knowledge | yours' : 'Not written yet'}</Chip>
+              {localName && <p className="mt-4 text-[1.7rem] leading-[1.1] tracking-[-0.02em]">“{localName}”</p>}
+              <form
+                className="mt-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  addNote('name', draftName);
+                  setDraftName('');
+                }}
+              >
+                <label className="block" style={{ color: 'var(--obs-2)' }}>
+                  What would {p.name} call these five days?
+                  <input className="obs-input mt-1" value={draftName} onChange={(e) => setDraftName(e.target.value)} placeholder="First frost on the airfield" maxLength={80} />
+                </label>
+              </form>
+            </div>
+          </article>
+
+          {/* 4 not seen */}
+          <article className="obs-card" style={{ background: '#fff', border: '1px dashed var(--obs-ink)' }}>
+            <p className="obs-label">04 | Not seen</p>
+            <ul className="mt-6 space-y-3">
+              {!look.inSpan && <li>The ground from orbit{look.blocked ? `: ${RELIABILITY[look.blocked.reliability].toLowerCase()} was in the way` : ''}.</li>}
+              <li>Anything smaller than {p.pixelM} m: one tree, a pond, a jar.</li>
+              <li>The soil itself. Both soil figures are modelled; nobody put a probe in.</li>
+              <li>Life in the soil. No mud cell, no count, no sample.</li>
+              {!localName && <li>What people in {p.name} noticed. No one has written this entry.</li>}
+            </ul>
+            <div className="mt-8">
+              <Chip tone={watches.length ? 'acid' : 'ghost'}>Speculation{watches.length ? ' | yours' : ''}</Chip>
+              {watches.map((w) => (
+                <p key={w.at} className="mt-3">
+                  {w.value}
+                </p>
+              ))}
+              <form
+                className="mt-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  addNote('watch', draftWatch);
+                  setDraftWatch('');
+                }}
+              >
+                <label className="block" style={{ color: 'var(--obs-2)' }}>
+                  What should be watched here?
+                  <input className="obs-input mt-1" value={draftWatch} onChange={(e) => setDraftWatch(e.target.value)} placeholder="When the skylarks start" maxLength={120} />
+                </label>
+              </form>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {/* ── Your annotations ── */}
+      <section className="px-5 pb-24 md:px-10">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          <h2 className="obs-title text-[clamp(2rem,4.4vw,4rem)]">
+            Your annotations
+            <sup className="count">{notes.length}</sup>
+          </h2>
+          {notes.length > 0 && (
+            <div className="flex gap-2">
+              <a
+                className="obs-btn obs-label"
+                download="microseasons-annotations.json"
+                href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(notes, null, 2))}`}
+              >
+                Export JSON
+              </a>
+              <button className="obs-btn obs-label" onClick={() => save([])}>
+                Clear
+              </button>
+            </div>
+          )}
+        </div>
+        {notes.length === 0 ? (
+          <p className="mt-8 max-w-[52ch] text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+            Nothing yet. Judge a borrowed season, name one of your own, or propose something to watch. Each is stored in this browser
+            only, with its kind.
+          </p>
+        ) : (
+          <ul className="mt-6">
+            {[...notes].reverse().map((n) => (
+              <li key={`${n.at}${n.kind}`} className="grid grid-cols-12 items-baseline gap-4 border-b py-4" style={{ borderColor: 'var(--obs-line)' }}>
+                <span className="col-span-12 md:col-span-3">
+                  <Chip tone="acid">{NOTE_LABEL[n.kind]}</Chip>
+                </span>
+                <button className="col-span-12 text-left text-[1.25rem] tracking-[-0.01em] md:col-span-6" onClick={() => { setPlace(n.place); setKo(n.ko); }}>
+                  {n.kind === 'verdict' ? `“${microseasons[n.ko - 1].nameEn}”: ${n.value.toLowerCase()}` : n.value}
+                </button>
+                <span className="obs-label col-span-12 md:col-span-3 md:text-right" style={{ color: 'var(--obs-2)' }}>
+                  {observatory.places[n.place].name} | microseason {n.ko}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="obs-label mt-6 max-w-[80ch]" style={{ color: 'var(--obs-3)' }}>
+          In the full observatory these would be public, signed and open to review, and would never be merged with instrument data.
+        </p>
+      </section>
+
+      {/* ── Scales ── */}
+      <section className="px-5 pb-24 md:px-10">
+        <h2 className="obs-title border-t pt-6 text-[clamp(2rem,4.4vw,4rem)]" style={{ borderColor: 'var(--obs-ink)' }}>
+          Four ways of seeing
+          <sup className="count">4</sup>
+        </h2>
+        <div className="mt-10 overflow-x-auto">
+          <svg viewBox="0 0 1000 150" className="min-w-[680px] w-full" role="img" aria-label="A logarithmic ruler from 10 centimetres to 100 kilometres with four marks: a jar at 0.1 metres, a fine satellite pixel at 10 metres, the pixel used here at 232 metres, and a climate model cell at about 9 to 25 kilometres.">
+            <line x1={20} x2={980} y1={90} y2={90} stroke="var(--obs-ink)" />
+            {[0.1, 1, 10, 100, 1000, 10000, 100000].map((m, i) => (
+              <g key={m}>
+                <line x1={20 + i * 160} x2={20 + i * 160} y1={84} y2={96} stroke="var(--obs-ink)" />
+                <text x={20 + i * 160} y={116} className="obs-label" fontSize={11} textAnchor={i === 0 ? 'start' : i === 6 ? 'end' : 'middle'} fill="var(--obs-2)">
+                  {m < 1 ? '10 CM' : m < 1000 ? `${m} M` : `${m / 1000} KM`}
+                </text>
+              </g>
+            ))}
+            {(
+              [
+                [0.1, 0.1, 'A JAR OF MUD', true],
+                [10, 10, 'FINE SATELLITE PIXEL', true],
+                [232, 232, 'PIXEL USED HERE', false],
+                [9000, 25000, 'MODEL CELL', false],
+              ] as [number, number, string, boolean][]
+            ).map(([a, b, label, planned]) => {
+              const px = (m: number) => 20 + (Math.log10(m) + 1) * 160;
+              return (
+                <g key={label}>
+                  <rect x={px(a) - 5} y={62} width={Math.max(10, px(b) - px(a) + 10)} height={22} rx={5} fill={planned ? '#fff' : 'var(--obs-acid)'} stroke="var(--obs-ink)" strokeDasharray={planned ? '3 3' : undefined} />
+                  <text x={px(a) - 5} y={50} className="obs-label" fontSize={11} fill="var(--obs-ink)">
+                    {label}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-4">
+          {[
+            ['Climate model', 'About 9 to 25 km', 'Every hour, everywhere', 'Model', 'In this prototype'],
+            ['Satellite, coarse', '232 m', 'One best look per 16 days', 'Measured by instrument', 'In this prototype'],
+            ['Satellite, fine', '10 m', 'Every few days, cloud permitting', 'Measured by instrument', 'Planned'],
+            ['Jar and neighbour', '10 cm, and one person', 'Once per microseason', 'Measured, local knowledge', 'Planned'],
+          ].map(([name, size, often, kind, status]) => (
+            <div key={name} className="border-t py-5 md:border-l md:border-t-0 md:px-5 md:first:border-l-0 md:first:pl-0" style={{ borderColor: 'var(--obs-line)' }}>
+              <p className="text-[1.35rem] tracking-[-0.02em]">{name}</p>
+              <p className="mt-3">{size}</p>
+              <p style={{ color: 'var(--obs-2)' }}>{often}</p>
+              <p className="obs-label mt-4">{kind}</p>
+              <p className="obs-label" style={{ color: 'var(--obs-3)' }}>
+                {status}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── The object ── */}
+      <section className="obs-dark px-5 py-24 md:px-10 md:py-32">
+        <div className="grid grid-cols-12 items-center gap-y-14 md:gap-x-10">
+          <div className="col-span-12 md:col-span-5">
+            <p className="obs-label">Installation | concept</p>
+            <h2 className="obs-title mt-5 text-[clamp(2.4rem,5.4vw,5rem)]">An observatory you can walk up to.</h2>
+            <p className="mt-8 max-w-[44ch] text-[clamp(1.05rem,1.4vw,1.25rem)] leading-[1.5]" style={{ color: '#b5b5b5' }}>
+              Seventy-two glass panels on a freestanding frame, 1.3 by 1.6 metres, one panel for each microseason. Each holds living mud
+              and a small cell that is read once per span. One panel is lit: now. The light runs from the mains; the cells are measured,
+              not used for power.
+            </p>
+            <div className="obs-label mt-10 flex flex-wrap gap-6">
+              <Link href="/twin" className="border-b pb-1">
+                The drawing set →
+              </Link>
+              <Link href="/classroom" className="border-b pb-1">
+                The classroom jar →
+              </Link>
+            </div>
+          </div>
+          <div className="col-span-12 md:col-span-6 md:col-start-7">
+            <div className="grid grid-cols-2 gap-5 md:gap-8">
+              {[0, 36].map((off) => (
+                <div key={off}>
+                  <div className="grid grid-cols-6 gap-1.5">
+                    {Array.from({ length: 36 }, (_, i) => {
+                      const id = off + i + 1;
+                      return (
+                        <button
+                          key={id}
+                          aria-label={`Panel ${id}, ${microseasons[id - 1].nameEn}`}
+                          aria-pressed={id === ko}
+                          onClick={() => setKo(id)}
+                          className="aspect-[18/11] border transition-colors duration-300"
+                          style={{ borderColor: id === ko ? 'var(--obs-acid)' : '#3a3a3a', background: id === ko ? 'var(--obs-acid)' : 'transparent' }}
+                        />
+                      );
+                    })}
+                  </div>
+                  <p className="obs-label mt-3" style={{ color: '#8a8a8a' }}>
+                    Face {off ? 'B | autumn, winter' : 'A | spring, summer'}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Colophon ── */}
+      <footer className="px-5 py-12 md:px-10">
+        <div className="obs-label grid grid-cols-12 gap-6" style={{ color: 'var(--obs-2)' }}>
+          <p className="col-span-12 md:col-span-4">
+            Prototype. Nothing has been built or measured by this project. Model values are not measurements.
+          </p>
+          <p className="col-span-12 md:col-span-5">
+            Satellite: NASA MODIS MOD13Q1 v6.1, via the{' '}
+            <a className="border-b" href="https://modis.ornl.gov/data/modis_webservice.html">
+              ORNL DAAC subset service
+            </a>
+            . Model: ERA5-family reanalysis via the{' '}
+            <a className="border-b" href="https://open-meteo.com/en/docs/historical-weather-api">
+              Open-Meteo archive
+            </a>
+            . Season names: the Japanese 72 kō.
+          </p>
+          <p className="col-span-12 md:col-span-3 md:text-right">
+            <Link href="/" className="border-b">
+              Microseasons
+            </Link>{' '}
+            | 七十二候
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
