@@ -15,7 +15,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { ALGAE_STYLES, HALL, MUD_STYLES, hallLayout, litLevels, panelRecipes, type LitMode } from '@/lib/hall';
-import { modelVoltage, V_PLATEAU, type Place } from '@/lib/observatory';
+import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, type Place } from '@/lib/observatory';
 import { microseasons } from '@/data/microseasons';
 
 /**
@@ -45,6 +45,9 @@ const PANELS = hallLayout();
 const TOP = HALL.eye + HALL.panelH / 2;
 
 const WHITE = new THREE.Color(1, 1, 1);
+const RICH_DEEP = new THREE.Color(0, 0.09, 0.035);
+const RICH_BRIGHT = new THREE.Color(0.74, 1, 0.16);
+const RICH_EARTH = new THREE.Color(0.23, 0.14, 0.055);
 
 const VERT = /* glsl */ `
 attribute float aSeed;
@@ -52,7 +55,7 @@ attribute float aLit;
 attribute float aGreen;
 attribute float aMud;
 attribute vec4 aShape;
-attribute vec2 aStyle;
+attribute vec3 aStyle;
 attribute vec3 aDeep;
 attribute vec3 aBright;
 attribute vec3 aEarth;
@@ -65,7 +68,7 @@ varying float vMud;
 varying float vSel;
 varying float vDepth;
 varying vec4 vShape;
-varying vec2 vStyle;
+varying vec3 vStyle;
 varying vec3 vDeep;
 varying vec3 vBright;
 varying vec3 vEarth;
@@ -90,7 +93,7 @@ varying float vMud;
 varying float vSel;
 varying float vDepth;
 varying vec4 vShape;
-varying vec2 vStyle;
+varying vec3 vStyle;
 varying vec3 vDeep;
 varying vec3 vBright;
 varying vec3 vEarth;
@@ -129,6 +132,7 @@ void main() {
     float s = vSeed * 31.7;
     int algae = int(vStyle.x + 0.5);
     int mud = int(vStyle.y + 0.5);
+    float vivid = vStyle.z;
 
     // The mud line: its height, lean and roughness are this microseason's.
     float hx = mud == 1 ? (floor(p.x * 6.0) + 0.5) / 6.0 : p.x;
@@ -150,7 +154,7 @@ void main() {
       float bold = smoothstep(0.035, 0.0, min(fb, 1.0 - fb));
       vec3 sand = mix(vEarth * 4.2, vBright, 0.22);
       col = mix(vEarth * 0.09, vEarth, band * band * 2.2);
-      col += fine * sand * 0.11 + bold * sand * 0.26;
+      col += fine * sand * mix(0.11, 0.22, vivid) + bold * sand * mix(0.26, 0.5, vivid);
 
       float gallery = 0.0;
       float flow = 0.0;
@@ -185,8 +189,8 @@ void main() {
       gallery = clamp(gallery, 0.0, 1.0);
       // Slow sparks along the runs: livelier where the model says warmer soil.
       float spark = pow(0.5 + 0.5 * sin(flow * 50.0 - uTime * 1.4), 12.0) * vMud * (0.35 + 1.3 * smoothstep(0.22, 0.0, abs(p.y - max(0.07, vShape.x * 0.42))));
-      col = mix(col, sand * 0.62, gallery * 0.9);
-      col += gallery * spark * mix(vec3(1.0, 0.62, 0.30), vBright, 0.5) * 0.9;
+      col = mix(col, sand * mix(0.62, 0.9, vivid), gallery * 0.9);
+      col += gallery * spark * mix(vec3(1.0, 0.50, 0.16), vBright, 0.4) * mix(0.9, 1.6, vivid);
       col *= 0.6 + 0.4 * clamp(p.y / max(h, 0.05), 0.0, 1.0);
     } else if (p.y < 0.93) {
       // The culture. g is how much light gets through at this point.
@@ -243,7 +247,7 @@ void main() {
           vec2 off = (vec2(hash(id + 1.3), hash(id + 2.7)) - 0.5) * 0.5;
           float rad = 0.03 + 0.05 * hash(id + 5.1);
           float dd = length(fr - off);
-          col += (smoothstep(rad, rad * 0.75, dd) * 0.04 + smoothstep(0.012, 0.0, abs(dd - rad * 0.85)) * 0.2) * vBright;
+          col += (smoothstep(rad, rad * 0.75, dd) * 0.04 + smoothstep(0.012, 0.0, abs(dd - rad * 0.85)) * mix(0.2, 0.42, vivid)) * vBright;
         }
       }
       col = mix(col, vEarth * 1.1, smoothstep(h + 0.06, h, p.y) * 0.65);
@@ -252,32 +256,6 @@ void main() {
     }
     col += smoothstep(0.003, 0.0, abs(p.y - 0.93)) * vBright * 0.4;
 
-    // The cell itself, the same in every panel: a carbon-felt anode buried in
-    // the mud, a mesh cathode up in the culture, and a wire from each to a
-    // terminal on the frame. Dark against the backlight, with a lit edge.
-    float ya = max(0.07, vShape.x * 0.42);
-    float yc = vShape.x + (0.93 - vShape.x) * 0.56;
-    vec3 metal = mix(vBright, vec3(1.0), 0.45);
-    for (int e = 0; e < 2; e++) {
-      float y0 = e == 0 ? ya : yc;
-      float th = e == 0 ? 0.013 : 0.006;
-      float wx = e == 0 ? 0.95 : 0.05;
-      float inX = step(0.12, p.x) * step(p.x, 0.88);
-      float dy = abs(p.y - y0);
-      float body = step(dy, th) * inX;
-      // Felt is a dense weave; the cathode an open mesh.
-      vec2 cell = fract(vec2(p.x * (e == 0 ? 90.0 : 44.0), (p.y - y0) / th * (e == 0 ? 2.0 : 0.5)));
-      float weave = e == 0 ? 0.35 * step(0.5, fract(cell.x + cell.y)) : step(0.72, cell.x);
-      vec3 ec = mix(vec3(0.010), metal * 0.55, e == 0 ? weave * 0.25 : weave);
-      col = mix(col, ec, body * (e == 0 ? 0.95 : 0.55));
-      col += smoothstep(0.0022, 0.0, abs(dy - th)) * inX * metal * 0.38;
-      // Lead wire up the side to its terminal in the headspace.
-      float lead = smoothstep(0.0022, 0.0008, abs(p.x - wx)) * step(y0, p.y) * step(p.y, 0.965);
-      float link = smoothstep(0.0018, 0.0006, dy) * step(min(wx, 0.5), p.x) * step(p.x, max(wx, 0.5)) * (1.0 - inX);
-      col = mix(col, metal * 0.6, max(lead, link) * 0.8);
-      float term = smoothstep(0.008, 0.005, length((p - vec2(wx, 0.965)) * vec2(aspect, 1.0)));
-      col = mix(col, e == 0 ? vec3(0.25) : vec3(0.85), term);
-    }
     col *= mix(0.022, 1.15, vLit);
     // A streak of reflection so it reads as glass even when dark.
     col += smoothstep(0.03, 0.0, abs(p.x - p.y * 0.35 - 0.22)) * 0.035;
@@ -314,7 +292,7 @@ interface SceneProps {
   onPick: (id: number) => void;
 }
 
-function Panels({ place, ko, mode, written, onPick }: SceneProps) {
+function Panels({ place, ko, mode, written, onPick, onTube }: SceneProps & { onTube?: (i: number, c: THREE.Color) => void }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const halo = useRef<THREE.InstancedMesh>(null);
   const pool = useRef<THREE.InstancedMesh>(null);
@@ -329,7 +307,7 @@ function Panels({ place, ko, mode, written, onPick }: SceneProps) {
     g.setAttribute('aGreen', f(0.6));
     g.setAttribute('aMud', f(0.5));
     g.setAttribute('aShape', new THREE.InstancedBufferAttribute(new Float32Array(72 * 4), 4));
-    g.setAttribute('aStyle', new THREE.InstancedBufferAttribute(new Float32Array(72 * 2), 2));
+    g.setAttribute('aStyle', new THREE.InstancedBufferAttribute(new Float32Array(72 * 3), 3));
     for (const n of ['aDeep', 'aBright', 'aEarth']) g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(72 * 3), 3));
     return g;
   }, []);
@@ -369,22 +347,27 @@ function Panels({ place, ko, mode, written, onPick }: SceneProps) {
     const c = new THREE.Color();
     const recipes = panelRecipes(place);
     const earth = new THREE.Color();
+    const tubeColor = new THREE.Color();
     place.spans.forEach((s, i) => {
       const r = recipes[i];
-      const { deep, bright } = PALETTE[i];
+      // Warm, green microseasons return to the full green and the deep contrast.
+      const deep = PALETTE[i].deep.clone().lerp(RICH_DEEP, r.vivid);
+      const bright = PALETTE[i].bright.clone().lerp(RICH_BRIGHT, r.vivid);
       // Earth: grey clay when cold, red-brown when warm; pale when dry, dark when wet.
       const warm = Math.max(0, Math.min(1, s.soilT / 24));
       const wet = Math.max(0, Math.min(1, (s.soilM - 0.05) / 0.3));
-      earth.setHSL(0.09 + 0.02 * (1 - warm), 0.14 + 0.3 * warm, 0.17 - 0.08 * wet).lerp(bright, 0.08);
+      earth.setHSL(0.09 + 0.02 * (1 - warm), 0.14 + 0.3 * warm, 0.17 - 0.08 * wet).lerp(bright, 0.08).lerp(RICH_EARTH, r.vivid);
       A('aLit').setX(i, lit[i]);
       A('aGreen').setX(i, r.density);
       A('aMud').setX(i, modelVoltage(s.soilT) / V_PLATEAU);
       A('aShape').setXYZW(i, r.horizon, r.tilt, r.rough, s.id === ko ? 1 : 0);
-      A('aStyle').setXY(i, ALGAE_STYLES.indexOf(r.algae), MUD_STYLES.indexOf(r.mud));
+      A('aStyle').setXYZ(i, ALGAE_STYLES.indexOf(r.algae), MUD_STYLES.indexOf(r.mud), r.vivid);
       A('aDeep').setXYZ(i, deep.r, deep.g, deep.b);
       A('aBright').setXYZ(i, bright.r, bright.g, bright.b);
       A('aEarth').setXYZ(i, earth.r, earth.g, earth.b);
       const k = (lit[i] > 0.5 ? lit[i] : 0) * (0.45 + 0.55 * r.density);
+      tubeColor.copy(bright).multiplyScalar(0.12 + 0.75 * lit[i]);
+      onTube?.(i, tubeColor);
       c.copy(bright).lerp(WHITE, 0.35).multiplyScalar(0.17 * k);
       halo.current?.setColorAt(i, c);
       c.copy(bright).lerp(WHITE, 0.35).multiplyScalar(0.1 * k);
@@ -422,6 +405,316 @@ function Panels({ place, ko, mode, written, onPick }: SceneProps) {
         <planeGeometry args={[3.2, 3.2]} />
         <meshBasicMaterial map={glow} transparent blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
       </instancedMesh>
+    </>
+  );
+}
+
+/** Where a point on a panel's glass (0 to 1 across and up) sits in the panel's own space. */
+const faceX = (u: number) => (u - 0.5) * HALL.panelW * 0.96;
+const faceY = (v: number) => (v - 0.5) * HALL.panelH * 0.974;
+
+/**
+ * The cell as objects you can walk round: a carbon-felt anode bar through the
+ * mud, a steel cathode bar through the culture, copper leads up the inner
+ * face to brass terminals, and on the outer face a glass coil the culture
+ * circulates through. The same in every panel; only the heights follow the
+ * panel's mud line.
+ */
+function Hardware({ place, coil }: { place: Place; coil: React.RefObject<THREE.InstancedMesh> }) {
+  const anode = useRef<THREE.InstancedMesh>(null);
+  const rod = useRef<THREE.InstancedMesh>(null);
+  const cathode = useRef<THREE.InstancedMesh>(null);
+  const leads = useRef<THREE.InstancedMesh>(null);
+  const posts = useRef<THREE.InstancedMesh>(null);
+  const clips = useRef<THREE.InstancedMesh>(null);
+
+  const coilGeo = useMemo(() => {
+    // Three passes across, in a unit square: scaled per panel to its culture.
+    const pts: THREE.Vector3[] = [];
+    const rows = [0.86, 0.5, 0.14];
+    rows.forEach((y, r) => {
+      const dir = r % 2 ? -1 : 1;
+      pts.push(new THREE.Vector3(-0.42 * dir, y, 0), new THREE.Vector3(0.42 * dir, y, 0));
+      if (r < rows.length - 1) pts.push(new THREE.Vector3(0.5 * dir, (y + rows[r + 1]) / 2, 0));
+    });
+    pts.unshift(new THREE.Vector3(-0.42, 1.12, 0));
+    pts.push(new THREE.Vector3(0.42, -0.1, 0));
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.35), 90, 0.016, 7);
+  }, []);
+
+  // An open steel mesh for the cathode: wires with gaps you can see through.
+  const mesh = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 32;
+    const g = c.getContext('2d') as CanvasRenderingContext2D;
+    g.strokeStyle = '#fff';
+    g.lineWidth = 2;
+    g.strokeRect(1, 1, 510, 30);
+    g.lineWidth = 1.2;
+    for (let x = 8; x < 512; x += 8) {
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.lineTo(x, 32);
+      g.stroke();
+    }
+    for (const y of [11, 21]) {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(512, y);
+      g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.anisotropy = 8;
+    return t;
+  }, []);
+
+  useEffect(() => {
+    const recipes = panelRecipes(place);
+    const base = new THREE.Object3D();
+    const part = new THREE.Object3D();
+    const m = new THREE.Matrix4();
+    const put = (mesh: THREE.InstancedMesh | null, i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number) => {
+      part.position.set(x, y, z);
+      part.scale.set(sx, sy, sz);
+      part.updateMatrix();
+      mesh?.setMatrixAt(i, m.multiplyMatrices(base.matrix, part.matrix));
+    };
+    const D = HALL.panelD;
+    PANELS.forEach((p, i) => {
+      const h = recipes[i].horizon;
+      base.position.set(p.x, HALL.eye, p.z);
+      base.rotation.set(0, p.rotY, 0);
+      base.updateMatrix();
+      const ya = faceY(Math.max(0.07, h * 0.42));
+      const yc = faceY(h + (0.93 - h) * 0.56);
+      const top = HALL.panelH / 2;
+      put(anode.current, i, 0, ya, 0, HALL.panelW * 0.74, 0.02, D + 0.05);
+      put(rod.current, i, 0, ya + 0.015, D / 2 + 0.018, HALL.panelW * 0.8, 1, 1);
+      put(cathode.current, i, 0, yc, 0, HALL.panelW * 0.74, 0.034, D + 0.03);
+      // Leads: anode on the right, cathode on the left, up the inner face.
+      [ya, yc].forEach((y0, e) => {
+        const x = faceX(e ? 0.045 : 0.955);
+        put(leads.current, i * 2 + e, x, (y0 + top) / 2 + 0.01, D / 2 + 0.012, 1, top - y0 + 0.02, 1);
+        put(posts.current, i * 2 + e, x, top + 0.016, D / 2 - 0.012, 1, 1, 1);
+      });
+      [-1, 1].forEach((side, k) => put(clips.current, i * 2 + k, side * HALL.panelW * 0.3, top - 0.03, -D / 2 - 0.012, 1, 1, 1));
+      const y0 = faceY(h + 0.05);
+      const y1 = faceY(0.9);
+      put(coil.current, i, 0, y0, -D / 2 - 0.022, -HALL.panelW * 0.86, y1 - y0, 1);
+    });
+    for (const r of [anode, rod, cathode, leads, posts, clips, coil]) if (r.current) r.current.instanceMatrix.needsUpdate = true;
+  }, [place, coil]);
+
+  const none = () => null;
+  return (
+    <>
+      <instancedMesh ref={anode} args={[undefined, undefined, 72]} frustumCulled={false} raycast={none}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="#161616" roughness={1} emissive="#0a0a0a" />
+      </instancedMesh>
+      <instancedMesh ref={rod} args={[undefined, undefined, 72]} frustumCulled={false} raycast={none}>
+        <cylinderGeometry args={[0.0035, 0.0035, 1, 6]} onUpdate={(g) => g.rotateZ(Math.PI / 2)} />
+        <meshStandardMaterial color="#a8744a" roughness={0.4} metalness={0.3} emissive="#3d2413" />
+      </instancedMesh>
+      <instancedMesh ref={cathode} args={[undefined, undefined, 72]} frustumCulled={false} raycast={none}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshBasicMaterial map={mesh} transparent alphaTest={0.3} side={THREE.DoubleSide} color="#c4cbc6" />
+      </instancedMesh>
+      <instancedMesh ref={leads} args={[undefined, undefined, 144]} frustumCulled={false} raycast={none}>
+        <cylinderGeometry args={[0.002, 0.002, 1, 6]} />
+        <meshStandardMaterial color="#a8744a" roughness={0.4} metalness={0.3} emissive="#3d2413" />
+      </instancedMesh>
+      <instancedMesh ref={posts} args={[undefined, undefined, 144]} frustumCulled={false} raycast={none}>
+        <cylinderGeometry args={[0.011, 0.011, 0.032, 10]} />
+        <meshStandardMaterial color="#b89b52" roughness={0.35} metalness={0.4} emissive="#4a3d1c" />
+      </instancedMesh>
+      <instancedMesh ref={clips} args={[undefined, undefined, 144]} frustumCulled={false} raycast={none}>
+        <boxGeometry args={[0.05, 0.034, 0.04]} />
+        <meshStandardMaterial color="#0b0b0b" roughness={0.8} />
+      </instancedMesh>
+      <instancedMesh ref={coil} args={[coilGeo, undefined, 72]} frustumCulled={false} raycast={none}>
+        <meshBasicMaterial transparent opacity={0.82} fog={false} toneMapped={false} />
+      </instancedMesh>
+    </>
+  );
+}
+
+const SCREEN = { w: 21, h: 4.4, y: 5.0, z: 11.6, px: 2100, py: 440 };
+
+/**
+ * The view from above, hung behind the ring on both sides of the hall: the
+ * same year as one satellite pixel saw it. It follows the place and the panel
+ * you choose, and a scan line crosses it the way the sensor crosses the year.
+ */
+function Screens({ place, ko }: { place: Place; ko: number }) {
+  const still = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const { canvas, texture } = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = SCREEN.px;
+    c.height = SCREEN.py;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return { canvas: c, texture: t };
+  }, []);
+  const fonts = useMemo(() => {
+    const f = (sel: string, fb: string) => {
+      const el = document.querySelector(sel);
+      return el ? getComputedStyle(el).fontFamily : fb;
+    };
+    return { title: f('.obs-title', 'sans-serif'), mono: f('.obs-label', 'monospace') };
+  }, []);
+  const clock = useRef({ t: 0, last: -1 });
+
+  const draw = (scan: number) => {
+    const g = canvas.getContext('2d') as CanvasRenderingContext2D;
+    const W = SCREEN.px;
+    const H = SCREEN.py;
+    const ACID = '#dfff3d';
+    g.fillStyle = '#050505';
+    g.fillRect(0, 0, W, H);
+    const span = place.spans[ko - 1];
+    const ms = microseasons[ko - 1];
+    const label = (text: string, x: number, y: number, color = '#9a9a9a', align: CanvasTextAlign = 'left') => {
+      g.font = `500 19px ${fonts.mono}`;
+      g.fillStyle = color;
+      g.textAlign = align;
+      g.fillText(text.toUpperCase().split('').join(' '), x, y);
+    };
+    label(`From above | NASA MODIS MOD13Q1 | one pixel, ${place.pixelM} m | ${place.name}`, 48, 52, '#fff');
+    label('Satellite: measured. Temperature: model.', W - 48, 52, '#9a9a9a', 'right');
+
+    // Left: the microseason in hand.
+    g.textAlign = 'left';
+    g.fillStyle = '#fff';
+    g.font = `400 150px ${fonts.title}`;
+    const num = String(ko).padStart(2, '0');
+    g.fillText(num, 42, 230);
+    const nw = g.measureText(num).width;
+    label('/72', 54 + nw, 138, '#fff');
+    g.font = `400 34px ${fonts.title}`;
+    g.fillStyle = '#fff';
+    let name = ms.nameEn;
+    while (g.measureText(name).width > 470 && name.length > 8) name = name.slice(0, -2);
+    g.fillText(name === ms.nameEn ? name : `${name.trimEnd()}…`, 48, 300);
+    g.font = `400 30px ${fonts.title}`;
+    g.fillStyle = '#9a9a9a';
+    g.fillText(ms.nameJa, 48, 346);
+    label(`${span.from} to ${span.to}`, 48, 396);
+
+    // Middle: the year as 72 columns. Lit where the satellite got a usable look.
+    const x0 = 580;
+    const x1 = 1690;
+    const cw = (x1 - x0) / 72;
+    const base = 372;
+    const top = 110;
+    const temps = place.spans.map((s) => s.tMean);
+    const tLo = Math.min(...temps);
+    const tHi = Math.max(...temps);
+    let seen = 0;
+    place.spans.forEach((s, i) => {
+      const l = lookFor(place.looks, s.from, s.to);
+      const x = x0 + i * cw;
+      if (l.inSpan) {
+        seen++;
+        const hgt = 30 + Math.max(0, Math.min(1, ((l.inSpan.ndvi ?? 0.3) - 0.1) / 0.75)) * (base - top - 30);
+        g.fillStyle = ACID;
+        g.fillRect(x + 2, base - hgt, cw - 4, hgt);
+      } else if (l.blocked) {
+        g.strokeStyle = '#6a6a6a';
+        g.lineWidth = 1;
+        g.strokeRect(x + 2.5, base - 44.5, cw - 5, 44);
+        g.beginPath();
+        for (let k = -44; k < cw; k += 6) {
+          g.moveTo(Math.max(x + 2, x + 2 + k), base - 44 + Math.max(0, -k));
+          g.lineTo(Math.min(x + cw - 2, x + 2 + k + 44), base - 44 + Math.min(44, cw - 4 - k));
+        }
+        g.stroke();
+      } else {
+        g.fillStyle = '#3a3a3a';
+        g.fillRect(x + 2, base - 3, cw - 4, 3);
+      }
+      if (s.id === ko) {
+        g.strokeStyle = '#fff';
+        g.lineWidth = 2;
+        g.strokeRect(x, top - 10, cw, base - top + 20);
+      }
+    });
+    g.strokeStyle = '#fff';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    place.spans.forEach((s, i) => {
+      const y = base - 20 - ((s.tMean - tLo) / (tHi - tLo)) * (base - top - 40);
+      if (i) g.lineTo(x0 + (i + 0.5) * cw, y);
+      else g.moveTo(x0 + 0.5 * cw, y);
+    });
+    g.stroke();
+    ['Feb', 'May', 'Aug', 'Nov'].forEach((mth, k) => label(mth, x0 + k * 18 * cw, 408));
+    // The scan line.
+    const sx = x0 + scan * (x1 - x0);
+    g.fillStyle = 'rgba(255,255,255,0.75)';
+    g.fillRect(sx, top - 24, 2, base - top + 36);
+
+    // Right: the pixel itself for this microseason.
+    const here = lookFor(place.looks, span.from, span.to);
+    const bx = 1760;
+    const bs = 262;
+    if (here.inSpan) {
+      const v = Math.max(0, Math.min(1, ((here.inSpan.ndvi ?? 0.3) - 0.1) / 0.75));
+      g.fillStyle = `rgb(${Math.round(40 + 183 * v)}, ${Math.round(60 + 195 * v)}, ${Math.round(30 + 31 * v)})`;
+      g.fillRect(bx, top, bs, bs);
+      label(`Greenness ${(here.inSpan.ndvi ?? 0).toFixed(2)}`, bx, 408, '#fff');
+    } else {
+      g.strokeStyle = '#6a6a6a';
+      g.lineWidth = 1;
+      g.strokeRect(bx + 0.5, top + 0.5, bs, bs);
+      g.save();
+      g.beginPath();
+      g.rect(bx, top, bs, bs);
+      g.clip();
+      g.beginPath();
+      for (let k = -bs; k < bs; k += 12) {
+        g.moveTo(bx + k, top + bs);
+        g.lineTo(bx + k + bs, top);
+      }
+      g.stroke();
+      g.restore();
+      label(here.blocked ? `Looked, met ${RELIABILITY[here.blocked.reliability]}` : 'No look in these days', bx, 408, '#fff');
+    }
+    label(`${seen} of 72 seen`, x1, 408, ACID, 'right');
+    texture.needsUpdate = true;
+  };
+
+  useEffect(() => {
+    draw(clock.current.t % 1);
+    // Fonts may still be loading on the first draw.
+    const again = () => draw(clock.current.t % 1);
+    document.fonts?.ready.then(again);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [place, ko]);
+
+  useFrame((_, dt) => {
+    if (still) return;
+    const c = clock.current;
+    c.t += dt / 40;
+    const step = Math.floor(c.t * 400);
+    if (step !== c.last) {
+      c.last = step;
+      draw(c.t % 1);
+    }
+  });
+
+  return (
+    <>
+      {[1, -1].map((side) => (
+        <group key={side} position={[0, SCREEN.y, -side * SCREEN.z]} rotation={[0, side > 0 ? 0 : Math.PI, 0]}>
+          <mesh raycast={() => null}>
+            <planeGeometry args={[SCREEN.w, SCREEN.h]} />
+            <meshBasicMaterial map={texture} fog={false} toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
     </>
   );
 }
@@ -625,6 +918,7 @@ export default function Hall(props: SceneProps) {
     const lit = litLevels(props.place, props.mode, props.written);
     return lit.filter((v) => v > 0.5).length / 72;
   }, [props.place, props.mode, props.written]);
+  const coil = useRef<THREE.InstancedMesh>(null);
   return (
     <Canvas
       dpr={[1, 1.75]}
@@ -634,10 +928,20 @@ export default function Hall(props: SceneProps) {
         gl.setClearColor('#030303');
         scene.fog = new THREE.FogExp2('#030303', 0.03);
       }}
-      aria-label="A dark hall with 72 glass panels hung in a ring. Each holds green algae above patterned mud."
+      aria-label="A dark hall with 72 glass panels hung in a ring, each a cell of algae above patterned mud with its electrodes, and a wide screen behind showing the year as a satellite saw it."
     >
       <Architecture level={level} />
-      <Panels {...props} />
+      <Hardware place={props.place} coil={coil} />
+      <Panels
+        {...props}
+        onTube={(i, c) => {
+          const m = coil.current;
+          if (!m) return;
+          m.setColorAt(i, c);
+          if (m.instanceColor) m.instanceColor.needsUpdate = true;
+        }}
+      />
+      <Screens place={props.place} ko={props.ko} />
       <Rigging />
       <Figures />
       <Rig ko={props.ko} walking={props.walking} />

@@ -78,6 +78,8 @@ export interface PanelRecipe {
   rough: number;
   /** Culture density, 0.12 to 1, from the nearest usable satellite greenness. */
   density: number;
+  /** How far the panel returns to full colour and contrast, 0 to 1: the warm, green part of the year. */
+  vivid: number;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -116,6 +118,7 @@ export function panelRecipes(place: Place): PanelRecipe[] {
       tilt: clamp((next.tMean - prev.tMean) / 6, -1, 1),
       rough: clamp(0.25 + s.precip / 24, 0.25, 1),
       density,
+      vivid: clamp((s.tMean - 6) / 9, 0, 1) * (0.45 + 0.55 * density),
     };
   });
 }

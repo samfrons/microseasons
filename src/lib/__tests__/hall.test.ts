@@ -73,6 +73,12 @@ describe('panelRecipes', () => {
       }
     });
   }
+  it('lets the warm green months run at full colour and keeps winter quiet', () => {
+    const rs = panelRecipes(observatory.places.berlin);
+    expect(rs.filter((r) => r.vivid > 0.7).length).toBeGreaterThanOrEqual(8);
+    expect(rs.filter((r) => r.vivid < 0.1).length).toBeGreaterThanOrEqual(12);
+    for (const r of rs) expect(r.vivid).toBeGreaterThanOrEqual(0), expect(r.vivid).toBeLessThanOrEqual(1);
+  });
   it('describes a panel in a sentence', () => {
     expect(describeRecipe(panelRecipes(observatory.places.berlin)[0])).toMatch(/ over .+anode in the mud, cathode in the culture\.$/);
   });
