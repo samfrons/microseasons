@@ -16,6 +16,7 @@ import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V
 import { describeRecipe, panelRecipes, type LitMode } from '@/lib/hall';
 import { Globe } from './Globe';
 
+const Scales = dynamic(() => import('./Scales'), { ssr: false });
 const Hall = dynamic(() => import('./Hall'), {
   ssr: false,
   loading: () => <p className="obs-label absolute inset-0 flex items-center justify-center">Opening the hall</p>,
@@ -158,6 +159,7 @@ export function Observatory() {
           <nav className="obs-label flex gap-5 md:gap-8" aria-label="Site">
             <a href="#hall">Hall</a>
             <a href="#instrument">Entries</a>
+            <a href="#scales">Scales</a>
             <Link href="/classroom">Classroom</Link>
             <Link href="/twin">Drawings</Link>
           </nav>
@@ -611,6 +613,8 @@ export function Observatory() {
           In the full observatory these would be public, signed and open to review, and would never be merged with instrument data.
         </p>
       </section>
+
+      <Scales placeKey={place} place={p} ko={ko} />
 
       {/* ── Scales ── */}
       <section className="px-5 pb-24 md:px-10">
