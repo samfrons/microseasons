@@ -91,6 +91,65 @@
    "accessed": "2026-12-08"
   },
   {
+   "id": "sentinel2",
+   "title": "Sentinel-2 Level-2A surface reflectance",
+   "provider": "European Space Agency, Copernicus programme; served by Microsoft Planetary Computer",
+   "citation": "European Space Agency. Copernicus Sentinel-2 MSI Level-2A surface reflectance, 2025 to 2026. Accessed through the Microsoft Planetary Computer (collection sentinel-2-l2a).",
+   "doi": null,
+   "url": "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a",
+   "licence": "Copernicus Sentinel data: free, full and open",
+   "licenceUrl": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+   "attribution": "Contains modified Copernicus Sentinel data 2025 and 2026.",
+   "resolution": "10 m pixels for the red, near-infrared and true-colour bands; a pass every 2 to 5 days.",
+   "group": "measured",
+   "caveats": [
+    "Greenness is the mean over a 232 m box at the site, and only on passes where the scene classification calls at least 70 % of the box clear.",
+    "The classification misses thin cloud and shadow, so some clear looks are not clear.",
+    "Pictures are the provider's true-colour rendering, resampled here and saved as JPEG.",
+    "Reflectance carries a +1000 offset since processing baseline 04.00; it is removed before greenness is computed."
+   ],
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "soilgrids",
+   "title": "SoilGrids 2.0",
+   "provider": "ISRIC World Soil Information",
+   "citation": "Poggio, L., de Sousa, L. M., Batjes, N. H., Heuvelink, G. B. M., Kempen, B., Ribeiro, E., and Rossiter, D. (2021). SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty. SOIL, 7, 217-240. https://doi.org/10.5194/soil-7-217-2021",
+   "doi": "10.5194/soil-7-217-2021",
+   "url": "https://www.isric.org/explore/soilgrids",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": null,
+   "resolution": "250 m cells; six depth layers, four used here (0 to 60 cm).",
+   "group": "model",
+   "caveats": [
+    "A prediction by machine learning from soil profiles dug elsewhere. Nobody sampled these sites.",
+    "The 5 % to 95 % range is often wider than the prediction itself, and is shown beside every value.",
+    "City ground is filled, sealed and moved; a global soil map knows little about it."
+   ],
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "inaturalist",
+   "title": "iNaturalist observations",
+   "provider": "iNaturalist community; California Academy of Sciences and National Geographic Society",
+   "citation": "iNaturalist community. Observations within 3 km of each site, 4 February 2025 to 3 February 2026. Exported from https://www.inaturalist.org on 9 December 2026.",
+   "doi": null,
+   "url": "https://www.inaturalist.org",
+   "licence": "Each record and photograph carries its own licence; only CC0 and CC BY photographs are shown, each with its credit",
+   "licenceUrl": "https://www.inaturalist.org/pages/help#licenses",
+   "attribution": null,
+   "resolution": "Single sightings by named people, within 3 km of the site.",
+   "group": "witnessed",
+   "caveats": [
+    "Records show that something was seen, never that something was absent.",
+    "Counts follow where and when people walk with a phone: sunny weekends and parks are over-represented, soil life and night hardly appear.",
+    "Identifications are made by volunteers; photographs shown are from records two identifiers agreed on.",
+    "Places of some sensitive species are blurred by the platform."
+   ],
+   "accessed": "2026-12-09"
+  },
+  {
    "id": "shichijuniko",
    "title": "The 72 microseasons",
    "provider": "Japanese calendar tradition",

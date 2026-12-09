@@ -1,8 +1,8 @@
 /**
- * The five scales of the viewer, from an 11 km square seen from orbit down to
- * a few micrometres. Two are measured (satellite, terrain), one is a model
- * (kinetics) and two are illustrations until a real cell is scanned and put
- * under a microscope. Every scale says which it is.
+ * The eight views of the viewer in three tiers (macro, meso, micro), from an
+ * 11 km square seen from orbit down to a few micrometres. Three are measured,
+ * one is witnessed by people, two are models and two are illustrations until a
+ * real cell is scanned and put under a microscope. Every view says which it is.
  */
 import raw from '@/data/observatory/scales.json';
 import { modelVoltage } from '@/lib/observatory';
@@ -29,14 +29,20 @@ export interface Area {
 }
 export const areas = raw as unknown as Record<'berlin' | 'leipzig' | 'kyoto', Area>;
 
-export type Provenance = 'Measured' | 'Model' | 'Illustration';
+export type Provenance = 'Measured' | 'Witnessed' | 'Model' | 'Illustration';
+export type Tier = 'Macro' | 'Meso' | 'Micro';
+/** Macro is the square seen from orbit, meso the field and what lives on it, micro the inside of one cell. */
+export const TIERS: Record<Tier, string> = { Macro: 'The square from orbit', Meso: 'The field and what lives on it', Micro: 'Inside one cell' };
 export const SCALES = [
-  { key: 'satellite', name: 'Satellite', size: '11 KM', metres: 11400, kind: 'Measured' },
-  { key: 'terrain', name: 'Terrain', size: '11 KM', metres: 11400, kind: 'Measured' },
-  { key: 'tomography', name: 'Tomography', size: '10 CM', metres: 0.1, kind: 'Illustration' },
-  { key: 'kinetics', name: 'Kinetics', size: '100 µm, 30 DAYS', metres: 1e-4, kind: 'Model' },
-  { key: 'microscopy', name: 'Microscopy', size: '50 µm', metres: 5e-5, kind: 'Illustration' },
-] as const satisfies readonly { key: string; name: string; size: string; metres: number; kind: Provenance }[];
+  { key: 'satellite', tier: 'Macro', name: 'Satellite', size: '11 KM', metres: 11400, kind: 'Measured' },
+  { key: 'terrain', tier: 'Macro', name: 'Terrain', size: '11 KM', metres: 11400, kind: 'Measured' },
+  { key: 'field', tier: 'Meso', name: 'The field', size: '1.2 KM', metres: 1200, kind: 'Measured' },
+  { key: 'life', tier: 'Meso', name: 'Who was seen', size: 'WITHIN 3 KM', metres: 1, kind: 'Witnessed' },
+  { key: 'soil', tier: 'Meso', name: 'Soil profile', size: '60 CM', metres: 0.6, kind: 'Model' },
+  { key: 'tomography', tier: 'Micro', name: 'Tomography', size: '10 CM', metres: 0.1, kind: 'Illustration' },
+  { key: 'kinetics', tier: 'Micro', name: 'Kinetics', size: '100 µm, 30 DAYS', metres: 1e-4, kind: 'Model' },
+  { key: 'microscopy', tier: 'Micro', name: 'Microscopy', size: '50 µm', metres: 5e-5, kind: 'Illustration' },
+] as const satisfies readonly { key: string; tier: Tier; name: string; size: string; metres: number; kind: Provenance }[];
 export type ScaleKey = (typeof SCALES)[number]['key'];
 
 /** Share of pixels in a look the satellite could use (reliability 0 or 1). */

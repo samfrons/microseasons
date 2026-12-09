@@ -17,6 +17,7 @@ import { describeRecipe, panelRecipes, type LitMode } from '@/lib/hall';
 import { Globe } from './Globe';
 
 import { Annotate } from './Annotate';
+import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
 import { DATA, GROUPS, STANCES, datum, rawUrl, validNote, type Group, type Source, type Stance } from '@/lib/sources';
 import sourcesFile from '@/data/observatory/sources.json';
 
@@ -141,6 +142,13 @@ export function Observatory() {
   const look = useMemo(() => lookFor(p.looks, span.from, span.to), [p, span]);
   const seenCount = useMemo(() => coverage(p), [p]);
   const volts = modelVoltage(span.soilT);
+  const fineKo = useMemo(() => fineSummary(fineLooks(place, span.from, span.to)), [place, span]);
+  const fineYear = useMemo(() => fineSeen(place, p.spans), [place, p]);
+  const coarseYear = useMemo(() => coverage(p), [p]);
+  const seen = witnessedIn(place, ko);
+  const ground = soil[place];
+  const view = useMemo(() => pictureNear(place, span.from), [place, span]);
+  const close = useMemo(() => photoNear(place, ko), [place, ko]);
   const mine = notes.filter((n) => n.place === place && n.ko === ko);
   const verdict = mine.find((n) => n.kind === 'verdict')?.value;
   const localName = mine.find((n) => n.kind === 'name')?.value;
@@ -449,6 +457,52 @@ export function Observatory() {
           </div>
         </div>
 
+        {/* the place itself, at three distances */}
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {(
+            [
+              ['Macro', '11 km', PICTURE_ROOT + view.picture.wide, `${p.name} from orbit, ${day(view.picture.day)}`, 'Sentinel-2, true colour. Contains modified Copernicus Sentinel data.', null, 'Measured'],
+              ['Meso', '1.2 km', PICTURE_ROOT + view.picture.near, `${p.site}, ${day(view.picture.day)}`, `Sentinel-2 at 10 m. The coarse satellite sees a ${p.pixelM} m square of this as one number.`, null, 'Measured'],
+              close
+                ? ['Close', 'One organism', close.photo.url, `${close.photo.common ?? close.photo.name}, ${day(close.photo.on)}`, `${close.ko === ko ? 'Photographed in these five days' : `No shareable photograph in these five days; this is from microseason ${close.ko}`}, within 3 km. ${close.photo.credit}`, close.photo.page, 'Witnessed']
+                : null,
+            ] as ([string, string, string, string, string, string | null, string] | null)[]
+          ).map(
+            (c) =>
+              c && (
+                <figure key={c[0]}>
+                  <div className="relative aspect-[4/3] overflow-hidden" style={{ borderRadius: 10, background: 'var(--obs-ink)' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={c[2]} alt={c[3]} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                    <span className="obs-label absolute left-3 top-3 rounded-full px-2.5 py-1" style={{ background: c[6] === 'Measured' ? 'var(--obs-acid)' : '#fff', color: '#000' }}>
+                      {c[0]} | {c[1]}
+                    </span>
+                    <span className="obs-label absolute bottom-3 right-3 rounded-full px-2.5 py-1" style={{ background: 'rgba(0,0,0,0.7)', color: '#fff' }}>
+                      {c[6]}
+                    </span>
+                  </div>
+                  <figcaption className="mt-3">
+                    <p>{c[3]}</p>
+                    <p className="obs-label mt-1" style={{ color: 'var(--obs-3)', textTransform: 'none' }}>
+                      {c[4]}
+                      {c[5] && (
+                        <>
+                          {' '}
+                          <a href={c[5]} target="_blank" rel="noreferrer" className="underline">
+                            Record
+                          </a>
+                        </>
+                      )}
+                    </p>
+                  </figcaption>
+                </figure>
+              ),
+          )}
+        </div>
+        <p className="obs-label mt-4" style={{ color: 'var(--obs-3)' }}>
+          The fourth distance, micro, is inside a cell that does not exist yet. <a href="#scales" className="underline">See it drawn</a>
+        </p>
+
         <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {/* 1 from above */}
           <article className="obs-card">
@@ -478,6 +532,18 @@ export function Observatory() {
                 </>
               )}
               {annotate('satellite.pixel')}
+            </div>
+            <div className="mt-8">
+              <Chip tone="solid">Measured | finer satellite</Chip>
+              <p className="mt-4 text-[1.7rem] leading-none tracking-[-0.02em] tabular-nums" style={{ color: fineKo.ndvi === null ? 'var(--obs-3)' : undefined }}>
+                {fineKo.ndvi === null ? 'No clear look' : num(fineKo.ndvi, 2)}
+              </p>
+              <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
+                Sentinel-2, 10 m pixels, averaged over the same {p.pixelM} m square. It passed {fineKo.passes} time{fineKo.passes === 1 ? '' : 's'} in these days and saw the
+                ground {fineKo.clear === 0 ? 'on none of them' : `on ${fineKo.clear}`}. Over the year it got a clear look in {fineYear} of 72 microseasons; the coarse
+                satellite's 16-day product in {coarseYear}.
+              </p>
+              {annotate('satellite.fine')}
             </div>
             <div className="mt-8">
               <Chip>Model | weather model</Chip>
@@ -520,6 +586,19 @@ export function Observatory() {
               </div>
               {annotate('model.soil')}
             </div>
+            <div className="mt-8">
+              <Chip>Model | soil map</Chip>
+              <div className="mt-3">
+                {(['sand', 'clay', 'soc', 'phh2o'] as const).map((k) => {
+                  const d = ground.layers[k].depths[0];
+                  return <Row key={k} k={{ sand: 'Sand', clay: 'Clay', soc: 'Organic carbon', phh2o: 'pH' }[k]} v={`${d.mean}`} unit={`${{ sand: '%', clay: '%', soc: 'g/kg', phh2o: '' }[k]} (${d.lo} to ${d.hi})`} />;
+                })}
+              </div>
+              <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
+                Top 5 cm, SoilGrids, {ground.cellM} m cell | in brackets the map's own 5% to 95% range | the same all year
+              </p>
+              {annotate('soil.map')}
+            </div>
           </article>
 
           {/* 3 from here */}
@@ -545,6 +624,19 @@ export function Observatory() {
               )}
             </div>
             <div className="mt-8">
+              <Chip tone="solid">Witnessed | iNaturalist</Chip>
+              <p className="mt-4 text-[1.7rem] leading-none tracking-[-0.02em] tabular-nums" style={{ color: seen.species ? undefined : 'var(--obs-3)' }}>
+                {seen.species ? `${seen.species} kind${seen.species === 1 ? '' : 's'} of organism` : 'Nothing recorded'}
+              </p>
+              <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
+                {seen.species
+                  ? `Recorded by people within 3 km in these five days, in ${seen.observations} records. Most often: ${seen.top.slice(0, 3).map((t) => t.common ?? t.name).join(', ')}.`
+                  : 'Nobody shared a record within 3 km in these five days.'}{' '}
+                Presence only: it follows where people walk.
+              </p>
+              {annotate('witnessed.species')}
+            </div>
+            <div className="mt-8">
               <Chip tone={localName ? 'acid' : 'ghost'}>{localName ? 'Local knowledge | yours' : 'Not written yet'}</Chip>
               {localName && <p className="mt-4 text-[1.7rem] leading-[1.1] tracking-[-0.02em]">“{localName}”</p>}
               <form
@@ -568,8 +660,9 @@ export function Observatory() {
             <p className="obs-label">04 | Not seen</p>
             <ul className="mt-6 space-y-3">
               {!look.inSpan && <li>The ground from orbit{look.blocked ? `: ${RELIABILITY[look.blocked.reliability].toLowerCase()} was in the way` : ''}.</li>}
-              <li>Anything smaller than {p.pixelM} m: one tree, a pond, a jar.</li>
-              <li>The soil itself. Both soil figures are modelled; nobody put a probe in.</li>
+              <li>Anything smaller than 10 m from orbit: one tree, a puddle, a jar.</li>
+              <li>The soil itself. Its temperature and water are modelled, its texture mapped from profiles dug elsewhere; nobody put a probe in.</li>
+              <li>Whatever nobody photographed. Records show presence, never absence.</li>
               <li>Life in the soil. No mud cell, no count, no sample.</li>
               {!localName && <li>What people in {p.name} noticed. No one has written this entry.</li>}
             </ul>
@@ -702,7 +795,7 @@ export function Observatory() {
             {(
               [
                 [0.1, 0.1, 'A JAR OF MUD', true],
-                [10, 10, 'FINE SATELLITE PIXEL', true],
+                [10, 10, 'FINE SATELLITE PIXEL', false],
                 [232, 232, 'PIXEL USED HERE', false],
                 [9000, 9000, 'MODEL CELL', false],
               ] as [number, number, string, boolean][]
@@ -723,7 +816,7 @@ export function Observatory() {
           {[
             ['Weather model', 'About 9 km', 'Every hour, everywhere', 'Model', 'In this prototype'],
             ['Satellite, coarse', '232 m', 'One best look per 16 days', 'Measured by instrument', 'In this prototype'],
-            ['Satellite, fine', '10 m', 'Every few days, cloud permitting', 'Measured by instrument', 'Planned'],
+            ['Satellite, fine', '10 m', `Every 2 to 5 days; clear in ${fineYear} of 72 microseasons`, 'Measured by instrument', 'In this prototype'],
             ['Jar and neighbour', '10 cm, and one person', 'Once per microseason', 'Measured, local knowledge', 'Planned'],
           ].map(([name, size, often, kind, status]) => (
             <div key={name} className="border-t py-5 md:border-l md:border-t-0 md:px-5 md:first:border-l-0 md:first:pl-0" style={{ borderColor: 'var(--obs-line)' }}>

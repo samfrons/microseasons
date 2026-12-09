@@ -28,7 +28,7 @@ describe('area grids', () => {
     expect(mid).toBeLessThan(Math.max(...a.elev) + 1);
   });
   it('names what each scale is', () => {
-    expect(SCALES.map((s) => s.kind)).toEqual(['Measured', 'Measured', 'Illustration', 'Model', 'Illustration']);
+    expect(SCALES.map((s) => s.kind)).toEqual(['Measured', 'Measured', 'Measured', 'Witnessed', 'Model', 'Illustration', 'Model', 'Illustration']);
   });
 });
 

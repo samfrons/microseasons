@@ -11,6 +11,7 @@
 /** The kinds of knowledge the page keeps apart. */
 export const GROUPS = {
   measured: { label: 'Measured', note: 'Recorded by an instrument. Can still be wrong, coarse or missing.' },
+  witnessed: { label: 'Witnessed', note: 'Seen and recorded by a person. Shows presence, never absence.' },
   model: { label: 'Model', note: 'Computed, not observed. As good as its assumptions and its grid.' },
   illustration: { label: 'Illustration', note: 'Drawn to show what an instrument would see. No data behind it yet.' },
   interpretation: { label: 'Interpretation', note: 'A reading of the data by a person or a tradition.' },
@@ -53,12 +54,18 @@ export interface Datum {
 
 export const DATA: Datum[] = [
   { id: 'satellite.pixel', label: 'Satellite greenness of the site pixel', source: 'mod13q1', group: 'measured', perKo: true },
+  { id: 'satellite.fine', label: 'Finer satellite greenness of the site', source: 'sentinel2', group: 'measured', perKo: true },
+  { id: 'witnessed.species', label: 'What people recorded nearby', source: 'inaturalist', group: 'witnessed', perKo: true },
+  { id: 'soil.map', label: 'Mapped soil at the site', source: 'soilgrids', group: 'model', perKo: false },
   { id: 'model.weather', label: 'Modelled air, rain, snow and cloud', source: 'open-meteo', group: 'model', perKo: true },
   { id: 'model.soil', label: 'Modelled soil temperature and moisture', source: 'open-meteo', group: 'model', perKo: true },
   { id: 'model.voltage', label: 'Mud-cell voltage', source: 'cell-model', group: 'model', perKo: true },
   { id: 'calendar.name', label: 'The borrowed season name', source: 'shichijuniko', group: 'interpretation', perKo: true },
   { id: 'scale.satellite', label: 'Satellite image of the square', source: 'mod13q1', group: 'measured', perKo: false },
   { id: 'scale.terrain', label: 'Terrain of the square', source: 'terrain-tiles', group: 'measured', perKo: false },
+  { id: 'scale.field', label: 'Picture of the field', source: 'sentinel2', group: 'measured', perKo: false },
+  { id: 'scale.life', label: 'Organisms photographed nearby', source: 'inaturalist', group: 'witnessed', perKo: false },
+  { id: 'scale.soil', label: 'Soil profile from the map', source: 'soilgrids', group: 'model', perKo: false },
   { id: 'scale.tomography', label: 'CT slice of a cell', source: 'drawn', group: 'illustration', perKo: false },
   { id: 'scale.kinetics', label: 'Start-up curve', source: 'cell-model', group: 'model', perKo: false },
   { id: 'scale.microscopy', label: 'Microscope view', source: 'drawn', group: 'illustration', perKo: false },
@@ -103,6 +110,12 @@ export function rawUrl(sourceId: string, site: SitePoint): string | null {
       const y = Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n);
       return `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/${x}/${y}.png`;
     }
+    case 'sentinel2':
+      return `https://planetarycomputer.microsoft.com/api/stac/v1/search?collections=sentinel-2-l2a&bbox=${lon - 0.002},${lat - 0.001},${lon + 0.002},${lat + 0.001}&datetime=2025-02-04/2026-02-03&limit=250`;
+    case 'soilgrids':
+      return `https://rest.isric.org/soilgrids/v2.0/properties/query?lon=${lon}&lat=${lat}&property=sand&property=silt&property=clay&property=soc&property=phh2o&property=bdod&depth=0-5cm&depth=5-15cm&depth=15-30cm&depth=30-60cm&value=mean&value=Q0.05&value=Q0.95`;
+    case 'inaturalist':
+      return `https://www.inaturalist.org/observations?lat=${lat}&lng=${lon}&radius=3&d1=2025-02-04&d2=2026-02-03&verifiable=true`;
     default:
       return null;
   }

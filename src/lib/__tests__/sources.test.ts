@@ -22,7 +22,7 @@ describe('source registry', () => {
     for (const d of DATA) {
       const s = sourceOf(d.id, SOURCES);
       expect(s).toBeDefined();
-      if (d.group === 'measured' || d.group === 'illustration') expect(s?.group).toBe(d.group);
+      if (d.group === 'measured' || d.group === 'illustration' || d.group === 'witnessed') expect(s?.group).toBe(d.group);
     }
   });
   it('makes every scale of the viewer annotatable', () => {
@@ -34,7 +34,7 @@ describe('source registry', () => {
   });
   it('rebuilds the raw request for a site wherever the data is public', () => {
     const berlin = { lat: 52.473, lon: 13.404 };
-    for (const id of ['mod13q1', 'open-meteo', 'terrain-tiles']) {
+    for (const id of ['mod13q1', 'open-meteo', 'terrain-tiles', 'sentinel2', 'soilgrids', 'inaturalist']) {
       expect(SOURCES.some((s) => s.id === id)).toBe(true);
       expect(rawUrl(id, berlin)).toMatch(/^https:\/\//);
     }
