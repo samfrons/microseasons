@@ -97,7 +97,7 @@ export default function SchematicsPage() {
           <BuildSequence />
         </Section>
 
-        <Section id="whole" n="03" title="Join seventy-two" lead="The panels stand in an oak frame on a plinth, thirty-six to a face, one for each microseason of the year. A glass tube carries the culture past every panel; copper rods on the posts collect each panel's current. Click a panel to see its five days.">
+        <Section id="whole" n="03" title="Join seventy-two" lead="Seventy-two panels hung in a ring, one for each microseason of the year. Each can carry a projection of its own five days: the place as the satellite saw it, over the culture as a microscope would show it. Click a panel to step up to it.">
           <Whole panels={twin.panels} today={today} />
         </Section>
 

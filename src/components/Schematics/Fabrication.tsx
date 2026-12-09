@@ -11,12 +11,16 @@ import dynamic from 'next/dynamic';
 import ModelFrame from '@/components/Model/ModelFrame';
 import { MONOLITH, envelopeOf } from '@/lib/twin/build-calendar';
 import type { CalendarPanel } from '@/lib/twin/spec';
+import { HALL } from '@/lib/hall';
+import { observatory, type PlaceKey } from '@/lib/observatory';
+import { RING_VIEWS, pictureFiles, ringPanels, type RingView } from '@/lib/ring';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { MONO_FONT } from '@/lib/twin/blueprint';
 import { ELECTRODE_M2, OPEN_QUESTIONS, PARTS, PHASES, STEPS, allTools, buildTime, chamberLitres, orderFor, part, partsAt, stackDepth, stepOf } from '@/lib/twin/fabrication';
 
 const PanelModel = dynamic(() => import('./PanelModel'), { ssr: false });
 const MonolithModel = dynamic(() => import('./MonolithModel'), { ssr: false });
+const RingModel = dynamic(() => import('./RingModel'), { ssr: false });
 
 export const INK = '#111827';
 export const BLUE = '#1D4ED8';
@@ -66,60 +70,150 @@ export const stage: CSSProperties = { position: 'relative', border: '1px solid #
 
 /* ── the whole object ─────────────────────────────────────────────── */
 
+const VIEW_LABEL: Record<RingView, string> = { both: 'Satellite over microscope', satellite: 'Satellite', microscope: 'Microscope', living: 'Living panel' };
+const PLACES: PlaceKey[] = ['berlin', 'leipzig', 'kyoto'];
+const dayMonth = (iso: string) => `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.`;
+const chip = (kind: 'Measured' | 'Illustration'): CSSProperties => ({ ...mono, fontSize: 9, padding: '2px 7px', borderRadius: 999, border: `1px solid ${INK}`, background: kind === 'Measured' ? INK : '#fff', color: kind === 'Measured' ? '#fff' : INK, marginLeft: 8, verticalAlign: 'middle' });
+
 export function Whole({ panels, today }: { panels: CalendarPanel[]; today: CalendarPanel }) {
-  const [sel, setSel] = useState<number | null>(today.n);
+  const [form, setForm] = useState<'ring' | 'monolith'>('ring');
+  const [view, setView] = useState<RingView>('both');
+  const [place, setPlace] = useState<PlaceKey>('berlin');
+  const [sel, setSel] = useState<number | null>(null);
+  const ring = useMemo(() => ringPanels(place), [place]);
+  const pictures = useMemo(() => pictureFiles(place), [place]);
+  const tints = useMemo(() => panels.map((p) => p.tint), [panels]);
   const p = sel ? panels[sel - 1] : null;
+  const r = sel ? ring[sel - 1] : null;
   const env = envelopeOf();
-  const perFace = MONOLITH.cols * MONOLITH.rows;
-  const date = (d: { month: number; day: number }) => `${d.day}.${d.month}.`;
+  const seen = ring.filter((x) => x.clear > 0).length;
+
   return (
     <div className="grid grid-cols-12 gap-x-8 gap-y-6">
       <div className="col-span-12 lg:col-span-7">
-        <div style={{ ...stage, aspectRatio: '1 / 1' }}>
-          <ModelFrame poster="/images/models/monolith.jpg" alt="Seventy-two panels in an oak frame on a plinth, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
-            {(api) => <MonolithModel {...api} panels={panels} today={today.n} selected={sel} onSelect={setSel} />}
-          </ModelFrame>
+        <div style={{ ...stage, aspectRatio: '1 / 1', background: form === 'ring' ? '#070807' : stage.background, borderColor: form === 'ring' ? '#070807' : '#e5e7eb' }}>
+          {form === 'ring' ? (
+            <ModelFrame key="ring" poster="/images/models/ring.jpg" alt="Seventy-two glass panels hung in a ring, each showing a satellite picture above a microscope view" style={{ position: 'absolute', inset: 0 }}>
+              {(api) => <RingModel {...api} place={place} panels={ring} pictures={pictures} tints={tints} view={view} today={today.n} selected={sel} onSelect={setSel} />}
+            </ModelFrame>
+          ) : (
+            <ModelFrame key="monolith" poster="/images/models/monolith.jpg" alt="Seventy-two panels in an oak frame on a plinth, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
+              {(api) => <MonolithModel {...api} panels={panels} today={today.n} selected={sel} onSelect={setSel} />}
+            </ModelFrame>
+          )}
           <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999 }}>
-            Design model | not built | {env.wMm} × {env.hMm} × {env.dMm} mm
+            {form === 'ring' ? `Concept model | not built | ring ${HALL.radius * 2} m across, ${panels.length} panels of ${Math.round(HALL.panelW * 100)} × ${Math.round(HALL.panelH * 100)} cm` : `Design model | not built | ${env.wMm} × ${env.hMm} × ${env.dMm} mm`}
           </span>
-          <span style={{ ...mono, position: 'absolute', right: 10, bottom: 10, color: MUTED, fontSize: 10 }}>Drag to turn | scroll to zoom | click a panel</span>
+          {sel && form === 'ring' && (
+            <button onClick={() => setSel(null)} style={{ ...mono, position: 'absolute', left: 10, bottom: 10, background: '#fff', color: INK, padding: '5px 10px', border: `1px solid ${INK}`, borderRadius: 999, cursor: 'pointer' }}>
+              Back to the ring
+            </button>
+          )}
+          <span style={{ ...mono, position: 'absolute', right: 10, bottom: 10, color: form === 'ring' ? '#9ca3af' : MUTED, fontSize: 10 }}>Drag to turn | scroll to zoom | click a panel</span>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 12 }}>
+          {form === 'ring' && (
+            <>
+              <span style={{ ...mono, color: MUTED }}>On the glass</span>
+              {RING_VIEWS.map((v) => (
+                <Btn key={v} on={view === v} onClick={() => setView(v)}>
+                  {VIEW_LABEL[v]}
+                </Btn>
+              ))}
+            </>
+          )}
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 8 }}>
+          {form === 'ring' && (
+            <>
+              <span style={{ ...mono, color: MUTED }}>Place</span>
+              {PLACES.map((k) => (
+                <Btn key={k} on={place === k} onClick={() => setPlace(k)}>
+                  {observatory.places[k].name}
+                </Btn>
+              ))}
+            </>
+          )}
+          <span style={{ flex: 1 }} />
+          <Btn on={form === 'monolith'} onClick={() => { setForm((f) => (f === 'ring' ? 'monolith' : 'ring')); setSel(null); }}>
+            As drawn on the sheets
+          </Btn>
         </div>
       </div>
+
       <div className="col-span-12 lg:col-span-5">
         <div style={{ border: `1px solid ${p ? BLUE : '#d1d5db'}`, borderRadius: 14, padding: 16, marginBottom: 16, minHeight: 148 }}>
-          {p ? (
+          {p && r ? (
             <>
               <p style={{ ...mono, color: BLUE, margin: 0 }}>
-                Panel {p.n} of {panels.length} | face {p.face} | row {p.row + 1}, place {p.col + 1} | {p.tag}
+                Panel {p.n} of {panels.length} | {p.solarTerm}
                 {p.n === today.n ? ' | today' : ''}
               </p>
               <p style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', margin: '6px 0 4px' }}>{p.nameEn}</p>
-              <p style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', margin: 0, lineHeight: 1.6 }}>
-                {date(p.start)} to {date(p.end)} | {p.days} days | {p.solarTerm} | culture enters on the {p.ports.in}
+              <p style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', margin: 0 }}>
+                {dayMonth(r.from)} to {dayMonth(r.to)} | {observatory.places[place].name}
               </p>
-              <span style={{ display: 'inline-block', width: 44, height: 12, background: p.tint, borderRadius: 999, marginTop: 10 }} aria-label="Culture tint drawn for this panel" />
+              {form === 'ring' && (
+                <dl style={{ margin: '12px 0 0', display: 'grid', gap: 10 }}>
+                  <div>
+                    <dt style={mono}>
+                      Satellite<span style={chip('Measured')}>Measured</span>
+                    </dt>
+                    <dd style={{ margin: '4px 0 0', lineHeight: 1.45, color: '#374151' }}>
+                      Sentinel-2 passed {r.passes} {r.passes === 1 ? 'time' : 'times'} in these days and saw the ground {r.clear === 0 ? 'in none of them' : `${r.clear} ${r.clear === 1 ? 'time' : 'times'}`}
+                      {r.ndvi !== null ? `; mean greenness (NDVI) ${r.ndvi.toFixed(2)}` : ''}. The picture on the glass is from {dayMonth(r.pictureDay)}, {r.pictureGapDays} days from the middle of this microseason{r.clear === 0 ? ', and is shown veiled because no pass here was clear' : ''}.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt style={mono}>
+                      Microscope<span style={chip('Illustration')}>Illustration</span>
+                    </dt>
+                    <dd style={{ margin: '4px 0 0', lineHeight: 1.45, color: '#374151' }}>
+                      Drawn, not photographed: round green cells of the Chlorella kind, about as many as the greenness {r.greenMeasured ? 'measured in these days' : 'of the nearest clear look'} suggests. Whether a culture in a panel follows the land outside is the question the piece asks, not a result.
+                    </dd>
+                  </div>
+                </dl>
+              )}
             </>
           ) : (
-            <p style={{ margin: 0, color: MUTED }}>Click a panel to see which five days it stands for.</p>
+            <p style={{ margin: 0, color: MUTED }}>Click a panel to step up to it and see which five days it stands for.</p>
           )}
         </div>
-        <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
-          {[
-            ['Panels', `${panels.length}: ${perFace} on each of two faces, ${MONOLITH.cols} across and ${MONOLITH.rows} up, read from the top left like a page.`],
-            ['Frame', `Oak, ${MONOLITH.frame.sectionMm} mm sections, ${MONOLITH.frame.gapMm} mm between panels. A ${MONOLITH.cavityMm} mm cavity between the faces takes the wiring.`],
-            ['Culture', 'One glass tube runs in the grooves under each row and round the row ends, up one face and on to the other. Every panel taps it: in on one side, out on the other, the side alternating row by row. Whether one loop can feed seventy-two panels in turn is an open question below.'],
-            ['Current', 'Every panel is wired in parallel onto copper bus rods on the posts, as on sheet MS-CAL-002: the voltage stays that of one cell, about half a volt, and the currents add. The rods run down to the electronics in the plinth.'],
-            ['Light', 'Only the panel of the present microseason is lit, from the mains. The cells cannot power it: a cell of this size gives microwatts to a few milliwatts.'],
-            ['Plinth', `${MONOLITH.plinth.wMm} × ${MONOLITH.plinth.dMm} × ${MONOLITH.plinth.hMm} mm: culture vessel, pump, drip tray, power supply.`],
-          ].map(([k, v]) => (
-            <div key={k} style={{ display: 'contents' }}>
-              <dt style={{ ...mono, paddingTop: 3 }}>{k}</dt>
-              <dd style={{ margin: 0, color: '#374151' }}>{v}</dd>
-            </div>
-          ))}
-        </dl>
+        {form === 'ring' ? (
+          <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
+            {[
+              ['Ring', `${panels.length} panels hung from a ring ${HALL.radius * 2} m across, four arcs of eighteen with a gateway between seasons. Panels alternate between two radii so a person can pass between them.`],
+              ['Panel', 'Two panes of glass about 7 cm apart: mud at the bottom with the anode buried in it, water and algae above with the cathode near the surface. No membrane; the mud itself keeps oxygen from the anode.'],
+              ['On the glass', `Each panel can carry a projection of its own five days. Above: the site from orbit, 1.2 km across. Below: the culture as a microscope would show it. In ${observatory.places[place].name} the satellite saw the ground in ${seen} of 72 microseasons; the others are veiled.`],
+              ['Coil', 'A glass coil on the outer face passes the culture three times across the light before it goes on to the next panel.'],
+              ['Light', 'Backlight and projection are mains-fed. A cell of this kind gives microwatts to a few milliwatts.'],
+            ].map(([k, v]) => (
+              <div key={k} style={{ display: 'contents' }}>
+                <dt style={{ ...mono, paddingTop: 3 }}>{k}</dt>
+                <dd style={{ margin: 0, color: '#374151' }}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
+            {[
+              ['Panels', `${panels.length}: ${MONOLITH.cols * MONOLITH.rows} on each of two faces, ${MONOLITH.cols} across and ${MONOLITH.rows} up, read from the top left like a page.`],
+              ['Frame', `Oak, ${MONOLITH.frame.sectionMm} mm sections, ${MONOLITH.frame.gapMm} mm between panels. A ${MONOLITH.cavityMm} mm cavity between the faces takes the wiring.`],
+              ['Culture', 'One glass tube runs in the grooves under each row and round the row ends, up one face and on to the other. Whether one loop can feed seventy-two panels in turn is an open question below.'],
+              ['Current', 'Every panel is wired in parallel onto copper bus rods on the posts, as on sheet MS-CAL-002: the voltage stays that of one cell, about half a volt, and the currents add.'],
+              ['Plinth', `${MONOLITH.plinth.wMm} × ${MONOLITH.plinth.dMm} × ${MONOLITH.plinth.hMm} mm: culture vessel, pump, drip tray, power supply.`],
+            ].map(([k, v]) => (
+              <div key={k} style={{ display: 'contents' }}>
+                <dt style={{ ...mono, paddingTop: 3 }}>{k}</dt>
+                <dd style={{ margin: 0, color: '#374151' }}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <p style={{ ...mono, color: MUTED, fontSize: 10, marginTop: 14, textTransform: 'none', letterSpacing: '.02em', lineHeight: 1.6 }}>
-          Illustration. The tints are a drawn gradient through the year, not measured cultures. The moving dots only show which way the culture would flow.
+          {form === 'ring'
+            ? 'Two forms of the object exist in this prototype. The ring is the one shown in the observatory; the parts and steps above, and the drawing sheets below, still describe the cabinet. They have not been reconciled.'
+            : 'Illustration. The tints are a drawn gradient through the year, not measured cultures.'}
         </p>
       </div>
     </div>
