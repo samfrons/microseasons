@@ -22,7 +22,7 @@ const navLinks: { href: string; label: string; highlight?: boolean }[] = [
  * you scroll, so on these the site's near-black ink would be invisible —
  * use the plate's paper-white ink instead until the cream bar fades in.
  */
-const DARK_PLATE_ROUTES = ['/twin', '/schematics', '/led-twin'];
+const DARK_PLATE_ROUTES = ['/twin', '/led-twin'];
 /** Pages that open on a full-bleed cyanotype; exact match only. */
 const DARK_HERO_PAGES = ['/'];
 
