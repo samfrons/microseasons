@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { MobileMenu } from './MobileMenu';
 import { UserMenu } from '@/components/Auth';
 import { ACID, BLACK, INK, INK_2, LINE, WHITE, monoLabel, titleType } from '@/lib/design';
@@ -57,7 +57,7 @@ export function Navigation() {
   if (pathname.startsWith('/observatory')) return null;
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <motion.header
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -69,10 +69,10 @@ export function Navigation() {
           borderBottom: isScrolled ? `1px solid ${LINE}` : '1px solid transparent',
         }}
       >
-        <nav className="container mx-auto px-6 lg:px-20 max-w-[1600px]">
+        <nav className="container mx-auto px-4 sm:px-6 xl:px-20 max-w-[1600px]" aria-label="Main">
           <div className="flex items-center justify-between h-16 lg:h-20">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2 group">
+            <Link href="/" className="flex items-center gap-2 group min-h-[44px] shrink-0">
               <span
                 className="text-xl lg:text-2xl transition-colors duration-300"
                 style={{ ...titleType, lineHeight: 1.1, color: inkPrimary }}
@@ -89,15 +89,15 @@ export function Navigation() {
               </svg>
             </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-3 lg:gap-5">
+            {/* Desktop Navigation: only where every label fits on one line */}
+            <div className="hidden xl:flex items-center gap-2 2xl:gap-5">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="relative px-3 py-1.5 transition-colors duration-300"
+                    className="relative px-3 py-1.5 whitespace-nowrap transition-colors duration-300"
                     style={{
                       ...monoLabel,
                       // The acid is a fill: the active link sits on it in black.
@@ -130,7 +130,7 @@ export function Navigation() {
               })}
 
               {/* User menu / Sign in */}
-              <div className="ml-4">
+              <div className="ml-2 2xl:ml-4">
                 <UserMenu />
               </div>
             </div>
@@ -138,8 +138,10 @@ export function Navigation() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 -mr-2"
+              className="xl:hidden -mr-2 flex h-11 w-11 items-center justify-center"
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-menu"
             >
               <div className="w-6 h-5 relative flex flex-col justify-between">
                 <motion.span
@@ -179,6 +181,6 @@ export function Navigation() {
           />
         )}
       </AnimatePresence>
-    </>
+    </MotionConfig>
   );
 }
