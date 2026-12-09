@@ -5,6 +5,8 @@ PLACES = {
  'kyoto': dict(name='Kyoto', site='Kamo riverbank', lat=35.0254, lon=135.7621),
 }
 START, END = '2025-02-04', '2026-02-03'
+# No models= parameter is sent, so Open-Meteo picks its default ('best match').
+# For this period that is most likely ECMWF IFS 9 km, not ERA5. Pin it before re-running.
 def get(url, tries=4):
     for i in range(tries):
         try:

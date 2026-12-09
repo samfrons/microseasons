@@ -3,7 +3,8 @@
  *
  * One cycle of the 72 microseasons (4 Feb 2025 to 3 Feb 2026) for three
  * places. Two real open sources, built by scripts/observatory/:
- *  - "model": Open-Meteo historical archive (ERA5-family reanalysis), daily
+ *  - "model": Open-Meteo historical archive (default model choice; for this period most
+ *    likely ECMWF IFS on a 9 km grid, not a reanalysis), daily
  *    values averaged over each microseason.
  *  - "satellite": NASA MODIS MOD13Q1 vegetation index (NDVI), one 250 m pixel,
  *    one best look per 16-day window, via the ORNL DAAC subset service.

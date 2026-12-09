@@ -8,21 +8,41 @@
  * item carries a chip saying what kind of thing it is. What a visitor adds
  * stays in their browser.
  */
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, type PlaceKey } from '@/lib/observatory';
+import { describeRecipe, panelRecipes, type LitMode } from '@/lib/hall';
 import { Globe } from './Globe';
 
+import { Annotate } from './Annotate';
+import { DATA, GROUPS, STANCES, datum, rawUrl, validNote, type Group, type Source, type Stance } from '@/lib/sources';
+import sourcesFile from '@/data/observatory/sources.json';
+
+const SOURCES = sourcesFile.sources as Source[];
+
+const Scales = dynamic(() => import('./Scales'), { ssr: false });
+const Hall = dynamic(() => import('./Hall'), {
+  ssr: false,
+  loading: () => <p className="obs-label absolute inset-0 flex items-center justify-center">Opening the hall</p>,
+});
+
 type Mode = 'seen' | 'green' | 'temp';
-type NoteKind = 'verdict' | 'name' | 'watch';
+type NoteKind = 'verdict' | 'name' | 'watch' | 'datum';
 interface Note {
   place: PlaceKey;
   ko: number;
   kind: NoteKind;
   value: string;
   at: string;
+  /** For a note on a piece of data: which one, and the visitor's stance. */
+  target?: string;
+  stance?: Stance;
 }
+
+/** The kind of knowledge a note is about. */
+const groupOf = (n: Note): Group => (n.kind === 'datum' ? datum(n.target ?? '')?.group ?? 'measured' : n.kind === 'verdict' ? 'interpretation' : n.kind === 'name' ? 'local' : 'speculation');
 
 const STORE = 'ms-observatory-v1';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -37,6 +57,7 @@ const NOTE_LABEL: Record<NoteKind, string> = {
   verdict: 'Interpretation',
   name: 'Local knowledge',
   watch: 'Speculation',
+  datum: 'Data',
 };
 
 function Chip({ children, tone = 'line' }: { children: React.ReactNode; tone?: 'line' | 'solid' | 'acid' | 'ghost' }) {
@@ -60,8 +81,11 @@ export function Observatory() {
   const [ko, setKo] = useState(1);
   const [mode, setMode] = useState<Mode>('seen');
   const [notes, setNotes] = useState<Note[]>([]);
+  const [groupFilter, setGroupFilter] = useState<Group | 'all'>('all');
   const [draftName, setDraftName] = useState('');
   const [draftWatch, setDraftWatch] = useState('');
+  const [lit, setLit] = useState<LitMode>('all');
+  const [walking, setWalking] = useState(false);
 
   // Open on the microseason that holds today's month and day.
   useEffect(() => {
@@ -97,6 +121,20 @@ export function Observatory() {
     save([...rest, { place, ko, kind, value: v, at: new Date().toISOString() }]);
   };
 
+  const addDatumNote = (target: string, stance: Stance, text: string) => {
+    if (!validNote({ target, stance, text })) return;
+    save([...notes, { place, ko, kind: 'datum', value: text.trim(), at: new Date().toISOString(), target, stance }]);
+  };
+  /** The Annotate control for one datum, counting notes on it here. */
+  const annotate = (target: string, dark = false) => (
+    <Annotate
+      target={target}
+      dark={dark}
+      count={notes.filter((n) => n.target === target && n.place === place && (!datum(target)?.perKo || n.ko === ko)).length}
+      onSave={(stance, text) => addDatumNote(target, stance, text)}
+    />
+  );
+
   const p = observatory.places[place];
   const span = p.spans[ko - 1];
   const ms = microseasons[ko - 1];
@@ -108,6 +146,8 @@ export function Observatory() {
   const localName = mine.find((n) => n.kind === 'name')?.value;
   const watches = mine.filter((n) => n.kind === 'watch');
   const isKyoto = place === 'kyoto';
+  const recipes = useMemo(() => panelRecipes(p), [p]);
+  const written = useMemo(() => Array.from(new Set(notes.filter((n) => n.place === place).map((n) => n.ko))), [notes, place]);
 
   const cells = useMemo(() => {
     const ts = p.spans.map((s) => s.tMean);
@@ -145,7 +185,10 @@ export function Observatory() {
             Microseasons
           </Link>
           <nav className="obs-label flex gap-5 md:gap-8" aria-label="Site">
-            <a href="#instrument">Observatory</a>
+            <a href="#hall">Hall</a>
+            <a href="#instrument">Entries</a>
+            <a href="#scales">Scales</a>
+            <a href="#sources">Sources</a>
             <Link href="/classroom">Classroom</Link>
             <Link href="/twin">Drawings</Link>
           </nav>
@@ -182,6 +225,103 @@ export function Observatory() {
             72 spans of about five days and named each for something a person could notice. This observatory sets the two side by side,
             for one place and one span at a time, and keeps a fourth column for what nobody saw.
           </p>
+        </div>
+      </section>
+
+      {/* ── The hall ── */}
+      <section id="hall" className="obs-dark relative h-[100svh] min-h-[640px] overflow-hidden" onKeyDown={onKey}>
+        <div className="absolute inset-0">
+          <Hall
+            place={p}
+            ko={ko}
+            mode={lit}
+            written={written}
+            walking={walking}
+            onPick={(id) => {
+              setKo(id);
+              setWalking(true);
+            }}
+          />
+        </div>
+        {/* Keeps the labels readable when a lit panel sits behind them. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.86) 100%)',
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 md:p-10">
+          <div className="flex flex-wrap items-start justify-between gap-6">
+            <div>
+              <p className="obs-label">Installation | concept render | {p.name}</p>
+              <h2 className="obs-title mt-4 max-w-[12ch] text-[clamp(2.2rem,5vw,4.6rem)]">A year you can walk between.</h2>
+            </div>
+            <div className="pointer-events-auto flex flex-wrap gap-2 md:justify-end" role="group" aria-label="Light the panels by">
+              {(
+                [
+                  ['all', 'Every panel'],
+                  ['seen', 'What the satellite saw'],
+                  ['yours', 'What you wrote'],
+                ] as [LitMode, string][]
+              ).map(([m, label]) => (
+                <button
+                  key={m}
+                  className="obs-label rounded-full border px-3.5 py-1.5 transition-colors"
+                  style={{ borderColor: '#fff', background: lit === m ? 'var(--obs-acid)' : 'transparent', color: lit === m ? '#000' : '#fff' }}
+                  aria-pressed={lit === m}
+                  onClick={() => setLit(m)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-12 items-end gap-6">
+            <div className="col-span-12 md:col-span-7" aria-live="polite">
+              <p className="obs-label">
+                Panel {ko} of 72 | {day(span.from)} — {day(span.to, true)}
+              </p>
+              <p className="obs-title mt-2 text-[clamp(1.5rem,2.8vw,2.6rem)]">{ms.nameEn}</p>
+              <p className="mt-2 max-w-[52ch]" style={{ color: '#b5b5b5' }}>
+                {lit === 'seen'
+                  ? look.inSpan
+                    ? `Lit: the satellite saw this ground on ${day(look.inSpan.day as string)}.`
+                    : look.blocked
+                      ? `Faint: the satellite looked and met ${RELIABILITY[look.blocked.reliability].toLowerCase()}.`
+                      : 'Dark: no usable look from orbit in these days.'
+                  : lit === 'yours'
+                    ? written.includes(ko)
+                      ? 'Lit: you wrote on this one.'
+                      : 'Dark until someone here writes on it.'
+                    : describeRecipe(recipes[ko - 1])}
+              </p>
+              <div className="pointer-events-auto mt-5 flex flex-wrap gap-2">
+                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => step(-1)} aria-label="Previous panel">
+                  ←
+                </button>
+                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => step(1)} aria-label="Next panel">
+                  →
+                </button>
+                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => setWalking((w) => !w)}>
+                  {walking ? 'Step back' : 'Walk up'}
+                </button>
+                <a className="obs-label rounded-full border border-white px-3.5 py-1.5" href="#instrument">
+                  Read this entry ↓
+                </a>
+              </div>
+            </div>
+            <p className="obs-label col-span-12 md:col-span-5 md:text-right" style={{ color: '#8a8a8a' }}>
+              Click a panel to walk up. Drag to look round.
+              <br />
+              The light is a mains backlight. The algae and mud are alive; the light is not theirs.
+              <br />
+              Each panel is drawn from that microseason&apos;s modelled weather; its colour is a design choice, not a measured pigment.
+              <br />
+              72 panels, 55 by 86 cm, in a ring 16 m across. Nothing here is built.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -337,9 +477,10 @@ export function Observatory() {
                   </p>
                 </>
               )}
+              {annotate('satellite.pixel')}
             </div>
             <div className="mt-8">
-              <Chip>Model | reanalysis</Chip>
+              <Chip>Model | weather model</Chip>
               <div className="mt-3">
                 <Row k="Air, mean" v={num(span.tMean)} unit="°C" />
                 <Row k="Air, lowest" v={num(span.tMin)} unit="°C" />
@@ -348,8 +489,9 @@ export function Observatory() {
                 <Row k="Cloud cover" v={String(span.cloud)} unit="%" />
               </div>
               <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
-                Grid cell at {coord(p.modelGrid.lat, p.modelGrid.lon)}, about 9 to 25 km wide
+                Grid cell at {coord(p.modelGrid.lat, p.modelGrid.lon)}, about 9 km wide
               </p>
+              {annotate('model.weather')}
             </div>
           </article>
 
@@ -368,13 +510,15 @@ export function Observatory() {
               <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
                 Assumed: {V_PLATEAU} V plateau, halves per 10 °C below 25 °C
               </p>
+              {annotate('model.voltage')}
             </div>
             <div className="mt-8">
-              <Chip>Model | reanalysis</Chip>
+              <Chip>Model | weather model</Chip>
               <div className="mt-3">
                 <Row k="Soil, 0 to 7 cm" v={num(span.soilT)} unit="°C" />
                 <Row k="Soil water" v={num(span.soilM, 2)} unit="m³/m³" />
               </div>
+              {annotate('model.soil')}
             </div>
           </article>
 
@@ -466,7 +610,16 @@ export function Observatory() {
               <a
                 className="obs-btn obs-label"
                 download="microseasons-annotations.json"
-                href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(notes, null, 2))}`}
+                href={`data:application/json;charset=utf-8,${encodeURIComponent(
+                  JSON.stringify(
+                    notes.map((n) => {
+                      const src = SOURCES.find((x) => x.id === datum(n.target ?? '')?.source);
+                      return { ...n, group: groupOf(n), review: 'unreviewed', source: src ? { id: src.id, citation: src.citation, doi: src.doi } : null };
+                    }),
+                    null,
+                    2
+                  )
+                )}`}
               >
                 Export JSON
               </a>
@@ -478,18 +631,41 @@ export function Observatory() {
         </div>
         {notes.length === 0 ? (
           <p className="mt-8 max-w-[52ch] text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
-            Nothing yet. Judge a borrowed season, name one of your own, or propose something to watch. Each is stored in this browser
+            Nothing yet. Annotate any measurement, model value or picture on this page, judge a borrowed season, name one of your own, or propose something to watch. Each is stored in this browser
             only, with its kind.
           </p>
         ) : (
-          <ul className="mt-6">
-            {[...notes].reverse().map((n) => (
+          <>
+          <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Show notes about">
+            {(['all', ...(Object.keys(GROUPS) as Group[])] as (Group | 'all')[]).map((gk) => {
+              const count = gk === 'all' ? notes.length : notes.filter((n) => groupOf(n) === gk).length;
+              if (gk !== 'all' && count === 0) return null;
+              return (
+                <button key={gk} className="obs-btn acid obs-label" aria-pressed={groupFilter === gk} onClick={() => setGroupFilter(gk)}>
+                  {gk === 'all' ? 'All' : GROUPS[gk].label}
+                  <sup className="ml-1">{count}</sup>
+                </button>
+              );
+            })}
+          </div>
+          <ul className="mt-4">
+            {[...notes].reverse().filter((n) => groupFilter === 'all' || groupOf(n) === groupFilter).map((n) => (
               <li key={`${n.at}${n.kind}`} className="grid grid-cols-12 items-baseline gap-4 border-b py-4" style={{ borderColor: 'var(--obs-line)' }}>
                 <span className="col-span-12 md:col-span-3">
-                  <Chip tone="acid">{NOTE_LABEL[n.kind]}</Chip>
+                  <Chip tone="acid">{GROUPS[groupOf(n)].label}</Chip>
+                  {n.kind === 'datum' && n.stance && (
+                    <span className="obs-label mt-2 block" style={{ color: 'var(--obs-2)' }}>
+                      {STANCES[n.stance]} | not yet reviewed
+                    </span>
+                  )}
                 </span>
                 <button className="col-span-12 text-left text-[1.25rem] tracking-[-0.01em] md:col-span-6" onClick={() => { setPlace(n.place); setKo(n.ko); }}>
                   {n.kind === 'verdict' ? `“${microseasons[n.ko - 1].nameEn}”: ${n.value.toLowerCase()}` : n.value}
+                  {n.kind === 'datum' && (
+                    <span className="obs-label mt-1 block" style={{ color: 'var(--obs-2)' }}>
+                      On: {datum(n.target ?? '')?.label}
+                    </span>
+                  )}
                 </button>
                 <span className="obs-label col-span-12 md:col-span-3 md:text-right" style={{ color: 'var(--obs-2)' }}>
                   {observatory.places[n.place].name} | microseason {n.ko}
@@ -497,11 +673,14 @@ export function Observatory() {
               </li>
             ))}
           </ul>
+          </>
         )}
         <p className="obs-label mt-6 max-w-[80ch]" style={{ color: 'var(--obs-3)' }}>
           In the full observatory these would be public, signed and open to review, and would never be merged with instrument data.
         </p>
       </section>
+
+      <Scales placeKey={place} place={p} ko={ko} annotate={(target) => annotate(target, true)} />
 
       {/* ── Scales ── */}
       <section className="px-5 pb-24 md:px-10">
@@ -510,7 +689,7 @@ export function Observatory() {
           <sup className="count">4</sup>
         </h2>
         <div className="mt-10 overflow-x-auto">
-          <svg viewBox="0 0 1000 150" className="min-w-[680px] w-full" role="img" aria-label="A logarithmic ruler from 10 centimetres to 100 kilometres with four marks: a jar at 0.1 metres, a fine satellite pixel at 10 metres, the pixel used here at 232 metres, and a climate model cell at about 9 to 25 kilometres.">
+          <svg viewBox="0 0 1000 150" className="min-w-[680px] w-full" role="img" aria-label="A logarithmic ruler from 10 centimetres to 100 kilometres with four marks: a jar at 0.1 metres, a fine satellite pixel at 10 metres, the pixel used here at 232 metres, and a weather model cell at about 9 kilometres.">
             <line x1={20} x2={980} y1={90} y2={90} stroke="var(--obs-ink)" />
             {[0.1, 1, 10, 100, 1000, 10000, 100000].map((m, i) => (
               <g key={m}>
@@ -525,7 +704,7 @@ export function Observatory() {
                 [0.1, 0.1, 'A JAR OF MUD', true],
                 [10, 10, 'FINE SATELLITE PIXEL', true],
                 [232, 232, 'PIXEL USED HERE', false],
-                [9000, 25000, 'MODEL CELL', false],
+                [9000, 9000, 'MODEL CELL', false],
               ] as [number, number, string, boolean][]
             ).map(([a, b, label, planned]) => {
               const px = (m: number) => 20 + (Math.log10(m) + 1) * 160;
@@ -542,7 +721,7 @@ export function Observatory() {
         </div>
         <div className="mt-8 grid grid-cols-1 md:grid-cols-4">
           {[
-            ['Climate model', 'About 9 to 25 km', 'Every hour, everywhere', 'Model', 'In this prototype'],
+            ['Weather model', 'About 9 km', 'Every hour, everywhere', 'Model', 'In this prototype'],
             ['Satellite, coarse', '232 m', 'One best look per 16 days', 'Measured by instrument', 'In this prototype'],
             ['Satellite, fine', '10 m', 'Every few days, cloud permitting', 'Measured by instrument', 'Planned'],
             ['Jar and neighbour', '10 cm, and one person', 'Once per microseason', 'Measured, local knowledge', 'Planned'],
@@ -560,52 +739,86 @@ export function Observatory() {
         </div>
       </section>
 
-      {/* ── The object ── */}
-      <section className="obs-dark px-5 py-24 md:px-10 md:py-32">
-        <div className="grid grid-cols-12 items-center gap-y-14 md:gap-x-10">
-          <div className="col-span-12 md:col-span-5">
-            <p className="obs-label">Installation | concept</p>
-            <h2 className="obs-title mt-5 text-[clamp(2.4rem,5.4vw,5rem)]">An observatory you can walk up to.</h2>
-            <p className="mt-8 max-w-[44ch] text-[clamp(1.05rem,1.4vw,1.25rem)] leading-[1.5]" style={{ color: '#b5b5b5' }}>
-              Seventy-two glass panels on a freestanding frame, 1.3 by 1.6 metres, one panel for each microseason. Each holds living mud
-              and a small cell that is read once per span. One panel is lit: now. The light runs from the mains; the cells are measured,
-              not used for power.
-            </p>
-            <div className="obs-label mt-10 flex flex-wrap gap-6">
-              <Link href="/twin" className="border-b pb-1">
-                The drawing set →
-              </Link>
-              <Link href="/classroom" className="border-b pb-1">
-                The classroom jar →
-              </Link>
-            </div>
-          </div>
-          <div className="col-span-12 md:col-span-6 md:col-start-7">
-            <div className="grid grid-cols-2 gap-5 md:gap-8">
-              {[0, 36].map((off) => (
-                <div key={off}>
-                  <div className="grid grid-cols-6 gap-1.5">
-                    {Array.from({ length: 36 }, (_, i) => {
-                      const id = off + i + 1;
-                      return (
-                        <button
-                          key={id}
-                          aria-label={`Panel ${id}, ${microseasons[id - 1].nameEn}`}
-                          aria-pressed={id === ko}
-                          onClick={() => setKo(id)}
-                          className="aspect-[18/11] border transition-colors duration-300"
-                          style={{ borderColor: id === ko ? 'var(--obs-acid)' : '#3a3a3a', background: id === ko ? 'var(--obs-acid)' : 'transparent' }}
-                        />
-                      );
-                    })}
-                  </div>
-                  <p className="obs-label mt-3" style={{ color: '#8a8a8a' }}>
-                    Face {off ? 'B | autumn, winter' : 'A | spring, summer'}
+      {/* ── Sources ── */}
+      <section id="sources" className="px-5 pb-24 md:px-10">
+        <h2 className="obs-title border-t pt-6 text-[clamp(2rem,4.4vw,4rem)]" style={{ borderColor: 'var(--obs-ink)' }}>
+          Sources
+          <sup className="count">{SOURCES.length}</sup>
+        </h2>
+        <p className="mt-6 max-w-[60ch]" style={{ color: 'var(--obs-2)' }}>
+          Everything shown on this page, where it comes from, what kind of knowledge it is, and a link that fetches the same raw data for{' '}
+          {p.name}. Citations and licences checked on {sourcesFile.accessed}.
+        </p>
+        <ul className="mt-8">
+          {SOURCES.map((src) => {
+            const raw = rawUrl(src.id, { lat: p.lat, lon: p.lon });
+            const used = DATA.filter((d) => d.source === src.id);
+            const noted = notes.filter((n) => used.some((d) => d.id === n.target)).length;
+            return (
+              <li key={src.id} className="grid grid-cols-12 gap-x-6 gap-y-3 border-b py-6" style={{ borderColor: 'var(--obs-line)' }}>
+                <div className="col-span-12 md:col-span-3">
+                  <Chip tone={src.group === 'measured' ? 'solid' : src.group === 'illustration' ? 'ghost' : 'line'}>{GROUPS[src.group].label}</Chip>
+                  <p className="mt-3 text-[1.35rem] leading-[1.15] tracking-[-0.02em]">{src.title}</p>
+                  <p className="obs-label mt-2" style={{ color: 'var(--obs-2)' }}>
+                    {src.provider}
                   </p>
                 </div>
-              ))}
-            </div>
-          </div>
+                <div className="col-span-12 md:col-span-6">
+                  <p>{src.citation}</p>
+                  {src.resolution && (
+                    <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
+                      {src.resolution}
+                    </p>
+                  )}
+                  {src.caveats.map((c) => (
+                    <p key={c} className="mt-2" style={{ color: 'var(--obs-2)' }}>
+                      {c}
+                    </p>
+                  ))}
+                  {used.length > 0 && (
+                    <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
+                      Shown here as: {used.map((d) => d.label).join(' | ')}
+                    </p>
+                  )}
+                </div>
+                <div className="obs-label col-span-12 flex flex-col items-start gap-2 md:col-span-3 md:items-end md:text-right">
+                  {src.doi && (
+                    <a className="border-b" href={`https://doi.org/${src.doi}`} style={{ textTransform: 'none' }}>
+                      doi:{src.doi}
+                    </a>
+                  )}
+                  {src.provider !== 'This project' && (
+                    <a className="border-b" href={src.url}>
+                      About this dataset
+                    </a>
+                  )}
+                  {raw && (
+                    <a className="border-b" href={raw}>
+                      Raw data for {p.name}
+                    </a>
+                  )}
+                  {src.licenceUrl ? (
+                    <a className="border-b" href={src.licenceUrl}>
+                      {src.licence}
+                    </a>
+                  ) : (
+                    <span>{src.licence}</span>
+                  )}
+                  <span style={{ color: 'var(--obs-2)' }}>
+                    {noted} annotation{noted === 1 ? '' : 's'} from you
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-3">
+          {(Object.keys(GROUPS) as Group[]).map((gk) => (
+            <p key={gk}>
+              <span className="obs-label block">{GROUPS[gk].label}</span>
+              <span style={{ color: 'var(--obs-2)' }}>{GROUPS[gk].note}</span>
+            </p>
+          ))}
         </div>
       </section>
 
@@ -620,11 +833,16 @@ export function Observatory() {
             <a className="border-b" href="https://modis.ornl.gov/data/modis_webservice.html">
               ORNL DAAC subset service
             </a>
-            . Model: ERA5-family reanalysis via the{' '}
-            <a className="border-b" href="https://open-meteo.com/en/docs/historical-weather-api">
-              Open-Meteo archive
+            . <a className="border-b" href="https://open-meteo.com/">
+              Weather data by Open-Meteo.com
+            </a>{' '}
+            (CC BY 4.0; daily values averaged or summed per microseason). Europe terrain data produced using Copernicus data and information
+            funded by the European Union, EU-DEM layers; global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Season
+            names: the Japanese 72 kō. Full citations under{' '}
+            <a className="border-b" href="#sources">
+              Sources
             </a>
-            . Season names: the Japanese 72 kō.
+            .
           </p>
           <p className="col-span-12 md:col-span-3 md:text-right">
             <Link href="/" className="border-b">

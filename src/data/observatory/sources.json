@@ -1,0 +1,146 @@
+{
+ "accessed": "2026-12-08",
+ "sources": [
+  {
+   "id": "mod13q1",
+   "title": "MODIS vegetation index, MOD13Q1 v061",
+   "provider": "NASA Land Processes DAAC",
+   "citation": "Didan, K. (2021). MODIS/Terra Vegetation Indices 16-Day L3 Global 250m SIN Grid V061 [Data set]. NASA Land Processes Distributed Active Archive Center. https://doi.org/10.5067/MODIS/MOD13Q1.061",
+   "doi": "10.5067/MODIS/MOD13Q1.061",
+   "url": "https://doi.org/10.5067/MODIS/MOD13Q1.061",
+   "licence": "NASA open data policy",
+   "licenceUrl": "https://earthdata.nasa.gov/earth-observation-data/data-use-policy",
+   "attribution": null,
+   "resolution": "Pixels of about 232 m; one best observation per 16 days.",
+   "group": "measured",
+   "caveats": [
+    "One pixel mixes whatever land cover falls inside it.",
+    "The wording of NASA's data-use policy could not be read on the day of checking; the catalogue record lists no access constraints."
+   ],
+   "accessed": "2026-12-08"
+  },
+  {
+   "id": "ornl-subset",
+   "title": "TESViS Global Subsets Tool",
+   "provider": "ORNL DAAC, NASA",
+   "citation": "ORNL DAAC. 2018. Terrestrial Ecology Subsetting & Visualization Services (TESViS) Global Subsets Tool. ORNL DAAC, Oak Ridge, Tennessee, USA. Subsets obtained for the MOD13Q1 product at 52.4730N, 13.4040E; 51.3570N, 12.3250E; 35.0254N, 135.7621E, 2025-01-10 to 2026-02-10, single pixels and squares of about 11 km. https://doi.org/10.3334/ORNLDAAC/1379",
+   "doi": "10.3334/ORNLDAAC/1379",
+   "url": "https://modis.ornl.gov/data/modis_webservice.html",
+   "licence": "Cite the tool and the data product",
+   "licenceUrl": "https://modis.ornl.gov/citation.html",
+   "attribution": null,
+   "resolution": null,
+   "group": "measured",
+   "caveats": [
+    "The service that cut the satellite data to these three sites. The provider prints 2018 in its citation format; its catalogue record says 2017."
+   ],
+   "accessed": "2026-12-08"
+  },
+  {
+   "id": "open-meteo",
+   "title": "Open-Meteo Historical Weather API",
+   "provider": "Open-Meteo",
+   "citation": "Zippenfenig, P. (2023). Open-Meteo.com Weather API [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.7970649",
+   "doi": "10.5281/zenodo.7970649",
+   "url": "https://open-meteo.com/",
+   "licence": "CC BY 4.0, non-commercial free tier",
+   "licenceUrl": "https://open-meteo.com/en/licence",
+   "attribution": "Weather data by Open-Meteo.com",
+   "resolution": "Daily values, averaged or summed here per microseason. Adjusted by the provider to the site's elevation.",
+   "group": "model",
+   "caveats": [
+    "Weather data by Open-Meteo.com. Changes made: daily values aggregated to microseasons.",
+    "The request does not name a model, so the provider chose one: see the next entry."
+   ],
+   "accessed": "2026-12-08"
+  },
+  {
+   "id": "ecmwf-ifs",
+   "title": "ECMWF IFS, 9 km",
+   "provider": "European Centre for Medium-Range Weather Forecasts, via Open-Meteo",
+   "citation": "ECMWF Integrated Forecasting System (IFS), 9 km, 2017 to present, as assembled by Open-Meteo; accessed through the Open-Meteo Historical Weather API (Zippenfenig 2023).",
+   "doi": null,
+   "url": "https://open-meteo.com/en/docs/historical-weather-api",
+   "licence": "CC BY 4.0, ECMWF terms of use",
+   "licenceUrl": "https://www.ecmwf.int/en/forecasts/datasets/open-data",
+   "attribution": null,
+   "resolution": "Grid of about 9 km, hourly.",
+   "group": "model",
+   "caveats": [
+    "Most likely the model behind the weather and soil values here: the provider's documentation gives it as the default from 2017 onwards and the stored grid points fit its grid. Not confirmed by a live request, and not a reanalysis such as ERA5."
+   ],
+   "accessed": "2026-12-08"
+  },
+  {
+   "id": "terrain-tiles",
+   "title": "Terrain Tiles",
+   "provider": "Mapzen, on the Registry of Open Data on AWS",
+   "citation": "Terrain Tiles was accessed on 2026-12-08 from https://registry.opendata.aws/terrain-tiles. Underlying elevation models: EU-DEM for Berlin and Leipzig; SRTM, with GMTED2010 at two edges, for Kyoto.",
+   "doi": null,
+   "url": "https://registry.opendata.aws/terrain-tiles/",
+   "licence": "Attribution per underlying model",
+   "licenceUrl": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+   "attribution": "Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.",
+   "resolution": "About 30 m at source; resampled here to a 64 by 64 grid over 12 km.",
+   "group": "measured",
+   "caveats": [
+    "Europe terrain data produced using Copernicus data and information funded by the European Union, EU-DEM layers; global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.",
+    "Surface heights: buildings and tree canopy are partly included. The surveys are older than the satellite images (SRTM was flown in 2000).",
+    "The elevation grid and the satellite grid are in different map projections; they are aligned at the centre and drift by up to a pixel at the edges."
+   ],
+   "accessed": "2026-12-08"
+  },
+  {
+   "id": "shichijuniko",
+   "title": "The 72 microseasons",
+   "provider": "Japanese calendar tradition",
+   "citation": "The 72 kō came from China and were revised for Japan by the court astronomer Shibukawa Shunkai, with later changes in the Hōryaku calendar. See National Astronomical Observatory of Japan, Ephemeris Computation Office, Koyomi Wiki: Shichijūni-kō.",
+   "doi": null,
+   "url": "https://eco.mtk.nao.ac.jp/koyomi/wiki/B5A8C0E12FBCB7BDBDC6F3B8F5.html",
+   "licence": "Traditional names; English wording not yet cleared",
+   "licenceUrl": null,
+   "attribution": null,
+   "resolution": "72 spans of about five days. Dates are nominal and can shift by a day between years.",
+   "group": "interpretation",
+   "caveats": [
+    "The English wording used here has no recorded translator. It closely follows a published 2015 rendering by Nippon.com and will be re-translated or licensed before this leaves prototype."
+   ],
+   "accessed": "2026-12-08"
+  },
+  {
+   "id": "cell-model",
+   "title": "Mud-cell voltage and start-up",
+   "provider": "This project",
+   "citation": "Two simple rules written for this prototype: a plateau voltage that halves per 10 °C below 25 °C, and a logistic start-up whose rate doubles per 10 °C. Background on the ideas, not the numbers: Reimers et al. (2001), doi:10.1021/es001223s; Logan et al. (2006), doi:10.1021/es0605016; Zwietering et al. (1990), doi:10.1128/aem.56.6.1875-1881.1990; Davidson & Janssens (2006), doi:10.1038/nature04514.",
+   "doi": null,
+   "url": "https://doi.org/10.1021/es0605016",
+   "licence": "Not data",
+   "licenceUrl": null,
+   "attribution": null,
+   "resolution": null,
+   "group": "model",
+   "caveats": [
+    "Every parameter is assumed: 0.35 V plateau, 0.5 per day at 25 °C, a 2% start, doubling per 10 °C. None comes from the papers above.",
+    "A doubling per 10 °C is a rule of thumb for rates. Applying it to a voltage is a simplification, and the cited soil studies argue a single fixed factor is too simple."
+   ],
+   "accessed": "2026-12-08"
+  },
+  {
+   "id": "drawn",
+   "title": "CT slice and microscope view",
+   "provider": "This project",
+   "citation": "Drawn by this project to show what an X-ray CT scanner and a microscope would be expected to show. No scan or photograph exists, because no cell has been built.",
+   "doi": null,
+   "url": "https://doi.org/10.1021/es0605016",
+   "licence": "Not data",
+   "licenceUrl": null,
+   "attribution": null,
+   "resolution": null,
+   "group": "illustration",
+   "caveats": [
+    "To be replaced by real images once a cell exists."
+   ],
+   "accessed": "2026-12-08"
+  }
+ ]
+}
