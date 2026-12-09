@@ -20,7 +20,8 @@ import { makeMaterial, probeTier, type Tier } from '@/lib/three/materials';
 import { CAVITY, MUD_H, PANEL, PARTS, WATER_H, part, type Part, type Solid } from '@/lib/twin/fabrication';
 
 const INK = '#111827';
-const BLUE = '#1D4ED8';
+const ACID = '#dfff3d';
+const ACID_LINE = '#a9c700'; // the accent, dark enough to read as a line on pale ground
 const S = 0.004; // mm to scene units
 const MID = PANEL.d / 2;
 const FLOOR = -(PANEL.h / 2 + 60) * S;
@@ -75,7 +76,7 @@ function anchor(s: Solid, n: number): [number, number, number] {
 export interface PanelModelProps {
   /** Parts in place. */
   present: string[];
-  /** Parts arriving in this step: drawn blue. */
+  /** Parts arriving in this step: highlighted. */
   fresh?: string[];
   /** 0 assembled, 1 fully apart. */
   explode: number;
@@ -154,7 +155,7 @@ function PartMesh({ p, props, tier, still }: { p: Part; props: PanelModelProps; 
   const extruded = first.kind === 'frame';
   const face = useOwned(() => makeMaterial(p.surface, tier, p.surface === 'culture' || p.surface === 'mud' ? {} : { repeat: extruded ? [1 / 160, 1 / 160] : [3, 3] }), [p.surface, tier, extruded]);
   const base = useMemo(() => ({ opacity: face.opacity, colour: face.color.clone() }), [face]);
-  const line = useOwned(() => new THREE.LineBasicMaterial({ color: BLUE, transparent: true }), []);
+  const line = useOwned(() => new THREE.LineBasicMaterial({ color: ACID_LINE, transparent: true }), []);
   const target = useMemo(() => new THREE.Vector3(), []);
   const a = anchor(first, p.n);
 
@@ -174,16 +175,16 @@ function PartMesh({ p, props, tier, still }: { p: Part; props: PanelModelProps; 
     face.transparent = o < 0.999;
     face.depthWrite = !clear && !wet && o > 0.9;
     face.color.copy(base.colour);
-    if (sel && clear) face.color.set(BLUE);
+    if (sel && clear) face.color.set(ACID);
     if (p.surface === 'led') {
       // Mains-fed edge light: on once the panel is running.
       face.emissiveIntensity = props.live ? 2.4 : 0;
     } else if (wet) {
-      // Lit from its edges, the water glows a little once the lights are on; blue tints it when chosen.
-      face.emissive.set(hot ? BLUE : '#ffffff');
+      // Lit from its edges, the water glows a little once the lights are on; the accent tints it when chosen.
+      face.emissive.set(hot ? ACID : '#ffffff');
       face.emissiveIntensity = hot ? 0.35 : props.live ? 0.5 : 0.12;
     } else {
-      face.emissive.set(hot ? BLUE : '#000000');
+      face.emissive.set(hot ? ACID : '#000000');
       face.emissiveIntensity = sel ? 0.55 : fresh ? 0.3 : 0;
     }
     face.clippingPlanes = clip;
@@ -220,7 +221,7 @@ function PartMesh({ p, props, tier, still }: { p: Part; props: PanelModelProps; 
             onClick={() => props.onSelect(sel ? null : p.id)}
             aria-label={`${p.n}: ${p.name}`}
             aria-pressed={sel}
-            style={{ width: 22, height: 22, borderRadius: 11, border: `1.5px solid ${sel ? BLUE : INK}`, background: sel ? BLUE : '#fff', color: sel ? '#fff' : INK, font: '500 11px var(--font-plex-mono), monospace', cursor: 'pointer', lineHeight: 1, padding: 0, boxShadow: '0 1px 4px rgba(17,24,39,.18)' }}
+            style={{ width: 22, height: 22, borderRadius: 11, border: `1.5px solid ${INK}`, background: sel ? ACID : '#fff', color: INK, font: '500 11px var(--font-plex-mono), monospace', cursor: 'pointer', lineHeight: 1, padding: 0, boxShadow: '0 1px 4px rgba(17,24,39,.18)' }}
           >
             {p.n}
           </button>
@@ -283,7 +284,7 @@ function Wet({ fills, live, explode, cut, tier, still }: { fills: 'water'[]; liv
       )}
       <instancedMesh ref={dots} args={[undefined, undefined, 24]} frustumCulled={false} raycast={() => null}>
         <sphereGeometry args={[0.032, 12, 12]} />
-        <meshBasicMaterial color={BLUE} />
+        <meshBasicMaterial color={ACID} />
       </instancedMesh>
     </group>
   );

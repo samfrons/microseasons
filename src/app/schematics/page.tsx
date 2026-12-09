@@ -11,14 +11,14 @@
  * P&ID per panel). The sheets are declarative specs, linted before they are
  * drawn; each prints its lint result under itself.
  *
- * White paper, black ink, blue for whatever is live: the `classic` theme of
+ * White paper, black ink, one acid accent for whatever is live: the `classic` theme of
  * the sheets, carried through the whole page. The blueprint plate is one
  * chip away on every sheet.
  */
 import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
 import { CalendarTwinSheet, PidSheet, VenuePlanSheet } from '@/components/DigitalTwin';
-import { BLUE, BuildSequence, Explorer, Whole, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
+import { ACID, BuildSequence, Explorer, Whole, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
 import { microseasons } from '@/data/microseasons';
 import { buildCalendarTwin, panelForDate } from '@/lib/twin/build-calendar';
 import { PARTS, STEPS, buildTime } from '@/lib/twin/fabrication';
@@ -32,7 +32,7 @@ const MUTED = '#6b7280';
 function LintLine({ result }: { result: LintResult }) {
   const bad = result.problems.length > 0;
   return (
-    <div style={{ ...mono, fontSize: 10, color: bad ? BLUE : MUTED, marginTop: 10 }}>
+    <div style={{ ...mono, fontSize: 10, color: bad ? INK : MUTED, marginTop: 10 }}>
       Lint | {result.ok ? 'OK' : 'errors'} | {result.errors.length} errors | {result.warnings.length} warnings
       {bad && <pre style={{ whiteSpace: 'pre-wrap', margin: '6px 0 0', color: INK, textTransform: 'none', letterSpacing: 0 }}>{formatLint(result)}</pre>}
     </div>
@@ -42,7 +42,7 @@ function LintLine({ result }: { result: LintResult }) {
 function Sheet({ drawing, title, blurb, lint, children }: { drawing: string; title: string; blurb: string; lint: LintResult; children: ReactNode }) {
   return (
     <div aria-label={`${drawing} ${title}`} style={{ borderTop: '1px solid #d1d5db', paddingTop: 18, marginTop: 28 }}>
-      <p style={{ ...mono, color: BLUE, margin: 0 }}>{drawing}</p>
+      <p style={{ ...mono, color: INK, margin: 0 }}>{drawing}</p>
       <h3 style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', fontWeight: 500, margin: '4px 0' }}>{title}</h3>
       <p style={{ lineHeight: 1.55, color: '#374151', margin: '0 0 14px', maxWidth: 720 }}>{blurb}</p>
       {children}
@@ -64,7 +64,7 @@ export default function SchematicsPage() {
     <div style={{ minHeight: '100vh', background: '#fff', color: INK }}>
       <header style={{ padding: '120px 24px 28px' }}>
         <div style={{ maxWidth: 1240, margin: '0 auto' }}>
-          <p style={{ ...mono, color: BLUE, margin: 0 }}>Microseasons | schematics | MS-CAL-001 to 004</p>
+          <p style={{ ...mono, color: INK, margin: 0 }}>Microseasons | schematics | MS-CAL-001 to 004</p>
           <h1 style={{ fontSize: 'clamp(2.4rem, 6vw, 5rem)', lineHeight: 0.98, letterSpacing: '-0.03em', fontWeight: 500, margin: '10px 0 16px', maxWidth: '14ch' }}>How a panel is built.</h1>
           <p style={{ maxWidth: 720, lineHeight: 1.55, margin: 0, color: '#374151' }}>
             Each of the seventy-two panels is a small living cell between two panes of glass: microbes on an electrode buried in mud, and algae in the water above it. This page takes one apart, puts it together in {STEPS.length} steps, and says what the whole
@@ -93,7 +93,7 @@ export default function SchematicsPage() {
           <Explorer />
         </Section>
 
-        <Section id="build" n="02" title="Put it together" lead="The same panel, in the order it would be made. Parts arriving in a step are blue. Every step lists what it needs, what to do, and the check that says it is done, with how far that check can be trusted.">
+        <Section id="build" n="02" title="Put it together" lead="The same panel, in the order it would be made. Parts arriving in a step are highlighted. Every step lists what it needs, what to do, and the check that says it is done, with how far that check can be trusted.">
           <BuildSequence />
         </Section>
 
@@ -117,11 +117,11 @@ export default function SchematicsPage() {
             <>
               Nothing here is hand-drawn. Each sheet is a spec (equipment, instrument tags, lines and states as data) that is checked against ISA-5.1 and the geometry of the object before it is rendered. The chips under a sheet light a state or
               switch to the blueprint plate; the arrow downloads the drawing as shown.{' '}
-              <a href={DOC_URL} target="_blank" rel="noreferrer" style={{ color: BLUE, textDecoration: 'underline' }}>
+              <a href={DOC_URL} target="_blank" rel="noreferrer" style={{ color: INK, textDecoration: 'underline' }}>
                 How the sheets work
               </a>{' '}
               |{' '}
-              <Link href="/twin" style={{ color: BLUE, textDecoration: 'underline' }}>
+              <Link href="/twin" style={{ color: INK, textDecoration: 'underline' }}>
                 The interactive twin
               </Link>
             </>
@@ -140,7 +140,7 @@ export default function SchematicsPage() {
               {twin.panels.map((p) => {
                 const on = p.id === panel.id;
                 return (
-                  <button key={p.id} type="button" aria-pressed={on} onClick={() => setPanel(p)} title={`${p.tag} · ${p.nameEn} · ${p.solarTerm}`} style={{ ...mono, fontSize: 10, textAlign: 'left', padding: '5px 7px', cursor: 'pointer', background: on ? BLUE : 'transparent', color: on ? '#fff' : INK, border: `1px solid ${on ? BLUE : '#d1d5db'}`, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <button key={p.id} type="button" aria-pressed={on} onClick={() => setPanel(p)} title={`${p.tag} · ${p.nameEn} · ${p.solarTerm}`} style={{ ...mono, fontSize: 10, textAlign: 'left', padding: '5px 7px', cursor: 'pointer', background: on ? ACID : 'transparent', color: INK, border: `1px solid ${on ? INK : '#d1d5db'}`, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     #{String(p.n).padStart(2, '0')} {p.nameEn}
                   </button>
                 );
