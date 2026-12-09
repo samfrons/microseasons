@@ -1,5 +1,4 @@
-import { heightField, noise, tierFor, PART_SURFACE } from '@/lib/three/materials';
-import { PARTS } from '@/lib/twin/fabrication';
+import { heightField, noise, pictureField, tierFor } from '@/lib/three/materials';
 
 describe('procedural surfaces', () => {
   it('are deterministic and stay within 0..1', () => {
@@ -18,8 +17,13 @@ describe('procedural surfaces', () => {
     for (let y = 0; y < 64; y++) jump = Math.max(jump, Math.abs(n[y * 64 + 63] - n[y * 64]));
     expect(jump).toBeLessThan(0.2);
   });
-  it('gives every part of the panel a surface', () => {
-    for (const p of PARTS) expect(PART_SURFACE[p.id]).toBeDefined();
+  it('draws mud brown and water green', () => {
+    const mean = (d: Uint8Array) => [0, 1, 2].map((c) => d.reduce((a, v, i) => (i % 4 === c ? a + v : a), 0) / (d.length / 4));
+    const mud = mean(pictureField('mud', 64));
+    const water = mean(pictureField('culture', 64));
+    expect(mud[0]).toBeGreaterThan(mud[2]);
+    expect(water[1]).toBeGreaterThan(water[0]);
+    expect(water[1]).toBeGreaterThan(water[2]);
   });
 });
 

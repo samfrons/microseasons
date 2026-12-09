@@ -1,42 +1,75 @@
-import { CASSETTE, OPEN_QUESTIONS, PANEL, PARTS, PHASES, STEPS, allTools, buildTime, chamberLitres, orderFor, part, partsAt, stackDepth, stepOf } from '@/lib/twin/fabrication';
-import { CULTURE_L_PER_PANEL } from '@/lib/twin/build-calendar';
+import { ANODE_COVER, CAVITY, ELECTRODE_M2, HEAD_KPA, MUD_H, MUD_L, OPEN_QUESTIONS, PANEL, PARTS, PHASES, STEPS, WATER_H, WATER_L, allTools, buildTime, orderFor, panelMassKg, part, partsAt, stepOf, type Solid } from '@/lib/twin/fabrication';
+
+/** Extent of a solid along z, mm. */
+function zRange(s: Solid): [number, number] {
+  if (s.kind === 'frame' || s.kind === 'box') return [s.z, s.z + s.t];
+  if (s.kind === 'cyl') return s.axis === 'z' ? [s.z - s.len / 2, s.z + s.len / 2] : [s.z - s.r, s.z + s.r];
+  return [Math.min(...s.pts.map((p) => p[2])) - s.r, Math.max(...s.pts.map((p) => p[2])) + s.r];
+}
+const box = (id: string, i = 0) => part(id).solids[i] as Extract<Solid, { kind: 'box' }>;
 
 describe('the parts', () => {
   it('are numbered 1 to n without gaps or repeats', () => {
     expect(PARTS.map((p) => p.n)).toEqual(PARTS.map((_, i) => i + 1));
     expect(new Set(PARTS.map((p) => p.id)).size).toBe(PARTS.length);
   });
-  it('fit inside the housing', () => {
+  it('each have a surface, a shape and somewhere to go when pulled apart', () => {
     for (const p of PARTS) {
-      expect(p.w).toBeLessThanOrEqual(PANEL.w);
-      expect(p.h).toBeLessThanOrEqual(PANEL.h);
-      for (const l of p.at) expect(l.z + l.t).toBeLessThanOrEqual(PANEL.d + 1e-6);
-      if (!['housing', 'bezel', 'barbs'].includes(p.id)) expect(p.w).toBeLessThanOrEqual(CASSETTE.w);
+      expect(p.surface).toBeTruthy();
+      expect(p.solids.length).toBeGreaterThan(0);
+      expect(p.out).toHaveLength(3);
     }
-    expect(PANEL.w - 2 * PANEL.wall).toBeGreaterThanOrEqual(CASSETTE.w);
-    expect(stackDepth().rearVoid).toBeGreaterThanOrEqual(15);
   });
-  it('stack without overlapping or leaving a gap in the sealed part', () => {
-    const order = ['back', 'gasket', 'anode-frame', 'gasket', 'membrane', 'gasket', 'cathode', 'pbr-frame', 'gasket', 'glass', 'clamp', 'bezel'];
-    const used: Record<string, number> = {};
-    let z = part('back').at[0].z;
-    for (const id of order) {
-      const i = used[id] ?? 0;
-      used[id] = i + 1;
-      const l = part(id).at[i];
-      expect(l.z).toBeCloseTo(z, 5);
-      z = l.z + l.t;
+  it('layer from the outer pane to the inner one without overlap', () => {
+    const rear = box('rear');
+    const front = box('front');
+    expect(rear.z + rear.t).toBeCloseTo(CAVITY.z, 5);
+    expect(CAVITY.z + CAVITY.t).toBeCloseTo(front.z, 5);
+    expect(front.z + front.t).toBeLessThanOrEqual(PANEL.d);
+    expect(rear.z).toBeGreaterThanOrEqual(0);
+    for (const s of part('spacer').solids) expect(zRange(s)).toEqual([CAVITY.z, CAVITY.z + CAVITY.t]);
+  });
+  it('keep everything wet inside the cavity', () => {
+    for (const id of ['mud', 'culture', 'anode', 'cathode']) {
+      const b = box(id);
+      expect(b.z).toBeGreaterThanOrEqual(CAVITY.z);
+      expect(b.z + b.t).toBeLessThanOrEqual(CAVITY.z + CAVITY.t);
+      expect(Math.abs(b.x) + b.w / 2).toBeLessThanOrEqual(CAVITY.w / 2);
+      expect(b.y - b.h / 2).toBeGreaterThanOrEqual(CAVITY.bottom - 1e-6);
+      expect(b.y + b.h / 2).toBeLessThanOrEqual(CAVITY.bottom + CAVITY.h);
     }
-    expect(z).toBeCloseTo(PANEL.d, 5);
-    expect(part('gasket').qty).toBe(part('gasket').at.length);
   });
-  it('give the chambers the volumes the sheet asks for, within 10 %', () => {
-    expect(Math.abs(chamberLitres(part('pbr-frame')) - CULTURE_L_PER_PANEL) / CULTURE_L_PER_PANEL).toBeLessThan(0.1);
-    expect(Math.abs(chamberLitres(part('anode-frame')) - 0.25) / 0.25).toBeLessThan(0.1);
+  it('bury the anode in the mud and hang the cathode in the water', () => {
+    const mudTop = CAVITY.bottom + MUD_H;
+    const a = box('anode');
+    const c = box('cathode');
+    expect(a.y + a.h / 2).toBeLessThan(mudTop);
+    expect(ANODE_COVER).toBeGreaterThanOrEqual(60);
+    expect(ANODE_COVER).toBeCloseTo(mudTop - (a.y + a.h / 2), 5);
+    expect(c.y - c.h / 2).toBeGreaterThan(mudTop);
+    expect(c.y + c.h / 2).toBeLessThan(mudTop + WATER_H);
+    expect(ELECTRODE_M2).toBeCloseTo((a.w * a.h) / 1e6, 6);
   });
-  it('keep metal from bridging the electrodes', () => {
-    expect(part('rods').material).toMatch(/nylon/i);
+  it('put the coil outside the outer pane and the film outside the inner one', () => {
+    const coil = part('coil').solids[0] as Extract<Solid, { kind: 'tube' }>;
+    const passes = coil.pts.filter((p) => Math.abs(p[0]) < 250);
+    for (const p of passes) expect(p[2] + coil.r).toBeLessThan(box('rear').z);
+    expect(box('film').z).toBeGreaterThanOrEqual(box('front').z + box('front').t);
+  });
+  it('keep bare metal out of the water path between the electrodes', () => {
     expect(part('anode-lead').material).toMatch(/titanium/i);
+    expect(part('anode-lead').material).toMatch(/sleeve/i);
+    expect(part('cathode-lead').material).toMatch(/titanium/i);
+  });
+  it('add up to the volumes and the weight they claim', () => {
+    expect(MUD_L).toBeCloseTo((CAVITY.w * MUD_H * CAVITY.t) / 1e6, 6);
+    expect(WATER_L).toBeCloseTo((CAVITY.w * WATER_H * CAVITY.t) / 1e6, 6);
+    expect(MUD_H + WATER_H).toBeLessThan(CAVITY.h);
+    const m = panelMassKg();
+    expect(m.total).toBeCloseTo(m.glass + m.mud + m.water + m.frame, 6);
+    expect(m.total).toBeGreaterThan(25);
+    expect(m.total).toBeLessThan(50);
+    expect(HEAD_KPA).toBeCloseTo(7.55, 1);
   });
 });
 
@@ -55,22 +88,25 @@ describe('the steps', () => {
       expect(s.tools.length).toBeGreaterThan(0);
     }
   });
-  it('never stack a part before it is made', () => {
-    const prepared = (id: string) => stepOf(id);
-    expect(prepared('membrane')).toBeLessThan(STEPS.findIndex((s) => s.id === 'stack-cell'));
-    expect(prepared('anode')).toBeLessThan(STEPS.findIndex((s) => s.id === 'stack-anode'));
-    expect(STEPS.findIndex((s) => s.id === 'leak')).toBeLessThan(STEPS.findIndex((s) => s.id === 'charge'));
+  it('never use a part before it is made, or fill before the leak test', () => {
+    const at = (id: string) => STEPS.findIndex((s) => s.id === id);
+    expect(stepOf('rear')).toBeLessThan(at('glaze'));
+    expect(stepOf('anode')).toBeLessThan(at('mud'));
+    expect(at('glaze')).toBeLessThan(at('leak'));
+    expect(at('leak')).toBeLessThan(at('mud'));
+    expect(at('mud')).toBeLessThan(at('water'));
+    expect(at('water')).toBeLessThan(at('hang'));
   });
-  it('accumulate parts and finish complete, wet and live', () => {
+  it('accumulate parts and finish complete and live', () => {
     expect(partsAt(0)).toEqual(STEPS[0].adds);
     expect(partsAt(STEPS.length - 1)).toHaveLength(PARTS.length);
-    const last = STEPS[STEPS.length - 1];
-    expect(last.live).toBe(true);
-    expect(last.fills).toEqual(['anolyte', 'culture']);
+    expect(STEPS[STEPS.length - 1].live).toBe(true);
+    expect(STEPS.find((s) => s.id === 'leak')?.fills).toEqual(['water']);
   });
   it('state an acceptance voltage the chemistry allows', () => {
-    const v = (STEPS[STEPS.length - 1].check.match(/(\d\.\d) and (\d\.\d) V/) ?? []).slice(1).map(Number);
-    expect(v[0]).toBeGreaterThanOrEqual(0.5);
+    const wake = STEPS.find((s) => s.id === 'wake');
+    const v = (wake?.check.match(/(\d\.\d) and (\d\.\d) V/) ?? []).slice(1).map(Number);
+    expect(v[0]).toBeGreaterThanOrEqual(0.2);
     expect(v[1]).toBeLessThanOrEqual(1.1);
   });
   it('add up time and tools', () => {
@@ -84,11 +120,12 @@ describe('the steps', () => {
 describe('the order', () => {
   it('multiplies one panel by the number of panels', () => {
     const o = orderFor(72);
-    expect(o.find((r) => r.part.id === 'rods')?.total).toBe(576);
-    expect(o.find((r) => r.part.id === 'gasket')?.total).toBe(288);
+    expect(o.find((r) => r.part.id === 'clips')?.total).toBe(432);
+    expect(o.find((r) => r.part.id === 'rear')?.total).toBe(72);
   });
-  it('says where it disagrees with the sheet', () => {
-    expect(OPEN_QUESTIONS.length).toBeGreaterThanOrEqual(4);
+  it('says what is unsettled, the weight first', () => {
+    expect(OPEN_QUESTIONS[0].id).toBe('weight');
+    expect(OPEN_QUESTIONS.length).toBeGreaterThanOrEqual(5);
     for (const q of OPEN_QUESTIONS) expect(q.why.length).toBeGreaterThan(30);
   });
 });

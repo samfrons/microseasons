@@ -1,22 +1,34 @@
 /**
- * How one calendar panel is built: its parts, the order they go together,
+ * How one hanging panel is built: its parts, the order they go together,
  * what each step needs, and the check that says the step is done.
+ *
+ * The panel is the one hung in the ring: two panes of glass in a metal frame,
+ * mud at the bottom with the anode buried in it, water and algae above with
+ * the cathode near the surface, and a glass coil on the outer face. There is
+ * no membrane; the mud keeps oxygen from the anode, as in a pond.
  *
  * Written like an experiment protocol so that someone else could follow it.
  * Nothing here has been built: every dimension is a design value and every
- * duration an estimate. Where the stack disagrees with the parameter sheet
- * (MS-CAL-001) the disagreement is listed in OPEN_QUESTIONS, not hidden.
+ * duration an estimate. What is unsettled is listed in OPEN_QUESTIONS.
  *
- * Geometry is in millimetres. x is across the panel, y up, z from the back of
- * the housing (0) to the front (95).
+ * Geometry is in millimetres, origin at the centre of the panel: x across,
+ * y up, z from the outer face (0) to the face that looks into the ring (70).
  */
 import type { EngBasis } from '@/lib/twin/spec';
+import type { Surface } from '@/lib/three/materials';
 
-export const PANEL = { w: 180, h: 110, d: 95, wall: 8 } as const;
-/** The cassette that slides into the housing. */
-export const CASSETTE = { w: 164, h: 94, wall: 7 } as const;
+export const PANEL = { w: 550, h: 860, d: 70, wall: 14 } as const;
+/** The wet space between the panes, inside the spacer. */
+export const CAVITY = { w: 498, h: 808, t: 42, bottom: -404, z: 14 } as const;
+/** Height of the mud, and of the water above it, mm. */
+export const MUD_H = 230;
+export const WATER_H = 540;
 
-export type PartShape = 'housing' | 'plate' | 'frame' | 'sheet' | 'block' | 'rods' | 'barbs' | 'strip' | 'wire' | 'port';
+export type Solid =
+  | { kind: 'frame'; w: number; h: number; wall: number; z: number; t: number }
+  | { kind: 'box'; x: number; y: number; z: number; w: number; h: number; t: number }
+  | { kind: 'cyl'; x: number; y: number; z: number; r: number; len: number; axis: 'x' | 'y' | 'z' }
+  | { kind: 'tube'; pts: [number, number, number][]; r: number };
 
 export interface Part {
   id: string;
@@ -30,58 +42,70 @@ export interface Part {
   basis: EngBasis;
   /** What it does. */
   role: string;
-  shape: PartShape;
-  /** Outer size across and up, mm. */
-  w: number;
-  h: number;
-  /** Where it sits along z: start and thickness, mm. Several entries for a part used more than once. */
-  at: { z: number; t: number }[];
-  /** Wall of a frame, mm. */
-  wall?: number;
-  /** Row of MS-CAL-001 this part answers to, if any. */
-  param?: string;
+  /** What it is drawn as. */
+  surface: Surface;
+  /** Its shapes. For box and cyl, z is where the shape starts. */
+  solids: Solid[];
+  /** Where it goes when the panel is pulled apart, mm. */
+  out: [number, number, number];
 }
 
+const MUD_TOP = CAVITY.bottom + MUD_H;
+const WATER_TOP = MUD_TOP + WATER_H;
+const coilPass = [330, 110, -110];
+
 export const PARTS: Part[] = [
-  { id: 'housing', n: 1, name: 'Housing', material: 'Oak, oiled', spec: '180 × 110 × 95 mm, 8 mm wall, open front and back', qty: 1, basis: 'design', role: 'Carries the cassette, hides the wiring, joins the neighbouring panels.', shape: 'housing', w: 180, h: 110, at: [{ z: 0, t: 91.2 }], wall: 8, param: 'geom.panel-d' },
-  { id: 'back', n: 2, name: 'Back plate', material: 'Cast acrylic (PMMA)', spec: '164 × 94 × 6 mm, 8 holes Ø4.5, 2 cable glands', qty: 1, basis: 'design', role: 'Closes the anode chamber and takes the clamping load.', shape: 'plate', w: 164, h: 94, at: [{ z: 18, t: 6 }] },
-  { id: 'gasket', n: 3, name: 'Gasket', material: 'Silicone sheet, 40 Shore A', spec: '164 × 94 mm frame, 7 mm wide; three at 1 mm, one at 2 mm', qty: 4, basis: 'design', role: 'Seals every joint that holds liquid.', shape: 'frame', w: 164, h: 94, wall: 7, at: [{ z: 24, t: 1 }, { z: 45, t: 1 }, { z: 46.2, t: 1 }, { z: 80.2, t: 2 }] },
-  { id: 'anode-frame', n: 4, name: 'Anode chamber frame', material: 'Cast acrylic (PMMA)', spec: '164 × 94 × 20 mm, 7 mm wall; holds 0.24 L', qty: 1, basis: 'design', role: 'The sealed, oxygen-free chamber the anode microbes live in.', shape: 'frame', w: 164, h: 94, wall: 7, at: [{ z: 25, t: 20 }] },
-  { id: 'anode', n: 5, name: 'Anode', material: 'Graphite felt', spec: '150 × 80 × 5 mm', qty: 1, basis: 'design', role: 'Where microbes oxidise acetate and hand over electrons. The negative terminal.', shape: 'block', w: 150, h: 80, at: [{ z: 32, t: 5 }], param: 'ec.anode' },
-  { id: 'anode-lead', n: 6, name: 'Anode current collector', material: 'Titanium wire, grade 1', spec: 'Ø0.5 mm, woven through the felt, out through a gland', qty: 1, basis: 'design', role: 'Carries current out without corroding in the anolyte. Copper would dissolve.', shape: 'wire', w: 150, h: 80, at: [{ z: 20, t: 14 }] },
-  { id: 'septum', n: 7, name: 'Sample port', material: 'Butyl rubber septum in a PVDF fitting', spec: 'Ø13 mm, upper corner of the back plate, reached from behind', qty: 1, basis: 'design', role: 'Fill, feed and sample the anolyte by syringe without letting air in.', shape: 'port', w: 13, h: 13, at: [{ z: 10, t: 9 }] },
-  { id: 'membrane', n: 8, name: 'Membrane', material: 'Nafion 117', spec: '164 × 94 mm, 183 µm', qty: 1, basis: 'vendor', role: 'Keeps oxygen and algae out of the anode chamber while letting ions through to close the circuit.', shape: 'sheet', w: 164, h: 94, at: [{ z: 46, t: 0.2 }], param: 'ec.membrane' },
-  { id: 'cathode', n: 9, name: 'Cathode', material: 'Carbon cloth with 0.5 mg/cm² Pt/C on a titanium mesh', spec: '150 × 80 mm active, catalyst side to the culture', qty: 1, basis: 'design', role: 'Where oxygen made by the algae is reduced. The positive terminal.', shape: 'sheet', w: 164, h: 94, at: [{ z: 47.2, t: 1 }], param: 'ec.cathode' },
-  { id: 'pbr-frame', n: 10, name: 'Culture chamber frame', material: 'Cast acrylic (PMMA)', spec: '164 × 94 × 32 mm, 7 mm wall; holds 0.38 L; LED channel in the top edge', qty: 1, basis: 'design', role: 'The window of living algae the visitor reads.', shape: 'frame', w: 164, h: 94, wall: 7, at: [{ z: 48.2, t: 32 }], param: 'hyd.culture-per-panel' },
-  { id: 'barbs', n: 11, name: 'Hose barbs', material: 'PVDF', spec: 'For 6 mm bore tube; inlet low on one side, outlet high on the other, through the housing wall', qty: 2, basis: 'design', role: 'Culture in at the bottom, out at the top, so bubbles leave with the flow.', shape: 'barbs', w: 180, h: 94, at: [{ z: 60, t: 8 }], param: 'hyd.tubing-id' },
-  { id: 'edge-led', n: 12, name: 'Edge light', material: 'Warm-white SMD strip, 2700 K, CRI 90 or better', spec: '150 mm, 0.5 W, 12 V, in the channel of the culture frame', qty: 1, basis: 'vendor', role: 'Lights the culture from its edge. Mains-fed through the bus; the cell does not power it.', shape: 'strip', w: 150, h: 4, at: [{ z: 58, t: 12 }], param: 'light.backlight-per-panel' },
-  { id: 'glass', n: 13, name: 'Window', material: 'Low-iron float glass', spec: '164 × 94 × 4 mm, edges arrised', qty: 1, basis: 'design', role: 'The front of the culture chamber. Low-iron so the green is not shifted.', shape: 'plate', w: 164, h: 94, at: [{ z: 82.2, t: 4 }] },
-  { id: 'clamp', n: 14, name: 'Front clamp frame', material: 'Cast acrylic (PMMA)', spec: '164 × 94 × 5 mm, 12 mm wide, 8 holes Ø4.5', qty: 1, basis: 'design', role: 'Spreads the clamping load round the edge of the glass.', shape: 'frame', w: 164, h: 94, wall: 12, at: [{ z: 86.2, t: 5 }] },
-  { id: 'rods', n: 15, name: 'Tie rods', material: 'Nylon 6.6 threaded rod with nuts and washers', spec: 'M4 × 80 mm', qty: 8, basis: 'design', role: 'Clamp the stack. Nylon so that no metal bridges the two electrodes.', shape: 'rods', w: 164, h: 94, at: [{ z: 12, t: 79.2 }] },
-  { id: 'bezel', n: 16, name: 'Bezel', material: 'Oak, oiled', spec: '180 × 110 × 3.8 mm, 12 mm wide', qty: 1, basis: 'design', role: 'Covers the clamp frame and the rod ends.', shape: 'frame', w: 180, h: 110, wall: 12, at: [{ z: 91.2, t: 3.8 }] },
-  { id: 'day-strip', n: 17, name: 'Day strip', material: 'PCB with one LED per day and a brass button', spec: '150 × 8 mm, 4 to 7 LEDs', qty: 1, basis: 'design', role: 'Marks which of the five days it is. The button is the only thing a visitor presses.', shape: 'strip', w: 150, h: 8, at: [{ z: 88, t: 3 }], param: 'geom.control-strip' },
+  { id: 'frame', n: 1, name: 'Frame', material: 'Aluminium channel, black anodised', spec: '550 × 860 × 70 mm outside, 14 mm wide; the top rail unscrews', qty: 1, basis: 'design', role: 'Holds the two panes against the spacer and carries the whole weight to the cables.', surface: 'anodised', solids: [{ kind: 'frame', w: 550, h: 860, wall: 14, z: 0, t: 70 }], out: [0, 0, -180] },
+  { id: 'rear', n: 2, name: 'Outer pane', material: 'Low-iron toughened glass', spec: '522 × 832 × 6 mm, edges polished', qty: 1, basis: 'assumed', role: 'The face that looks out of the ring. The coil is clipped to it.', surface: 'glass', solids: [{ kind: 'box', x: 0, y: 0, z: 8, w: 522, h: 832, t: 6 }], out: [0, 0, -420] },
+  { id: 'spacer', n: 3, name: 'Spacer and seal', material: 'Silicone profile, bedded in neutral-cure aquarium silicone', spec: 'U of 12 × 42 mm section: two sides and the bottom', qty: 1, basis: 'design', role: 'Sets the 42 mm gap between the panes and seals three sides of it.', surface: 'silicone', solids: [
+    { kind: 'box', x: -255, y: 0, z: 14, w: 12, h: 832, t: 42 }, { kind: 'box', x: 255, y: 0, z: 14, w: 12, h: 832, t: 42 }, { kind: 'box', x: 0, y: -410, z: 14, w: 498, h: 12, t: 42 },
+  ], out: [0, 0, 0] },
+  { id: 'front', n: 4, name: 'Inner pane', material: 'Low-iron toughened glass', spec: '522 × 832 × 6 mm, edges polished', qty: 1, basis: 'assumed', role: 'The face a visitor stands in front of.', surface: 'glass', solids: [{ kind: 'box', x: 0, y: 0, z: 56, w: 522, h: 832, t: 6 }], out: [0, 0, 560] },
+  { id: 'film', n: 5, name: 'Projection film', material: 'Clear rear-projection film', spec: '522 × 832 mm, on the outside of the inner pane', qty: 1, basis: 'assumed', role: 'Catches the projected picture of the satellite or the microscope while staying see-through.', surface: 'film', solids: [{ kind: 'box', x: 0, y: 0, z: 62, w: 522, h: 832, t: 0.8 }], out: [0, 0, 720] },
+  { id: 'anode', n: 6, name: 'Anode', material: 'Graphite felt', spec: '470 × 110 × 6 mm', qty: 1, basis: 'design', role: 'Buried in the mud, where there is no oxygen. Microbes living on it pass it the electrons they take from rotting matter. The negative terminal.', surface: 'felt', solids: [{ kind: 'box', x: 0, y: -300, z: 32, w: 470, h: 110, t: 6 }], out: [0, 0, 360] },
+  { id: 'anode-lead', n: 7, name: 'Anode lead', material: 'Titanium wire, grade 1, in heat-shrink sleeve', spec: 'Ø1 mm, woven through the felt, up the side to its post', qty: 1, basis: 'design', role: 'Carries current out of the mud without corroding. Sleeved so that it touches nothing but the felt.', surface: 'titanium', solids: [{ kind: 'tube', pts: [[180, -300, 35], [236, -300, 35], [240, -200, 35], [240, 380, 35], [240, 418, 35]], r: 1.6 }], out: [0, 0, 360] },
+  { id: 'mud', n: 8, name: 'Mud', material: 'Sediment from the site, sieved to 5 mm', spec: `${MUD_H} mm deep, about ${((CAVITY.w * MUD_H * CAVITY.t) / 1e6).toFixed(1)} L`, qty: 1, basis: 'design', role: 'Brings its own microbes and their food, and keeps oxygen away from the anode.', surface: 'mud', solids: [{ kind: 'box', x: 0, y: CAVITY.bottom + MUD_H / 2, z: 14.5, w: 497, h: MUD_H, t: 41 }], out: [0, 0, 180] },
+  { id: 'culture', n: 9, name: 'Water and algae', material: 'Water from the site with its own algae; a Chlorella starter if it stays clear', spec: `${WATER_H} mm deep, about ${((CAVITY.w * WATER_H * CAVITY.t) / 1e6).toFixed(1)} L`, qty: 1, basis: 'design', role: 'The green the visitor reads. In light the algae make the oxygen the cathode uses.', surface: 'culture', solids: [{ kind: 'box', x: 0, y: MUD_TOP + WATER_H / 2, z: 14.5, w: 497, h: WATER_H, t: 41 }], out: [0, 0, 180] },
+  { id: 'cathode', n: 10, name: 'Cathode', material: 'Carbon felt on stainless-steel mesh, 316', spec: '470 × 60 × 5 mm, 40 mm below the water surface', qty: 1, basis: 'design', role: 'Where oxygen in the water takes up the electrons. The positive terminal.', surface: 'cloth', solids: [{ kind: 'box', x: 0, y: WATER_TOP - 70, z: 32, w: 470, h: 60, t: 5 }], out: [0, 0, 360] },
+  { id: 'cathode-lead', n: 11, name: 'Cathode lead', material: 'Titanium wire, grade 1', spec: 'Ø1 mm, from the mesh to its post', qty: 1, basis: 'design', role: 'Carries current from the circuit to the cathode.', surface: 'titanium', solids: [{ kind: 'tube', pts: [[-180, WATER_TOP - 70, 35], [-236, WATER_TOP - 70, 35], [-240, WATER_TOP - 20, 35], [-240, 418, 35]], r: 1.6 }], out: [0, 0, 360] },
+  { id: 'lid', n: 12, name: 'Lid', material: 'Cast acrylic (PMMA)', spec: '498 × 12 × 42 mm, with a fill port and a vent with a carbon filter', qty: 1, basis: 'design', role: 'Closes the top, lets gas out and lets water be topped up.', surface: 'acrylic', solids: [{ kind: 'box', x: 0, y: 410, z: 14, w: 498, h: 12, t: 42 }, { kind: 'cyl', x: 60, y: 420, z: 35, r: 8, len: 18, axis: 'y' }], out: [0, 130, 0] },
+  { id: 'posts', n: 13, name: 'Terminal posts', material: 'Brass, nickel-plated', spec: 'M5, through the top rail in nylon bushes', qty: 2, basis: 'design', role: 'Where the two leads leave the panel. The meter and the load connect here.', surface: 'brass', solids: [{ kind: 'cyl', x: 240, y: 434, z: 35, r: 5, len: 44, axis: 'y' }, { kind: 'cyl', x: -240, y: 434, z: 35, r: 5, len: 44, axis: 'y' }], out: [0, 210, 0] },
+  { id: 'leds', n: 14, name: 'Edge lights', material: 'Warm-white LED strip, 2700 K, IP67', spec: '520 mm each, in the side spacers beside the water, 12 V', qty: 2, basis: 'vendor', role: 'Light the water from both edges. Mains-fed; the cell does not power them.', surface: 'led', solids: [{ kind: 'box', x: -246, y: MUD_TOP + WATER_H / 2, z: 30, w: 5, h: 520, t: 10 }, { kind: 'box', x: 246, y: MUD_TOP + WATER_H / 2, z: 30, w: 5, h: 520, t: 10 }], out: [0, 0, 90] },
+  { id: 'barbs', n: 15, name: 'Hose barbs', material: 'PVDF', spec: 'For 10 mm bore tube, through the frame sides and spacer: one high, one low', qty: 2, basis: 'design', role: 'Let the water leave the cavity, pass through the coil, and come back.', surface: 'pvdf', solids: [{ kind: 'cyl', x: -272, y: 350, z: 35, r: 6, len: 40, axis: 'x' }, { kind: 'cyl', x: 272, y: -140, z: 35, r: 6, len: 40, axis: 'x' }], out: [0, 0, 0] },
+  { id: 'coil', n: 16, name: 'Glass coil', material: 'Borosilicate glass tube', spec: 'Ø16 mm outside, three passes across the outer pane, about 1.6 m', qty: 1, basis: 'design', role: 'Spreads the water thin in front of the light, so the algae in it are lit from all sides before they return.', surface: 'glass', solids: [{ kind: 'tube', r: 8, pts: [[-296, 350, 35], [-300, 350, 5], [-270, 345, -18], [-215, coilPass[0], -18], [215, coilPass[0], -18], [262, (coilPass[0] + coilPass[1]) / 2, -18], [215, coilPass[1], -18], [-215, coilPass[1], -18], [-262, (coilPass[1] + coilPass[2]) / 2, -18], [-215, coilPass[2], -18], [215, coilPass[2], -18], [270, -128, -18], [300, -140, 5], [296, -140, 35]] }], out: [0, 0, -700] },
+  { id: 'clips', n: 17, name: 'Coil clips', material: 'Stainless steel, 316, silicone-lined', spec: 'Saddle clip for Ø16 mm tube on an adhesive glass mount', qty: 6, basis: 'vendor', role: 'Hold the coil to the outer pane without drilling the glass.', surface: 'steel', solids: coilPass.flatMap((y) => [-130, 130].map((x) => ({ kind: 'box' as const, x, y, z: -28, w: 14, h: 30, t: 34 }))), out: [0, 0, -560] },
+  { id: 'clamps', n: 18, name: 'Hanging clamps', material: 'Stainless steel, 316', spec: 'Bolted through the top rail', qty: 2, basis: 'assumed', role: 'Join the frame to the cables.', surface: 'steel', solids: [{ kind: 'box', x: -150, y: 444, z: -4, w: 56, h: 30, t: 78 }, { kind: 'box', x: 150, y: 444, z: -4, w: 56, h: 30, t: 78 }], out: [0, 300, -180] },
+  { id: 'cables', n: 19, name: 'Cables', material: 'Stainless steel wire rope with swaged ends', spec: 'Ø3 mm; length to suit the ceiling', qty: 2, basis: 'assumed', role: 'Hang the panel from the ring. Sized by a structural engineer, not by this page.', surface: 'steel', solids: [{ kind: 'cyl', x: -150, y: 620, z: 35, r: 1.5, len: 320, axis: 'y' }, { kind: 'cyl', x: 150, y: 620, z: 35, r: 1.5, len: 320, axis: 'y' }], out: [0, 300, -180] },
 ];
 
 export const part = (id: string) => PARTS.find((p) => p.id === id) as Part;
 
-/** Liquid a chamber frame holds, litres, from its inner size. */
-export function chamberLitres(p: Part): number {
-  const wall = p.wall ?? 0;
-  return ((p.w - 2 * wall) * (p.h - 2 * wall) * p.at[0].t) / 1e6;
+/** Mud and water in one panel, litres. */
+export const MUD_L = (CAVITY.w * MUD_H * CAVITY.t) / 1e6;
+export const WATER_L = (CAVITY.w * WATER_H * CAVITY.t) / 1e6;
+
+/** One face of the anode, m²: 470 × 110 mm. */
+export const ELECTRODE_M2 = (470 * 110) / 1e6;
+
+/** Mud lying over the top edge of the anode, mm. */
+export const ANODE_COVER = MUD_TOP - (-300 + 55);
+
+/**
+ * Weight of one filled panel, kg, from volumes and handbook densities:
+ * glass 2.5, wet mud 1.6, water 1.0 kg/L; frame and fittings estimated.
+ */
+export function panelMassKg(): { glass: number; mud: number; water: number; frame: number; total: number } {
+  const glass = (2 * 522 * 832 * 6 * 2.5) / 1e6;
+  const mud = MUD_L * 1.6;
+  const water = WATER_L;
+  const frame = 4;
+  return { glass, mud, water, frame, total: glass + mud + water + frame };
 }
 
-/** Active face of each electrode, m²: 150 × 80 mm. */
-export const ELECTRODE_M2 = (150 * 80) / 1e6;
+/** Water pressure on the glass at the bottom of the cavity, kPa. */
+export const HEAD_KPA = ((MUD_H + WATER_H) / 1000) * 9.81;
 
-/** Depth the stack takes inside the housing, mm, and what is left behind it for wiring. */
-export function stackDepth(): { from: number; to: number; rearVoid: number } {
-  const layers = PARTS.filter((p) => p.shape !== 'housing' && p.shape !== 'rods' && p.shape !== 'wire' && p.shape !== 'port').flatMap((p) => p.at);
-  const from = Math.min(...layers.map((l) => l.z));
-  const to = Math.max(...layers.map((l) => l.z + l.t));
-  return { from, to, rearVoid: from };
-}
-
-export type Phase = 'Cut' | 'Prepare' | 'Stack' | 'Test' | 'Fit' | 'Commission';
+export type Phase = 'Cut' | 'Prepare' | 'Glaze' | 'Test' | 'Fill' | 'Hang' | 'Commission';
 
 export interface Step {
   id: string;
@@ -101,92 +125,92 @@ export interface Step {
   /** How sure the check's threshold is. */
   checkBasis: EngBasis;
   caution?: string;
-  /** Liquids present from this step on. */
-  fills?: ('water' | 'anolyte' | 'culture')[];
+  /** Clean water is in the cavity during this step (the leak test). */
+  fills?: 'water'[];
   /** The cell is wired and running from this step on. */
   live?: boolean;
 }
 
 export const STEPS: Step[] = [
   {
-    id: 'cut-acrylic', phase: 'Cut', title: 'Cut the acrylic', minutes: 40, adds: ['back', 'anode-frame', 'pbr-frame', 'clamp'],
-    tools: ['Laser cutter or CNC router', 'Drill press, Ø4.5 and Ø10.5 bits', 'Deburring tool', 'Calipers'],
-    how: ['Cut the back plate, the two chamber frames and the clamp frame from cast acrylic sheet. Cast, not extruded: extruded sheet crazes at the cut.', 'Drill the eight tie-rod holes through all four as one stack, so they line up.', 'Drill and tap the port holes in the chamber frames; mill the LED channel in the top edge of the culture frame.', 'Flame-polish or sand the sealing faces flat.'],
-    check: 'Every part within 0.2 mm of size; sealing faces flat against a straight edge; a tie rod passes through all four parts.', checkBasis: 'design',
-    caution: 'Acrylic dust and laser fume: extraction on.',
+    id: 'frame', phase: 'Cut', title: 'Make the frame', minutes: 60, adds: ['frame'],
+    tools: ['Mitre saw with a blade for aluminium', 'Drill press', 'M5 tap', 'Deburring tool', 'Engineer’s square'],
+    how: ['Cut the channel to four lengths with mitred corners; join three with corner cleats and leave the top rail loose.', 'Drill the top rail for two clamps and two terminal posts, and the two sides for the hose barbs.', 'Deburr every hole and edge that glass or a seal will touch.'],
+    check: 'Frame square to within 1 mm across the diagonals; the top rail screws on and off; no burr can be felt on any inside face.', checkBasis: 'design',
+    caution: 'Aluminium swarf is sharp: goggles and gloves.',
   },
   {
-    id: 'cut-soft', phase: 'Cut', title: 'Cut gaskets, glass and oak', minutes: 35, adds: ['gasket', 'glass', 'housing', 'bezel'],
-    tools: ['Steel rule and scalpel, or the laser cutter', 'Glass cutter and arrising stone, or order cut to size', 'Table saw, router'],
-    how: ['Cut four silicone frames, punching the eight rod holes with the back plate as a template.', 'Cut the window, or order it cut, and take the sharpness off every edge.', 'Make the oak housing and bezel; oil and leave to cure before anything wet goes near them.'],
-    check: 'Gaskets lie flat with no nicks on the inner edge; the cassette parts slide into the housing with about 0.5 mm to spare.', checkBasis: 'design',
-    caution: 'Fresh-cut glass edges cut skin; wear gloves until they are arrised.',
+    id: 'glass', phase: 'Cut', title: 'Order the glass, cut the seals', minutes: 30, adds: ['rear', 'front', 'spacer', 'lid'],
+    tools: ['Steel rule and scalpel', 'Laser cutter or band saw for the acrylic lid', 'Drill, Ø16 mm'],
+    how: ['Order both panes toughened and cut to size; toughened glass cannot be cut or drilled afterwards.', 'Cut the silicone spacer into two sides and a bottom, with holes for the two barbs.', 'Cut the acrylic lid and drill its fill port and vent.'],
+    check: 'Both panes carry the toughening mark and are within 1 mm of size; the spacer pieces meet at the corners without a gap.', checkBasis: 'design',
+    caution: 'Carry glass upright and wear cut-resistant gloves.',
   },
   {
-    id: 'membrane', phase: 'Prepare', title: 'Condition the membrane', minutes: 25, waitMinutes: 240, adds: ['membrane'],
-    tools: ['Hotplate', 'Four glass beakers', 'Plastic tweezers', 'Fume hood'], consumables: ['3 % hydrogen peroxide', '0.5 M sulfuric acid', 'Deionised water'],
-    how: ['Cut the Nafion to size with clean scissors, handling it by the edges.', 'Hold for one hour each at about 80 °C in: hydrogen peroxide, deionised water, sulfuric acid, deionised water.', 'Store in deionised water. It must go into the stack wet; a membrane that dries shrinks and wrinkles.'],
-    check: 'Membrane clear, flat and fully wetted, with no pinholes against a light.', checkBasis: 'literature',
-    caution: 'Hot acid and peroxide: goggles, gloves, lab coat, fume hood. Add acid to water.',
+    id: 'electrodes', phase: 'Prepare', title: 'Make the two electrodes', minutes: 45, waitMinutes: 720, adds: ['anode', 'anode-lead', 'cathode', 'cathode-lead'],
+    tools: ['Scalpel', 'Blunt needle', 'Heat gun', 'Multimeter'], consumables: ['Ethanol', 'Deionised water', 'Heat-shrink sleeve'],
+    how: ['Cut the graphite felt for the anode. Soak it overnight in ethanol, then rinse well, so it wets instead of trapping air.', 'Weave a titanium wire through the felt in at least six passes. Sleeve the wire from the felt upward so that only the felt is bare.', 'Cut the carbon felt and steel mesh for the cathode; fold the mesh round the felt and bring a second titanium wire off it.'],
+    check: 'Less than 5 Ω from the free end of each wire to the far corner of its electrode.', checkBasis: 'assumed',
+    caution: 'Ethanol: ventilation, no flame.',
   },
   {
-    id: 'anode', phase: 'Prepare', title: 'Make the anode', minutes: 30, waitMinutes: 720, adds: ['anode', 'anode-lead'],
-    tools: ['Scalpel', 'Blunt needle', 'Multimeter'], consumables: ['Acetone or ethanol', 'Deionised water'],
-    how: ['Cut the graphite felt to 150 × 80 mm.', 'Soak overnight in acetone or ethanol, then rinse well in deionised water, so the felt wets instead of floating.', 'Weave the titanium wire through the felt in a zigzag of at least six passes; leave 150 mm free.'],
-    check: 'Less than 5 Ω between the free end of the wire and any corner of the felt.', checkBasis: 'assumed',
-    caution: 'Solvent: ventilation, no flame.',
+    id: 'glaze', phase: 'Glaze', title: 'Glaze the cell', minutes: 60, waitMinutes: 4320, adds: ['barbs', 'leds'],
+    tools: ['Flat bench with a blanket', 'Sealant gun', 'Glazing blocks', 'Two people'], consumables: ['Neutral-cure aquarium silicone', 'Isopropanol and lint-free cloth'],
+    how: ['Wipe the sealing edges of both panes with isopropanol.', 'Lay the outer pane in the frame. Bed the three spacer pieces on it in silicone, with the two barbs through the sides and the light strips in their channels.', 'Bed the inner pane on the spacer and close the frame round it.', 'Tool a fillet of silicone into every inside corner. Leave it flat for three days.'],
+    check: 'An unbroken bead of silicone is visible all the way round both panes, and it no longer smells of curing.', checkBasis: 'vendor',
+    caution: 'Use only sealant sold as safe for aquaria; others contain fungicide that kills the culture.',
   },
   {
-    id: 'cathode', phase: 'Prepare', title: 'Make the cathode', minutes: 30, adds: ['cathode'],
-    tools: ['Scissors', 'Multimeter'], consumables: ['Carbon cloth pre-coated with Pt/C, 0.5 mg/cm²', 'Titanium mesh and wire'],
-    how: ['Cut the coated carbon cloth and the titanium mesh to 164 × 94 mm.', 'Lay the cloth on the mesh with the catalyst side up; fold the mesh tab over the edge of the cloth and bring a wire off it.', 'Mark the catalyst side on the tab so it is not put in backwards.'],
-    check: 'Less than 5 Ω from the wire to the far corner of the cloth; catalyst side marked.', checkBasis: 'assumed',
-    caution: 'Do not touch the catalyst face.',
+    id: 'leak', phase: 'Test', title: 'Leak and bulge test', minutes: 20, waitMinutes: 1440, adds: [], fills: ['water'],
+    tools: ['Trestles', 'Straight edge and feeler gauge', 'Marker', 'Bucket and funnel'],
+    how: ['Stand the panel upright on trestles over a tray and fill it with tap water to the working level.', 'Mark the level. Lay a straight edge across the middle of each pane and measure the bulge.', 'Leave for a day, then drain.'],
+    check: 'Level unchanged after 24 hours, no bead of water anywhere outside, and each pane bulges by less than the limit the engineer sets.', checkBasis: 'assumed',
+    caution: 'Glass under water pressure: stand to the side, not in front, while filling for the first time.',
   },
   {
-    id: 'stack-anode', phase: 'Stack', title: 'Stack the anode side', minutes: 15, adds: ['rods', 'septum'],
-    tools: ['Flat bench', 'Two M4 spanners'],
-    how: ['Stand the eight rods in the back plate, nuts and washers below.', 'Thread on: a 1 mm gasket, the anode chamber frame.', 'Seat the felt in the frame and bring its wire out through the gland in the back plate; tighten the gland.', 'Screw the septum fitting into the back plate.'],
-    check: 'Felt sits flat and clear of the sealing face; the wire is gripped by the gland and does not turn.', checkBasis: 'design',
+    id: 'coil', phase: 'Test', title: 'Fit the coil', minutes: 30, adds: ['coil', 'clips'],
+    tools: ['Tape measure', 'Isopropanol and cloth'], consumables: ['Silicone tube, 10 mm bore, two short lengths'],
+    how: ['Stick the six clip mounts to the outer pane and leave the adhesive its curing time.', 'Seat the glass coil in the clips and join its two ends to the barbs with short silicone tubes.'],
+    check: 'The coil cannot be moved by hand and neither joint drips when the coil is filled.', checkBasis: 'design',
+    caution: 'A glass tube snaps if it is forced into a clip: open the clip, do not bend the glass.',
   },
   {
-    id: 'stack-cell', phase: 'Stack', title: 'Close the cell', minutes: 20, adds: ['edge-led'],
-    tools: ['Torque screwdriver, 0.2 to 1 N·m', 'Plastic tweezers'],
-    how: ['Thread on: a 1 mm gasket, the wet membrane, a 1 mm gasket, the cathode with its catalyst side facing away from the membrane, the culture frame, the 2 mm gasket, the window, the clamp frame.', 'Run the nuts down finger-tight, then tighten in a star pattern in three passes.', 'Press the LED strip into its channel and bring its two wires out at the back.'],
-    check: 'All eight nuts at the same torque; gaskets squeezed evenly all round; more than 1 MΩ between the two electrode wires while the cell is still dry.', checkBasis: 'assumed',
-    caution: 'Acrylic and glass crack if one corner is tightened first. Start at 0.3 N·m; that figure is a starting guess, not a tested value.',
+    id: 'mud', phase: 'Fill', title: 'Pack the mud and bury the anode', minutes: 45, adds: ['mud'],
+    tools: ['Bucket and trowel', '5 mm sieve', 'Long wooden spatula', 'Gloves'], consumables: ['About 6 L of wet sediment from the site'],
+    how: ['Collect dark, wet mud from below the surface of a pond, ditch or riverbank at the site, with permission. Note where and when.', 'Sieve out stones, shells and roots.', 'With the top rail off, spoon mud in to about 80 mm, lay the anode flat against the outer pane with its wire up the side, then fill to the mud line.', 'Tap the frame to let trapped air rise. Do not stir.'],
+    check: `No air pocket visible through the glass, and at least 60 mm of mud over the top of the anode (the design gives ${ANODE_COVER} mm).`, checkBasis: 'literature',
+    caution: 'Pond mud carries bacteria: gloves, wash hands, keep it off cuts.',
   },
   {
-    id: 'leak', phase: 'Test', title: 'Leak test', minutes: 20, waitMinutes: 1440, adds: [], fills: ['water'],
-    tools: ['Two syringes', 'Marker pen', 'Paper towel'], consumables: ['Deionised water', 'Food dye'],
-    how: ['Fill the culture chamber with dyed water through the lower port and plug both ports; fill the anode chamber with clear water through the septum.', 'Mark both levels. Stand the cell on paper towel for 24 hours.', 'Drain both and rinse.'],
-    check: 'Paper dry, both levels unchanged, and no dye in the anode chamber after 24 hours.', checkBasis: 'design',
-    caution: 'A cell that weeps here will leak culture onto a gallery floor. Do not pass it.',
+    id: 'water', phase: 'Fill', title: 'Add water, cathode and lid', minutes: 30, waitMinutes: 1440, adds: ['culture', 'posts'],
+    tools: ['Jug and a saucer', 'Spanner for the posts'], consumables: ['About 12 L of water from the same site'],
+    how: ['Pour the water slowly over a saucer held on the mud, so that the mud is not stirred up.', 'Hang the cathode 40 mm below the surface and lead its wire to the left post; the anode wire goes to the right post.', 'Fit the lid and screw the top rail down. Leave a day for the water to clear.'],
+    check: 'A sharp line between mud and water after 24 hours, and no continuity between the two posts with a multimeter before the cell wakes: more than 1 kΩ.', checkBasis: 'assumed',
   },
   {
-    id: 'fit', phase: 'Fit', title: 'Fit into the housing', minutes: 25, adds: ['barbs', 'day-strip'],
-    tools: ['Screwdriver', 'Wire stripper', 'Ferrule crimper', 'Multimeter'], consumables: ['6 mm bore silicone tube', 'Ferrules, heat-shrink'],
-    how: ['Slide the cassette into the oak housing from the front until the clamp frame is flush.', 'Screw the two hose barbs, with thread tape, through the holes in the housing sides into the culture frame.', 'Fix the day strip under the window and the bezel over the clamp frame.', 'Behind the cassette, join the anode wire to the negative bus, the cathode wire to the positive bus, and the two LED feeds to the 12 V bus.', 'Push the silicone tube onto the barbs: from the previous panel to the low barb, from the high barb to the next panel.'],
-    check: 'Each LED lights from the 12 V bus; polarity of the cell wires checked against the bus markings; tubes cannot be pulled off by hand.', checkBasis: 'design',
-    caution: 'The 12 V bus is the only powered thing here. The cell itself cannot give a shock.',
+    id: 'hang', phase: 'Hang', title: 'Hang the panel', minutes: 40, adds: ['clamps', 'cables', 'film'],
+    tools: ['Lifting trolley', 'Spirit level', 'Torque wrench', 'Two people'],
+    how: ['Bolt the two clamps to the top rail.', 'Lift the panel on the trolley, attach the cables, and take the load slowly.', 'Level it, then apply the projection film to the outside of the inner pane.'],
+    check: `Panel hangs plumb and level; every fastener at its stated torque; the load of about ${Math.round(panelMassKg().total)} kg is within what the engineer has signed off for each cable and for the ring.`, checkBasis: 'assumed',
+    caution: 'A filled panel is a two-person lift with a trolley. Nobody stands under it.',
   },
   {
-    id: 'charge', phase: 'Commission', title: 'Charge and inoculate', minutes: 30, adds: [], fills: ['anolyte', 'culture'],
-    tools: ['Syringes and needles', 'Nitrogen line with a sparging stone', 'pH meter'], consumables: ['20 mM sodium acetate in 50 mM phosphate buffer, pH 7', 'Inoculum: effluent of a running cell, or anaerobic sediment', 'Chlorella vulgaris in BG-11'],
-    how: ['Rinse both chambers with 70 % ethanol, then three times with sterile water.', 'Sparge the anolyte with nitrogen for 15 minutes; mix in one part inoculum to nine parts anolyte; fill the anode chamber through the septum until no gas is left.', 'Fill the culture chamber with Chlorella at an optical density of 0.4 to 0.9.'],
-    check: 'Anode chamber full with no bubble; anolyte pH 6.8 to 7.2; culture evenly green.', checkBasis: 'literature',
-    caution: 'Sediment and effluent carry unknown microbes. Gloves, and wash hands. Ethanol: no flame.',
+    id: 'wake', phase: 'Commission', title: 'Let the cell wake', minutes: 20, waitMinutes: 20160, adds: [],
+    tools: ['Multimeter or data logger'],
+    how: ['Switch on the edge lights on a timer, twelve hours on and twelve off.', 'Leave the posts unconnected and read the voltage between them once a day.', 'Wait. The microbes have to settle on the anode and the algae have to grow; it takes one to three weeks.'],
+    check: 'The open-circuit voltage has risen and held between 0.3 and 0.8 V for three days.', checkBasis: 'literature',
+    live: true,
   },
   {
-    id: 'startup', phase: 'Commission', title: 'Start up and accept', minutes: 15, waitMinutes: 20160, adds: [], fills: ['anolyte', 'culture'], live: true,
-    tools: ['Voltage logger or multimeter', '1 kΩ resistor', 'Resistor decade box'],
-    how: ['Put a 1 kΩ resistor across the cell and log the voltage every ten minutes.', 'When the voltage falls back towards zero the acetate is spent: replace the anolyte through the septum. That is one cycle.', 'After three similar cycles, lift the resistor and read the open-circuit voltage; then step the resistance down to draw a polarisation curve.'],
-    check: 'Three cycles in a row peaking within 10 % of each other, and an open-circuit voltage between 0.6 and 0.8 V.', checkBasis: 'literature',
-    caution: 'Expect one to three weeks, longer if the room is cool. A cell that reads above about 1.1 V is a wiring or meter fault, not a good cell.',
+    id: 'load', phase: 'Commission', title: 'Connect the load and the loop', minutes: 30, waitMinutes: 4320, adds: [],
+    tools: ['Data logger', 'Resistor box', 'Peristaltic pump'],
+    how: ['Connect a 1 kΩ resistor across the posts and log the voltage across it.', 'Start the pump so that water passes slowly through the coil and back.', 'Step the resistor from 10 kΩ down to 100 Ω, ten minutes a step, to find where the power is greatest.'],
+    check: 'A steady voltage under load for three days, with the daily rise and fall of light and dark visible in the record.', checkBasis: 'assumed',
+    live: true,
   },
 ];
 
-export const PHASES: Phase[] = ['Cut', 'Prepare', 'Stack', 'Test', 'Fit', 'Commission'];
+export const PHASES: Phase[] = ['Cut', 'Prepare', 'Glaze', 'Test', 'Fill', 'Hang', 'Commission'];
 
 /** Ids of the parts in place once steps 0..index are done. */
 export function partsAt(index: number): string[] {
@@ -212,18 +236,21 @@ export function orderFor(panels: number): { part: Part; total: number }[] {
 export interface OpenQuestion {
   id: string;
   title: string;
-  /** What the parameter sheet says, what the stack says, and why it matters. */
+  /** What is assumed here, and why it is not settled. */
   sheet: string;
   here: string;
   why: string;
 }
 
-/** Where this build disagrees with MS-CAL-001 or with what the science allows. To be settled before anything is cut. */
+const mass = panelMassKg();
+
+/** What has to be settled before anything is cut. */
 export const OPEN_QUESTIONS: OpenQuestion[] = [
-  { id: 'electrode-area', title: 'The electrodes on the sheet do not fit the panel', sheet: 'Anode 200 × 100 mm, 0.020 m².', here: '150 × 80 mm, 0.012 m².', why: 'The panel is 180 mm wide outside its frame. Either the panel grows or every current and power figure derived from 0.020 m² falls by 40 %.' },
-  { id: 'power', title: 'The power on the sheet is above what such cells give', sheet: '0.10 to 0.15 W per cell; 7 to 11 W for the array.', here: 'At best about 0.01 to 0.04 W per cell.', why: 'The best acetate-fed bench cells reach roughly 1 to 3 W per m² of cathode. On 0.012 m² that is 12 to 36 mW, and a dissolved-oxygen cathode fed by algae will do worse than an air cathode. The lights are mains-fed either way.' },
-  { id: 'backlight', title: 'A light behind the culture would be behind the cathode', sheet: 'Backlight, 0.5 W, behind the culture.', here: 'An LED strip in the top edge of the culture frame.', why: 'Carbon cloth is opaque. Light has to enter the culture from the edge or the front.' },
-  { id: 'membrane-ions', title: 'The membrane will let the two chambers drift apart in pH', sheet: 'Nafion 117.', here: 'Nafion 117, with 50 mM buffer in the anolyte.', why: 'At neutral pH it is mostly sodium and potassium that cross, not protons. The anolyte acidifies and the culture side turns alkaline; each pH unit of difference costs about 59 mV. The buffer strength is a first guess.' },
-  { id: 'torque', title: 'No clamping torque has been tested', sheet: 'Not given.', here: 'Start at 0.3 N·m.', why: 'Too little leaks, too much cracks acrylic or glass. Needs a trial stack.' },
-  { id: 'series-loop', title: 'One culture loop through 72 panels shares every failure', sheet: 'A single loop in series through both faces.', here: 'Unchanged.', why: 'One leaking or contaminated panel drains or infects all of them. Isolation valves per row are not on the drawing.' },
+  { id: 'weight', title: 'A filled panel is heavy', sheet: 'Not on any drawing.', here: `About ${Math.round(mass.total)} kg a panel: ${mass.glass.toFixed(0)} kg of glass, ${mass.mud.toFixed(0)} kg of mud, ${mass.water.toFixed(0)} kg of water.`, why: `Seventy-two of them are about ${(Math.round((mass.total * 72) / 100) / 10).toFixed(1)} tonnes hung from a ceiling. The ring, the cables, the clamps and the building all need a structural engineer before this goes further. A smaller or thinner panel is the obvious lever.` },
+  { id: 'glass', title: 'The glass thickness is a guess', sheet: 'Not on any drawing.', here: `6 mm toughened, with ${HEAD_KPA.toFixed(1)} kPa of water pressure at the bottom.`, why: 'A pane half a metre wide under that pressure will bulge, and a public piece may need laminated glass so that a break does not empty twelve litres onto the floor. Thickness and type are for a glazing engineer.' },
+  { id: 'power', title: 'The cell gives very little power', sheet: 'The cabinet drawings promise 0.10 to 0.15 W a cell.', here: `Probably well under a milliwatt to a few milliwatts, from ${ELECTRODE_M2.toFixed(3)} m² of anode.`, why: 'Cells of this kind, an anode in mud and a cathode in the water above, are reported at tens of milliwatts per square metre of anode. That is enough to read with a meter and to log, not to light anything. Every light and projector is mains-fed.' },
+  { id: 'oxygen', title: 'The algae make oxygen right above the mud', sheet: 'Not considered.', here: `${ANODE_COVER} mm of mud over the anode.`, why: 'With no membrane, only the mud keeps oxygen from the anode. Algae settling on the mud and photosynthesising there push oxygen downward. How deep the anode must lie for this mud is found by trying it.' },
+  { id: 'gas', title: 'Mud makes gas', sheet: 'Not considered.', here: 'A vent with a carbon filter in the lid.', why: 'Sealed mud gives off methane and, if there is sulfate, hydrogen sulfide, which smells and is toxic in a closed room. Bubbles also lift the mud. The vent, the room ventilation and the mud source need thought before seventy-two panels share a hall.' },
+  { id: 'film', title: 'The projection film may starve the algae', sheet: 'Not considered.', here: 'A clear film on the inner pane; edge lights inside.', why: 'Any film that catches a projector beam also scatters room light. Whether the edge lights alone keep the culture alive behind it is untested.' },
+  { id: 'drawings', title: 'The drawing sheets still show the cabinet', sheet: 'MS-CAL-001 to 004 draw an oak cabinet of small two-chamber cells.', here: 'This page builds the hanging panel.', why: 'The sheets have not been redrawn. Until they are, they describe an earlier form of the piece.' },
 ];

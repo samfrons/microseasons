@@ -67,7 +67,7 @@ export default function SchematicsPage() {
           <p style={{ ...mono, color: BLUE, margin: 0 }}>Microseasons | schematics | MS-CAL-001 to 004</p>
           <h1 style={{ fontSize: 'clamp(2.4rem, 6vw, 5rem)', lineHeight: 0.98, letterSpacing: '-0.03em', fontWeight: 500, margin: '10px 0 16px', maxWidth: '14ch' }}>How a panel is built.</h1>
           <p style={{ maxWidth: 720, lineHeight: 1.55, margin: 0, color: '#374151' }}>
-            Each of the seventy-two panels is a small living cell: microbes on a buried electrode on one side of a membrane, algae in a window on the other. This page takes one apart, puts it together in {STEPS.length} steps, and says what the whole
+            Each of the seventy-two panels is a small living cell between two panes of glass: microbes on an electrode buried in mud, and algae in the water above it. This page takes one apart, puts it together in {STEPS.length} steps, and says what the whole
             object would take to make.
           </p>
           <p style={{ ...mono, margin: '16px 0 0', padding: '8px 10px', border: `1px dashed ${INK}`, display: 'inline-block' }}>A design, not a record | nothing has been cut or measured | every time is an estimate</p>
@@ -89,7 +89,7 @@ export default function SchematicsPage() {
       </header>
 
       <main style={{ maxWidth: 1240, margin: '0 auto', padding: '24px 24px 96px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 72 }}>
-        <Section id="parts" n="01" title="Take it apart" lead="Pull the slider to separate the layers, cut the panel in half to see inside, and click any part or number. From the back: a sealed chamber for the anode, the membrane, the cathode, the window of algae, the glass.">
+        <Section id="parts" n="01" title="Take it apart" lead="Pull the slider to separate the layers, cut the panel in half to see inside, and click any part or number. From the outside in: the glass coil, the outer pane, the frame, the mud with the anode in it and the green water with the cathode near its surface, the inner pane, and the film that catches a projection.">
           <Explorer />
         </Section>
 
@@ -105,7 +105,7 @@ export default function SchematicsPage() {
           <Requirements />
         </Section>
 
-        <Section id="open" n="05" title="Before anything is cut" lead="Working out the build showed where the design sheet and the object disagree, or where the sheet promises more than such a cell can give. These are open, not solved.">
+        <Section id="open" n="05" title="Before anything is cut" lead="Working out the build showed what nobody has yet decided or checked: how heavy a panel is, what the glass must be, how little power it gives. These are open, not solved.">
           <OpenQuestions />
         </Section>
 

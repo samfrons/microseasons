@@ -16,7 +16,7 @@ import { observatory, type PlaceKey } from '@/lib/observatory';
 import { RING_VIEWS, pictureFiles, ringPanels, type RingView } from '@/lib/ring';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { MONO_FONT } from '@/lib/twin/blueprint';
-import { ELECTRODE_M2, OPEN_QUESTIONS, PARTS, PHASES, STEPS, allTools, buildTime, chamberLitres, orderFor, part, partsAt, stackDepth, stepOf } from '@/lib/twin/fabrication';
+import { ANODE_COVER, ELECTRODE_M2, MUD_L, OPEN_QUESTIONS, PANEL, PARTS, PHASES, STEPS, WATER_L, allTools, buildTime, orderFor, panelMassKg, part, partsAt, stepOf } from '@/lib/twin/fabrication';
 
 const PanelModel = dynamic(() => import('./PanelModel'), { ssr: false });
 const MonolithModel = dynamic(() => import('./MonolithModel'), { ssr: false });
@@ -66,7 +66,7 @@ export function Section({ id, n, title, lead, children }: { id: string; n: strin
   );
 }
 
-export const stage: CSSProperties = { position: 'relative', border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden', background: 'radial-gradient(120% 90% at 50% 35%, #ffffff 0%, #f1f2ee 70%, #e6e8e2 100%)', aspectRatio: '4 / 3', minHeight: 320 };
+export const stage: CSSProperties = { position: 'relative', border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden', background: 'radial-gradient(120% 90% at 50% 35%, #ffffff 0%, #f1f2ee 70%, #e6e8e2 100%)', aspectRatio: '1 / 1', minHeight: 320 };
 
 /* ── the whole object ─────────────────────────────────────────────── */
 
@@ -226,19 +226,19 @@ export function Explorer() {
   const [explode, setExplode] = useState(0.55);
   const [cut, setCut] = useState(false);
   const [balloons, setBalloons] = useState(true);
-  const [sel, setSel] = useState<string | null>('membrane');
+  const [sel, setSel] = useState<string | null>('anode');
   const all = useMemo(() => PARTS.map((p) => p.id), []);
   const chosen = sel ? part(sel) : null;
-  const depth = stackDepth();
+  const mass = panelMassKg();
 
   return (
     <div className="grid grid-cols-12 gap-x-8 gap-y-6">
       <div className="col-span-12 lg:col-span-7">
         <div style={stage}>
           <ModelFrame poster="/images/models/panel-apart.jpg" alt="One panel pulled apart into its seventeen parts" style={{ position: 'absolute', inset: 0 }}>
-            {(api) => <PanelModel {...api} present={all} explode={explode} cut={cut} selected={sel} onSelect={setSel} balloons={balloons} fills={explode < 0.15 ? ['anolyte', 'culture'] : []} />}
+            {(api) => <PanelModel {...api} present={all} explode={explode} cut={cut} selected={sel} onSelect={setSel} balloons={balloons} />}
           </ModelFrame>
-          <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999, zIndex: 30 }}>Design model | not built | 180 × 110 × 95 mm</span>
+          <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999, zIndex: 30 }}>Design model | not built | {PANEL.w} × {PANEL.h} × {PANEL.d} mm</span>
           <span style={{ ...mono, position: 'absolute', right: 10, bottom: 10, color: MUTED, fontSize: 10 }}>Drag to turn | scroll to zoom | click a part</span>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 12 }}>
@@ -251,7 +251,7 @@ export function Explorer() {
           <Btn on={balloons} onClick={() => setBalloons((b) => !b)}>Numbers</Btn>
         </div>
         <p style={{ ...mono, color: MUTED, fontSize: 10, marginTop: 12 }}>
-          Stack {depth.from} to {depth.to} mm from the back | {depth.rearVoid} mm behind it for wiring | anode chamber {chamberLitres(part('anode-frame')).toFixed(2)} L | culture {chamberLitres(part('pbr-frame')).toFixed(2)} L | each electrode {ELECTRODE_M2.toFixed(3)} m²
+          {MUD_L.toFixed(1)} L of mud | {WATER_L.toFixed(1)} L of water | {ANODE_COVER} mm of mud over the anode | anode {ELECTRODE_M2.toFixed(3)} m² | about {Math.round(mass.total)} kg filled
         </p>
       </div>
 
@@ -429,10 +429,10 @@ export function Requirements() {
     [`${order.reduce((a, r) => a + r.total, 0)}`, `parts to make or buy for ${PANELS} panels`, `${PARTS.length} different ones`],
   ];
   const needs: [string, string[]][] = [
-    ['A workshop', ['Laser cutter or CNC router with extraction', 'Woodworking for the oak', 'A flat bench for stacking']],
-    ['A wet lab', ['Fume hood and hotplate for the membrane', 'Deionised water', 'Nitrogen for sparging', 'Somewhere a cell can leak for 24 hours']],
-    ['People', ['Someone who can cut acrylic to 0.2 mm', 'Someone trained to handle hot acid', 'Someone who will read a voltage every day for three weeks']],
-    ['Safety', ['Biosafety level 1: Chlorella and a non-pathogenic anode community', 'Acid, peroxide and solvent handling', 'Only the 12 V lighting bus is powered; the cells cannot shock']],
+    ['A workshop', ['Saw and drill press for aluminium', 'A flat, padded bench the size of a door for glazing', 'Somewhere a filled panel can stand and leak for 24 hours']],
+    ['A site', ['A pond, ditch or riverbank with dark mud, and permission to take about 6 L per panel', 'About 12 L of its water per panel', 'A note of where and when each bucket was taken']],
+    ['People', ['A structural engineer for the hanging and a glazing engineer for the glass', 'Two people for every lift of a filled panel', 'Someone who will read a voltage every day for three weeks']],
+    ['Safety', ['Pond mud and water: gloves, hand washing, no open cuts', 'Glass under water pressure and loads overhead', 'Gas from the mud: a filtered vent on each panel and a ventilated room', 'Only the 12 V lighting is powered; the cells cannot shock']],
   ];
   return (
     <div>
@@ -469,7 +469,7 @@ export function Requirements() {
               </div>
             ))}
           </div>
-          <p style={{ ...mono, color: MUTED, fontSize: 10, marginTop: 10 }}>No prices: nothing has been quoted. Nafion and the platinum cathode will dominate the cost.</p>
+          <p style={{ ...mono, color: MUTED, fontSize: 10, marginTop: 10 }}>No prices: nothing has been quoted. Toughened low-iron glass and the hanging are likely to dominate the cost.</p>
         </div>
 
         <div className="col-span-12 lg:col-span-5">
@@ -505,7 +505,7 @@ export function OpenQuestions() {
             {q.title}
           </p>
           <div className="col-span-6 lg:col-span-2">
-            <p style={{ ...mono, color: MUTED, fontSize: 10, margin: 0 }}>The sheet says</p>
+            <p style={{ ...mono, color: MUTED, fontSize: 10, margin: 0 }}>Where it stands</p>
             <p style={{ margin: '4px 0 0', lineHeight: 1.45 }}>{q.sheet}</p>
           </div>
           <div className="col-span-6 lg:col-span-2">

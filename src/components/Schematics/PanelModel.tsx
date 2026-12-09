@@ -1,11 +1,12 @@
 'use client';
 
 /**
- * One panel you can take apart, drawn in its materials: oiled oak, cast
- * acrylic, low-iron glass, graphite felt, carbon cloth, silicone, nylon.
- * Blue marks whatever is selected, arriving or flowing. The same model serves
- * the parts explorer (explode, cut, select) and the build sequence (parts
- * arrive in the order of the steps).
+ * One hanging panel you can take apart, drawn in its materials: anodised
+ * frame, glass, silicone, graphite felt, mud, and the green water with its
+ * clumps of cells and rising bubbles. Blue marks whatever is selected,
+ * arriving or flowing. The same model serves the parts explorer (explode,
+ * cut, select) and the build sequence (parts arrive in the order of the
+ * steps).
  *
  * An illustration of a design. Colours and surfaces are chosen to read as
  * the named materials; nothing here was photographed or measured.
@@ -15,14 +16,15 @@ import { Html, OrbitControls } from '@react-three/drei';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { FirstFrames, Studio, useOwned, useReducedMotion } from '@/components/Model/SceneKit';
-import { PART_SURFACE, makeMaterial, probeTier, type Tier } from '@/lib/three/materials';
-import { PANEL, PARTS, type Part } from '@/lib/twin/fabrication';
+import { makeMaterial, probeTier, type Tier } from '@/lib/three/materials';
+import { CAVITY, MUD_H, PANEL, PARTS, WATER_H, part, type Part, type Solid } from '@/lib/twin/fabrication';
 
 const INK = '#111827';
 const BLUE = '#1D4ED8';
-const S = 0.01; // mm to scene units
+const S = 0.004; // mm to scene units
 const MID = PANEL.d / 2;
-const FLOOR = -(PANEL.h / 2 + 4) * S;
+const FLOOR = -(PANEL.h / 2 + 60) * S;
+const CUT = () => [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.02)];
 
 function frameGeometry(w: number, h: number, wall: number, t: number) {
   const shape = new THREE.Shape();
@@ -38,51 +40,36 @@ function frameGeometry(w: number, h: number, wall: number, t: number) {
   hole.lineTo(w / 2 - wall, -h / 2 + wall);
   hole.closePath();
   shape.holes.push(hole);
-  // A small bevel catches the light along every edge; thin gaskets stay square.
-  const b = t > 3 ? 0.5 : 0;
-  const g = new THREE.ExtrudeGeometry(shape, { depth: t - 2 * b, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 4 });
+  // A small bevel catches the light along every edge.
+  const b = 1;
+  const g = new THREE.ExtrudeGeometry(shape, { depth: t - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 4 });
   g.translate(0, 0, -t / 2 + b);
   return g;
 }
 
-/** The solids of one part, each with its centre in mm (z measured from the back of the housing). */
-function solids(p: Part): { geo: THREE.BufferGeometry; pos: [number, number, number] }[] {
-  const out: { geo: THREE.BufferGeometry; pos: [number, number, number] }[] = [];
-  const cyl = (r: number, len: number, axis: 'x' | 'z') => {
-    const g = new THREE.CylinderGeometry(r, r, len, 24);
-    if (axis === 'x') g.rotateZ(Math.PI / 2);
-    else g.rotateX(Math.PI / 2);
-    return g;
-  };
-  for (const l of p.at) {
-    const zc = l.z + l.t / 2;
-    if (p.shape === 'housing' || p.shape === 'frame') out.push({ geo: frameGeometry(p.w, p.h, p.wall ?? 8, l.t), pos: [0, 0, zc] });
-    else if (p.shape === 'plate' || p.shape === 'sheet' || p.shape === 'block') out.push({ geo: new THREE.BoxGeometry(p.w, p.h, Math.max(l.t, 0.6)), pos: [0, 0, zc] });
-    else if (p.shape === 'rods') for (const x of [-78.5, -26, 26, 78.5]) for (const y of [-43.5, 43.5]) out.push({ geo: cyl(2, l.t, 'z'), pos: [x, y, zc] });
-    else if (p.shape === 'barbs') {
-      out.push({ geo: cyl(4, 22, 'x'), pos: [-86, -30, zc] });
-      out.push({ geo: cyl(4, 22, 'x'), pos: [86, 30, zc] });
-    } else if (p.shape === 'port') out.push({ geo: cyl(6.5, l.t, 'z'), pos: [58, 30, zc] });
-    else if (p.shape === 'strip') out.push({ geo: new THREE.BoxGeometry(p.w, p.h, l.t), pos: [0, p.id === 'edge-led' ? 38 : -47, zc] });
-    else if (p.shape === 'wire') {
-      const pts = [new THREE.Vector3(-60, 0, 34.5), new THREE.Vector3(-60, 0, 26), new THREE.Vector3(-60, -20, 22), new THREE.Vector3(-60, -20, 6)];
-      out.push({ geo: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.9, 8), pos: [0, 0, 0] });
-    }
+/** A solid as geometry, and where its centre sits, mm. Tubes carry their own coordinates. */
+function build(s: Solid): { geo: THREE.BufferGeometry; pos: [number, number, number] } {
+  if (s.kind === 'frame') return { geo: frameGeometry(s.w, s.h, s.wall, s.t), pos: [0, 0, s.z + s.t / 2] };
+  if (s.kind === 'box') return { geo: new THREE.BoxGeometry(s.w, s.h, Math.max(s.t, 0.8)), pos: [s.x, s.y, s.z + s.t / 2] };
+  if (s.kind === 'cyl') {
+    const g = new THREE.CylinderGeometry(s.r, s.r, s.len, 20);
+    if (s.axis === 'x') g.rotateZ(Math.PI / 2);
+    if (s.axis === 'z') g.rotateX(Math.PI / 2);
+    return { geo: g, pos: [s.x, s.y, s.z] };
   }
-  return out;
+  const curve = new THREE.CatmullRomCurve3(s.pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])), false, 'catmullrom', 0.3);
+  return { geo: new THREE.TubeGeometry(curve, Math.max(24, s.pts.length * 14), s.r, 10), pos: [0, 0, 0] };
 }
 
-/** Where a part goes when the model is pulled apart, mm. */
-function explodeOffset(p: Part, zc: number, x = 0): [number, number, number] {
-  if (p.id === 'housing') return [0, 0, -70];
-  if (p.id === 'rods') return [0, 0, -150];
-  if (p.id === 'barbs') return [Math.sign(x) * 70, 0, 0];
-  if (p.id === 'septum') return [0, 0, -105];
-  if (p.id === 'anode-lead') return [0, 0, -40];
-  if (p.id === 'edge-led') return [0, 60, (zc - 30) * 2.6];
-  if (p.id === 'day-strip') return [0, -45, 150];
-  if (p.id === 'bezel') return [0, 0, 190];
-  return [0, 0, (zc - 30) * 2.6];
+/** Where a balloon points: the middle of a part's first solid. */
+function anchor(s: Solid, n: number): [number, number, number] {
+  if (s.kind === 'frame') return [s.w / 2 - s.wall / 2, s.h * 0.2, s.z + s.t / 2];
+  // Large sheets share a centre: spread their balloons along the top edge instead.
+  if (s.kind === 'box' && s.h > 400 && s.w > 400) return [s.x - s.w / 2 + 50 + (n % 5) * 95, s.y + s.h / 2 - 46, s.z + s.t / 2];
+  if (s.kind === 'box') return [s.x + (s.w > 300 ? s.w / 2 - 40 : 0), s.y, s.z + s.t / 2];
+  if (s.kind === 'cyl') return [s.x, s.y, s.z];
+  const m = s.pts[Math.floor(s.pts.length / 2)];
+  return [m[0], m[1], m[2]];
 }
 
 export interface PanelModelProps {
@@ -96,7 +83,7 @@ export interface PanelModelProps {
   onSelect: (id: string | null) => void;
   /** Slice the right half away. */
   cut: boolean;
-  fills?: ('water' | 'anolyte' | 'culture')[];
+  fills?: 'water'[];
   live?: boolean;
   balloons?: boolean;
   /** From the frame: the first frames are drawn; and whether to keep drawing. */
@@ -104,51 +91,100 @@ export interface PanelModelProps {
   active?: boolean;
 }
 
-const SEE_THROUGH = new Set(['glass', 'acrylic', 'membrane']);
+const SEE_THROUGH = new Set(['glass', 'acrylic', 'film']);
 
-function PartMesh({ p, i, props, tier }: { p: Part; i: number; props: PanelModelProps; tier: Tier }) {
-  const groups = useRef<(THREE.Group | null)[]>([]);
-  const built = useMemo(() => solids(p).map((s) => ({ ...s, edges: new THREE.EdgesGeometry(s.geo, 30), off: explodeOffset(p, p.at[0].z + p.at[0].t / 2, s.pos[0]) })), [p]);
+/** Clumps of cells drifting and bubbles rising in the water: what makes it read as alive. */
+function Life({ still, clip, shown }: { still: boolean; clip: THREE.Plane[]; shown: React.MutableRefObject<number> }) {
+  const flocs = useRef<THREE.InstancedMesh>(null);
+  const bubbles = useRef<THREE.InstancedMesh>(null);
+  const NF = 70;
+  const NB = 16;
+  const seeds = useMemo(() => Array.from({ length: NF + NB }, (_, i) => ({ a: (i * 0.618) % 1, b: (i * 0.371 + 0.13) % 1, c: (i * 0.777 + 0.4) % 1 })), []);
+  const o = useMemo(() => new THREE.Object3D(), []);
+  const w = CAVITY.w - 30;
+  const h = WATER_H - 30;
+  useFrame(({ clock }) => {
+    const t = still ? 3 : clock.getElapsedTime();
+    const on = shown.current > 0.6 ? 1 : 0;
+    seeds.forEach((s, i) => {
+      const isBubble = i >= NF;
+      const m = isBubble ? bubbles.current : flocs.current;
+      if (!m) return;
+      if (isBubble) {
+        const u = (s.a + t * (0.05 + 0.04 * s.b)) % 1;
+        o.position.set((s.b - 0.5) * w + 8 * Math.sin(t * 1.4 + i), (u - 0.5) * h, (s.c - 0.5) * 22);
+        o.scale.setScalar(on * (2.2 + 3.2 * s.c) * (0.6 + 0.4 * u));
+      } else {
+        // A slow roll: up the middle, down the sides, as light and bubbles stir the water.
+        const ang = t * (0.05 + 0.05 * s.c) + s.a * Math.PI * 2;
+        o.position.set((s.b - 0.5) * w + 26 * Math.cos(ang), (s.a - 0.5) * h + 34 * Math.sin(ang + s.b * 6), (s.c - 0.5) * 30);
+        o.scale.setScalar(on * (2.5 + 5 * s.c));
+      }
+      o.updateMatrix();
+      m.setMatrixAt(isBubble ? i - NF : i, o.matrix);
+    });
+    for (const m of [flocs.current, bubbles.current]) if (m) m.instanceMatrix.needsUpdate = true;
+  });
+  return (
+    <>
+      <instancedMesh ref={flocs} args={[undefined, undefined, NF]} frustumCulled={false} raycast={() => null} renderOrder={1}>
+        <icosahedronGeometry args={[1, 1]} />
+        <meshStandardMaterial color="#1f4d14" roughness={0.9} transparent opacity={0.85} clippingPlanes={clip} />
+      </instancedMesh>
+      <instancedMesh ref={bubbles} args={[undefined, undefined, NB]} frustumCulled={false} raycast={() => null} renderOrder={1}>
+        <sphereGeometry args={[1, 12, 12]} />
+        <meshStandardMaterial color="#f2fbea" roughness={0.1} metalness={0} transparent opacity={0.55} emissive="#cfe9b8" emissiveIntensity={0.4} clippingPlanes={clip} />
+      </instancedMesh>
+    </>
+  );
+}
+
+function PartMesh({ p, props, tier, still }: { p: Part; props: PanelModelProps; tier: Tier; still: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const built = useMemo(() => p.solids.map((s) => build(s)).map((s) => ({ ...s, edges: new THREE.EdgesGeometry(s.geo, 30) })), [p]);
   const on = props.present.includes(p.id);
   const fresh = props.fresh?.includes(p.id) ?? false;
   const sel = props.selected === p.id;
-  const zc = p.at[0].z + p.at[0].t / 2;
   const shown = useRef(on ? 1 : 0);
-  const surface = PART_SURFACE[p.id] ?? 'pvdf';
-  const clear = SEE_THROUGH.has(surface);
-  const clip = useMemo(() => (props.cut && p.id !== 'anode-lead' ? [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.25)] : []), [props.cut, p.id]);
-  // Extruded parts carry UVs in millimetres; boxes carry 0..1.
-  const extruded = p.shape === 'housing' || p.shape === 'frame';
-  const face = useOwned(() => makeMaterial(surface, tier, { repeat: extruded ? [1 / 110, 1 / 110] : [p.w / 70, p.h / 70] }), [surface, tier, extruded, p.w, p.h]);
+  const clear = SEE_THROUGH.has(p.surface);
+  const wet = p.id === 'culture';
+  // The leads and the hanging gear are thin and tell the story of the circuit: never cut them.
+  const clip = useMemo(() => (props.cut && !['anode-lead', 'cathode-lead', 'cables', 'clamps', 'posts'].includes(p.id) ? CUT() : []), [props.cut, p.id]);
+  const first = p.solids[0];
+  const extruded = first.kind === 'frame';
+  const face = useOwned(() => makeMaterial(p.surface, tier, p.surface === 'culture' || p.surface === 'mud' ? {} : { repeat: extruded ? [1 / 160, 1 / 160] : [3, 3] }), [p.surface, tier, extruded]);
   const base = useMemo(() => ({ opacity: face.opacity, colour: face.color.clone() }), [face]);
   const line = useOwned(() => new THREE.LineBasicMaterial({ color: BLUE, transparent: true }), []);
   const target = useMemo(() => new THREE.Vector3(), []);
+  const a = anchor(first, p.n);
 
   useFrame((_, dt) => {
+    const g = group.current;
+    if (!g) return;
     const k = 1 - Math.exp(-Math.min(dt, 0.1) * 6);
     shown.current += ((on ? 1 : 0) - shown.current) * k;
     // A part that is not yet in place waits further out along its own explode path.
-    const e = props.explode + (1 - shown.current) * 1.6;
+    const e = props.explode + (1 - shown.current) * 1.5;
+    target.set(p.out[0] * e * S, p.out[1] * e * S, p.out[2] * e * S);
+    g.position.lerp(target, Math.min(1, k * 1.4));
+    g.visible = shown.current > 0.02;
     const hot = sel || fresh;
-    built.forEach((s, j) => {
-      const g = groups.current[j];
-      if (!g) return;
-      target.set((s.pos[0] + s.off[0] * e) * S, (s.pos[1] + s.off[1] * e) * S, (s.pos[2] - MID + s.off[2] * e) * S);
-      g.position.lerp(target, Math.min(1, k * 1.4));
-      g.visible = shown.current > 0.02;
-    });
-    const o = (sel && clear ? 0.6 : base.opacity) * shown.current;
+    const o = (sel && clear ? 0.55 : base.opacity) * shown.current;
     face.opacity = o;
     face.transparent = o < 0.999;
-    face.depthWrite = !clear && o > 0.9;
+    face.depthWrite = !clear && !wet && o > 0.9;
     face.color.copy(base.colour);
     if (sel && clear) face.color.set(BLUE);
-    if (surface !== 'led') {
+    if (p.surface === 'led') {
+      // Mains-fed edge light: on once the panel is running.
+      face.emissiveIntensity = props.live ? 2.4 : 0;
+    } else if (wet) {
+      // Lit from its edges, the water glows a little once the lights are on; blue tints it when chosen.
+      face.emissive.set(hot ? BLUE : '#ffffff');
+      face.emissiveIntensity = hot ? 0.35 : props.live ? 0.5 : 0.12;
+    } else {
       face.emissive.set(hot ? BLUE : '#000000');
       face.emissiveIntensity = sel ? 0.55 : fresh ? 0.3 : 0;
-    } else {
-      // Mains-fed edge light: on once the panel is running.
-      face.emissiveIntensity = props.live ? 2.2 : 0;
     }
     face.clippingPlanes = clip;
     face.side = props.cut || clear ? THREE.DoubleSide : THREE.FrontSide;
@@ -158,15 +194,15 @@ function PartMesh({ p, i, props, tier }: { p: Part; i: number; props: PanelModel
   });
 
   return (
-    <group>
+    <group ref={group}>
       {built.map((s, j) => (
-        <group key={j} ref={(g) => { groups.current[j] = g; }} position={[s.pos[0] * S, s.pos[1] * S, (s.pos[2] - MID) * S]} scale={S}>
+        <group key={j} position={[s.pos[0] * S, s.pos[1] * S, (s.pos[2] - MID) * S]} scale={S}>
           <mesh
             geometry={s.geo}
             material={face}
-            castShadow={!clear}
+            castShadow={!clear && !wet}
             receiveShadow
-            renderOrder={clear ? 2 : 0}
+            renderOrder={clear ? 3 : 0}
             onClick={(e) => {
               e.stopPropagation();
               props.onSelect(sel ? null : p.id);
@@ -174,88 +210,79 @@ function PartMesh({ p, i, props, tier }: { p: Part; i: number; props: PanelModel
             onPointerOver={() => (document.body.style.cursor = 'pointer')}
             onPointerOut={() => (document.body.style.cursor = '')}
           />
-          <lineSegments geometry={s.edges} material={line} renderOrder={3} />
-          {p.id === 'day-strip' && [-2, -1, 0, 1, 2].map((d) => (
-            <mesh key={d} position={[d * 22, 0, 1.3]}>
-              <boxGeometry args={[4, 2.4, 1]} />
-              <meshStandardMaterial color="#f6f1e4" emissive="#ffd9a0" emissiveIntensity={props.live && d === 0 ? 3 : 0.05} />
-            </mesh>
-          ))}
-          {props.balloons && on && j === 0 && (
-            <Html position={[p.w / 2 - 8 - (i % 4) * 22 - s.pos[0], (i % 2 ? p.h / 2 + 6 : -p.h / 2 - 6) - s.pos[1], 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'auto' }}>
-              <button
-                onClick={() => props.onSelect(sel ? null : p.id)}
-                aria-label={`${p.n}: ${p.name}`}
-                aria-pressed={sel}
-                style={{ width: 22, height: 22, borderRadius: 11, border: `1.5px solid ${sel ? BLUE : INK}`, background: sel ? BLUE : '#fff', color: sel ? '#fff' : INK, font: '500 11px var(--font-plex-mono), monospace', cursor: 'pointer', lineHeight: 1, padding: 0, boxShadow: '0 1px 4px rgba(17,24,39,.18)' }}
-              >
-                {p.n}
-              </button>
-            </Html>
-          )}
+          <lineSegments geometry={s.edges} material={line} renderOrder={4} />
+          {wet && j === 0 && <Life still={still} clip={clip} shown={shown} />}
         </group>
       ))}
+      {props.balloons && on && (
+        <Html position={[a[0] * S, a[1] * S, (a[2] - MID) * S]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'auto' }}>
+          <button
+            onClick={() => props.onSelect(sel ? null : p.id)}
+            aria-label={`${p.n}: ${p.name}`}
+            aria-pressed={sel}
+            style={{ width: 22, height: 22, borderRadius: 11, border: `1.5px solid ${sel ? BLUE : INK}`, background: sel ? BLUE : '#fff', color: sel ? '#fff' : INK, font: '500 11px var(--font-plex-mono), monospace', cursor: 'pointer', lineHeight: 1, padding: 0, boxShadow: '0 1px 4px rgba(17,24,39,.18)' }}
+          >
+            {p.n}
+          </button>
+        </Html>
+      )}
     </group>
   );
 }
 
-/** The liquids, and what moves once the cell is running. */
-function Wet({ fills, live, explode, cut, tier, still }: { fills: NonNullable<PanelModelProps['fills']>; live: boolean; explode: number; cut: boolean; tier: Tier; still: boolean }) {
+/** The test water, and what moves once the cell is running. */
+function Wet({ fills, live, explode, cut, tier, still }: { fills: 'water'[]; live: boolean; explode: number; cut: boolean; tier: Tier; still: boolean }) {
   const dots = useRef<THREE.InstancedMesh>(null);
-  const clip = useMemo(() => (cut ? [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.25)] : []), [cut]);
+  const clip = useMemo(() => (cut ? CUT() : []), [cut]);
   const mats = useOwned(() => {
-    const m = { water: makeMaterial('water', tier), anolyte: makeMaterial('anolyte', tier), culture: makeMaterial('culture', tier), copper: makeMaterial('copper', tier) };
-    return { ...m, dispose: () => Object.values(m).forEach((x) => 'dispose' in x && typeof x.dispose === 'function' && x.dispose()) };
+    const m = { water: makeMaterial('water', tier), copper: makeMaterial('copper', tier) };
+    return { ...m, dispose: () => Object.values(m).forEach((x) => x.dispose()) };
   }, [tier]);
-  mats.water.clippingPlanes = mats.anolyte.clippingPlanes = mats.culture.clippingPlanes = clip;
-  // Lit from its edge, the culture glows a little once the light is on.
-  mats.culture.emissive.set('#3f7a1f');
-  mats.culture.emissiveIntensity = live ? 0.55 : 0;
-  // Electrons: anode, out the back, round the resistor, to the cathode. Culture: in low on the left, out high on the right.
+  mats.water.clippingPlanes = clip;
+  // Electrons: out of the mud by the right post, through the load, back in by the left post.
+  // Water: out of the cavity high on one side, through the coil, back in low on the other.
   const paths = useMemo(() => {
     const v = (x: number, y: number, z: number) => new THREE.Vector3(x * S, y * S, (z - MID) * S);
+    const coil = part('coil').solids[0];
     return {
-      // Drawn up and over the housing so it can be seen; in the object both wires go to the bus behind.
-      electrons: new THREE.CatmullRomCurve3([v(-60, 0, 34), v(-60, -20, 22), v(-60, -20, -8), v(-60, 40, -12), v(-40, 78, -10), v(0, 82, -10), v(40, 78, -10), v(60, 40, -12), v(60, 10, -8), v(60, 0, 20), v(60, 0, 47.5)], false, 'catmullrom', 0.2),
-      culture: new THREE.CatmullRomCurve3([v(-100, -30, 64), v(-72, -30, 64), v(-40, -22, 64), v(0, 0, 64), v(40, 22, 64), v(72, 30, 64), v(100, 30, 64)]),
+      electrons: new THREE.CatmullRomCurve3([v(240, 456, 35), v(236, 520, 35), v(150, 560, 35), v(0, 566, 35), v(-150, 560, 35), v(-236, 520, 35), v(-240, 456, 35)], false, 'catmullrom', 0.3),
+      water: new THREE.CatmullRomCurve3(coil.kind === 'tube' ? coil.pts.map((p) => v(p[0], p[1], p[2])) : [v(0, 0, 0), v(1, 0, 0)], false, 'catmullrom', 0.3),
     };
   }, []);
-  const wire = useMemo(() => new THREE.TubeGeometry(paths.electrons, 80, 0.009, 8), [paths]);
+  const wire = useMemo(() => new THREE.TubeGeometry(paths.electrons, 60, 0.012, 8), [paths]);
   const o = useMemo(() => new THREE.Object3D(), []);
   useFrame(({ clock }) => {
     const m = dots.current;
     if (!m) return;
     const t = still ? 0 : clock.getElapsedTime();
     for (let i = 0; i < 24; i++) {
-      const onWire = i < 12;
-      const u = ((onWire ? t * 0.12 : t * 0.07) + (i % 12) / 12) % 1;
-      o.position.copy((onWire ? paths.electrons : paths.culture).getPointAt(u));
-      o.scale.setScalar(live && explode < 0.15 ? (onWire ? 1 : 1.5) : 0);
+      const onWire = i < 10;
+      const u = ((onWire ? t * 0.12 : t * 0.04) + (onWire ? i / 10 : (i - 10) / 14)) % 1;
+      o.position.copy((onWire ? paths.electrons : paths.water).getPointAt(u));
+      o.scale.setScalar(live && explode < 0.15 ? (onWire ? 1 : 0.8) : 0);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
     }
     m.instanceMatrix.needsUpdate = true;
   });
   const vis = explode < 0.15;
-  const box = (z0: number, t: number, mat: THREE.Material, key: string) => (
-    <mesh key={key} position={[0, 0, (z0 + t / 2 - MID) * S]} scale={S} visible={vis} material={mat} renderOrder={1}>
-      <boxGeometry args={[149, 79, t - 0.6]} />
-    </mesh>
-  );
+  const level = MUD_H + WATER_H;
   return (
     <group>
-      {fills.includes('water') && [box(25, 20, mats.water, 'w1'), box(48.2, 32, mats.water, 'w2')]}
-      {fills.includes('anolyte') && box(25, 20, mats.anolyte, 'a')}
-      {fills.includes('culture') && box(48.2, 32, mats.culture, 'c')}
+      {fills.includes('water') && (
+        <mesh position={[0, (CAVITY.bottom + level / 2) * S, (CAVITY.z + CAVITY.t / 2 - MID) * S]} scale={S} visible={vis} material={mats.water} renderOrder={1}>
+          <boxGeometry args={[CAVITY.w - 1, level, CAVITY.t - 1]} />
+        </mesh>
+      )}
       {live && vis && <mesh geometry={wire} material={mats.copper} castShadow />}
       {live && vis && (
-        <mesh position={[0, 82 * S, (-10 - MID) * S]} scale={S} castShadow>
-          <boxGeometry args={[26, 9, 9]} />
+        <mesh position={[0, 566 * S, 0]} scale={S} castShadow>
+          <boxGeometry args={[70, 24, 24]} />
           <meshStandardMaterial color="#e9e4d6" roughness={0.6} />
         </mesh>
       )}
-      <instancedMesh ref={dots} args={[undefined, undefined, 24]} frustumCulled={false}>
-        <sphereGeometry args={[0.024, 12, 12]} />
+      <instancedMesh ref={dots} args={[undefined, undefined, 24]} frustumCulled={false} raycast={() => null}>
+        <sphereGeometry args={[0.032, 12, 12]} />
         <meshBasicMaterial color={BLUE} />
       </instancedMesh>
     </group>
@@ -269,18 +296,18 @@ export default function PanelModel(props: PanelModelProps) {
     <Canvas
       shadows
       frameloop={props.active === false ? 'never' : 'always'}
-      camera={{ position: [3.0, 2.0, 4.9], fov: 27, near: 0.1, far: 60 }}
+      camera={{ position: [9.4, 2.4, 9.4], fov: 27, near: 0.1, far: 80 }}
       dpr={tier === 'high' ? [1, 2] : 1}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onPointerMissed={() => props.onSelect(null)}
     >
-      <Studio tier={tier} floorY={FLOOR} />
+      <Studio tier={tier} floorY={FLOOR} reach={7} />
       {props.onReady && <FirstFrames onReady={props.onReady} />}
-      {PARTS.map((p, i) => (
-        <PartMesh key={p.id} p={p} i={i} props={props} tier={tier} />
+      {PARTS.map((p) => (
+        <PartMesh key={p.id} p={p} props={props} tier={tier} still={still} />
       ))}
       <Wet fills={props.fills ?? []} live={props.live ?? false} explode={props.explode} cut={props.cut} tier={tier} still={still} />
-      <OrbitControls target={[0, 0, 0.25]} enablePan={false} enableDamping minDistance={3} maxDistance={13} maxPolarAngle={Math.PI * 0.55} />
+      <OrbitControls target={[0, 0.25, 0]} enablePan={false} enableDamping minDistance={3} maxDistance={26} maxPolarAngle={Math.PI * 0.55} />
     </Canvas>
   );
 }

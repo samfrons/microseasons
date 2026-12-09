@@ -24,6 +24,10 @@ export type Surface =
   | 'titanium'
   | 'copper'
   | 'steel'
+  | 'anodised'
+  | 'brass'
+  | 'film'
+  | 'mud'
   | 'pcb'
   | 'led'
   | 'culture'
@@ -164,6 +168,66 @@ function oakColour() {
   }, true);
 }
 
+/**
+ * Pictures, not tiles: the mud as strata with burrows, the water as a cloudy
+ * green culture with clumps of cells. Colour per pixel, 0..255, for a 256 square.
+ * Drawn the way the panels in the hall are drawn; an illustration.
+ */
+export function pictureField(kind: 'mud' | 'culture', size = SIZE): Uint8Array<ArrayBuffer> {
+  const d = new Uint8Array(size * size * 4);
+  const a = noise(size, 5, 5, 61);
+  const b = noise(size, 14, 14, 62);
+  const c = noise(size, 90, 90, 63);
+  const r = rng(kind === 'mud' ? 71 : 72);
+  // Clumps of cells, or burrows: a few hundred soft dots.
+  const dots = Array.from({ length: kind === 'mud' ? 0 : 420 }, () => ({ x: r() * size, y: r() * size, rad: 0.8 + r() * 2.6, v: 0.35 + r() * 0.5 }));
+  const spot = new Float32Array(size * size);
+  for (const p of dots) {
+    const R = Math.ceil(p.rad);
+    for (let dy = -R; dy <= R; dy++)
+      for (let dx = -R; dx <= R; dx++) {
+        const q = Math.hypot(dx, dy) / p.rad;
+        if (q > 1) continue;
+        const i = (((Math.round(p.y) + dy + size) % size) * size + ((Math.round(p.x) + dx + size) % size));
+        spot[i] = Math.max(spot[i], p.v * (1 - q * q));
+      }
+  }
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const i = y * size + x;
+      // Row 0 of a DataTexture is the bottom of the face.
+      const up = y / (size - 1);
+      let col: [number, number, number];
+      if (kind === 'mud') {
+        const depth = 1 - up;
+        const band = 0.5 + 0.5 * Math.sin((depth * 7 + a[i] * 1.6) * Math.PI * 2);
+        const burrow = Math.abs(b[i] - 0.5) < 0.018 ? 0.45 : 1;
+        const k = (0.62 + 0.45 * band) * burrow * (0.92 + 0.16 * c[i]);
+        const top = Math.max(0, (up - 0.95) / 0.05);
+        col = [(42 + 62 * (1 - depth * 0.7)) * k * (1 - top * 0.4), (30 + 42 * (1 - depth * 0.7)) * k + top * 34, (20 + 24 * (1 - depth * 0.7)) * k];
+      } else {
+        const cloud = 0.6 * a[i] + 0.4 * b[i];
+        const through = Math.exp(-2.6 * (0.35 + cloud) * (1.1 - 0.4 * up));
+        const k = Math.min(1, through * 2.1);
+        const s = spot[i];
+        col = [(8 + 96 * k) * (1 - 0.55 * s), (30 + 150 * k) * (1 - 0.4 * s), (10 + 46 * k) * (1 - 0.6 * s)];
+        if (up < 0.04) col = col.map((v) => v * (0.55 + 11 * up)) as [number, number, number];
+      }
+      d[i * 4] = Math.min(255, col[0]);
+      d[i * 4 + 1] = Math.min(255, col[1]);
+      d[i * 4 + 2] = Math.min(255, col[2]);
+      d[i * 4 + 3] = 255;
+    }
+  return d;
+}
+
+function picture(kind: 'mud' | 'culture') {
+  const t = texture(`p:${kind}`, () => pictureField(kind), true);
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+
 /** A texture whose tile covers `mm` of the object, for geometry whose UVs are in millimetres. */
 function tiled(t: THREE.DataTexture, repeatX: number, repeatY: number): THREE.DataTexture {
   const key = `${t.uuid}:${repeatX}:${repeatY}`;
@@ -191,7 +255,7 @@ export function makeMaterial(surface: Surface, tier: Tier, o: MaterialOptions = 
     case 'oak':
       return P({ color: o.colour ?? '#ffffff', map: tiled(oakColour(), rx, ry), bumpMap: tiled(gray('oak'), rx, ry), bumpScale: 0.6, roughnessMap: tiled(gray('oak', 0.75, 1), rx, ry), roughness: 0.62, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.5, envMapIntensity: 0.7 });
     case 'glass':
-      return P({ color: '#dcebe6', transparent: true, opacity: 0.13, roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, ior: 1.52, reflectivity: 0.6, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
+      return P({ color: '#d5e8e2', transparent: true, opacity: 0.2, roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, ior: 1.52, reflectivity: 0.6, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
     case 'acrylic':
       return P({ color: '#e3eef2', transparent: true, opacity: 0.34, roughness: 0.08, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.06, ior: 1.49, envMapIntensity: 1.3, depthWrite: false, side: THREE.DoubleSide });
     case 'silicone':
@@ -214,13 +278,21 @@ export function makeMaterial(surface: Surface, tier: Tier, o: MaterialOptions = 
       return P({ color: '#c47a45', roughness: 0.28, metalness: 1, envMapIntensity: 1.4 });
     case 'steel':
       return P({ color: '#c9ccd0', roughness: 0.32, metalness: 1, bumpMap: tiled(gray('brushed'), rx, ry), bumpScale: 0.12, anisotropy: 0.4, envMapIntensity: 1.4 });
+    case 'anodised':
+      return P({ color: '#17181a', roughness: 0.42, metalness: 0.85, bumpMap: tiled(gray('brushed'), rx, ry), bumpScale: 0.08, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 1.1 });
+    case 'brass':
+      return P({ color: '#c9a558', roughness: 0.3, metalness: 1, envMapIntensity: 1.3 });
+    case 'film':
+      return P({ color: '#eef2ff', transparent: true, opacity: 0.05, roughness: 0.35, metalness: 0, envMapIntensity: 0.8, depthWrite: false, side: THREE.DoubleSide });
+    case 'mud':
+      return P({ color: '#ffffff', map: picture('mud'), bumpMap: tiled(gray('grain'), 3, 2), bumpScale: 0.5, roughness: 0.95, metalness: 0, envMapIntensity: 0.25 });
     case 'pcb':
       return P({ color: '#1d3b2e', roughness: 0.5, metalness: 0.1, clearcoat: 0.6, clearcoatRoughness: 0.3, envMapIntensity: 0.7 });
     case 'led':
       return P({ color: '#f6f1e4', roughness: 0.4, metalness: 0, emissive: new THREE.Color('#ffd9a0'), emissiveIntensity: 0 });
     case 'culture':
       // A dense culture is nearly opaque over a 32 mm light path.
-      return P({ color: o.colour ?? '#3f7d24', transparent: true, opacity: 0.94, roughness: 0.25, metalness: 0, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.6, depthWrite: false });
+      return P({ color: o.colour ?? '#ffffff', map: o.colour ? null : picture('culture'), emissiveMap: o.colour ? null : picture('culture'), emissive: new THREE.Color(o.colour ? '#000000' : '#ffffff'), emissiveIntensity: 0, transparent: true, opacity: 0.94, roughness: 0.25, metalness: 0, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.6, depthWrite: false });
     case 'anolyte':
       return P({ color: '#6a5b43', transparent: true, opacity: 0.72, roughness: 0.3, metalness: 0, envMapIntensity: 0.5, depthWrite: false });
     case 'water':
@@ -235,27 +307,6 @@ function stripPhysical(p: THREE.MeshPhysicalMaterialParameters): THREE.MeshStand
   for (const k of PHYSICAL_ONLY) delete out[k];
   return out as THREE.MeshStandardMaterialParameters;
 }
-
-/** Which surface each part of the panel is made of. */
-export const PART_SURFACE: Record<string, Surface> = {
-  housing: 'oak',
-  bezel: 'oak',
-  back: 'acrylic',
-  'anode-frame': 'acrylic',
-  'pbr-frame': 'acrylic',
-  clamp: 'acrylic',
-  glass: 'glass',
-  gasket: 'silicone',
-  anode: 'felt',
-  cathode: 'cloth',
-  membrane: 'membrane',
-  rods: 'nylon',
-  barbs: 'pvdf',
-  septum: 'butyl',
-  'edge-led': 'led',
-  'day-strip': 'pcb',
-  'anode-lead': 'titanium',
-};
 
 export interface DeviceHint {
   renderer: string;
