@@ -541,7 +541,7 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
             {photo && (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PICTURE_ROOT + photo} alt={captions[scale]} className="absolute inset-0 h-full w-full object-cover" />
+                <img src={PICTURE_ROOT + photo} alt={captions[scale]} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                 {(() => {
                   // The coarse satellite's one pixel, drawn to scale on the finer picture.
                   const w = ((area.pixelM / 1000) / (scale === 'field' && near ? s2.nearKm : s2.wideKm)) * 100;

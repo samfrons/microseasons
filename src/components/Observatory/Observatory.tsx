@@ -20,15 +20,15 @@ import { Annotate } from './Annotate';
 import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
 import { DATA, GROUPS, STANCES, datum, rawUrl, validNote, type Group, type Source, type Stance } from '@/lib/sources';
 import sourcesFile from '@/data/observatory/sources.json';
+import ModelFrame from '@/components/Model/ModelFrame';
 
 const SOURCES = sourcesFile.sources as Source[];
 
 const Scales = dynamic(() => import('./Scales'), { ssr: false });
 const Time = dynamic(() => import('./Time'), { ssr: false });
-const Hall = dynamic(() => import('./Hall'), {
-  ssr: false,
-  loading: () => <p className="obs-label absolute inset-0 flex items-center justify-center">Opening the hall</p>,
-});
+// ModelFrame shows the still while this loads, and fetches it early when idle.
+const loadHall = () => import('./Hall');
+const Hall = dynamic(() => import('./Hall'), { ssr: false });
 
 type Mode = 'seen' | 'green' | 'temp';
 type NoteKind = 'verdict' | 'name' | 'watch' | 'datum';
@@ -189,11 +189,11 @@ export function Observatory() {
     <div className="obs">
       {/* ── Hero ── */}
       <section className="obs-dark relative flex min-h-[100svh] flex-col overflow-hidden">
-        <header className="relative z-10 flex items-center justify-between px-5 pt-6 md:px-10">
-          <Link href="/" className="obs-label">
+        <header className="relative z-10 flex flex-col items-start gap-3 px-5 pt-6 md:flex-row md:items-center md:justify-between md:gap-8 md:px-10">
+          <Link href="/" className="obs-label shrink-0">
             Microseasons
           </Link>
-          <nav className="obs-label flex gap-5 md:gap-8" aria-label="Site">
+          <nav className="obs-label flex flex-wrap gap-x-5 gap-y-2 md:justify-end md:gap-x-8" aria-label="Site">
             <a href="#hall">Hall</a>
             <a href="#instrument">Entries</a>
             <a href="#time">Time</a>
@@ -241,19 +241,23 @@ export function Observatory() {
 
       {/* ── The hall ── */}
       <section id="hall" className="obs-dark relative h-[100svh] min-h-[640px] overflow-hidden" onKeyDown={onKey}>
-        <div className="absolute inset-0">
-          <Hall
-            place={p}
-            ko={ko}
-            mode={lit}
-            written={written}
-            walking={walking}
-            onPick={(id) => {
-              setKo(id);
-              setWalking(true);
-            }}
-          />
-        </div>
+        {/* A still shows at once; the live hall loads near the viewport, pauses off screen, and the still stays if WebGL is missing. */}
+        <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" alt="A dark hall with 72 glass panels hung in a ring, each a cell of algae above patterned mud, and a wide screen behind showing the year as a satellite saw it" style={{ position: 'absolute', inset: 0 }}>
+          {(api) => (
+            <Hall
+              {...api}
+              place={p}
+              ko={ko}
+              mode={lit}
+              written={written}
+              walking={walking}
+              onPick={(id) => {
+                setKo(id);
+                setWalking(true);
+              }}
+            />
+          )}
+        </ModelFrame>
         {/* Keeps the labels readable when a lit panel sits behind them. */}
         <div
           aria-hidden
@@ -853,15 +857,15 @@ export function Observatory() {
             const used = DATA.filter((d) => d.source === src.id);
             const noted = notes.filter((n) => used.some((d) => d.id === n.target)).length;
             return (
-              <li key={src.id} className="grid grid-cols-12 gap-x-6 gap-y-3 border-b py-6" style={{ borderColor: 'var(--obs-line)' }}>
-                <div className="col-span-12 md:col-span-3">
+              <li key={src.id} className="grid grid-cols-12 gap-x-6 gap-y-3 border-b py-6 [overflow-wrap:anywhere]" style={{ borderColor: 'var(--obs-line)' }}>
+                <div className="col-span-12 min-w-0 md:col-span-3">
                   <Chip tone={src.group === 'measured' ? 'solid' : src.group === 'illustration' ? 'ghost' : 'line'}>{GROUPS[src.group].label}</Chip>
                   <p className="mt-3 text-[1.35rem] leading-[1.15] tracking-[-0.02em]">{src.title}</p>
                   <p className="obs-label mt-2" style={{ color: 'var(--obs-2)' }}>
                     {src.provider}
                   </p>
                 </div>
-                <div className="col-span-12 md:col-span-6">
+                <div className="col-span-12 min-w-0 md:col-span-6">
                   <p>{src.citation}</p>
                   {src.resolution && (
                     <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
@@ -879,7 +883,7 @@ export function Observatory() {
                     </p>
                   )}
                 </div>
-                <div className="obs-label col-span-12 flex flex-col items-start gap-2 md:col-span-3 md:items-end md:text-right">
+                <div className="obs-label col-span-12 min-w-0 flex flex-col items-start gap-2 md:col-span-3 md:items-end md:text-right">
                   {src.doi && (
                     <a className="border-b" href={`https://doi.org/${src.doi}`} style={{ textTransform: 'none' }}>
                       doi:{src.doi}
