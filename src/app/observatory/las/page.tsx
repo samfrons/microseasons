@@ -300,7 +300,7 @@ export default function LasPage() {
   return (
     <div className="obs">
       {/* ── Hero ── */}
-      <section className="obs-dark relative flex min-h-[92svh] flex-col overflow-hidden">
+      <section className="obs-dark relative flex min-h-[100svh] flex-col overflow-hidden">
         <header className="relative z-10 flex items-center justify-between px-5 pt-6 md:px-10">
           <Link href="/observatory" className="obs-label">
             ← Microseasons Observatory
@@ -312,29 +312,22 @@ export default function LasPage() {
             <a href="#answers">Answers</a>
           </nav>
         </header>
-        {/* 72 marks in a ring: the hall, from above */}
-        <svg aria-hidden viewBox="-110 -110 220 220" className="pointer-events-none absolute right-[-40vw] top-1/2 h-[110svh] -translate-y-1/2 opacity-60 md:right-[-14vw]">
-          {microseasons.map((ms, i) => {
-            const ang = (i / 72) * Math.PI * 2 - Math.PI / 2;
-            const r = i % 2 ? 92 : 98;
-            const seen = sights.berlin[i].modis === 'seen';
-            return (
-              <rect
-                key={ms.id}
-                x={-1.6}
-                y={-4.5}
-                width={3.2}
-                height={9}
-                rx={0.6}
-                transform={`translate(${Math.cos(ang) * r} ${Math.sin(ang) * r}) rotate(${(ang * 180) / Math.PI + 90})`}
-                fill={seen ? '#dfff3d' : 'none'}
-                stroke={seen ? '#dfff3d' : '#555'}
-                strokeWidth={0.5}
-              />
-            );
-          })}
-        </svg>
-        <div className="relative z-10 mt-auto grid grid-cols-12 items-end gap-6 px-5 pb-10 md:px-10">
+        {/* The hall, rendered by the observatory itself */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/observatory/las/hall.jpg"
+          alt="The hall: 72 hanging panels of algae and mud in a ring, each lit by its microseason, with the year's satellite record above"
+          className="pointer-events-none relative mt-6 aspect-[4/3] w-full object-cover object-[62%_55%] md:absolute md:inset-0 md:mt-0 md:aspect-auto md:h-full md:object-[60%_45%]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 hidden md:block"
+          style={{
+            background:
+              'linear-gradient(to right, rgba(10,11,24,0.7) 0%, rgba(10,11,24,0) 50%), linear-gradient(to bottom, rgba(10,11,24,0.55) 0%, rgba(10,11,24,0) 22%, rgba(10,11,24,0) 45%, rgba(10,11,24,0.92) 88%)',
+          }}
+        />
+        <div className="relative z-10 mt-8 grid grid-cols-12 items-end gap-6 px-5 pb-10 md:mt-auto md:px-10">
           <div className="col-span-12 md:col-span-8">
             <Kicker dark>
               {application.programme} | {application.track}
@@ -345,8 +338,33 @@ export default function LasPage() {
               <span style={{ color: '#9a9a9a' }}>×</span> LAS
             </h1>
             <p className="mt-6 max-w-[34ch] text-[clamp(1.2rem,2vw,1.7rem)] leading-[1.25]">{title}</p>
+            <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
+              {[
+                ['72', 'living panels, a ring 16 m across'],
+                [`${count('berlin', 'modis')}/72`, 'microseasons a satellite saw in Berlin'],
+                [records('berlin').toLocaleString('en-US'), 'things people noticed there'],
+                [String(sources), 'cited open sources'],
+              ].map(([n, what]) => (
+                <div key={what}>
+                  <dt className="text-[clamp(1.6rem,2.6vw,2.4rem)] leading-none tabular-nums" style={{ color: 'var(--obs-acid)' }}>
+                    {n}
+                  </dt>
+                  <dd className="obs-label mt-2 max-w-[18ch]" style={{ color: '#b5b5b5' }}>
+                    {what}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <dl className="obs-label col-span-12 grid grid-cols-2 gap-x-6 gap-y-3 rounded-2xl bg-[rgba(5,6,14,0.72)] p-4 backdrop-blur-sm md:col-span-4 md:text-right">
+          <div className="col-span-12 flex flex-col gap-4 md:col-span-4 md:items-end">
+            <figure className="hidden w-60 overflow-hidden rounded-2xl border md:block" style={{ borderColor: 'rgba(255,255,255,0.18)' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/observatory/las/panel.jpg" alt="One panel, walked up: algae over braided mud, lit for its microseason" className="block aspect-square w-full object-cover" />
+              <figcaption className="obs-label bg-[rgba(5,6,14,0.72)] px-3 py-2" style={{ color: '#b5b5b5' }}>
+                Panel 61 | Cold sets in, winter begins
+              </figcaption>
+            </figure>
+          <dl className="obs-label grid w-full grid-cols-2 gap-x-6 gap-y-3 gap-x-6 gap-y-3 rounded-2xl bg-[rgba(5,6,14,0.72)] p-4 backdrop-blur-sm md:text-right">
             <dt style={{ color: '#9a9a9a' }}>Host</dt>
             <dd>
               {application.host}, {application.hostPlace}
@@ -364,9 +382,10 @@ export default function LasPage() {
               </span>
             </dd>
           </dl>
+          </div>
         </div>
         <p className="obs-label relative z-10 px-5 pb-6 md:px-10" style={{ color: '#7a7a7a', textTransform: 'none' }}>
-          The ring: 72 panels seen from above. Lit where a satellite got a usable look at Tempelhofer Feld, Berlin, 4 Feb 2025 – 3 Feb 2026.
+          The hall as the observatory renders it: Berlin, 4 Feb 2025 – 3 Feb 2026. Concept render; nothing is built yet.
         </p>
       </section>
 
