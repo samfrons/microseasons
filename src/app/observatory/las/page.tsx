@@ -346,7 +346,7 @@ export default function LasPage() {
             </h1>
             <p className="mt-6 max-w-[34ch] text-[clamp(1.2rem,2vw,1.7rem)] leading-[1.25]">{title}</p>
           </div>
-          <dl className="obs-label col-span-12 grid grid-cols-2 gap-x-6 gap-y-3 rounded-2xl bg-[rgba(5,8,22,0.72)] p-4 backdrop-blur-sm md:col-span-4 md:text-right">
+          <dl className="obs-label col-span-12 grid grid-cols-2 gap-x-6 gap-y-3 rounded-2xl bg-[rgba(6,7,20,0.72)] p-4 backdrop-blur-sm md:col-span-4 md:text-right">
             <dt style={{ color: '#9a9a9a' }}>Host</dt>
             <dd>
               {application.host}, {application.hostPlace}
