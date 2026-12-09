@@ -422,7 +422,7 @@ export default function LasPage() {
               <h3 className="obs-title mt-3 text-[2rem]">{l.name}</h3>
               <p className="mt-4 leading-snug">{l.shows}</p>
               <p className="mt-auto pt-6">
-                <span className={`obs-chip obs-label ${l.tone === 'line' ? '' : l.tone}`}>{l.label}</span>
+                <span className={`obs-chip obs-label max-w-full ${l.tone === 'line' ? '' : l.tone}`} style={{ whiteSpace: 'normal' }}>{l.label}</span>
               </p>
             </article>
           ))}
@@ -554,7 +554,7 @@ export default function LasPage() {
               <p className="obs-title col-span-12 text-[1.5rem] md:col-span-4">{q.asks}</p>
               <p className="col-span-12 leading-[1.5] md:col-span-5">{q.answer}</p>
               <p className="col-span-12 md:col-span-2 md:text-right">
-                <span className="obs-chip obs-label">{q.where}</span>
+                <span className="obs-chip obs-label max-w-full" style={{ whiteSpace: 'normal' }}>{q.where}</span>
               </p>
             </div>
           ))}
