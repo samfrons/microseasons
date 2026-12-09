@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { ALGAE_STYLES, HALL, MUD_STYLES, hallLayout, litLevels, panelRecipes, type LitMode } from '@/lib/hall';
 import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, type Place } from '@/lib/observatory';
 import { microseasons } from '@/data/microseasons';
+import { FirstFrames } from '@/components/Model/SceneKit';
 
 /**
  * One slow gradient round the year instead of 72 separate colours: ice, first
@@ -290,6 +291,10 @@ interface SceneProps {
   written: number[];
   walking: boolean;
   onPick: (id: number) => void;
+  /** From ModelFrame: called once the first frames are drawn. */
+  onReady?: () => void;
+  /** From ModelFrame: false while the hall is off screen. */
+  active?: boolean;
 }
 
 function Panels({ place, ko, mode, written, onPick, onTube }: SceneProps & { onTube?: (i: number, c: THREE.Color) => void }) {
@@ -921,6 +926,7 @@ export default function Hall(props: SceneProps) {
   const coil = useRef<THREE.InstancedMesh>(null);
   return (
     <Canvas
+      frameloop={props.active === false ? 'never' : 'always'}
       dpr={[1, 1.75]}
       camera={{ fov: 48, near: 0.1, far: 120, position: [8, 3.2, 15] }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
@@ -945,6 +951,7 @@ export default function Hall(props: SceneProps) {
       <Rigging />
       <Figures />
       <Rig ko={props.ko} walking={props.walking} />
+      {props.onReady && <FirstFrames onReady={props.onReady} />}
     </Canvas>
   );
 }

@@ -66,7 +66,7 @@ export function Section({ id, n, title, lead, children }: { id: string; n: strin
   );
 }
 
-export const stage: CSSProperties = { position: 'relative', border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden', background: 'radial-gradient(120% 90% at 50% 35%, #ffffff 0%, #f1f2ee 70%, #e6e8e2 100%)', aspectRatio: '1 / 1', minHeight: 320 };
+export const stage: CSSProperties = { position: 'relative', width: '100%', border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden', background: 'radial-gradient(120% 90% at 50% 35%, #ffffff 0%, #f1f2ee 70%, #e6e8e2 100%)', aspectRatio: '1 / 1', minHeight: 320 };
 
 /* ── the whole object ─────────────────────────────────────────────── */
 
@@ -89,8 +89,8 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
   const seen = ring.filter((x) => x.clear > 0).length;
 
   return (
-    <div className="grid grid-cols-12 gap-x-8 gap-y-6">
-      <div className="col-span-12 lg:col-span-7">
+    <div className="grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-6">
+      <div className="col-span-12 min-w-0 lg:col-span-7">
         <div style={{ ...stage, aspectRatio: '1 / 1', background: form === 'ring' ? '#070807' : stage.background, borderColor: form === 'ring' ? '#070807' : '#e5e7eb' }}>
           {form === 'ring' ? (
             <ModelFrame key="ring" poster="/images/models/ring.jpg" alt="Seventy-two glass panels hung in a ring, each showing a satellite picture above a microscope view" style={{ position: 'absolute', inset: 0 }}>
@@ -141,7 +141,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
         </div>
       </div>
 
-      <div className="col-span-12 lg:col-span-5">
+      <div className="col-span-12 min-w-0 lg:col-span-5">
         <div style={{ border: `1px solid ${p ? BLUE : '#d1d5db'}`, borderRadius: 14, padding: 16, marginBottom: 16, minHeight: 148 }}>
           {p && r ? (
             <>
@@ -232,8 +232,8 @@ export function Explorer() {
   const mass = panelMassKg();
 
   return (
-    <div className="grid grid-cols-12 gap-x-8 gap-y-6">
-      <div className="col-span-12 lg:col-span-7">
+    <div className="grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-6">
+      <div className="col-span-12 min-w-0 lg:col-span-7">
         <div style={stage}>
           <ModelFrame poster="/images/models/panel-apart.jpg" alt="One panel pulled apart into its seventeen parts" style={{ position: 'absolute', inset: 0 }}>
             {(api) => <PanelModel {...api} present={all} explode={explode} cut={cut} selected={sel} onSelect={setSel} balloons={balloons} />}
@@ -255,7 +255,7 @@ export function Explorer() {
         </p>
       </div>
 
-      <div className="col-span-12 lg:col-span-5">
+      <div className="col-span-12 min-w-0 lg:col-span-5">
         {chosen && (
           <div style={{ border: `1px solid ${BLUE}`, padding: 16, marginBottom: 16 }}>
             <p style={{ ...mono, color: BLUE, margin: 0 }}>
@@ -340,8 +340,8 @@ export function BuildSequence() {
         ))}
       </div>
 
-      <div className="mt-6 grid grid-cols-12 gap-x-8 gap-y-6">
-        <div className="col-span-12 lg:col-span-7">
+      <div className="mt-6 grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-6">
+        <div className="col-span-12 min-w-0 lg:col-span-7">
           <div style={stage}>
             <ModelFrame poster="/images/models/panel-built.jpg" alt="One panel, assembled" style={{ position: 'absolute', inset: 0 }}>
               {(api) => <PanelModel {...api} present={present} fresh={s.adds} explode={explode} cut={false} selected={sel} onSelect={setSel} fills={s.fills} live={s.live} balloons={false} />}
@@ -363,7 +363,7 @@ export function BuildSequence() {
         </div>
 
         {/* the protocol card */}
-        <article className="col-span-12 lg:col-span-5" aria-live="polite">
+        <article className="col-span-12 min-w-0 lg:col-span-5" aria-live="polite">
           <p style={{ ...mono, color: BLUE, margin: 0 }}>
             {s.phase} | step {i + 1}
           </p>
@@ -446,8 +446,8 @@ export function Requirements() {
         ))}
       </div>
 
-      <div className="mt-10 grid grid-cols-12 gap-x-8 gap-y-8">
-        <div className="col-span-12 lg:col-span-7" style={{ overflowX: 'auto' }}>
+      <div className="mt-10 grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-8">
+        <div className="col-span-12 min-w-0 lg:col-span-7" style={{ overflowX: 'auto' }}>
           <h3 style={{ ...mono, margin: '0 0 8px' }}>Bill of materials</h3>
           <div role="table" aria-label="Bill of materials" style={{ minWidth: 560, borderTop: `1px solid ${INK}` }}>
             <div role="row" style={{ ...mono, color: MUTED, fontSize: 10, display: 'grid', gridTemplateColumns: '30px 1.1fr 1.6fr 50px 56px', gap: 10, padding: '6px 0', borderBottom: `1px solid ${INK}` }}>
@@ -472,7 +472,7 @@ export function Requirements() {
           <p style={{ ...mono, color: MUTED, fontSize: 10, marginTop: 10 }}>No prices: nothing has been quoted. Toughened low-iron glass and the hanging are likely to dominate the cost.</p>
         </div>
 
-        <div className="col-span-12 lg:col-span-5">
+        <div className="col-span-12 min-w-0 lg:col-span-5">
           <h3 style={{ ...mono, margin: '0 0 8px' }}>Tools</h3>
           <p style={{ borderTop: `1px solid ${INK}`, paddingTop: 8, lineHeight: 1.6, margin: 0 }}>{allTools().join(' · ')}</p>
           <h3 style={{ ...mono, margin: '22px 0 8px' }}>Consumables</h3>
@@ -499,7 +499,7 @@ export function OpenQuestions() {
   return (
     <div style={{ borderTop: `1px solid ${INK}` }}>
       {OPEN_QUESTIONS.map((q, i) => (
-        <div key={q.id} className="grid grid-cols-12 gap-x-8 gap-y-2" style={{ borderBottom: `1px solid ${RULE}`, padding: '16px 0' }}>
+        <div key={q.id} className="grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-2" style={{ borderBottom: `1px solid ${RULE}`, padding: '16px 0' }}>
           <p className="col-span-12 lg:col-span-4" style={{ fontSize: '1.2rem', letterSpacing: '-0.01em', lineHeight: 1.2, margin: 0 }}>
             <span style={{ ...mono, color: BLUE, marginRight: 10 }}>Q{i + 1}</span>
             {q.title}
