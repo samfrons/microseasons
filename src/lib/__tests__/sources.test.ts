@@ -34,7 +34,7 @@ describe('source registry', () => {
   });
   it('rebuilds the raw request for a site wherever the data is public', () => {
     const berlin = { lat: 52.473, lon: 13.404 };
-    for (const id of ['mod13q1', 'open-meteo', 'terrain-tiles', 'sentinel2', 'soilgrids', 'inaturalist']) {
+    for (const id of ['mod13q1', 'open-meteo', 'terrain-tiles', 'sentinel2', 'soilgrids', 'inaturalist', 'ghcnd', 'landsat', 'nasa-power', 'cmip6-highresmip']) {
       expect(SOURCES.some((s) => s.id === id)).toBe(true);
       expect(rawUrl(id, berlin)).toMatch(/^https:\/\//);
     }

@@ -61,6 +61,9 @@ export const DATA: Datum[] = [
   { id: 'model.soil', label: 'Modelled soil temperature and moisture', source: 'open-meteo', group: 'model', perKo: true },
   { id: 'model.voltage', label: 'Mud-cell voltage', source: 'cell-model', group: 'model', perKo: true },
   { id: 'calendar.name', label: 'The borrowed season name', source: 'shichijuniko', group: 'interpretation', perKo: true },
+  { id: 'history.station', label: 'The station record of these days', source: 'ghcnd', group: 'measured', perKo: true },
+  { id: 'history.shift', label: 'How far the season has moved', source: 'ghcnd', group: 'interpretation', perKo: true },
+  { id: 'history.future', label: 'Projected temperature', source: 'cmip6-highresmip', group: 'speculation', perKo: true },
   { id: 'scale.satellite', label: 'Satellite image of the square', source: 'mod13q1', group: 'measured', perKo: false },
   { id: 'scale.terrain', label: 'Terrain of the square', source: 'terrain-tiles', group: 'measured', perKo: false },
   { id: 'scale.field', label: 'Picture of the field', source: 'sentinel2', group: 'measured', perKo: false },
@@ -110,6 +113,21 @@ export function rawUrl(sourceId: string, site: SitePoint): string | null {
       const y = Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n);
       return `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/${x}/${y}.png`;
     }
+    case 'ghcnd': {
+      // The station used for each place; the nearest one to the site asked for.
+      const st = [
+        { id: 'GME00111445', lat: 52.4683, lon: 13.4039 },
+        { id: 'GME00125218', lat: 51.3164, lon: 12.4475 },
+        { id: 'JA000047759', lat: 35.017, lon: 135.733 },
+      ].sort((a, b) => Math.hypot(a.lat - lat, a.lon - lon) - Math.hypot(b.lat - lat, b.lon - lon))[0];
+      return `https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/${st.id}.csv`;
+    }
+    case 'landsat':
+      return `https://planetarycomputer.microsoft.com/api/stac/v1/search?collections=landsat-c2-l2&bbox=${lon - 0.002},${lat - 0.001},${lon + 0.002},${lat + 0.001}&datetime=1985-05-01/1985-09-30&limit=50`;
+    case 'nasa-power':
+      return `https://power.larc.nasa.gov/api/temporal/daily/point?parameters=TSOIL1&community=AG&longitude=${lon}&latitude=${lat}&start=19810101&end=19901231&format=JSON`;
+    case 'cmip6-highresmip':
+      return `https://climate-api.open-meteo.com/v1/climate?latitude=${lat}&longitude=${lon}&start_date=2040-01-01&end_date=2040-12-31&daily=temperature_2m_mean&models=CMCC_CM2_VHR4,FGOALS_f3_H,HiRAM_SIT_HR,MRI_AGCM3_2_S,EC_Earth3P_HR,MPI_ESM1_2_XR,NICAM16_8S`;
     case 'sentinel2':
       return `https://planetarycomputer.microsoft.com/api/stac/v1/search?collections=sentinel-2-l2a&bbox=${lon - 0.002},${lat - 0.001},${lon + 0.002},${lat + 0.001}&datetime=2025-02-04/2026-02-03&limit=250`;
     case 'soilgrids':

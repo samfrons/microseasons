@@ -24,6 +24,7 @@ import sourcesFile from '@/data/observatory/sources.json';
 const SOURCES = sourcesFile.sources as Source[];
 
 const Scales = dynamic(() => import('./Scales'), { ssr: false });
+const Time = dynamic(() => import('./Time'), { ssr: false });
 const Hall = dynamic(() => import('./Hall'), {
   ssr: false,
   loading: () => <p className="obs-label absolute inset-0 flex items-center justify-center">Opening the hall</p>,
@@ -195,6 +196,7 @@ export function Observatory() {
           <nav className="obs-label flex gap-5 md:gap-8" aria-label="Site">
             <a href="#hall">Hall</a>
             <a href="#instrument">Entries</a>
+            <a href="#time">Time</a>
             <a href="#scales">Scales</a>
             <a href="#sources">Sources</a>
             <Link href="/classroom">Classroom</Link>
@@ -772,6 +774,8 @@ export function Observatory() {
           In the full observatory these would be public, signed and open to review, and would never be merged with instrument data.
         </p>
       </section>
+
+      <Time placeKey={place} place={p} ko={ko} setKo={setKo} annotate={(target) => annotate(target)} />
 
       <Scales placeKey={place} place={p} ko={ko} annotate={(target) => annotate(target, true)} />
 

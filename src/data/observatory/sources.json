@@ -200,6 +200,86 @@
     "To be replaced by real images once a cell exists."
    ],
    "accessed": "2026-12-08"
+  },
+  {
+   "id": "ghcnd",
+   "title": "Global Historical Climatology Network Daily (GHCN-Daily)",
+   "provider": "NOAA National Centers for Environmental Information; station data from Deutscher Wetterdienst and the Japan Meteorological Agency",
+   "citation": "Menne, M. J., Durre, I., Vose, R. S., Gleason, B. E., and Houston, T. G. (2012). An overview of the Global Historical Climatology Network-Daily database. Journal of Atmospheric and Oceanic Technology, 29, 897-910. https://doi.org/10.1175/JTECH-D-11-00103.1",
+   "doi": "10.1175/JTECH-D-11-00103.1",
+   "url": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+   "licence": "Open; NOAA asks to be cited",
+   "licenceUrl": null,
+   "attribution": null,
+   "resolution": "One station per place, daily: Berlin-Tempelhof (0.5 km from the site, from 1931), Leipzig-Holzhausen (9.6 km, from 1863), Kyoto (2.8 km, from 1951).",
+   "group": "measured",
+   "caveats": [
+    "Temperature here is the mean of the daily maximum and minimum, not a true daily mean.",
+    "Stations move, instruments change and cities grow around them; part of any long trend at a city station is the city itself.",
+    "The Leipzig station is on the far side of the city from the forest site.",
+    "The 72 spans keep the calendar dates of the 2025 cycle in every year.",
+    "A microseason is left empty when more than two of its days have no reading."
+   ],
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "landsat",
+   "title": "Landsat Collection 2 Level-2 surface reflectance",
+   "provider": "U.S. Geological Survey and NASA; served by Microsoft Planetary Computer",
+   "citation": "U.S. Geological Survey. Landsat 4-5 TM and Landsat 8-9 OLI Collection 2 Level-2 Science Products, 1985 to 2025. Accessed through the Microsoft Planetary Computer (collection landsat-c2-l2).",
+   "doi": null,
+   "url": "https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products",
+   "licence": "Public domain",
+   "licenceUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+   "attribution": "Landsat data courtesy of the U.S. Geological Survey.",
+   "resolution": "30 m pixels; one least-cloudy pass from May to September kept every five years.",
+   "group": "measured",
+   "caveats": [
+    "Each picture is one moment of one summer-half day, not the microseason selected.",
+    "Two sensor generations (Landsat 5, then 8 and 9) see colour slightly differently; brightness is stretched the same way for all.",
+    "Dates differ by weeks between years, so fields and trees are at different stages."
+   ],
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "nasa-power",
+   "title": "NASA POWER daily soil temperature",
+   "provider": "NASA Langley Research Center, POWER project",
+   "citation": "NASA Langley Research Center (LaRC) POWER Project, funded through the NASA Earth Science / Applied Science Program. Daily TSOIL1 from the MERRA-2 reanalysis, 1981 to 2025.",
+   "doi": null,
+   "url": "https://power.larc.nasa.gov/",
+   "licence": "Open; NASA asks to be acknowledged",
+   "licenceUrl": null,
+   "attribution": "These data were obtained from the NASA Langley Research Center (LaRC) POWER Project funded through the NASA Earth Science/Applied Science Program.",
+   "resolution": "A grid cell of about 50 by 60 km; top soil layer; daily from 1981.",
+   "group": "model",
+   "caveats": [
+    "A reanalysis: a weather model constrained by observations. No thermometer was in this soil.",
+    "One cell covers the whole city and its surroundings.",
+    "A different model from the one behind the soil figures of the 2025 entries, so the two do not match exactly."
+   ],
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "cmip6-highresmip",
+   "title": "CMIP6 HighResMIP climate projections",
+   "provider": "Seven modelling centres; downscaled and served by Open-Meteo",
+   "citation": "Haarsma, R. J., et al. (2016). High Resolution Model Intercomparison Project (HighResMIP v1.0) for CMIP6. Geoscientific Model Development, 9, 4185-4208. https://doi.org/10.5194/gmd-9-4185-2016. Daily data through the Open-Meteo Climate API.",
+   "doi": "10.5194/gmd-9-4185-2016",
+   "url": "https://open-meteo.com/en/docs/climate-api",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "Climate data by Open-Meteo.com",
+   "resolution": "Seven models, grids of 20 to 50 km downscaled to about 10 km; daily to 2050.",
+   "group": "speculation",
+   "caveats": [
+    "A projection under one high-emissions pathway, not a forecast. Other futures are possible.",
+    "Shown is the 11-year mean around each year: the models say nothing about the weather of a particular year.",
+    "Each model is shifted so that its 1991 to 2020 mean matches the station; its trend is left as it is.",
+    "Seven models are a small sample; the true uncertainty is wider than their range.",
+    "The pathway (SSP5-8.5 after 2014) is stated from the project design, not re-checked for each model here."
+   ],
+   "accessed": "2026-12-09"
   }
  ]
 }
