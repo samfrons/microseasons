@@ -101,7 +101,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               {(api) => <RingModel {...api} place={place} panels={ring} pictures={pictures} tints={tints} view={view} today={today.n} selected={sel} onSelect={setSel} />}
             </ModelFrame>
           ) : (
-            <ModelFrame key="monolith" preload={loadMonolith} poster="/images/models/monolith.jpg" alt="Seventy-two panels in an oak frame on a plinth, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
+            <ModelFrame key="monolith" preload={loadMonolith} poster="/images/models/monolith.jpg" alt="Seventy-two black-framed landscape panels, green culture over mud, in a dark oak frame on a plinth, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
               {(api) => <MonolithModel {...api} panels={panels} today={today.n} selected={sel} onSelect={setSel} />}
             </ModelFrame>
           )}

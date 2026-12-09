@@ -5,6 +5,11 @@
  * to a face, with one glass tube carrying the culture through every panel of
  * a face in turn and copper bus rods up the posts.
  *
+ * Each panel is drawn as the single panel is, turned landscape: a black
+ * anodised frame, a glass front, the green culture above a band of mud. Warm
+ * light from the service cavity shows in the gaps, and the oak is fumed dark
+ * so the lit grid is what reads.
+ *
  * An illustration of a design: sizes come from MONOLITH in build-calendar.ts,
  * the tube route from the serpentine order of the panels. Nothing is built.
  */
@@ -13,7 +18,7 @@ import { OrbitControls } from '@react-three/drei';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { FirstFrames, Studio, tuneRenderer, useOwned, useReducedMotion } from '@/components/Model/SceneKit';
-import { makeMaterial, probeTier, type Tier } from '@/lib/three/materials';
+import { makeMaterial, pictureField, probeTier, type Tier } from '@/lib/three/materials';
 import { MONOLITH, envelopeOf } from '@/lib/twin/build-calendar';
 import type { CalendarPanel } from '@/lib/twin/spec';
 
@@ -29,6 +34,13 @@ const BLOCK_H = INNER_H + 2 * M.frame.sectionMm;
 const BLOCK_D = 2 * M.mm.d + M.cavityMm;
 const FACE_Z = BLOCK_D / 2;
 const TUBE_R = 6;
+/** The panel's own frame, and how its window divides: culture above, mud below, as in the single panel. */
+const WALL = 8;
+const WIN_W = M.mm.w - 2 * WALL;
+const WIN_H = M.mm.h - 2 * WALL;
+const MUD_H = Math.round(WIN_H * 0.3);
+const CULT_H = WIN_H - MUD_H;
+const FUMED = '#4a3b31';
 
 /** Centre of a panel, mm, with the floor at y = 0. */
 export function panelCentre(p: Pick<CalendarPanel, 'face' | 'row' | 'col'>): [number, number, number] {
@@ -95,24 +107,48 @@ export interface MonolithModelProps {
 function Panels({ panels, today, selected, onSelect, tier }: MonolithModelProps & { tier: Tier }) {
   const housings = useRef<THREE.InstancedMesh>(null);
   const cultures = useRef<THREE.InstancedMesh>(null);
+  const muds = useRef<THREE.InstancedMesh>(null);
   const glasses = useRef<THREE.InstancedMesh>(null);
   const hover = useRef<number | null>(null);
-  const oak = useOwned(() => makeMaterial('oak', tier, { repeat: [1 / 110, 1 / 110] }), [tier]);
+  const frame = useOwned(() => makeMaterial('anodised', tier, { repeat: [1 / 60, 1 / 60] }), [tier]);
+  const mud = useOwned(() => makeMaterial('mud', tier), [tier]);
   const glass = useOwned(() => {
     const m = makeMaterial('glass', tier);
-    m.opacity = 0.1;
+    m.opacity = 0.12;
     m.side = THREE.FrontSide;
     return m;
   }, [tier]);
+  // The single panel's culture picture (clouds, clumps of cells) as light and dark only,
+  // so each panel's own seasonal tint gives the colour.
+  const clouds = useOwned(() => {
+    const src = pictureField('culture');
+    const out = new Uint8Array(src.length);
+    let top = 1;
+    for (let i = 0; i < src.length; i += 4) top = Math.max(top, 0.3 * src[i] + 0.6 * src[i + 1] + 0.1 * src[i + 2]);
+    for (let i = 0; i < src.length; i += 4) {
+      const v = Math.round(255 * (0.5 + 0.5 * ((0.3 * src[i] + 0.6 * src[i + 1] + 0.1 * src[i + 2]) / top)));
+      out[i] = out[i + 1] = out[i + 2] = v;
+      out[i + 3] = 255;
+    }
+    const side = Math.round(Math.sqrt(src.length / 4));
+    const t = new THREE.DataTexture(out, side, side, THREE.RGBAFormat);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.needsUpdate = true;
+    return t;
+  }, []);
   // Opaque here: seventy-two blended boxes would have to be sorted every frame.
   const culture = useOwned(() => {
     const m = makeMaterial('culture', tier, { colour: '#ffffff' });
+    m.map = clouds;
     m.transparent = false;
     m.opacity = 1;
     m.depthWrite = true;
     return m;
-  }, [tier]);
-  const housingGeo = useMemo(() => frameGeometry(M.mm.w, M.mm.h, 10, M.mm.d), []);
+  }, [tier, clouds]);
+  const housingGeo = useMemo(() => frameGeometry(M.mm.w, M.mm.h, WALL, M.mm.d), []);
   const mark = useRef<THREE.Group>(null);
   const lamp = useRef<THREE.Group>(null);
 
@@ -126,15 +162,18 @@ function Panels({ panels, today, selected, onSelect, tier }: MonolithModelProps 
       o.position.set(x, y, z);
       o.updateMatrix();
       housings.current?.setMatrixAt(i, o.matrix);
-      o.position.set(x, y, z + out * (M.mm.d / 2 - 27));
+      o.position.set(x, y + MUD_H / 2, z + out * (M.mm.d / 2 - 27));
       o.updateMatrix();
       cultures.current?.setMatrixAt(i, o.matrix);
-      cultures.current?.setColorAt(i, c.set(p.tint).multiplyScalar(0.8));
+      cultures.current?.setColorAt(i, c.set(p.tint).multiplyScalar(1.15));
+      o.position.set(x, y - CULT_H / 2, z + out * (M.mm.d / 2 - 27));
+      o.updateMatrix();
+      muds.current?.setMatrixAt(i, o.matrix);
       o.position.set(x, y, z + out * (M.mm.d / 2 - 5));
       o.updateMatrix();
       glasses.current?.setMatrixAt(i, o.matrix);
     });
-    for (const m of [housings.current, cultures.current, glasses.current]) if (m) m.instanceMatrix.needsUpdate = true;
+    for (const m of [housings.current, cultures.current, muds.current, glasses.current]) if (m) m.instanceMatrix.needsUpdate = true;
     if (cultures.current?.instanceColor) cultures.current.instanceColor.needsUpdate = true;
   }, [panels]);
 
@@ -171,12 +210,15 @@ function Panels({ panels, today, selected, onSelect, tier }: MonolithModelProps 
 
   return (
     <group>
-      <instancedMesh ref={housings} args={[housingGeo, oak, panels.length]} castShadow receiveShadow {...pick} />
+      <instancedMesh ref={housings} args={[housingGeo, frame, panels.length]} castShadow receiveShadow {...pick} />
       <instancedMesh ref={cultures} args={[undefined, culture, panels.length]} {...pick}>
-        <boxGeometry args={[M.mm.w - 20, M.mm.h - 20, 30]} />
+        <boxGeometry args={[WIN_W, CULT_H, 30]} />
+      </instancedMesh>
+      <instancedMesh ref={muds} args={[undefined, mud, panels.length]} {...pick}>
+        <boxGeometry args={[WIN_W, MUD_H, 30]} />
       </instancedMesh>
       <instancedMesh ref={glasses} args={[undefined, glass, panels.length]} renderOrder={2}>
-        <boxGeometry args={[M.mm.w - 20, M.mm.h - 20, 4]} />
+        <boxGeometry args={[WIN_W, WIN_H, 4]} />
       </instancedMesh>
       {/* Today's panel: its mains-fed edge light is on. */}
       <group ref={lamp}>
@@ -201,9 +243,21 @@ function Panels({ panels, today, selected, onSelect, tier }: MonolithModelProps 
 }
 
 function Carcass({ tier }: { tier: Tier }) {
-  const oak = useOwned(() => makeMaterial('oak', tier, { repeat: [5, 3] }), [tier]);
-  const oakUp = useOwned(() => makeMaterial('oak', tier, { repeat: [3, 3], colour: '#efe4d6' }), [tier]);
-  const dark = useOwned(() => makeMaterial('oak', tier, { repeat: [5, 3], colour: '#7d6a55' }), [tier]);
+  // Fumed oak: one dark colour, the grain kept only as relief, so the timber stays quiet.
+  const fumed = (colour: string, repeat: [number, number]) => {
+    const m = makeMaterial('oak', tier, { repeat, colour });
+    m.map = null;
+    m.roughnessMap = null;
+    m.roughness = 0.78;
+    m.bumpScale = 0.35;
+    return m;
+  };
+  const oak = useOwned(() => fumed(FUMED, [2, 6]), [tier]);
+  const oakUp = useOwned(() => fumed('#57463a', [1, 8]), [tier]);
+  const dark = useOwned(() => fumed('#2c231d', [2, 4]), [tier]);
+  const plinth = useOwned(() => fumed('#3f3229', [3, 5]), [tier]);
+  // The service cavity's warm light, seen through the gaps between panels.
+  const glow = useOwned(() => new THREE.MeshStandardMaterial({ color: '#3a2a1c', emissive: '#ffb469', emissiveIntensity: 1.15, roughness: 1 }), []);
   const copper = useOwned(() => makeMaterial('copper', tier), [tier]);
   const steel = useOwned(() => makeMaterial('steel', tier), [tier]);
   const W = ENV.wMm;
@@ -216,16 +270,16 @@ function Carcass({ tier }: { tier: Tier }) {
   );
   return (
     <group>
-      {box('plinth', [M.plinth.wMm, M.plinth.hMm - 30, M.plinth.dMm], [0, 30 + (M.plinth.hMm - 30) / 2, 0], oak)}
+      {box('plinth', [M.plinth.wMm, M.plinth.hMm - 30, M.plinth.dMm], [0, 30 + (M.plinth.hMm - 30) / 2, 0], plinth)}
       {box('kick', [M.plinth.wMm - 40, 30, M.plinth.dMm - 40], [0, 15, 0], dark)}
       {box('sill', [W, sec, BLOCK_D], [0, y0 + sec / 2, 0], oak)}
       {box('head', [W, sec, BLOCK_D], [0, y0 + BLOCK_H - sec / 2, 0], oak)}
       {box('postL', [sec, INNER_H, BLOCK_D], [-W / 2 + sec / 2, y0 + sec + INNER_H / 2, 0], oakUp)}
       {box('postR', [sec, INNER_H, BLOCK_D], [W / 2 - sec / 2, y0 + sec + INNER_H / 2, 0], oakUp)}
       {/* Set back behind the panels, so the gaps between them read as grooves. */}
-      {box('core', [INNER_W, INNER_H, BLOCK_D - 50], [0, y0 + sec + INNER_H / 2, 0], dark)}
+      {box('core', [INNER_W, INNER_H, BLOCK_D - 50], [0, y0 + sec + INNER_H / 2, 0], glow)}
       {/* Service door and vent in the plinth. */}
-      {box('door', [520, 480, 6], [0, 330, M.plinth.dMm / 2 + 1], oakUp)}
+      {box('door', [520, 480, 6], [0, 330, M.plinth.dMm / 2 + 1], oak)}
       {box('pull', [90, 8, 14], [0, 540, M.plinth.dMm / 2 + 8], steel)}
       {/* Copper bus rods up the side of each post: collected current goes down to the plinth. */}
       {[-1, 1].flatMap((sx) =>
@@ -312,7 +366,7 @@ export default function MonolithModel(props: MonolithModelProps) {
     <Canvas
       shadows
       frameloop={props.active === false ? 'never' : 'always'}
-      camera={{ position: [3.4, mid + 1.2, 7.4], fov: 27, near: 0.1, far: 80 }}
+      camera={{ position: [2.1, mid + 0.75, 7.9], fov: 27, near: 0.1, far: 80 }}
       dpr={tier === 'high' ? [1, 2] : 1}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => tuneRenderer(gl)}
