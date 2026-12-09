@@ -71,7 +71,7 @@ export default function SchematicsPage() {
             object would take to make.
           </p>
           <p style={{ ...mono, margin: '16px 0 0', padding: '8px 10px', border: `1px dashed ${INK}`, display: 'inline-block' }}>A design, not a record | nothing has been cut or measured | every time is an estimate</p>
-          <nav aria-label="On this page" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 22px', marginTop: 22, ...mono }}>
+          <nav aria-label="On this page" style={{ display: 'flex', flexWrap: 'wrap', gap: '0 22px', marginTop: 10, ...mono }}>
             {[
               ['#parts', `01 Take it apart | ${PARTS.length} parts`],
               ['#build', `02 Put it together | ${STEPS.length} steps, ${span(t.hands)}`],
@@ -80,7 +80,7 @@ export default function SchematicsPage() {
               ['#open', '05 Before anything is cut'],
               ['#drawings', '06 The drawings'],
             ].map(([href, label]) => (
-              <a key={href} href={href} style={{ color: INK, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              <a key={href} href={href} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: INK, textDecoration: 'underline', textUnderlineOffset: 3 }}>
                 {label}
               </a>
             ))}

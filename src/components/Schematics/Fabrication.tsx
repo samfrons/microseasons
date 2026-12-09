@@ -286,8 +286,8 @@ export function Explorer() {
           <ModelFrame poster="/images/models/panel-apart.jpg" alt="One panel pulled apart into its seventeen parts" style={{ position: 'absolute', inset: 0 }}>
             {(api) => <PanelModel {...api} present={all} explode={explode} cut={cut} selected={sel} onSelect={setSel} balloons={balloons} />}
           </ModelFrame>
-          <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999, zIndex: 30 }}>Design model | not built | {PANEL.w} × {PANEL.h} × {PANEL.d} mm</span>
-          <span style={{ ...mono, position: 'absolute', right: 10, bottom: 10, color: MUTED, fontSize: 10 }}>Drag to turn | scroll to zoom | click a part</span>
+          <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999, zIndex: 30, pointerEvents: 'none' }}>Design model | not built | {PANEL.w} × {PANEL.h} × {PANEL.d} mm</span>
+          <span style={{ ...mono, position: 'absolute', right: 10, bottom: 10, color: MUTED, fontSize: 10, pointerEvents: 'none' }}>Drag to turn | scroll to zoom | click a part</span>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 12 }}>
           <label style={{ ...mono, display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 240px', minWidth: 0, minHeight: 44 }}>

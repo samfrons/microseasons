@@ -27,6 +27,30 @@ const MID = PANEL.d / 2;
 const FLOOR = -(PANEL.h / 2 + 60) * S;
 const CUT = () => [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.02)];
 
+/*
+ * The numbered balloons sit closer together than their 44 px touch targets,
+ * so the targets overlap. A tap therefore goes to the balloon whose number is
+ * nearest the finger, not to whichever target happens to lie on top; and a
+ * drag that turns the model is not a tap at all.
+ */
+let pressedAt: [number, number] | null = null;
+
+function balloonFor(e: React.MouseEvent<HTMLButtonElement>): HTMLElement | null {
+  const own = e.currentTarget;
+  if (e.detail === 0) return own; // keyboard, or a tap handed on from a neighbour
+  const [x, y] = [e.clientX, e.clientY];
+  if (pressedAt && Math.hypot(x - pressedAt[0], y - pressedAt[1]) > 8) return null;
+  let best: HTMLElement = own;
+  let nearest = Infinity;
+  for (const el of document.elementsFromPoint(x, y)) {
+    if (!(el instanceof HTMLElement) || el.dataset.balloon === undefined) continue;
+    const r = el.getBoundingClientRect();
+    const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+    if (d < nearest) [best, nearest] = [el, d];
+  }
+  return best;
+}
+
 function frameGeometry(w: number, h: number, wall: number, t: number) {
   const shape = new THREE.Shape();
   shape.moveTo(-w / 2, -h / 2);
@@ -218,12 +242,21 @@ function PartMesh({ p, props, tier, still }: { p: Part; props: PanelModelProps; 
       {props.balloons && on && (
         <Html position={[a[0] * S, a[1] * S, (a[2] - MID) * S]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'auto' }}>
           <button
-            onClick={() => props.onSelect(sel ? null : p.id)}
+            data-balloon=""
+            onPointerDown={(e) => (pressedAt = [e.clientX, e.clientY])}
+            onClick={(e) => {
+              // Keep the click from the canvas behind, which would read it as a click on nothing and deselect.
+              e.stopPropagation();
+              const b = balloonFor(e);
+              if (b === e.currentTarget) props.onSelect(sel ? null : p.id);
+              else b?.click();
+            }}
             aria-label={`${p.n}: ${p.name}`}
             aria-pressed={sel}
-            style={{ width: 22, height: 22, borderRadius: 11, border: `1.5px solid ${INK}`, background: sel ? ACID : '#fff', color: INK, font: '500 11px var(--font-plex-mono), monospace', cursor: 'pointer', lineHeight: 1, padding: 0, boxShadow: '0 1px 4px rgba(17,24,39,.18)' }}
+            style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', border: 0, background: 'transparent', padding: 0, cursor: 'pointer' }}
           >
-            {p.n}
+            {/* The balloon stays 22 px so the numbers don't hide the model; the button around it is the 44 px touch target. */}
+            <span style={{ width: 22, height: 22, display: 'grid', placeItems: 'center', borderRadius: 11, border: `1.5px solid ${INK}`, background: sel ? ACID : '#fff', color: INK, font: '500 11px var(--font-plex-mono), monospace', lineHeight: 1, boxShadow: '0 1px 4px rgba(17,24,39,.18)' }}>{p.n}</span>
           </button>
         </Html>
       )}
