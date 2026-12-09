@@ -24,6 +24,22 @@ const PanelModel = dynamic(() => import('./PanelModel'), { ssr: false });
 const MonolithModel = dynamic(() => import('./MonolithModel'), { ssr: false });
 const RingModel = dynamic(() => import('./RingModel'), { ssr: false });
 const StrataModel = dynamic(() => import('./StrataModel'), { ssr: false });
+// Earlier versions of the contour idea, kept so they can be compared.
+const StrataTouch = dynamic(() => import('./variants/StrataTouch'), { ssr: false });
+const StrataPair = dynamic(() => import('./variants/StrataPair'), { ssr: false });
+const StrataUpright = dynamic(() => import('./variants/StrataUpright'), { ssr: false });
+const StrataTable = dynamic(() => import('./variants/StrataTable'), { ssr: false });
+
+type Version = 'fabric' | 'touch' | 'below' | 'beside' | 'upright' | 'flat';
+const VERSIONS: { key: Version; label: string; size: string; about: string }[] = [
+  { key: 'fabric', label: 'Oak base, fabric screen', size: '', about: '' },
+  { key: 'touch', label: 'Oak base, touch screen', size: '550 × 860 × 70 mm', about: 'The same panel with a small touch display on the glass in place of the hung fabric. Replaced because a projection onto cloth suits the piece better than a screen.' },
+  { key: 'below', label: 'Pair, oak below', size: 'glass 550 × 860, oak 550 × 550, both 70 mm deep', about: 'A separate oak section, as wide as the glass panel, strapped under it. Replaced because the oak should be part of the panel, not a second one.' },
+  { key: 'beside', label: 'Pair, oak beside', size: 'glass 550 × 860, oak 860 × 860, both 70 mm deep', about: 'A separate oak section, as tall as the glass panel, hung next to it. Replaced for the same reason, and because it was too big.' },
+  { key: 'upright', label: 'Upright oak panel', size: '1300 × 1300 × 70 mm', about: 'The contour face on its own as one large hanging panel, with no glass panel. About 130 kg filled by a rough count.' },
+  { key: 'flat', label: 'Contour table', size: '1300 × 1300 × 860 mm', about: 'The first version: the cabinet laid flat as a table, mud under a sheet of water under glass. The only one where the channels lie level, as a cell of this kind wants.' },
+];
+const CELLS: Record<Version, [number, number] | null> = { fabric: null, touch: null, below: [49, 49], beside: [80, 80], upright: [84, 84], flat: [84, 84] };
 
 export const INK = '#111827';
 /** The one accent: a fill behind ink, never a text colour. */
@@ -86,7 +102,9 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
   const [place, setPlace] = useState<PlaceKey>('berlin');
   const [sel, setSel] = useState<number | null>(null);
   const ring = useMemo(() => ringPanels(place), [place]);
-  const ground = useMemo(() => strata(place), [place]);
+  const [version, setVersion] = useState<Version>('fabric');
+  const now = version === 'fabric';
+  const ground = useMemo(() => (CELLS[version] ? strata(place, ...CELLS[version]!) : strata(place)), [place, version]);
   const face = useMemo(() => {
     const t = ring[today.n - 1];
     return {
@@ -117,8 +135,14 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               {(api) => <RingModel {...api} place={place} panels={ring} pictures={pictures} tints={tints} view={view} today={today.n} selected={sel} onSelect={setSel} />}
             </ModelFrame>
           ) : form === 'table' ? (
-            <ModelFrame key="table" poster="/images/models/table.jpg" alt="A hanging glass panel of green culture whose base is dark oak cut into contour channels of different sediments, with a small fabric projection screen hung in front of the glass" style={{ position: 'absolute', inset: 0 }}>
-              {(api) => <StrataModel {...api} strata={ground} screen={face} selected={band} onSelect={setBand} />}
+            <ModelFrame key={`table-${version}`} poster={`/images/models/table${now ? '' : `-${version}`}.jpg`} alt="A hanging glass panel of green culture whose base is dark oak cut into contour channels of different sediments, with a small fabric projection screen hung in front of the glass" style={{ position: 'absolute', inset: 0 }}>
+              {(api) =>
+                version === 'fabric' ? <StrataModel {...api} strata={ground} screen={face} selected={band} onSelect={setBand} />
+                : version === 'touch' ? <StrataTouch {...api} strata={ground} screen={face} selected={band} onSelect={setBand} />
+                : version === 'below' || version === 'beside' ? <StrataPair {...api} strata={ground} pair={version} selected={band} onSelect={setBand} />
+                : version === 'upright' ? <StrataUpright {...api} strata={ground} selected={band} onSelect={setBand} />
+                : <StrataTable {...api} strata={ground} selected={band} onSelect={setBand} />
+              }
             </ModelFrame>
           ) : (
             <ModelFrame key="monolith" poster="/images/models/monolith.jpg" alt="Seventy-two panels in an oak frame on a plinth, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
@@ -126,7 +150,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
             </ModelFrame>
           )}
           <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999 }}>
-            {form === 'ring' ? `Concept model | not built | ring ${HALL.radius * 2} m across, ${panels.length} panels of ${Math.round(HALL.panelW * 100)} × ${Math.round(HALL.panelH * 100)} cm` : form === 'table' ? `Variation | not built | ${PANEL.w} × ${PANEL.h} × ${PANEL.d} mm, oak base ${BASE.h} mm | ground of ${observatory.places[place].name}, ${areas[place].km} km across` : `Design model | not built | ${env.wMm} × ${env.hMm} × ${env.dMm} mm`}
+            {form === 'ring' ? `Concept model | not built | ring ${HALL.radius * 2} m across, ${panels.length} panels of ${Math.round(HALL.panelW * 100)} × ${Math.round(HALL.panelH * 100)} cm` : form === 'table' ? `${now ? 'Variation' : 'Earlier version'} | not built | ${now ? `${PANEL.w} × ${PANEL.h} × ${PANEL.d} mm, oak base ${BASE.h} mm` : VERSIONS.find((v) => v.key === version)!.size} | ground of ${observatory.places[place].name}, ${areas[place].km} km across` : `Design model | not built | ${env.wMm} × ${env.hMm} × ${env.dMm} mm`}
           </span>
           {sel && form === 'ring' && (
             <button onClick={() => setSel(null)} style={{ ...mono, position: 'absolute', left: 10, bottom: 10, background: '#fff', color: INK, padding: '5px 10px', border: `1px solid ${INK}`, borderRadius: 999, cursor: 'pointer' }}>
@@ -165,6 +189,16 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
             </Btn>
           ))}
         </div>
+        {form === 'table' && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 8 }}>
+            <span style={{ ...mono, color: MUTED }}>Version</span>
+            {VERSIONS.map((v, i) => (
+              <Btn key={v.key} on={version === v.key} onClick={() => { setVersion(v.key); setBand(null); }}>
+                {i === 0 ? `Now: ${v.label}` : v.label}
+              </Btn>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="col-span-12 lg:col-span-5">
@@ -177,7 +211,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
                 </p>
                 <p style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', margin: '6px 0 4px' }}>{SEDIMENTS[band].name}</p>
                 <p style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', margin: 0 }}>
-                  From {SEDIMENTS[band].from} | about {bandLitres(ground, band).mud.toFixed(1)} L of sediment and {bandLitres(ground, band).water.toFixed(1)} L of water
+                  From {SEDIMENTS[band].from}{version === 'fabric' || version === 'touch' ? ` | about ${bandLitres(ground, band).mud.toFixed(1)} L of sediment and ${bandLitres(ground, band).water.toFixed(1)} L of water` : ''}
                 </p>
                 <p style={{ margin: '10px 0 0', lineHeight: 1.45, color: '#374151' }}>
                   {SEDIMENTS[band].why}
@@ -238,6 +272,12 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               </div>
             ))}
           </dl>
+        ) : form === 'table' && !now ? (
+          <div style={{ lineHeight: 1.5, color: '#374151' }}>
+            <p style={{ ...mono, color: INK, margin: '0 0 6px' }}>Earlier version | kept to compare</p>
+            <p style={{ margin: 0 }}>{VERSIONS.find((v) => v.key === version)!.about}</p>
+            <p style={{ margin: '10px 0 0' }}>The ground and the five sediments are the same in every version; only the form changes. Sizes, weights and seals were never worked out for this one.</p>
+          </div>
         ) : form === 'table' ? (
           <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
             {[
