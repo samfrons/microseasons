@@ -13,7 +13,7 @@ import { MONOLITH, envelopeOf } from '@/lib/twin/build-calendar';
 import type { CalendarPanel } from '@/lib/twin/spec';
 import { HALL } from '@/lib/hall';
 import { observatory, type PlaceKey } from '@/lib/observatory';
-import { SEDIMENTS, SIDE, TABLE, bandLitres, cellsFor, sectionKg, strata, type Pairing } from '@/lib/strata';
+import { BASE, SCREEN, SEDIMENTS, bandLitres, strata } from '@/lib/strata';
 import { areas } from '@/lib/scales';
 import { RING_VIEWS, pictureFiles, ringPanels, type RingView } from '@/lib/ring';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
@@ -86,9 +86,21 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
   const [place, setPlace] = useState<PlaceKey>('berlin');
   const [sel, setSel] = useState<number | null>(null);
   const ring = useMemo(() => ringPanels(place), [place]);
-  const [pair, setPair] = useState<Pairing>('below');
-  const side = SIDE[pair];
-  const ground = useMemo(() => strata(place, cellsFor(pair)), [place, pair]);
+  const ground = useMemo(() => strata(place), [place]);
+  const face = useMemo(() => {
+    const t = ring[today.n - 1];
+    return {
+      kicker: `Panel ${today.n} of ${panels.length} | ${observatory.places[place].name}`,
+      title: today.nameEn,
+      rows: [
+        ['Days', `${dayMonth(t.from)} to ${dayMonth(t.to)}`],
+        ['Satellite', t.ndvi !== null ? `NDVI ${t.ndvi.toFixed(2)}, ${t.clear} clear` : 'no clear pass'],
+        band !== null ? ['Sediment', `${SEDIMENTS[band].name}, ${Math.round(ground.range[band][0])} to ${Math.round(ground.range[band][1])} m`] : ['Sediments', `${SEDIMENTS.length} channels`],
+        ['Voltage', 'not built: no reading'],
+      ] as [string, string][],
+      foot: 'Touch a channel',
+    };
+  }, [ring, today, panels.length, place, band, ground]);
   const pictures = useMemo(() => pictureFiles(place), [place]);
   const tints = useMemo(() => panels.map((p) => p.tint), [panels]);
   const p = sel ? panels[sel - 1] : null;
@@ -105,8 +117,8 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               {(api) => <RingModel {...api} place={place} panels={ring} pictures={pictures} tints={tints} view={view} today={today.n} selected={sel} onSelect={setSel} />}
             </ModelFrame>
           ) : form === 'table' ? (
-            <ModelFrame key="table" poster="/images/models/table.jpg" alt="A glass panel of green culture paired with an oak section cut into contour channels, each filled with a different sediment" style={{ position: 'absolute', inset: 0 }}>
-              {(api) => <StrataModel {...api} strata={ground} pair={pair} selected={band} onSelect={setBand} />}
+            <ModelFrame key="table" poster="/images/models/table.jpg" alt="A hanging glass panel of green culture whose base is dark oak cut into contour channels of different sediments, with a small screen on the glass" style={{ position: 'absolute', inset: 0 }}>
+              {(api) => <StrataModel {...api} strata={ground} screen={face} selected={band} onSelect={setBand} />}
             </ModelFrame>
           ) : (
             <ModelFrame key="monolith" poster="/images/models/monolith.jpg" alt="Seventy-two panels in an oak frame on a plinth, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
@@ -114,7 +126,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
             </ModelFrame>
           )}
           <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999 }}>
-            {form === 'ring' ? `Concept model | not built | ring ${HALL.radius * 2} m across, ${panels.length} panels of ${Math.round(HALL.panelW * 100)} × ${Math.round(HALL.panelH * 100)} cm` : form === 'table' ? `Variation | not built | glass ${PANEL.w} × ${PANEL.h}, oak ${side} × ${side}, both ${TABLE.d} mm deep | ground of ${observatory.places[place].name}, ${areas[place].km} km across` : `Design model | not built | ${env.wMm} × ${env.hMm} × ${env.dMm} mm`}
+            {form === 'ring' ? `Concept model | not built | ring ${HALL.radius * 2} m across, ${panels.length} panels of ${Math.round(HALL.panelW * 100)} × ${Math.round(HALL.panelH * 100)} cm` : form === 'table' ? `Variation | not built | ${PANEL.w} × ${PANEL.h} × ${PANEL.d} mm, oak base ${BASE.h} mm | ground of ${observatory.places[place].name}, ${areas[place].km} km across` : `Design model | not built | ${env.wMm} × ${env.hMm} × ${env.dMm} mm`}
           </span>
           {sel && form === 'ring' && (
             <button onClick={() => setSel(null)} style={{ ...mono, position: 'absolute', left: 10, bottom: 10, background: '#fff', color: INK, padding: '5px 10px', border: `1px solid ${INK}`, borderRadius: 999, cursor: 'pointer' }}>
@@ -146,18 +158,8 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               ))}
             </>
           )}
-          {form === 'table' && (
-            <>
-              <span style={{ ...mono, color: MUTED, marginLeft: 8 }}>Oak</span>
-              {(['below', 'beside'] as const).map((k) => (
-                <Btn key={k} on={pair === k} onClick={() => { setPair(k); setBand(null); }}>
-                  {k === 'below' ? 'Below the glass' : 'Beside the glass'}
-                </Btn>
-              ))}
-            </>
-          )}
           <span style={{ flex: 1 }} />
-          {([['ring', 'Ring'], ['monolith', 'Cabinet, as drawn'], ['table', 'Contour pair']] as const).map(([k, label]) => (
+          {([['ring', 'Ring'], ['monolith', 'Cabinet, as drawn'], ['table', 'Panel with oak base']] as const).map(([k, label]) => (
             <Btn key={k} on={form === k} onClick={() => { setForm(k); setSel(null); setBand(null); }}>
               {label}
             </Btn>
@@ -175,7 +177,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
                 </p>
                 <p style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', margin: '6px 0 4px' }}>{SEDIMENTS[band].name}</p>
                 <p style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', margin: 0 }}>
-                  From {SEDIMENTS[band].from} | about {bandLitres(ground, band, side).mud.toFixed(1)} L of sediment and {bandLitres(ground, band, side).water.toFixed(1)} L of water
+                  From {SEDIMENTS[band].from} | about {bandLitres(ground, band).mud.toFixed(1)} L of sediment and {bandLitres(ground, band).water.toFixed(1)} L of water
                 </p>
                 <p style={{ margin: '10px 0 0', lineHeight: 1.45, color: '#374151' }}>
                   {SEDIMENTS[band].why}
@@ -239,12 +241,11 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
         ) : form === 'table' ? (
           <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
             {[
-              ['Idea', `A glass panel of the ring and an oak section joined into one hanging piece, both ${TABLE.d / 10} cm deep. The glass shows the living water; the oak shows the ground around the site, cut along its contours into five channels, one for each band of height.`],
-              ['Pairing', pair === 'below' ? `The oak hangs under the glass and takes its width, ${side / 10} cm square: the ground below, the water above.` : `The oak hangs beside the glass and takes its height, ${side / 10} cm square: two leaves of one book.`],
-              ['Upright', 'Behind the glass each channel is a closed pocket. A cell of this kind needs mud lying under water, so in every pocket the sediment settles to the low end with water standing above it: the anode sits low in the mud, the cathode high in the water. The model shows the channels filled to make the bands readable.'],
-              ['Sediments', `One kind to a channel, lowest ground first: ${SEDIMENTS.map((x) => x.name.toLowerCase()).join(', ')}. Side by side under the same light and temperature, they turn the panel into a comparison of grounds.`],
-              ['Ground', `${observatory.places[place].name}: ${Math.round(ground.lo)} to ${Math.round(ground.hi)} m above sea level over ${areas[place].km} km, north at the top. The bands are of equal area, so flat ground still gives five channels.`],
-              ['Weight', `About ${Math.round(sectionKg(ground, side))} kg for the oak section filled and about ${Math.round(panelMassKg().total)} kg for the glass panel, by rough count. The fixings carry both.`],
+              ['Idea', `The hanging panel, same size, with its bottom ${BASE.h / 10} cm built as a dark oak cabinet. Where the plain panel has one bed of mud, this one has the ground around the site cut along its contours into five channels.`],
+              ['Sediments', `One kind to a channel, lowest ground first: ${SEDIMENTS.map((x) => x.name.toLowerCase()).join(', ')}. Under the same water, light and temperature, the base becomes a comparison of grounds.`],
+              ['Cell', 'Each channel has its own anode in its own sediment. Whether the channels open into the water above and share one cathode there, or are sealed with their own, is not decided: shared water is simpler and lets each anode be read against the same cathode, but the sediments would slowly mix.'],
+              ['Screen', `A touch screen of ${SCREEN.w / 10} × ${SCREEN.h / 10} cm on the front pane, at hand height. It shows the panel's microseason, its days, what the satellite saw, and the channel touched. Mains-fed, like the lights. In this model the voltage line reads "not built" because there is nothing to read.`],
+              ['Ground', `${observatory.places[place].name}: a strip through the middle of the ${areas[place].km} km square, ${Math.round(ground.lo)} to ${Math.round(ground.hi)} m above sea level. The bands are of equal area, so flat ground still gives five channels.`],
               ['Current', 'Each channel is one cell, read on its own. Expect about half a volt each and microwatts to a few milliwatts; which sediment gives most is what the table would show, not something known here.'],
             ].map(([k, v]) => (
               <div key={k} style={{ display: 'contents' }}>
@@ -273,7 +274,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
           {form === 'ring'
             ? 'Two forms of the object exist in this prototype. The ring is the one shown in the observatory; the parts and steps above, and the drawing sheets below, still describe the cabinet. They have not been reconciled.'
             : form === 'table'
-              ? 'A variation, not a decision. The terrain is measured; the choice of sediments, the channel sizes, the seals and the electrodes are not designed yet. Oak that stays wet swells and rots, so the channels would need a lining; pockets of the same band that do not touch would each need their own pair of electrodes.'
+              ? 'A variation, not a decision. The terrain is measured; the choice of sediments, the channel sizes, the seals and the electrodes are not designed yet. Oak that stays wet swells and rots, so the channels would need a lining; pockets of the same band that do not touch would each need their own anode. The screen shows real satellite figures for the panel of today and no electrical reading.'
               : 'Illustration. The tints are a drawn gradient through the year, not measured cultures.'}
         </p>
       </div>

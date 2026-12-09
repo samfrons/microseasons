@@ -1,42 +1,54 @@
 'use client';
 
 /**
- * A variation: an upright oak section paired with a glass panel, below it or
- * beside it and as deep. Its face is the ground around the site cut into
- * channels along its contours, each band holding a different sediment.
+ * A variation on the hanging panel: its bottom, where the mud is, becomes a
+ * dark oak cabinet whose face is the ground around the site cut into
+ * channels, each holding a different sediment. A small touch screen on the
+ * glass shows what the panel stands for and what is being read from it.
  *
  * The terrain is measured (see strata.ts). The object is a proposal: nothing
  * is built and no sediment has been tested.
  */
 import { Canvas, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { FirstFrames, Studio, useOwned } from '@/components/Model/SceneKit';
 import { makeMaterial, probeTier, type Tier } from '@/lib/three/materials';
-import { SEDIMENTS, SIDE, TABLE, type Pairing, type Strata } from '@/lib/strata';
-import { CAVITY, MUD_H, PANEL, WATER_H } from '@/lib/twin/fabrication';
+import { BASE, SCREEN, SEDIMENTS, type Strata } from '@/lib/strata';
+import { CAVITY, PANEL } from '@/lib/twin/fabrication';
 
-const S = 0.002; // mm to scene units
-const T = TABLE;
-const Z_BACK = -T.d / 2 + T.back; // floor of the channels
-const WOOD = '#9c7a58'; // the darker oak of the cabinet
+const S = 0.004; // mm to scene units, as in the exploded panel
+const B = BASE;
+const P = PANEL;
+const CLEAR = 600; // floor to the foot of the panel, mm
+const Z_BACK = -B.d / 2 + B.back; // floor of the channels
+const WOOD = '#7a5a40'; // the dark oak of the cabinet
+const BASE_Y = -P.h / 2 + B.h / 2; // centre of the oak base in the panel
+const GLASS_H = P.h - B.h; // the glass part above it
+const GLASS_Y = P.h / 2 - GLASS_H / 2;
+
+export interface ScreenText {
+  kicker: string;
+  title: string;
+  rows: [string, string][];
+  foot: string;
+}
 
 export interface StrataModelProps {
   strata: Strata;
-  /** Where the contour section sits against the glass panel. */
-  pair: Pairing;
   /** Selected band, 0 for the lowest ground. */
   selected: number | null;
   onSelect: (band: number | null) => void;
+  /** What the touch screen shows. */
+  screen: ScreenText;
   onReady?: () => void;
   active?: boolean;
 }
 
-function Top({ strata, pair, selected, onSelect, tier }: StrataModelProps & { tier: Tier }) {
-  const INNER = SIDE[pair] - 2 * T.rim;
-  const { n, band, wall } = strata;
-  const cell = INNER / n;
+function Top({ strata, selected, onSelect, tier }: StrataModelProps & { tier: Tier }) {
+  const { n, rows, band, wall } = strata;
+  const cell = (B.w - 2 * B.rim) / n;
   const walls = useRef<THREE.InstancedMesh>(null);
   const beds = useRef<THREE.InstancedMesh>(null);
   const oak = useOwned(() => makeMaterial('oak', tier, { repeat: [1 / 40, 1 / 40], colour: WOOD }), [tier]);
@@ -52,11 +64,11 @@ function Top({ strata, pair, selected, onSelect, tier }: StrataModelProps & { ti
     const c = new THREE.Color();
     let w = 0;
     let b = 0;
-    for (let j = 0; j < n; j++)
+    for (let j = 0; j < rows; j++)
       for (let i = 0; i < n; i++) {
         const k = j * n + i;
         // North at the top of the panel.
-        o.position.set((i - (n - 1) / 2) * cell, -(j - (n - 1) / 2) * cell, 0);
+        o.position.set((i - (n - 1) / 2) * cell, -(j - (rows - 1) / 2) * cell, 0);
         o.updateMatrix();
         if (wall[k]) walls.current?.setMatrixAt(w++, o.matrix);
         else {
@@ -70,7 +82,7 @@ function Top({ strata, pair, selected, onSelect, tier }: StrataModelProps & { ti
       }
     for (const m of [walls.current, beds.current]) if (m) m.instanceMatrix.needsUpdate = true;
     if (beds.current?.instanceColor) beds.current.instanceColor.needsUpdate = true;
-  }, [n, band, wall, cell, selected]);
+  }, [n, rows, band, wall, cell, selected]);
 
   // Instance order of the beds, to find the band under the pointer.
   const bedBand = useMemo(() => {
@@ -81,14 +93,14 @@ function Top({ strata, pair, selected, onSelect, tier }: StrataModelProps & { ti
 
   return (
     <group>
-      <instancedMesh key={`w${count.walls}`} ref={walls} args={[undefined, oak, count.walls]} position={[0, 0, Z_BACK + T.cavity / 2]} castShadow receiveShadow>
-        <boxGeometry args={[cell + 0.2, cell + 0.2, T.cavity]} />
+      <instancedMesh key={`w${count.walls}`} ref={walls} args={[undefined, oak, count.walls]} position={[0, 0, Z_BACK + B.cavity / 2]} castShadow receiveShadow>
+        <boxGeometry args={[cell + 0.2, cell + 0.2, B.cavity]} />
       </instancedMesh>
       <instancedMesh
         key={`b${count.beds}`}
         ref={beds}
         args={[undefined, mud, count.beds]}
-        position={[0, 0, Z_BACK + (T.cavity - 4) / 2]}
+        position={[0, 0, Z_BACK + (B.cavity - 4) / 2]}
         receiveShadow
         onClick={(e: ThreeEvent<MouseEvent>) => {
           e.stopPropagation();
@@ -99,51 +111,44 @@ function Top({ strata, pair, selected, onSelect, tier }: StrataModelProps & { ti
         onPointerOver={() => (document.body.style.cursor = 'pointer')}
         onPointerOut={() => (document.body.style.cursor = '')}
       >
-        <boxGeometry args={[cell + 0.2, cell + 0.2, T.cavity - 4]} />
+        <boxGeometry args={[cell + 0.2, cell + 0.2, B.cavity - 4]} />
       </instancedMesh>
     </group>
   );
 }
 
-function Carcass({ tier, side }: { tier: Tier; side: number }) {
-  const INNER = side - 2 * T.rim;
-  const oak = useOwned(() => makeMaterial('oak', tier, { repeat: [3, 3], colour: WOOD }), [tier]);
-  const steel = useOwned(() => makeMaterial('steel', tier), [tier]);
-  const copper = useOwned(() => makeMaterial('copper', tier), [tier]);
+function Base({ tier }: { tier: Tier }) {
+  const oak = useOwned(() => makeMaterial('oak', tier, { repeat: [3, 1.5], colour: WOOD }), [tier]);
   const glass = useOwned(() => {
     const m = makeMaterial('glass', tier);
     m.opacity = 0.06;
     if ('envMapIntensity' in m) m.envMapIntensity = 0.3;
     return m;
   }, [tier]);
+  const iw = B.w - 2 * B.rim;
+  const ih = B.h - 2 * B.rim;
+  const bar = (key: string, size: [number, number, number], pos: [number, number, number]) => (
+    <mesh key={key} position={pos} material={oak} castShadow receiveShadow>
+      <boxGeometry args={size} />
+    </mesh>
+  );
   return (
     <group>
-      <mesh position={[0, 0, -T.d / 2 + T.back / 2]} material={oak} castShadow receiveShadow>
-        <boxGeometry args={[side, side, T.back]} />
+      {bar('back', [B.w, B.h, B.back], [0, 0, -B.d / 2 + B.back / 2])}
+      {bar('t', [B.w, B.rim, B.d], [0, (B.h - B.rim) / 2, 0])}
+      {bar('b', [B.w, B.rim, B.d], [0, -(B.h - B.rim) / 2, 0])}
+      {bar('l', [B.rim, ih, B.d], [-(B.w - B.rim) / 2, 0, 0])}
+      {bar('r', [B.rim, ih, B.d], [(B.w - B.rim) / 2, 0, 0])}
+      <mesh position={[0, 0, Z_BACK + B.cavity + B.glass / 2]} material={glass} renderOrder={2}>
+        <boxGeometry args={[iw + 12, ih + 12, B.glass]} />
       </mesh>
-      {/* Rim, the full depth of the panel. */}
-      {[0, 1, 2, 3].map((q) => (
-        <mesh key={q} rotation={[0, 0, (q * Math.PI) / 2]} position={[q === 1 ? -(side - T.rim) / 2 : q === 3 ? (side - T.rim) / 2 : 0, q === 0 ? (side - T.rim) / 2 : q === 2 ? -(side - T.rim) / 2 : 0, 0]} material={oak} castShadow receiveShadow>
-          <boxGeometry args={[q % 2 ? INNER : side, T.rim, T.d]} />
-        </mesh>
-      ))}
-      <mesh position={[0, 0, Z_BACK + T.cavity + T.glass / 2]} material={glass} renderOrder={2}>
-        <boxGeometry args={[INNER + 16, INNER + 16, T.glass]} />
-      </mesh>
-      {/* One copper rod down each side collects the leads of the channels. */}
-      {[-1, 1].map((sx) => (
-        <mesh key={sx} position={[sx * (side / 2 + 5), 0, -10]} material={copper} castShadow>
-          <cylinderGeometry args={[3, 3, side - 160, 12]} />
-        </mesh>
-      ))}
     </group>
   );
 }
 
-/** The glass panel the contour section is paired with: frame, mud, culture, two panes. Simplified from the exploded model. */
-function GlassPanel({ tier }: { tier: Tier }) {
+/** The glass part of the panel above the base: frame, culture, two panes. */
+function Glass({ tier }: { tier: Tier }) {
   const frame = useOwned(() => makeMaterial('anodised', tier), [tier]);
-  const mud = useOwned(() => makeMaterial('mud', tier), [tier]);
   const culture = useOwned(() => {
     const m = makeMaterial('culture', tier);
     m.transparent = false;
@@ -156,7 +161,7 @@ function GlassPanel({ tier }: { tier: Tier }) {
     m.opacity = 0.08;
     return m;
   }, [tier]);
-  const P = PANEL;
+  const head = 46; // air above the water
   const bar = (key: string, size: [number, number, number], pos: [number, number, number]) => (
     <mesh key={key} position={pos} material={frame} castShadow receiveShadow>
       <boxGeometry args={size} />
@@ -164,36 +169,90 @@ function GlassPanel({ tier }: { tier: Tier }) {
   );
   return (
     <group>
-      {bar('t', [P.w, P.wall, P.d], [0, (P.h - P.wall) / 2, 0])}
-      {bar('b', [P.w, P.wall, P.d], [0, -(P.h - P.wall) / 2, 0])}
-      {bar('l', [P.wall, P.h - 2 * P.wall, P.d], [-(P.w - P.wall) / 2, 0, 0])}
-      {bar('r', [P.wall, P.h - 2 * P.wall, P.d], [(P.w - P.wall) / 2, 0, 0])}
-      <mesh position={[0, CAVITY.bottom + MUD_H / 2, 0]} material={mud}>
-        <boxGeometry args={[CAVITY.w, MUD_H, CAVITY.t]} />
-      </mesh>
-      <mesh position={[0, CAVITY.bottom + MUD_H + WATER_H / 2, 0]} material={culture}>
-        <boxGeometry args={[CAVITY.w, WATER_H, CAVITY.t]} />
+      {bar('t', [P.w, P.wall, P.d], [0, (GLASS_H - P.wall) / 2, 0])}
+      {bar('l', [P.wall, GLASS_H - P.wall, P.d], [-(P.w - P.wall) / 2, -P.wall / 2, 0])}
+      {bar('r', [P.wall, GLASS_H - P.wall, P.d], [(P.w - P.wall) / 2, -P.wall / 2, 0])}
+      <mesh position={[0, -(P.wall + head) / 2, 0]} material={culture}>
+        <boxGeometry args={[CAVITY.w, GLASS_H - P.wall - head, CAVITY.t]} />
       </mesh>
       {[-1, 1].map((sz) => (
-        <mesh key={sz} position={[0, 0, sz * (CAVITY.t / 2 + 4)]} material={glass} renderOrder={2}>
-          <boxGeometry args={[P.w - 2 * P.wall, P.h - 2 * P.wall, 6]} />
+        <mesh key={sz} position={[0, -P.wall / 2, sz * (CAVITY.t / 2 + 4)]} material={glass} renderOrder={2}>
+          <boxGeometry args={[P.w - 2 * P.wall, GLASS_H - P.wall, 6]} />
         </mesh>
       ))}
     </group>
   );
 }
 
-function Hang({ tier, at, top }: { tier: Tier; at: [number, number][]; top: number }) {
+/** The touch screen, drawn from the text it is given. Mains-fed, like the lights. */
+function Screen({ tier, text }: { tier: Tier; text: ScreenText }) {
+  const bezel = useOwned(() => makeMaterial('anodised', tier), [tier]);
+  const canvas = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 640;
+    c.height = 400;
+    return c;
+  }, []);
+  const tex = useOwned(() => {
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }, [canvas]);
+  useEffect(() => {
+    const g = canvas.getContext('2d');
+    if (!g) return;
+    const mono = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 640, 400);
+    g.fillStyle = '#dfff3d';
+    g.fillRect(0, 0, 640, 54);
+    g.fillStyle = '#0b0b0b';
+    g.font = `500 22px ${mono}`;
+    g.fillText(text.kicker.toUpperCase(), 24, 35);
+    g.font = '500 40px "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif';
+    g.fillText(text.title, 24, 108, 592);
+    g.font = `400 21px ${mono}`;
+    text.rows.forEach(([k, v], i) => {
+      const y = 158 + i * 44;
+      g.fillStyle = '#5c5c5c';
+      g.fillText(k.toUpperCase(), 24, y);
+      g.fillStyle = '#0b0b0b';
+      g.textAlign = 'right';
+      g.fillText(v, 616, y, 380);
+      g.textAlign = 'left';
+      g.fillStyle = '#e4e4e4';
+      g.fillRect(24, y + 14, 592, 1);
+    });
+    g.fillStyle = '#5c5c5c';
+    g.font = `400 17px ${mono}`;
+    g.fillText(text.foot, 24, 380, 592);
+    tex.needsUpdate = true;
+  }, [canvas, tex, text]);
+  return (
+    <group>
+      <mesh material={bezel} castShadow>
+        <boxGeometry args={[SCREEN.w + 10, SCREEN.h + 10, SCREEN.d]} />
+      </mesh>
+      <mesh position={[0, 0, SCREEN.d / 2 + 0.4]}>
+        <planeGeometry args={[SCREEN.w, SCREEN.h]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function Hang({ tier, top }: { tier: Tier; top: number }) {
   const steel = useOwned(() => makeMaterial('steel', tier), [tier]);
   return (
     <group>
-      {at.map(([x, y], i) => (
-        <group key={i} position={[x, y, 0]}>
-          <mesh position={[0, 12, 0]} material={steel} castShadow>
-            <boxGeometry args={[40, 24, T.d + 10]} />
+      {[-1, 1].map((sx) => (
+        <group key={sx} position={[sx * (P.w / 2 - 90), P.h / 2, 0]}>
+          <mesh position={[0, 10, 0]} material={steel} castShadow>
+            <boxGeometry args={[36, 20, P.d + 8]} />
           </mesh>
-          <mesh position={[0, 24 + (top - y) / 2, 0]} material={steel}>
-            <cylinderGeometry args={[2, 2, top - y, 8]} />
+          <mesh position={[0, 20 + top / 2, 0]} material={steel}>
+            <cylinderGeometry args={[1.6, 1.6, top, 8]} />
           </mesh>
         </group>
       ))}
@@ -203,46 +262,33 @@ function Hang({ tier, at, top }: { tier: Tier; at: [number, number][]; top: numb
 
 export default function StrataModel(props: StrataModelProps) {
   const tier = useMemo(() => probeTier(), []);
-  const steel = useOwned(() => makeMaterial('steel', tier), [tier]);
-  const side = SIDE[props.pair];
-  const below = props.pair === 'below';
-  const H = below ? PANEL.h + T.gap + side : PANEL.h;
-  const W = below ? PANEL.w : PANEL.w + T.gap + side;
-  const glassAt: [number, number] = below ? [0, H / 2 - PANEL.h / 2] : [-W / 2 + PANEL.w / 2, 0];
-  const woodAt: [number, number] = below ? [0, -H / 2 + side / 2] : [W / 2 - side / 2, 0];
-  const mid = (T.clear + H / 2) * S;
-  const top = 2700 - T.clear - H / 2;
-  const hang: [number, number][] = below
-    ? [[-PANEL.w / 2 + 90, H / 2], [PANEL.w / 2 - 90, H / 2]]
-    : [[glassAt[0] - 150, H / 2], [glassAt[0] + 150, H / 2], [woodAt[0] - side / 2 + 120, H / 2], [woodAt[0] + side / 2 - 120, H / 2]];
+  const mid = (CLEAR + P.h / 2) * S;
   return (
     <Canvas
       shadows
       frameloop={props.active === false ? 'never' : 'always'}
-      camera={{ position: [3.2, mid + 0.4, 8.2], fov: 27, near: 0.1, far: 80 }}
+      camera={{ position: [3.4, mid + 0.5, 9.2], fov: 27, near: 0.1, far: 80 }}
       dpr={tier === 'high' ? [1, 2] : 1}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onPointerMissed={() => props.onSelect(null)}
     >
-      <Studio tier={tier} floorY={0} reach={5} />
+      <Studio tier={tier} floorY={0} reach={6} />
       {props.onReady && <FirstFrames onReady={props.onReady} />}
       <group scale={S} position={[0, mid, 0]}>
-        <group position={[glassAt[0], glassAt[1], 0]}>
-          <GlassPanel tier={tier} />
+        <group position={[0, GLASS_Y, 0]}>
+          <Glass tier={tier} />
         </group>
-        <group key={props.pair} position={[woodAt[0], woodAt[1], 0]}>
-          <Carcass tier={tier} side={side} />
+        <group position={[0, BASE_Y, 0]}>
+          <Base tier={tier} />
           <Top {...props} tier={tier} />
         </group>
-        {/* Two steel straps tie the pair into one piece. */}
-        {[-1, 1].map((k) => (
-          <mesh key={k} position={below ? [k * (PANEL.w / 2 - 60), glassAt[1] - PANEL.h / 2 - T.gap / 2, -T.d / 2 - 2] : [glassAt[0] + PANEL.w / 2 + T.gap / 2, k * (H / 2 - 90), -T.d / 2 - 2]} material={steel}>
-            <boxGeometry args={below ? [30, 120, 4] : [120, 30, 4]} />
-          </mesh>
-        ))}
-        <Hang tier={tier} at={hang} top={top} />
+        {/* On the front pane, low and to the right, at hand height. */}
+        <group position={[P.w / 2 - P.wall - SCREEN.w / 2 - 22, -P.h / 2 + B.h + SCREEN.h / 2 + 34, P.d / 2 + SCREEN.d / 2 + 1]}>
+          <Screen tier={tier} text={props.screen} />
+        </group>
+        <Hang tier={tier} top={1500} />
       </group>
-      <OrbitControls target={[0, mid, 0]} enablePan={false} enableDamping minDistance={3} maxDistance={14} maxPolarAngle={Math.PI * 0.56} />
+      <OrbitControls target={[0, mid, 0]} enablePan={false} enableDamping minDistance={3} maxDistance={16} maxPolarAngle={Math.PI * 0.56} />
     </Canvas>
   );
 }
