@@ -18,7 +18,7 @@ import { MONOLITH, envelopeOf } from '@/lib/twin/build-calendar';
 import type { CalendarPanel } from '@/lib/twin/spec';
 
 const S = 0.002; // mm to scene units
-const BLUE = '#1D4ED8';
+const ACID = '#dfff3d';
 const M = MONOLITH;
 const ENV = envelopeOf();
 const PITCH_X = M.mm.w + M.frame.gapMm;
@@ -189,11 +189,11 @@ function Panels({ panels, today, selected, onSelect, tier }: MonolithModelProps 
       <group ref={mark} visible={false}>
         <lineSegments position={[0, 0, M.mm.d / 2 + 1]}>
           <edgesGeometry args={[new THREE.BoxGeometry(M.mm.w + 6, M.mm.h + 6, 4)]} />
-          <lineBasicMaterial color={BLUE} />
+          <lineBasicMaterial color="#a9c700" />
         </lineSegments>
         <mesh position={[0, 0, M.mm.d / 2 + 1]}>
           <planeGeometry args={[M.mm.w + 6, M.mm.h + 6]} />
-          <meshBasicMaterial color={BLUE} transparent opacity={0.18} depthWrite={false} />
+          <meshBasicMaterial color={ACID} transparent opacity={0.35} depthWrite={false} />
         </mesh>
       </group>
     </group>

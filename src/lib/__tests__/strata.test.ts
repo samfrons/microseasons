@@ -1,4 +1,4 @@
-import { SEDIMENTS, TABLE, bandLitres, strata } from '@/lib/strata';
+import { SEDIMENTS, TABLE, bandLitres, panelKg, strata } from '@/lib/strata';
 
 describe('contour table', () => {
   for (const place of ['berlin', 'leipzig', 'kyoto'] as const) {
@@ -22,7 +22,9 @@ describe('contour table', () => {
     it(`${place}: volumes fit the table`, () => {
       const mud = s.share.reduce((t, _, b) => t + bandLitres(s, b).mud, 0);
       expect(mud).toBeGreaterThan(5);
-      expect(mud).toBeLessThan((TABLE.side * TABLE.side * TABLE.mud) / 1e6);
+      expect(mud).toBeLessThan((TABLE.side * TABLE.side * TABLE.cavity) / 1e6);
+      expect(panelKg(s)).toBeGreaterThan(60);
+      expect(panelKg(s)).toBeLessThan(160);
     });
   }
 });

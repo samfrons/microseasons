@@ -1,5 +1,5 @@
 /**
- * The contour table: the ground around a site, cut into level channels.
+ * The contour panel: the ground around a site, cut into channels.
  *
  * Elevation over the square around the site, smoothed, is split into bands of equal area, so each
  * band becomes one channel network of about the same size. A cell on the
@@ -89,11 +89,26 @@ export function strata(place: PlaceKey, n = 84, bands = SEDIMENTS.length): Strat
   return { n, band, wall, range, share: count.map((c) => c / (n * n)), lo: sorted[0], hi: sorted[sorted.length - 1] };
 }
 
-/** The table itself, mm. */
-export const TABLE = { side: 1300, h: 860, top: 90, channel: 60, mud: 30, water: 22 } as const;
+/**
+ * The contour panel, mm: upright, as deep as a hanging panel. Behind the
+ * front pane each channel is a closed pocket as deep as the panel's cavity.
+ */
+export const TABLE = { side: 1300, d: 70, back: 14, cavity: 42, glass: 6, rim: 40, clear: 450, mudShare: 0.4 } as const;
 
-/** Litres of sediment and of water one band holds. */
+/** Litres one band's pockets hold: sediment settled in the lower part, water above it. */
 export function bandLitres(s: Strata, b: number): { mud: number; water: number } {
-  const dm2 = (s.share[b] * TABLE.side * TABLE.side) / 1e4;
-  return { mud: (dm2 * TABLE.mud) / 100, water: (dm2 * TABLE.water) / 100 };
+  const inner = TABLE.side - 2 * TABLE.rim;
+  const litres = (s.share[b] * inner * inner * TABLE.cavity) / 1e6;
+  return { mud: litres * TABLE.mudShare, water: litres * (1 - TABLE.mudShare) };
+}
+
+/** Filled weight, kg: two panes, oak at 0.7 kg/L, wet sediment at 1.6, water at 1. Walls counted as oak. */
+export function panelKg(s: Strata): number {
+  const m2 = (TABLE.side / 1000) ** 2;
+  const glass = m2 * TABLE.glass * 2.5;
+  const inner = TABLE.side - 2 * TABLE.rim;
+  const open = s.share.reduce((t, x) => t + x, 0);
+  const fill = s.share.reduce((t, _, b) => t + bandLitres(s, b).mud * 1.6 + bandLitres(s, b).water, 0);
+  const oakL = (TABLE.side * TABLE.side * TABLE.d - inner * inner * (TABLE.cavity * open + TABLE.glass)) / 1e6;
+  return glass + fill + oakL * 0.7;
 }

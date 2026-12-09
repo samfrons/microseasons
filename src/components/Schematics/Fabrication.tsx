@@ -4,7 +4,7 @@
  * The build, as something to explore: take one panel apart, then put it
  * together step by step, each step written like a protocol (what you need,
  * what you do, how you know it is done), then what the whole object takes,
- * and what is still unsettled. White paper, black ink, blue for the live
+ * and what is still unsettled. White paper, black ink, one acid accent for the live
  * thing, as on the classic P&ID sheets below it.
  */
 import dynamic from 'next/dynamic';
@@ -13,7 +13,7 @@ import { MONOLITH, envelopeOf } from '@/lib/twin/build-calendar';
 import type { CalendarPanel } from '@/lib/twin/spec';
 import { HALL } from '@/lib/hall';
 import { observatory, type PlaceKey } from '@/lib/observatory';
-import { SEDIMENTS, TABLE, bandLitres, strata } from '@/lib/strata';
+import { SEDIMENTS, TABLE, bandLitres, panelKg, strata } from '@/lib/strata';
 import { areas } from '@/lib/scales';
 import { RING_VIEWS, pictureFiles, ringPanels, type RingView } from '@/lib/ring';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
@@ -26,7 +26,8 @@ const RingModel = dynamic(() => import('./RingModel'), { ssr: false });
 const StrataModel = dynamic(() => import('./StrataModel'), { ssr: false });
 
 export const INK = '#111827';
-export const BLUE = '#1D4ED8';
+/** The one accent: a fill behind ink, never a text colour. */
+export const ACID = '#dfff3d';
 const RULE = '#d1d5db';
 const MUTED = '#6b7280';
 export const mono: CSSProperties = { fontFamily: MONO_FONT, letterSpacing: '.1em', textTransform: 'uppercase', fontSize: 11 };
@@ -52,7 +53,7 @@ function Basis({ b }: { b: string }) {
 
 function Btn({ on, children, ...rest }: { on?: boolean; children: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...rest} aria-pressed={on} style={{ ...mono, padding: '7px 12px', border: `1px solid ${on ? BLUE : INK}`, background: on ? BLUE : '#fff', color: on ? '#fff' : INK, cursor: rest.disabled ? 'default' : 'pointer', opacity: rest.disabled ? 0.35 : 1 }}>
+    <button {...rest} aria-pressed={on} style={{ ...mono, padding: '7px 12px', border: `1px solid ${INK}`, borderRadius: 999, background: on ? ACID : '#fff', color: INK, cursor: rest.disabled ? 'default' : 'pointer', opacity: rest.disabled ? 0.35 : 1 }}>
       {children}
     </button>
   );
@@ -61,7 +62,7 @@ function Btn({ on, children, ...rest }: { on?: boolean; children: ReactNode } & 
 export function Section({ id, n, title, lead, children }: { id: string; n: string; title: string; lead: ReactNode; children: ReactNode }) {
   return (
     <section id={id} style={{ borderTop: `2px solid ${INK}`, paddingTop: 20, scrollMarginTop: 90 }}>
-      <p style={{ ...mono, color: BLUE, margin: 0 }}>{n}</p>
+      <p style={{ ...mono, color: INK, margin: 0 }}>{n}</p>
       <h2 style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.6rem)', lineHeight: 1.05, letterSpacing: '-0.02em', fontWeight: 500, margin: '8px 0 10px' }}>{title}</h2>
       <p style={{ maxWidth: 720, lineHeight: 1.55, margin: '0 0 28px', color: '#374151' }}>{lead}</p>
       {children}
@@ -102,7 +103,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               {(api) => <RingModel {...api} place={place} panels={ring} pictures={pictures} tints={tints} view={view} today={today.n} selected={sel} onSelect={setSel} />}
             </ModelFrame>
           ) : form === 'table' ? (
-            <ModelFrame key="table" poster="/images/models/table.jpg" alt="A low oak table whose top is cut into contour channels, each filled with a different sediment under glass" style={{ position: 'absolute', inset: 0 }}>
+            <ModelFrame key="table" poster="/images/models/table.jpg" alt="An upright oak panel whose face is cut into contour channels, each filled with a different sediment behind glass" style={{ position: 'absolute', inset: 0 }}>
               {(api) => <StrataModel {...api} strata={ground} selected={band} onSelect={setBand} />}
             </ModelFrame>
           ) : (
@@ -111,7 +112,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
             </ModelFrame>
           )}
           <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999 }}>
-            {form === 'ring' ? `Concept model | not built | ring ${HALL.radius * 2} m across, ${panels.length} panels of ${Math.round(HALL.panelW * 100)} × ${Math.round(HALL.panelH * 100)} cm` : form === 'table' ? `Variation | not built | ${TABLE.side} × ${TABLE.side} × ${TABLE.h} mm | ground of ${observatory.places[place].name}, ${areas[place].km} km across` : `Design model | not built | ${env.wMm} × ${env.hMm} × ${env.dMm} mm`}
+            {form === 'ring' ? `Concept model | not built | ring ${HALL.radius * 2} m across, ${panels.length} panels of ${Math.round(HALL.panelW * 100)} × ${Math.round(HALL.panelH * 100)} cm` : form === 'table' ? `Variation | not built | ${TABLE.side} × ${TABLE.side} × ${TABLE.d} mm | ground of ${observatory.places[place].name}, ${areas[place].km} km across` : `Design model | not built | ${env.wMm} × ${env.hMm} × ${env.dMm} mm`}
           </span>
           {sel && form === 'ring' && (
             <button onClick={() => setSel(null)} style={{ ...mono, position: 'absolute', left: 10, bottom: 10, background: '#fff', color: INK, padding: '5px 10px', border: `1px solid ${INK}`, borderRadius: 999, cursor: 'pointer' }}>
@@ -144,7 +145,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
             </>
           )}
           <span style={{ flex: 1 }} />
-          {([['ring', 'Ring'], ['monolith', 'Cabinet, as drawn'], ['table', 'Contour table']] as const).map(([k, label]) => (
+          {([['ring', 'Ring'], ['monolith', 'Cabinet, as drawn'], ['table', 'Contour panel']] as const).map(([k, label]) => (
             <Btn key={k} on={form === k} onClick={() => { setForm(k); setSel(null); setBand(null); }}>
               {label}
             </Btn>
@@ -153,16 +154,16 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
       </div>
 
       <div className="col-span-12 lg:col-span-5">
-        <div style={{ border: `1px solid ${(form === 'table' ? band !== null : p) ? BLUE : '#d1d5db'}`, borderRadius: 14, padding: 16, marginBottom: 16, minHeight: 148 }}>
+        <div style={{ border: `1px solid ${(form === 'table' ? band !== null : p) ? INK : '#d1d5db'}`, borderRadius: 14, padding: 16, marginBottom: 16, minHeight: 148 }}>
           {form === 'table' ? (
             band !== null ? (
               <>
-                <p style={{ ...mono, color: BLUE, margin: 0 }}>
+                <p style={{ ...mono, color: INK, margin: 0 }}>
                   Channel {band + 1} of {SEDIMENTS.length} | {Math.round(ground.range[band][0])} to {Math.round(ground.range[band][1])} m above sea level<span style={chip('Measured')}>Measured</span>
                 </p>
                 <p style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', margin: '6px 0 4px' }}>{SEDIMENTS[band].name}</p>
                 <p style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', margin: 0 }}>
-                  From {SEDIMENTS[band].from} | about {bandLitres(ground, band).mud.toFixed(0)} L of sediment under {bandLitres(ground, band).water.toFixed(0)} L of water
+                  From {SEDIMENTS[band].from} | about {bandLitres(ground, band).mud.toFixed(0)} L of sediment and {bandLitres(ground, band).water.toFixed(0)} L of water
                 </p>
                 <p style={{ margin: '10px 0 0', lineHeight: 1.45, color: '#374151' }}>
                   {SEDIMENTS[band].why}
@@ -174,7 +175,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
             )
           ) : p && r ? (
             <>
-              <p style={{ ...mono, color: BLUE, margin: 0 }}>
+              <p style={{ ...mono, color: INK, margin: 0 }}>
                 Panel {p.n} of {panels.length} | {p.solarTerm}
                 {p.n === today.n ? ' | today' : ''}
               </p>
@@ -226,10 +227,11 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
         ) : form === 'table' ? (
           <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
             {[
-              ['Idea', 'The cabinet laid flat. Its oak top is the ground around the site, cut along the contours into five level channels, one for each band of height.'],
-              ['Why flat', 'A cell of this kind needs mud lying under water: the anode in the airless mud, the cathode in the water above. On an upright face a channel that follows a contour would spill, so the relief becomes a table.'],
-              ['Sediments', `One kind to a channel, lowest ground first: ${SEDIMENTS.map((x) => x.name.toLowerCase()).join(', ')}. Side by side under the same light and temperature, they turn the table into a comparison of grounds.`],
-              ['Ground', `${observatory.places[place].name}: ${Math.round(ground.lo)} to ${Math.round(ground.hi)} m above sea level over ${areas[place].km} km. The bands are of equal area, so flat ground still gives five channels; the heights are not to scale.`],
+              ['Idea', `The cabinet reduced to one hanging panel, ${TABLE.side / 10} cm square and ${TABLE.d / 10} cm deep like the panels of the ring. Its oak face is the ground around the site, cut along the contours into five channels, one for each band of height.`],
+              ['Upright', 'Behind the glass each channel is a closed pocket. A cell of this kind needs mud lying under water, so in every pocket the sediment settles to the low end with water standing above it: the anode sits low in the mud, the cathode high in the water. The model shows the channels filled to make the bands readable.'],
+              ['Sediments', `One kind to a channel, lowest ground first: ${SEDIMENTS.map((x) => x.name.toLowerCase()).join(', ')}. Side by side under the same light and temperature, they turn the panel into a comparison of grounds.`],
+              ['Ground', `${observatory.places[place].name}: ${Math.round(ground.lo)} to ${Math.round(ground.hi)} m above sea level over ${areas[place].km} km, north at the top. The bands are of equal area, so flat ground still gives five channels.`],
+              ['Weight', `About ${Math.round(panelKg(ground) / 5) * 5} kg filled, by a rough count of glass, oak, wet sediment and water. That needs two fixings into structure, not two cables into a plain ceiling.`],
               ['Current', 'Each channel is one cell, read on its own. Expect about half a volt each and microwatts to a few milliwatts; which sediment gives most is what the table would show, not something known here.'],
             ].map(([k, v]) => (
               <div key={k} style={{ display: 'contents' }}>
@@ -258,7 +260,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
           {form === 'ring'
             ? 'Two forms of the object exist in this prototype. The ring is the one shown in the observatory; the parts and steps above, and the drawing sheets below, still describe the cabinet. They have not been reconciled.'
             : form === 'table'
-              ? 'A variation, not a decision. The terrain is measured; the choice of sediments, the channel sizes and the electrodes are not designed yet. Open channels of different mud under one sheet of water would mix, so each channel would need its own water or a lip.'
+              ? 'A variation, not a decision. The terrain is measured; the choice of sediments, the channel sizes, the seals and the electrodes are not designed yet. Oak that stays wet swells and rots, so the channels would need a lining; pockets of the same band that do not touch would each need their own pair of electrodes.'
               : 'Illustration. The tints are a drawn gradient through the year, not measured cultures.'}
         </p>
       </div>
@@ -290,7 +292,7 @@ export function Explorer() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 12 }}>
           <label style={{ ...mono, display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 240px' }}>
             Assembled
-            <input type="range" min={0} max={1} step={0.01} value={explode} onChange={(e) => setExplode(+e.target.value)} style={{ flex: 1, accentColor: BLUE }} aria-label="Pull the panel apart" />
+            <input type="range" min={0} max={1} step={0.01} value={explode} onChange={(e) => setExplode(+e.target.value)} style={{ flex: 1, accentColor: INK }} aria-label="Pull the panel apart" />
             Apart
           </label>
           <Btn on={cut} onClick={() => setCut((c) => !c)}>Cut in half</Btn>
@@ -303,8 +305,8 @@ export function Explorer() {
 
       <div className="col-span-12 lg:col-span-5">
         {chosen && (
-          <div style={{ border: `1px solid ${BLUE}`, padding: 16, marginBottom: 16 }}>
-            <p style={{ ...mono, color: BLUE, margin: 0 }}>
+          <div style={{ border: `1px solid ${INK}`, padding: 16, marginBottom: 16 }}>
+            <p style={{ ...mono, color: INK, margin: 0 }}>
               Item {chosen.n} | {chosen.qty} per panel | {chosen.qty * PANELS} for {PANELS}
             </p>
             <p style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', margin: '6px 0 4px' }}>{chosen.name}</p>
@@ -316,7 +318,7 @@ export function Explorer() {
             </p>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
               <Basis b={chosen.basis} />
-              <a href="#build" style={{ ...mono, color: BLUE, textDecoration: 'underline' }} onClick={() => window.dispatchEvent(new CustomEvent('ms-build-step', { detail: stepOf(chosen.id) }))}>
+              <a href="#build" style={{ ...mono, color: INK, textDecoration: 'underline' }} onClick={() => window.dispatchEvent(new CustomEvent('ms-build-step', { detail: stepOf(chosen.id) }))}>
                 Goes on in step {stepOf(chosen.id) + 1}
               </a>
             </div>
@@ -327,11 +329,11 @@ export function Explorer() {
             const on = sel === p.id;
             return (
               <li key={p.id}>
-                <button onClick={() => setSel(on ? null : p.id)} aria-pressed={on} style={{ display: 'grid', gridTemplateColumns: '30px 1fr auto', gap: 10, width: '100%', textAlign: 'left', padding: '7px 6px', border: 0, borderBottom: `1px solid ${RULE}`, background: on ? BLUE : 'transparent', color: on ? '#fff' : INK, cursor: 'pointer', alignItems: 'baseline' }}>
+                <button onClick={() => setSel(on ? null : p.id)} aria-pressed={on} style={{ display: 'grid', gridTemplateColumns: '30px 1fr auto', gap: 10, width: '100%', textAlign: 'left', padding: '7px 6px', border: 0, borderBottom: `1px solid ${RULE}`, background: on ? ACID : 'transparent', color: INK, cursor: 'pointer', alignItems: 'baseline' }}>
                   <span style={{ ...mono }}>{String(p.n).padStart(2, '0')}</span>
                   <span>
                     {p.name}
-                    <span style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', display: 'block', fontSize: 10.5, color: on ? '#dbeafe' : MUTED }}>{p.material}</span>
+                    <span style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', display: 'block', fontSize: 10.5, color: on ? INK : MUTED }}>{p.material}</span>
                   </span>
                   <span style={{ ...mono }}>× {p.qty}</span>
                 </button>
@@ -377,8 +379,8 @@ export function BuildSequence() {
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${STEPS.length}, minmax(0, 1fr))`, gap: 3 }} role="tablist" aria-label="Build steps">
         {STEPS.map((x, k) => (
           <button key={x.id} role="tab" aria-selected={k === i} aria-label={`Step ${k + 1}: ${x.title}`} onClick={() => (setPlaying(false), setI(k))} style={{ border: 0, padding: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left' }}>
-            <span style={{ display: 'block', height: 8, background: k < i ? INK : k === i ? BLUE : '#e5e7eb' }} />
-            <span style={{ ...mono, display: 'block', marginTop: 6, color: k === i ? BLUE : MUTED, fontSize: 10 }}>
+            <span style={{ display: 'block', height: 8, background: k < i ? INK : k === i ? ACID : '#e5e7eb' }} />
+            <span style={{ ...mono, display: 'block', marginTop: 6, color: k === i ? INK : MUTED, fontSize: 10 }}>
               {String(k + 1).padStart(2, '0')}
               <span className="hidden md:inline"> {k === 0 || STEPS[k - 1].phase !== x.phase ? x.phase : ''}</span>
             </span>
@@ -395,8 +397,8 @@ export function BuildSequence() {
             <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '2px 6px', border: `1px solid ${INK}` }}>
               Step {i + 1} of {STEPS.length} | {present.length} of {PARTS.length} parts in
             </span>
-            {s.live && <span style={{ ...mono, position: 'absolute', left: 10, top: 40, background: BLUE, color: '#fff', padding: '2px 6px', fontSize: 10 }}>Running | wire: electrons through the resistor | window: culture</span>}
-            <span style={{ ...mono, position: 'absolute', left: 10, bottom: 10, color: BLUE, fontSize: 10 }}>{s.adds.length ? `Blue: ${s.adds.map((a) => part(a).name.toLowerCase()).join(', ')}` : s.fills?.includes('water') ? 'Blue: dyed water' : 'Light blue: anolyte | blue: culture'}</span>
+            {s.live && <span style={{ ...mono, position: 'absolute', left: 10, top: 40, background: ACID, color: INK, padding: '2px 6px', fontSize: 10 }}>Running | wire: electrons through the resistor | window: culture</span>}
+            <span style={{ ...mono, position: 'absolute', left: 10, bottom: 10, color: INK, fontSize: 10 }}>{s.adds.length ? `Highlighted: ${s.adds.map((a) => part(a).name.toLowerCase()).join(', ')}` : s.fills?.includes('water') ? 'Blue: dyed water' : 'Light blue: anolyte | blue: culture'}</span>
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 12, flexWrap: 'wrap' }}>
             <Btn onClick={() => (setPlaying(false), setI(Math.max(0, i - 1)))} disabled={i === 0}>Back</Btn>
@@ -410,7 +412,7 @@ export function BuildSequence() {
 
         {/* the protocol card */}
         <article className="col-span-12 lg:col-span-5" aria-live="polite">
-          <p style={{ ...mono, color: BLUE, margin: 0 }}>
+          <p style={{ ...mono, color: INK, margin: 0 }}>
             {s.phase} | step {i + 1}
           </p>
           <h3 style={{ fontSize: '1.9rem', letterSpacing: '-0.02em', lineHeight: 1.05, fontWeight: 500, margin: '6px 0 10px' }}>{s.title}</h3>
@@ -422,7 +424,7 @@ export function BuildSequence() {
           <ul style={{ margin: 0, padding: 0, listStyle: 'none', lineHeight: 1.55 }}>
             {s.adds.map((a) => (
               <li key={a} style={{ display: 'flex', gap: 8 }}>
-                <span style={{ ...mono, color: BLUE, minWidth: 22 }}>{String(part(a).n).padStart(2, '0')}</span>
+                <span style={{ ...mono, color: INK, minWidth: 22 }}>{String(part(a).n).padStart(2, '0')}</span>
                 {part(a).name}, × {part(a).qty}
               </li>
             ))}
@@ -451,8 +453,8 @@ export function BuildSequence() {
             <p style={{ margin: '8px 0 0', lineHeight: 1.5 }}>{s.check}</p>
           </div>
           {s.caution && (
-            <div style={{ borderLeft: `3px solid ${BLUE}`, padding: '2px 0 2px 12px', marginTop: 14 }}>
-              <h4 style={{ ...mono, color: BLUE, margin: 0 }}>Take care</h4>
+            <div style={{ borderLeft: `3px solid ${ACID}`, padding: '2px 0 2px 12px', marginTop: 14 }}>
+              <h4 style={{ ...mono, color: INK, margin: 0 }}>Take care</h4>
               <p style={{ margin: '4px 0 0', lineHeight: 1.5 }}>{s.caution}</p>
             </div>
           )}
@@ -547,7 +549,7 @@ export function OpenQuestions() {
       {OPEN_QUESTIONS.map((q, i) => (
         <div key={q.id} className="grid grid-cols-12 gap-x-8 gap-y-2" style={{ borderBottom: `1px solid ${RULE}`, padding: '16px 0' }}>
           <p className="col-span-12 lg:col-span-4" style={{ fontSize: '1.2rem', letterSpacing: '-0.01em', lineHeight: 1.2, margin: 0 }}>
-            <span style={{ ...mono, color: BLUE, marginRight: 10 }}>Q{i + 1}</span>
+            <span style={{ ...mono, color: INK, marginRight: 10 }}>Q{i + 1}</span>
             {q.title}
           </p>
           <div className="col-span-6 lg:col-span-2">
