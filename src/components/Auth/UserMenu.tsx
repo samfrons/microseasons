@@ -45,7 +45,7 @@ export function UserMenu() {
     return (
       <button
         onClick={() => openAuthModal('login')}
-        className="px-4 py-1.5 border transition-colors duration-200"
+        className="min-h-[44px] px-4 py-1.5 border transition-colors duration-200"
         style={{
           ...monoLabel,
           color: INK,

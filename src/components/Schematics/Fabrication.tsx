@@ -12,7 +12,7 @@ import ModelFrame from '@/components/Model/ModelFrame';
 import { MONOLITH, envelopeOf } from '@/lib/twin/build-calendar';
 import type { CalendarPanel } from '@/lib/twin/spec';
 import { HALL } from '@/lib/hall';
-import { observatory, type PlaceKey } from '@/lib/observatory';
+import { observatory, placeKeys, type PlaceKey } from '@/lib/observatory';
 import { SEDIMENTS, TABLE, bandLitres, panelKg, strata } from '@/lib/strata';
 import { areas } from '@/lib/scales';
 import { RING_VIEWS, pictureFiles, ringPanels, type RingView } from '@/lib/ring';
@@ -70,12 +70,12 @@ export function Section({ id, n, title, lead, children }: { id: string; n: strin
   );
 }
 
-export const stage: CSSProperties = { position: 'relative', border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden', background: 'radial-gradient(120% 90% at 50% 35%, #ffffff 0%, #f1f2ee 70%, #e6e8e2 100%)', aspectRatio: '1 / 1', minHeight: 320 };
+export const stage: CSSProperties = { position: 'relative', border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden', background: 'radial-gradient(120% 90% at 50% 35%, #ffffff 0%, #f1f2ee 70%, #e6e8e2 100%)', aspectRatio: '1 / 1', minHeight: 320, maxWidth: '100%' };
 
 /* ── the whole object ─────────────────────────────────────────────── */
 
 const VIEW_LABEL: Record<RingView, string> = { both: 'Satellite over microscope', satellite: 'Satellite', microscope: 'Microscope', living: 'Living panel' };
-const PLACES: PlaceKey[] = ['berlin', 'leipzig', 'kyoto'];
+const PLACES: readonly PlaceKey[] = placeKeys;
 const dayMonth = (iso: string) => `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.`;
 const chip = (kind: 'Measured' | 'Illustration'): CSSProperties => ({ ...mono, fontSize: 9, padding: '2px 7px', borderRadius: 999, border: `1px solid ${INK}`, background: kind === 'Measured' ? INK : '#fff', color: kind === 'Measured' ? '#fff' : INK, marginLeft: 8, verticalAlign: 'middle' });
 
@@ -290,9 +290,9 @@ export function Explorer() {
           <span style={{ ...mono, position: 'absolute', right: 10, bottom: 10, color: MUTED, fontSize: 10 }}>Drag to turn | scroll to zoom | click a part</span>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 12 }}>
-          <label style={{ ...mono, display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 240px' }}>
+          <label style={{ ...mono, display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 240px', minWidth: 0, minHeight: 44 }}>
             Assembled
-            <input type="range" min={0} max={1} step={0.01} value={explode} onChange={(e) => setExplode(+e.target.value)} style={{ flex: 1, accentColor: INK }} aria-label="Pull the panel apart" />
+            <input type="range" min={0} max={1} step={0.01} value={explode} onChange={(e) => setExplode(+e.target.value)} style={{ flex: 1, minWidth: 0, width: '100%', minHeight: 44, accentColor: INK }} aria-label="Pull the panel apart" />
             Apart
           </label>
           <Btn on={cut} onClick={() => setCut((c) => !c)}>Cut in half</Btn>

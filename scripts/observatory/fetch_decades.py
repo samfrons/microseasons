@@ -7,7 +7,7 @@
 usage: python3 fetch_decades.py <out.json> <image dir>"""
 import json, urllib.request, urllib.parse, time, sys, os, hashlib, math, io
 from PIL import Image
-PLACES = {'berlin': (52.473, 13.404), 'leipzig': (51.357, 12.325), 'kyoto': (35.0254, 135.7621)}
+from places import LATLON as PLACES, merge_places
 TARGETS = [1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025]
 PC = 'https://planetarycomputer.microsoft.com/api'
 def fetch(url, body=None, raw=False, tries=5, pause=0):
@@ -52,4 +52,4 @@ for key, (lat, lon) in PLACES.items():
         r = fetch('https://api.inaturalist.org/v1/observations/histogram?' + urllib.parse.urlencode(dict(lat=lat, lng=lon, radius=3, verifiable='true', interval='day', date_field='observed', d1=f'{y}-02-04', d2=f'{y + 1}-02-03')), pause=1.1)
         daily.update(r['results']['day'])
     res[key] = dict(pictures=pics, wideKm=11.35, records=daily)
-json.dump(dict(fetched=time.strftime('%Y-%m-%d'), places=res), open(sys.argv[1], 'w'), separators=(',', ':'))
+merge_places(sys.argv[1], res, fetched=time.strftime('%Y-%m-%d'))

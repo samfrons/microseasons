@@ -32,7 +32,7 @@
    "resolution": null,
    "group": "measured",
    "caveats": [
-    "The service that cut the satellite data to these three sites. The provider prints 2018 in its citation format; its catalogue record says 2017."
+    "The service that cut the satellite data to these sites. The provider prints 2018 in its citation format; its catalogue record says 2017."
    ],
    "accessed": "2026-12-08"
   },
@@ -170,19 +170,21 @@
    "id": "cell-model",
    "title": "Mud-cell voltage and start-up",
    "provider": "This project",
-   "citation": "Two simple rules written for this prototype: a plateau voltage that halves per 10 °C below 25 °C, and a logistic start-up whose rate doubles per 10 °C. Background on the ideas, not the numbers: Reimers et al. (2001), doi:10.1021/es001223s; Logan et al. (2006), doi:10.1021/es0605016; Zwietering et al. (1990), doi:10.1128/aem.56.6.1875-1881.1990; Davidson & Janssens (2006), doi:10.1038/nature04514.",
+   "citation": "A short model written for this project: a plateau voltage scaled by how published microbial fuel cells answer to cold (a factor per 10 °C below an optimum, then a fall to an upper limit), and a logistic start-up whose rate doubles per 10 °C. The plateau, the factor, the optimum and the limit are ranges read from the papers listed on the methodology page, among them Larrosa-Guerrero et al. (2010), doi:10.1016/j.fuel.2010.06.025; Heidrich et al. (2018), doi:10.1016/j.bioelechem.2017.07.006; Hong et al. (2009), doi:10.1016/j.biortech.2009.01.030; Patil et al. (2010), doi:10.1016/j.bios.2010.06.019; Jiang et al. (2016), doi:10.3389/fmicb.2016.01776.",
    "doi": null,
-   "url": "https://doi.org/10.1021/es0605016",
+   "url": "https://doi.org/10.1016/j.fuel.2010.06.025",
    "licence": "Not data",
    "licenceUrl": null,
    "attribution": null,
    "resolution": null,
    "group": "model",
    "caveats": [
-    "Every parameter is assumed: 0.35 V plateau, 0.5 per day at 25 °C, a 2% start, doubling per 10 °C. None comes from the papers above.",
-    "A doubling per 10 °C is a rule of thumb for rates. Applying it to a voltage is a simplification, and the cited soil studies argue a single fixed factor is too simple."
+    "The single voltage shown is the middle of a range. With every assumption drawn from its range, 90 % of the answers fall in the band printed beside it.",
+    "The ranges come from other people's cells in other soils, several of them read from abstracts only. None has been checked against a cell at these sites, because none exists.",
+    "It assumes the microbes set the current. A cell limited by its wiring or by food would answer less to temperature than this.",
+    "The start-up curve is still assumed throughout: 0.5 per day at 25 °C, a 2% start, doubling per 10 °C."
    ],
-   "accessed": "2026-12-08"
+   "accessed": "2026-12-09"
   },
   {
    "id": "drawn",
@@ -278,6 +280,24 @@
     "Each model is shifted so that its 1991 to 2020 mean matches the station; its trend is left as it is.",
     "Seven models are a small sample; the true uncertainty is wider than their range.",
     "The pathway (SSP5-8.5 after 2014) is stated from the project design, not re-checked for each model here."
+   ],
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "osm",
+   "title": "Position of the mine site",
+   "provider": "OpenStreetMap contributors",
+   "citation": "OpenStreetMap contributors. Area 'gate.ruhr - Ehemalige Schachtanlage Auguste Victoria', Marl; its centre, 51.6896° N 7.1109° E, is the site point. Shaft positions in the German Wikipedia article 'Zeche Auguste Victoria' (shaft 3 at 51.6864° N 7.1117° E, shaft 7 at 51.6851° N 7.1106° E) lie within 500 m of it.",
+   "doi": null,
+   "url": "https://www.openstreetmap.org/copyright",
+   "licence": "ODbL 1.0",
+   "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+   "attribution": "© OpenStreetMap contributors",
+   "resolution": "A mapped outline; the point is its centre.",
+   "group": "measured",
+   "caveats": [
+    "The point is the middle of the former pit yard, not a shaft. The satellite pixel around it mixes cleared ground, new sheds and trees.",
+    "The closing day, 18 December 2015, is as reported in the German Wikipedia article, which cites a newspaper."
    ],
    "accessed": "2026-12-09"
   }

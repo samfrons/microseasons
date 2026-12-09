@@ -27,7 +27,7 @@ function StepIndicator({
   canNavigate,
 }: StepIndicatorProps) {
   return (
-    <div className="flex items-center justify-center gap-2 mb-12">
+    <div className="flex items-center justify-center gap-0 sm:gap-2 mb-12">
       {steps.map((step, index) => {
         const isActive = step === currentStep;
         const isCompleted = completedSteps.includes(step);
@@ -39,7 +39,7 @@ function StepIndicator({
               onClick={() => canClick && onStepClick(step)}
               disabled={!canClick}
               className={`
-                flex items-center gap-2 px-4 py-2 text-sm transition-all duration-300
+                flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 px-2 sm:px-4 py-2 text-sm transition-all duration-300
                 ${canClick ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}
               `}
               style={{
@@ -82,7 +82,7 @@ function StepIndicator({
             {/* Connector line */}
             {index < steps.length - 1 && (
               <div
-                className="w-8 h-px mx-1"
+                className="w-4 sm:w-8 h-px mx-1"
                 style={{
                   backgroundColor: completedSteps.includes(steps[index + 1])
                     ? 'var(--color-sage)'

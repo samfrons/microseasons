@@ -10,11 +10,7 @@ the month and day they have in the 2025 cycle. Resumable: ./cache.
 
 usage: python3 fetch_history.py <data.json> <out.json>"""
 import json, urllib.request, time, sys, os, hashlib, csv, io, datetime as dt, statistics as st
-PLACES = {
-    'berlin': dict(lat=52.473, lon=13.404, station='GME00111445', stationName='Berlin-Tempelhof', stationKm=0.5),
-    'leipzig': dict(lat=51.357, lon=12.325, station='GME00125218', stationName='Leipzig-Holzhausen', stationKm=9.6),
-    'kyoto': dict(lat=35.0254, lon=135.7621, station='JA000047759', stationName='Kyoto', stationKm=2.8),
-}
+from places import PLACES
 MODELS = ['CMCC_CM2_VHR4', 'FGOALS_f3_H', 'HiRAM_SIT_HR', 'MRI_AGCM3_2_S', 'EC_Earth3P_HR', 'MPI_ESM1_2_XR', 'NICAM16_8S']
 LAST = 2025
 class Unreachable(Exception): pass

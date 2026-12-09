@@ -11,7 +11,7 @@ usage: python3 fetch_s2.py <out.json> <image dir>"""
 import json, urllib.request, urllib.parse, time, sys, os, hashlib, math, io
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
-PLACES = {'berlin': (52.473, 13.404), 'leipzig': (51.357, 12.325), 'kyoto': (35.0254, 135.7621)}
+from places import LATLON as PLACES, merge_places
 START, END = '2025-02-04', '2026-02-03'
 WANT = ['2025-03-06', '2025-06-10', '2025-09-14', '2025-12-03']
 CLEAR = {4, 5, 6, 7, 11}  # vegetation, bare, water, unclassified, snow
@@ -71,6 +71,7 @@ for key, (lat, lon) in PLACES.items():
             break
         body = nxt[0].get('body', body)
     # One acquisition can arrive as two overlapping tiles: keep one per minute.
+    tiles = sorted(items, key=lambda i: i['properties']['datetime'])
     uniq = {}
     for it in sorted(items, key=lambda i: i['id']):
         uniq.setdefault(it['properties']['datetime'][:16], it)
@@ -82,14 +83,36 @@ for key, (lat, lon) in PLACES.items():
     pics = []
     for i, w in enumerate(WANT):
         t = time.mktime(time.strptime(w, '%Y-%m-%d'))
-        near = [it for it in items if abs(time.mktime(time.strptime(it['properties']['datetime'][:10], '%Y-%m-%d')) - t) < 25 * 86400]
-        best = min(near, key=lambda it: (it['properties'].get('eo:cloud_cover', 100) > 15, it['properties'].get('eo:cloud_cover', 100) if it['properties'].get('eo:cloud_cover', 100) > 15 else abs(time.mktime(time.strptime(it['properties']['datetime'][:10], '%Y-%m-%d')) - t)))
-        for name, half, px in (('wide', 5675, 720), ('near', 600, 480)):
-            b = ','.join(f'{v:.6f}' for v in box(lat, lon, half))
-            png = fetch(f'{PC}/data/v1/item/bbox/{b}/{px}x{px}.png?collection=sentinel-2-l2a&item={best["id"]}&assets=visual', raw=True)
-            if png:
-                Image.open(io.BytesIO(png)).convert('RGB').save(f'{sys.argv[2]}/{key}-{i}-{name}.jpg', quality=84)
+        date_gap = lambda it: abs(time.mktime(time.strptime(it['properties']['datetime'][:10], '%Y-%m-%d')) - t)
+        cloud = lambda it: it['properties'].get('eo:cloud_cover', 100)
+        best = None
+        # A site near the edge of the satellite's swath gets passes that cover only part of
+        # the square: take the first candidate whose pictures are whole.
+        # First choice: a pass within 25 days whose whole scene is nearly cloud free. Second: one within
+        # 45 days on a day the site box itself was clear, whatever the rest of the scene held. Last: the least cloudy.
+        site_clear = {}
+        for l in looks:
+            site_clear[l['day']] = max(site_clear.get(l['day'], 0), l['clear'] or 0)
+        def order(it):
+            if cloud(it) <= 15 and date_gap(it) < 25 * 86400: return (0, date_gap(it))
+            if site_clear.get(it['properties']['datetime'][:10], 0) >= 0.7: return (1, date_gap(it))
+            return (2, cloud(it))
+        near = [it for it in tiles if date_gap(it) < 45 * 86400]
+        for cand in sorted(near, key=order)[:14]:
+            ims = {}
+            for name, half, px in (('wide', 5675, 720), ('near', 600, 480)):
+                b = ','.join(f'{v:.6f}' for v in box(lat, lon, half))
+                png = fetch(f'{PC}/data/v1/item/bbox/{b}/{px}x{px}.png?collection=sentinel-2-l2a&item={cand["id"]}&assets=visual', raw=True)
+                if png:
+                    ims[name] = Image.open(io.BytesIO(png)).convert('RGB')
+            if len(ims) == 2 and all(sum(1 for q in im.resize((40, 40)).getdata() if q == (0, 0, 0)) <= 16 for im in ims.values()):
+                best = cand
+                break
+        if best is None:
+            print(key, w, 'no whole picture', file=sys.stderr); continue
+        for name, im in ims.items():
+            im.save(f'{sys.argv[2]}/{key}-{i}-{name}.jpg', quality=84)
         pics.append(dict(day=best['properties']['datetime'][:10], sceneCloud=round(best['properties'].get('eo:cloud_cover', -1)), wide=f'{key}-{i}-wide.jpg', near=f'{key}-{i}-near.jpg'))
         print(key, w, '->', pics[-1], file=sys.stderr)
     res[key] = dict(boxM=232, wideKm=11.35, nearKm=1.2, looks=looks, pictures=pics)
-json.dump(dict(fetched=time.strftime('%Y-%m-%d'), places=res), open(sys.argv[1], 'w'), separators=(',', ':'))
+merge_places(sys.argv[1], res, fetched=time.strftime('%Y-%m-%d'))

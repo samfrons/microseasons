@@ -9,8 +9,9 @@
  * nothing is built and no sediment has been tested.
  */
 import { areas, elevationAt } from '@/lib/scales';
+import type { PlaceKey } from '@/lib/observatory';
 
-export type PlaceKey = 'berlin' | 'leipzig' | 'kyoto';
+export type { PlaceKey };
 
 export interface Sediment {
   name: string;

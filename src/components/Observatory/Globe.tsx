@@ -2,7 +2,7 @@
 
 /**
  * A pixelated wireframe globe: graticule only, no coastlines, drawn small and
- * scaled up without smoothing. The three places sit on it as squares; drag to
+ * scaled up without smoothing. The places sit on it as squares; drag to
  * turn it, click a place to choose it. It eases round to face the chosen
  * place. Under reduced motion it only moves when the place changes or on drag.
  */
@@ -12,6 +12,9 @@ import { observatory, placeKeys, type PlaceKey } from '@/lib/observatory';
 const ACID = [223, 255, 61];
 const TILT = (18 * Math.PI) / 180;
 const rad = (d: number) => (d * Math.PI) / 180;
+/** The box a place name is given on the globe, in CSS pixels: names closer than this are stacked. */
+const LABEL_H = 28;
+const LABEL_W = 96;
 
 function project(lat: number, lon: number, yaw: number) {
   const la = rad(lat);
@@ -88,6 +91,7 @@ export function Globe({ place, onPlace }: { place: PlaceKey; onPlace: (p: PlaceK
           dot(c + p.x * R, c - p.y * R, p.z > 0 ? 0.9 : 0.14);
         }
       }
+      const shown: { key: PlaceKey; x: number; y: number }[] = [];
       for (const key of placeKeys) {
         const pl = observatory.places[key];
         const p = project(pl.lat, pl.lon, s.yaw);
@@ -100,11 +104,23 @@ export function Globe({ place, onPlace }: { place: PlaceKey; onPlace: (p: PlaceK
           ctx.fillRect(Math.round(x - w / 2), Math.round(y - w / 2), w, w);
         }
         const b = labels.current[key];
-        if (b) {
-          b.style.transform = `translate(${x * SCALE + 10}px, ${y * SCALE - 9}px)`;
-          b.style.opacity = p.z > 0.05 ? '1' : '0';
-          b.style.pointerEvents = p.z > 0.05 ? 'auto' : 'none';
+        if (!b) continue;
+        b.style.opacity = p.z > 0.05 ? '1' : '0';
+        b.style.pointerEvents = p.z > 0.05 ? 'auto' : 'none';
+        if (p.z > 0.05) shown.push({ key, x: x * SCALE + 10, y: y * SCALE - LABEL_H / 2 });
+        else b.style.transform = `translate(${x * SCALE + 10}px, ${y * SCALE - LABEL_H / 2}px)`;
+      }
+      // Places a few hundred kilometres apart land on the same few pixels.
+      // Stack their names downwards, north first, so none hides another.
+      shown.sort((a, b) => a.y - b.y);
+      for (let i = 0; i < shown.length; i++) {
+        const cur = shown[i];
+        for (let j = 0; j < i; j++) {
+          const prev = shown[j];
+          if (Math.abs(cur.x - prev.x) < LABEL_W && cur.y < prev.y + LABEL_H) cur.y = prev.y + LABEL_H;
         }
+        const b = labels.current[cur.key];
+        if (b) b.style.transform = `translate(${cur.x}px, ${cur.y}px)`;
       }
       raf = requestAnimationFrame(draw);
     };
@@ -142,7 +158,7 @@ export function Globe({ place, onPlace }: { place: PlaceKey; onPlace: (p: PlaceK
         className="absolute inset-0 h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"
         style={{ imageRendering: 'pixelated' }}
         role="img"
-        aria-label="A wireframe globe with three marked places: Berlin, Leipzig and Kyoto."
+        aria-label={`A wireframe globe with ${placeKeys.length} marked places: ${placeKeys.map((k) => observatory.places[k].name).join(', ')}.`}
       />
       {placeKeys.map((key) => (
         <button
@@ -151,13 +167,13 @@ export function Globe({ place, onPlace }: { place: PlaceKey; onPlace: (p: PlaceK
             labels.current[key] = n;
           }}
           onClick={() => onPlace(key)}
-          className="obs-label absolute left-0 top-0 whitespace-nowrap px-1.5 py-0.5 transition-opacity duration-300"
-          style={{
-            background: key === place ? 'var(--obs-acid)' : 'transparent',
-            color: key === place ? '#000' : '#fff',
-          }}
+          aria-pressed={key === place}
+          className="obs-label absolute left-0 top-0 flex items-center whitespace-nowrap transition-opacity duration-300"
+          style={{ height: LABEL_H, minWidth: 44 }}
         >
-          {observatory.places[key].name}
+          <span className="px-1.5 py-0.5" style={{ background: key === place ? 'var(--obs-acid)' : 'rgba(0,0,0,.6)', color: key === place ? '#000' : '#fff' }}>
+            {observatory.places[key].name}
+          </span>
         </button>
       ))}
     </div>

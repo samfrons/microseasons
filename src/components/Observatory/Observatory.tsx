@@ -12,7 +12,10 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
-import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, type PlaceKey } from '@/lib/observatory';
+import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, voltageBand, type PlaceKey } from '@/lib/observatory';
+import type { PlaceAnalysis } from '@/lib/analysis';
+import Analysis from './Analysis';
+import { SiteNav } from './SiteNav';
 import { describeRecipe, panelRecipes, type LitMode } from '@/lib/hall';
 import { Globe } from './Globe';
 
@@ -22,6 +25,8 @@ import { DATA, GROUPS, STANCES, datum, rawUrl, validNote, type Group, type Sourc
 import sourcesFile from '@/data/observatory/sources.json';
 
 const SOURCES = sourcesFile.sources as Source[];
+/** A link in the sources list: a full-height tap target, underlined. */
+const SRC_LINK = 'inline-flex min-h-[44px] items-center underline underline-offset-4';
 
 const Scales = dynamic(() => import('./Scales'), { ssr: false });
 const Time = dynamic(() => import('./Time'), { ssr: false });
@@ -78,7 +83,7 @@ function Row({ k, v, unit }: { k: string; v: string; unit?: string }) {
   );
 }
 
-export function Observatory() {
+export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnalysis> }) {
   const [place, setPlace] = useState<PlaceKey>('berlin');
   const [ko, setKo] = useState(1);
   const [mode, setMode] = useState<Mode>('seen');
@@ -143,6 +148,7 @@ export function Observatory() {
   const look = useMemo(() => lookFor(p.looks, span.from, span.to), [p, span]);
   const seenCount = useMemo(() => coverage(p), [p]);
   const volts = modelVoltage(span.soilT);
+  const voltRange = useMemo(() => voltageBand(span.soilT), [span]);
   const fineKo = useMemo(() => fineSummary(fineLooks(place, span.from, span.to)), [place, span]);
   const fineYear = useMemo(() => fineSeen(place, p.spans), [place, p]);
   const coarseYear = useMemo(() => coverage(p), [p]);
@@ -189,19 +195,11 @@ export function Observatory() {
     <div className="obs">
       {/* ── Hero ── */}
       <section className="obs-dark relative flex min-h-[100svh] flex-col overflow-hidden">
-        <header className="relative z-10 flex items-center justify-between px-5 pt-6 md:px-10">
-          <Link href="/" className="obs-label">
+        <header className="relative z-10 flex items-center justify-between px-5 pt-3 md:px-10">
+          <Link href="/" className="obs-label inline-flex min-h-[44px] items-center">
             Microseasons
           </Link>
-          <nav className="obs-label flex gap-5 md:gap-8" aria-label="Site">
-            <a href="#hall">Hall</a>
-            <a href="#instrument">Entries</a>
-            <a href="#time">Time</a>
-            <a href="#scales">Scales</a>
-            <a href="#sources">Sources</a>
-            <Link href="/classroom">Classroom</Link>
-            <Link href="/twin">Drawings</Link>
-          </nav>
+          <SiteNav />
         </header>
         <div className="absolute inset-0 flex items-center justify-center md:justify-end md:pr-[6vw]">
           <div className="w-[min(92vw,78svh)]">
@@ -210,7 +208,7 @@ export function Observatory() {
         </div>
         <div className="pointer-events-none relative z-10 mt-auto grid grid-cols-12 items-end gap-6 px-5 pb-8 md:px-10 md:pb-10">
           <div className="col-span-12 md:col-span-8">
-            <h1 className="obs-title text-[clamp(3.2rem,10.5vw,10rem)]">
+            <h1 className="obs-title text-[clamp(2.9rem,10.5vw,10rem)]">
               Microseasons
               <br />
               Observatory
@@ -221,7 +219,7 @@ export function Observatory() {
             <br />
             4 Feb 2025 — 3 Feb 2026
             <br />
-            Berlin, Leipzig, Kyoto
+            {placeKeys.map((k) => observatory.places[k].name).join(', ')}
           </p>
         </div>
       </section>
@@ -352,6 +350,7 @@ export function Observatory() {
         </div>
         <p className="obs-label mt-3" style={{ color: 'var(--obs-2)' }}>
           {p.site} | {coord(p.lat, p.lon)}
+          {p.kind === 'mine' && p.closed && ` | Coal mine, closed ${day(p.closed, true)}`}
         </p>
 
         <p className="mt-12 max-w-[30ch] text-[clamp(1.4rem,2.6vw,2.4rem)] leading-[1.15] tracking-[-0.02em]">
@@ -557,8 +556,13 @@ export function Observatory() {
                 <Row k="Cloud cover" v={String(span.cloud)} unit="%" />
               </div>
               <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
-                Grid cell at {coord(p.modelGrid.lat, p.modelGrid.lon)}, about 9 km wide
+                {p.model ? `${p.model.label} | ` : ''}Grid cell at {coord(p.modelGrid.lat, p.modelGrid.lon)}, about {p.model?.gridKm ?? 9} km wide
               </p>
+              {p.model && (
+                <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
+                  {p.model.note}
+                </p>
+              )}
               {annotate('model.weather')}
             </div>
           </article>
@@ -571,19 +575,25 @@ export function Observatory() {
               <p className="mt-4 text-[2.6rem] leading-none tracking-[-0.03em] tabular-nums" style={{ color: 'var(--obs-3)' }}>
                 {num(volts, 2)} V
               </p>
+              <p className="mt-2 tabular-nums" style={{ color: 'var(--obs-2)' }}>
+                Somewhere between {num(voltRange.p05, 2)} and {num(voltRange.p95, 2)} V
+              </p>
               <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
-                What a jar of {p.name} mud might read: bacteria on a buried electrode, giving a small voltage. A guess from soil temperature
-                alone. No jar has been built here.
+                What a jar of {p.name} mud might read: bacteria on a buried electrode, giving a small voltage. A best guess from soil
+                temperature alone, and the range nine answers in ten fall in. No jar has been built here.
               </p>
               <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
-                Assumed: {V_PLATEAU} V plateau, halves per 10 °C below 25 °C
+                {V_PLATEAU} V at its best, 1.6 times less per 10 °C below 30 °C | ranges from published cells |{' '}
+                <Link href="/methodology#cell" className="border-b">
+                  Method
+                </Link>
               </p>
               {annotate('model.voltage')}
             </div>
             <div className="mt-8">
               <Chip>Model | weather model</Chip>
               <div className="mt-3">
-                <Row k="Soil, 0 to 7 cm" v={num(span.soilT)} unit="°C" />
+                <Row k={p.model ? 'Soil, 0 to 10 cm' : 'Soil, 0 to 7 cm'} v={num(span.soilT)} unit="°C" />
                 <Row k="Soil water" v={num(span.soilM, 2)} unit="m³/m³" />
               </div>
               {annotate('model.soil')}
@@ -593,12 +603,19 @@ export function Observatory() {
               <div className="mt-3">
                 {(['sand', 'clay', 'soc', 'phh2o'] as const).map((k) => {
                   const d = ground.layers[k].depths[0];
-                  return <Row key={k} k={{ sand: 'Sand', clay: 'Clay', soc: 'Organic carbon', phh2o: 'pH' }[k]} v={`${d.mean}`} unit={`${{ sand: '%', clay: '%', soc: 'g/kg', phh2o: '' }[k]} (${d.lo} to ${d.hi})`} />;
+                  const name = { sand: 'Sand', clay: 'Clay', soc: 'Organic carbon', phh2o: 'pH' }[k];
+                  if (d.mean === null) return <Row key={k} k={name} v="Not mapped" />;
+                  return <Row key={k} k={name} v={`${d.mean}`} unit={`${{ sand: '%', clay: '%', soc: 'g/kg', phh2o: '' }[k]} (${d.lo} to ${d.hi})`} />;
                 })}
               </div>
               <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
                 Top 5 cm, SoilGrids, {ground.cellM} m cell | in brackets the map's own 5% to 95% range | the same all year
               </p>
+              {ground.layers.sand.depths[0].mean === null && (
+                <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
+                  The soil map makes no prediction for this cell: it leaves built-up and industrial ground blank.
+                </p>
+              )}
               {annotate('soil.map')}
             </div>
           </article>
@@ -775,6 +792,8 @@ export function Observatory() {
         </p>
       </section>
 
+      <Analysis place={p} ko={ko} setKo={setKo} data={analysis[place]} />
+
       <Time placeKey={place} place={p} ko={ko} setKo={setKo} annotate={(target) => annotate(target)} />
 
       <Scales placeKey={place} place={p} ko={ko} annotate={(target) => annotate(target, true)} />
@@ -818,7 +837,7 @@ export function Observatory() {
         </div>
         <div className="mt-8 grid grid-cols-1 md:grid-cols-4">
           {[
-            ['Weather model', 'About 9 km', 'Every hour, everywhere', 'Model', 'In this prototype'],
+            ['Weather model', `About ${p.model?.gridKm ?? 9} km`, 'Every hour, everywhere', 'Model', 'In this prototype'],
             ['Satellite, coarse', '232 m', 'One best look per 16 days', 'Measured by instrument', 'In this prototype'],
             ['Satellite, fine', '10 m', `Every 2 to 5 days; clear in ${fineYear} of 72 microseasons`, 'Measured by instrument', 'In this prototype'],
             ['Jar and neighbour', '10 cm, and one person', 'Once per microseason', 'Measured, local knowledge', 'Planned'],
@@ -853,14 +872,14 @@ export function Observatory() {
             const noted = notes.filter((n) => used.some((d) => d.id === n.target)).length;
             return (
               <li key={src.id} className="grid grid-cols-12 gap-x-6 gap-y-3 border-b py-6" style={{ borderColor: 'var(--obs-line)' }}>
-                <div className="col-span-12 md:col-span-3">
+                <div className="col-span-12 min-w-0 md:col-span-3">
                   <Chip tone={src.group === 'measured' ? 'solid' : src.group === 'illustration' ? 'ghost' : 'line'}>{GROUPS[src.group].label}</Chip>
                   <p className="mt-3 text-[1.35rem] leading-[1.15] tracking-[-0.02em]">{src.title}</p>
                   <p className="obs-label mt-2" style={{ color: 'var(--obs-2)' }}>
                     {src.provider}
                   </p>
                 </div>
-                <div className="col-span-12 md:col-span-6">
+                <div className="col-span-12 min-w-0 break-words md:col-span-6">
                   <p>{src.citation}</p>
                   {src.resolution && (
                     <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
@@ -878,28 +897,28 @@ export function Observatory() {
                     </p>
                   )}
                 </div>
-                <div className="obs-label col-span-12 flex flex-col items-start gap-2 md:col-span-3 md:items-end md:text-right">
+                <div className="obs-label col-span-12 flex min-w-0 flex-col items-start md:col-span-3 md:items-end md:text-right">
                   {src.doi && (
-                    <a className="border-b" href={`https://doi.org/${src.doi}`} style={{ textTransform: 'none' }}>
+                    <a className={SRC_LINK} href={`https://doi.org/${src.doi}`} style={{ textTransform: 'none', overflowWrap: 'anywhere' }}>
                       doi:{src.doi}
                     </a>
                   )}
                   {src.provider !== 'This project' && (
-                    <a className="border-b" href={src.url}>
+                    <a className={SRC_LINK} href={src.url}>
                       About this dataset
                     </a>
                   )}
                   {raw && (
-                    <a className="border-b" href={raw}>
+                    <a className={SRC_LINK} href={raw}>
                       Raw data for {p.name}
                     </a>
                   )}
                   {src.licenceUrl ? (
-                    <a className="border-b" href={src.licenceUrl}>
+                    <a className={SRC_LINK} href={src.licenceUrl}>
                       {src.licence}
                     </a>
                   ) : (
-                    <span>{src.licence}</span>
+                    <span className="inline-flex min-h-[44px] items-center">{src.licence}</span>
                   )}
                   <span style={{ color: 'var(--obs-2)' }}>
                     {noted} annotation{noted === 1 ? '' : 's'} from you
