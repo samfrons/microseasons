@@ -101,7 +101,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               {(api) => <RingModel {...api} place={place} panels={ring} pictures={pictures} tints={tints} view={view} today={today.n} selected={sel} onSelect={setSel} />}
             </ModelFrame>
           ) : (
-            <ModelFrame key="monolith" preload={loadMonolith} poster="/images/models/monolith.jpg" alt="Seventy-two black-framed landscape panels, green culture over mud, in a dark oak frame on a plinth, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
+            <ModelFrame key="monolith" preload={loadMonolith} poster="/images/models/monolith.jpg" alt="Seventy-two black-framed landscape panels, green culture over mud, in a dark oak frame on an open black steel stand, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
               {(api) => <MonolithModel {...api} panels={panels} today={today.n} selected={sel} onSelect={setSel} />}
             </ModelFrame>
           )}
@@ -205,7 +205,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               ['Frame', `Oak, ${MONOLITH.frame.sectionMm} mm sections, ${MONOLITH.frame.gapMm} mm between panels. A ${MONOLITH.cavityMm} mm cavity between the faces takes the wiring.`],
               ['Culture', 'One glass tube runs in the grooves under each row and round the row ends, up one face and on to the other. Whether one loop can feed seventy-two panels in turn is an open question below.'],
               ['Current', 'Every panel is wired in parallel onto copper bus rods on the posts, as on sheet MS-CAL-002: the voltage stays that of one cell, about half a volt, and the currents add.'],
-              ['Plinth', `${MONOLITH.plinth.wMm} × ${MONOLITH.plinth.dMm} × ${MONOLITH.plinth.hMm} mm: culture vessel, pump, drip tray, power supply.`],
+              ['Stand', `Open black steel frame, ${MONOLITH.plinth.hMm} mm high on ${MONOLITH.plinth.dMm} mm feet: the culture vessel and pump sit on its shelf, in view. The drawings below still show it as a closed plinth of the same height.`],
             ].map(([k, v]) => (
               <div key={k} style={{ display: 'contents' }}>
                 <dt style={{ ...mono, paddingTop: 3 }}>{k}</dt>

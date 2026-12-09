@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * The whole object: seventy-two panels in an oak frame on a plinth, thirty-six
- * to a face, with one glass tube carrying the culture through every panel of
+ * The whole object: seventy-two panels in an oak frame on an open steel stand
+ * (the height and footprint the drawings give the plinth), thirty-six to a face, with one glass tube carrying the culture through every panel of
  * a face in turn and copper bus rods up the posts.
  *
  * Each panel is drawn as the single panel is, turned landscape: a black
@@ -41,6 +41,12 @@ const WIN_H = M.mm.h - 2 * WALL;
 const MUD_H = Math.round(WIN_H * 0.3);
 const CULT_H = WIN_H - MUD_H;
 const FUMED = '#4a3b31';
+/** The stand: welded black steel box section, as tall and as deep as the drawn plinth. */
+const LEG = 50;
+const STAND_H = M.plinth.hMm;
+const FOOT_D = M.plinth.dMm;
+const SHELF_Y = 150;
+const VESSEL = { r: 85, h: 300 };
 
 /** Centre of a panel, mm, with the floor at y = 0. */
 export function panelCentre(p: Pick<CalendarPanel, 'face' | 'row' | 'col'>): [number, number, number] {
@@ -58,6 +64,9 @@ export function serpentine(): THREE.Vector3[] {
   const end = INNER_W / 2 - 6;
   const r = PITCH_Y / 2;
   const line = (k: number) => M.plinth.hMm + M.frame.sectionMm - M.frame.gapMm / 2 + k * PITCH_Y;
+  // Up from the culture vessel on the stand's shelf, under the sill, to the first groove.
+  const top = SHELF_Y + VESSEL.h;
+  pts.push(new THREE.Vector3(-45, top - 60, 0), new THREE.Vector3(-45, top + 70, 0), new THREE.Vector3(-end * 0.55, M.plinth.hMm - 90, 0), new THREE.Vector3(-end + 10, M.plinth.hMm - 70, z - 40));
   pts.push(new THREE.Vector3(-end, M.plinth.hMm - 40, z - 30), new THREE.Vector3(-end, M.plinth.hMm + 6, z));
   for (let k = 0; k <= M.rows; k++) {
     const ltr = k % 2 === 0;
@@ -254,8 +263,19 @@ function Carcass({ tier }: { tier: Tier }) {
   };
   const oak = useOwned(() => fumed(FUMED, [2, 6]), [tier]);
   const oakUp = useOwned(() => fumed('#57463a', [1, 8]), [tier]);
-  const dark = useOwned(() => fumed('#2c231d', [2, 4]), [tier]);
-  const plinth = useOwned(() => fumed('#3f3229', [3, 5]), [tier]);
+  const black = useOwned(() => makeMaterial('anodised', tier, { repeat: [2, 2] }), [tier]);
+  const vesselGlass = useOwned(() => {
+    const m = makeMaterial('glass', tier);
+    m.opacity = 0.28;
+    return m;
+  }, [tier]);
+  const liquid = useOwned(() => {
+    const m = makeMaterial('culture', tier, { colour: '#5a9433' });
+    m.transparent = false;
+    m.opacity = 1;
+    m.depthWrite = true;
+    return m;
+  }, [tier]);
   // The service cavity's warm light, seen through the gaps between panels.
   const glow = useOwned(() => new THREE.MeshStandardMaterial({ color: '#3a2a1c', emissive: '#ffb469', emissiveIntensity: 1.15, roughness: 1 }), []);
   const copper = useOwned(() => makeMaterial('copper', tier), [tier]);
@@ -270,17 +290,40 @@ function Carcass({ tier }: { tier: Tier }) {
   );
   return (
     <group>
-      {box('plinth', [M.plinth.wMm, M.plinth.hMm - 30, M.plinth.dMm], [0, 30 + (M.plinth.hMm - 30) / 2, 0], plinth)}
-      {box('kick', [M.plinth.wMm - 40, 30, M.plinth.dMm - 40], [0, 15, 0], dark)}
+      {/* The stand: an inverted T at each end, a carrier rail under each face, one low stretcher. */}
+      {[-1, 1].flatMap((sx) => {
+        const x = sx * (W / 2 - LEG / 2);
+        return [
+          box(`foot${sx}`, [LEG, LEG, FOOT_D], [x, 12 + LEG / 2, 0], black),
+          box(`leg${sx}`, [LEG, STAND_H - 12 - LEG, LEG * 1.6], [x, 12 + LEG + (STAND_H - 12 - LEG) / 2, 0], black),
+          ...[-1, 1].map((sz) => (
+            <mesh key={`pad${sx}${sz}`} position={[x, 6, sz * (FOOT_D / 2 - 30)]} material={steel} castShadow>
+              <cylinderGeometry args={[22, 26, 12, 20]} />
+            </mesh>
+          )),
+        ];
+      })}
+      {[-1, 1].map((sz) => box(`rail${sz}`, [W - 2 * LEG, LEG, LEG * 0.8], [0, STAND_H - LEG / 2, sz * (BLOCK_D / 2 - LEG * 0.4)], black))}
+      {box('stretcher', [W - 2 * LEG, LEG, LEG * 0.8], [0, SHELF_Y - 40, 0], black)}
+      {/* What the plinth hid: the culture vessel and the pump, on a slim shelf. */}
+      {box('shelf', [520, 8, 240], [0, SHELF_Y - 4 - 8, 0], black)}
+      <mesh position={[0, SHELF_Y - 8 + VESSEL.h * 0.36, 0]} material={liquid}>
+        <cylinderGeometry args={[VESSEL.r - 5, VESSEL.r - 5, VESSEL.h * 0.72, 32]} />
+      </mesh>
+      <mesh position={[0, SHELF_Y - 8 + VESSEL.h / 2, 0]} material={vesselGlass} renderOrder={2} castShadow>
+        <cylinderGeometry args={[VESSEL.r, VESSEL.r, VESSEL.h, 32]} />
+      </mesh>
+      {box('lid', [VESSEL.r * 2 + 10, 10, VESSEL.r * 2 + 10], [0, SHELF_Y - 8 + VESSEL.h + 5, 0], steel)}
+      {box('pump', [110, 80, 90], [170, SHELF_Y - 8 + 40, 0], black)}
+      <mesh position={[170, SHELF_Y - 8 + 40, 55]} rotation={[Math.PI / 2, 0, 0]} material={steel} castShadow>
+        <cylinderGeometry args={[30, 30, 22, 24]} />
+      </mesh>
       {box('sill', [W, sec, BLOCK_D], [0, y0 + sec / 2, 0], oak)}
       {box('head', [W, sec, BLOCK_D], [0, y0 + BLOCK_H - sec / 2, 0], oak)}
       {box('postL', [sec, INNER_H, BLOCK_D], [-W / 2 + sec / 2, y0 + sec + INNER_H / 2, 0], oakUp)}
       {box('postR', [sec, INNER_H, BLOCK_D], [W / 2 - sec / 2, y0 + sec + INNER_H / 2, 0], oakUp)}
       {/* Set back behind the panels, so the gaps between them read as grooves. */}
       {box('core', [INNER_W, INNER_H, BLOCK_D - 50], [0, y0 + sec + INNER_H / 2, 0], glow)}
-      {/* Service door and vent in the plinth. */}
-      {box('door', [520, 480, 6], [0, 330, M.plinth.dMm / 2 + 1], oak)}
-      {box('pull', [90, 8, 14], [0, 540, M.plinth.dMm / 2 + 8], steel)}
       {/* Copper bus rods up the side of each post: collected current goes down to the plinth. */}
       {[-1, 1].flatMap((sx) =>
         [-1, 1].map((sz) => (
