@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSupabase } from './AuthProvider';
+import { ACID, BLACK, INK, INK_2, LINE, SOFT, monoLabel } from '@/lib/design';
 
 export function UserMenu() {
   const supabase = useSupabase();
@@ -33,8 +34,8 @@ export function UserMenu() {
   if (isLoading) {
     return (
       <div
-        className="w-8 h-8 animate-pulse"
-        style={{ backgroundColor: 'var(--color-bgSecondary)' }}
+        className="w-8 h-8 animate-pulse rounded-full"
+        style={{ backgroundColor: SOFT }}
       />
     );
   }
@@ -44,19 +45,21 @@ export function UserMenu() {
     return (
       <button
         onClick={() => openAuthModal('login')}
-        className="px-4 py-2 text-sm border transition-all duration-300"
+        className="px-4 py-1.5 border transition-colors duration-200"
         style={{
-          color: 'var(--color-textSecondary)',
-          borderColor: 'var(--color-border)',
+          ...monoLabel,
+          color: INK,
+          borderColor: INK,
+          borderRadius: 999,
           backgroundColor: 'transparent',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = 'var(--color-accent)';
-          e.currentTarget.style.color = 'var(--color-accent)';
+          e.currentTarget.style.backgroundColor = ACID;
+          e.currentTarget.style.color = BLACK;
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = 'var(--color-border)';
-          e.currentTarget.style.color = 'var(--color-textSecondary)';
+          e.currentTarget.style.backgroundColor = 'transparent';
+          e.currentTarget.style.color = INK;
         }}
       >
         Sign In
@@ -80,14 +83,15 @@ export function UserMenu() {
           <img
             src={profile.avatar_url}
             alt={displayName}
-            className="w-8 h-8 object-cover"
+            className="w-8 h-8 object-cover rounded-full"
           />
         ) : (
           <div
-            className="w-8 h-8 flex items-center justify-center text-sm font-medium"
+            className="w-8 h-8 flex items-center justify-center rounded-full"
             style={{
-              backgroundColor: 'var(--color-accent)',
-              color: 'white',
+              ...monoLabel,
+              backgroundColor: ACID,
+              color: BLACK,
             }}
           >
             {initials}
@@ -117,10 +121,11 @@ export function UserMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2 w-56 py-2 border shadow-lg z-50"
+            className="absolute right-0 mt-2 w-56 py-2 border z-50"
             style={{
-              backgroundColor: 'var(--color-bgPrimary)',
-              borderColor: 'var(--color-border)',
+              backgroundColor: '#fff',
+              borderColor: LINE,
+              borderRadius: 16,
             }}
           >
             {/* User info */}
@@ -143,16 +148,15 @@ export function UserMenu() {
               {profile && (
                 <div className="mt-2 flex items-center gap-2">
                   <span
-                    className="text-[10px] font-mono uppercase px-2 py-0.5"
+                    className="px-2 py-0.5"
                     style={{
+                      ...monoLabel,
+                      fontSize: 10,
+                      borderRadius: 999,
                       backgroundColor:
-                        profile.subscription_tier === 'premium'
-                          ? 'var(--color-accent)'
-                          : 'var(--color-bgSecondary)',
+                        profile.subscription_tier === 'premium' ? ACID : SOFT,
                       color:
-                        profile.subscription_tier === 'premium'
-                          ? 'white'
-                          : 'var(--color-textSecondary)',
+                        profile.subscription_tier === 'premium' ? BLACK : INK_2,
                     }}
                   >
                     {profile.subscription_tier}
@@ -190,7 +194,7 @@ export function UserMenu() {
                 href="/generate"
                 onClick={() => setIsOpen(false)}
                 className="block px-4 py-2 text-sm transition-colors"
-                style={{ color: 'var(--color-accent)' }}
+                style={{ color: INK }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.backgroundColor =
                     'var(--color-bgSecondary)';

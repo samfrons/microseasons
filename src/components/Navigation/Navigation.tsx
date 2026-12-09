@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MobileMenu } from './MobileMenu';
 import { UserMenu } from '@/components/Auth';
+import { ACID, BLACK, INK, INK_2, LINE, WHITE, monoLabel, titleType } from '@/lib/design';
 
 const navLinks: { href: string; label: string; highlight?: boolean }[] = [
   { href: '/', label: 'Home' },
@@ -20,9 +21,9 @@ const navLinks: { href: string; label: string; highlight?: boolean }[] = [
 /**
  * Routes whose page is a dark drafting plate. The nav is transparent until
  * you scroll, so on these the site's near-black ink would be invisible —
- * use the plate's paper-white ink instead until the cream bar fades in.
+ * use white ink instead until the white bar fades in.
  */
-const DARK_PLATE_ROUTES = ['/twin', '/schematics', '/led-twin'];
+const DARK_PLATE_ROUTES = ['/twin', '/led-twin'];
 /** Pages that open on a full-bleed cyanotype; exact match only. */
 const DARK_HERO_PAGES = ['/'];
 
@@ -49,8 +50,8 @@ export function Navigation() {
     !isScrolled &&
     (DARK_HERO_PAGES.includes(pathname) ||
       DARK_PLATE_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`)));
-  const inkPrimary = onDarkPlate ? '#F4FAFE' : 'var(--color-textPrimary)';
-  const inkSecondary = onDarkPlate ? '#A9C6D8' : 'var(--color-textSecondary)';
+  const inkPrimary = onDarkPlate ? WHITE : INK;
+  const inkSecondary = onDarkPlate ? '#b8b8b8' : INK_2;
 
   // The observatory carries its own header, in its own visual language.
   if (pathname.startsWith('/observatory')) return null;
@@ -61,15 +62,11 @@ export function Navigation() {
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+        className="obs-skin fixed top-0 left-0 right-0 z-50 transition-all duration-300"
         style={{
-          backgroundColor: isScrolled
-            ? 'rgba(237, 231, 218, 0.88)'
-            : 'transparent',
+          backgroundColor: isScrolled ? 'rgba(255, 255, 255, 0.92)' : 'transparent',
           backdropFilter: isScrolled ? 'blur(12px)' : 'none',
-          borderBottom: isScrolled
-            ? '1px solid var(--color-borderSubtle)'
-            : '1px solid transparent',
+          borderBottom: isScrolled ? `1px solid ${LINE}` : '1px solid transparent',
         }}
       >
         <nav className="container mx-auto px-6 lg:px-20 max-w-[1600px]">
@@ -77,8 +74,8 @@ export function Navigation() {
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 group">
               <span
-                className="text-xl lg:text-2xl font-serif tracking-tight transition-colors duration-300"
-                style={{ color: inkPrimary }}
+                className="text-xl lg:text-2xl transition-colors duration-300"
+                style={{ ...titleType, lineHeight: 1.1, color: inkPrimary }}
               >
                 Microseasons
               </span>
@@ -86,54 +83,40 @@ export function Navigation() {
                 width="16"
                 height="16"
                 viewBox="0 0 16 16"
-                className="opacity-40 group-hover:opacity-60 transition-opacity"
+                aria-hidden="true"
               >
-                <circle
-                  cx="8"
-                  cy="8"
-                  r="6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1"
-                  style={{ color: 'var(--color-accent)' }}
-                />
+                <circle cx="8" cy="8" r="6" fill={ACID} stroke={onDarkPlate ? ACID : INK} strokeWidth="1" />
               </svg>
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-8">
+            <div className="hidden md:flex items-center gap-3 lg:gap-5">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="relative py-2 text-sm transition-colors duration-300"
+                    className="relative px-3 py-1.5 transition-colors duration-300"
                     style={{
-                      color: link.highlight
-                        ? 'var(--color-accent)'
-                        : isActive
-                          ? inkPrimary
-                          : inkSecondary,
-                      fontWeight: link.highlight ? 500 : 400,
+                      ...monoLabel,
+                      // The acid is a fill: the active link sits on it in black.
+                      color: isActive ? BLACK : inkSecondary,
                     }}
                     onMouseEnter={(e) => {
-                      if (!link.highlight) {
-                        e.currentTarget.style.color = inkPrimary;
-                      }
+                      if (!isActive) e.currentTarget.style.color = inkPrimary;
                     }}
                     onMouseLeave={(e) => {
-                      if (!link.highlight && !isActive) {
-                        e.currentTarget.style.color = inkSecondary;
-                      }
+                      if (!isActive) e.currentTarget.style.color = inkSecondary;
                     }}
+                    aria-current={isActive ? 'page' : undefined}
                   >
-                    {link.label}
+                    <span className="relative z-10">{link.label}</span>
                     {isActive && (
                       <motion.div
-                        layoutId="nav-underline"
-                        className="absolute bottom-0 left-0 right-0 h-0.5"
-                        style={{ backgroundColor: 'var(--color-accent)' }}
+                        layoutId="nav-pill"
+                        className="absolute inset-0"
+                        style={{ backgroundColor: ACID, borderRadius: 999 }}
                         initial={false}
                         transition={{
                           type: 'spring',

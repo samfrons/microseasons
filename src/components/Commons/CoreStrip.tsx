@@ -95,7 +95,7 @@ export function CoreStrip() {
           )}
           <g clipPath="url(#core-clip)" pointerEvents="none">
             {lamina.map((l, i) => (
-              <line key={i} x1={0} x2={W} y1={l.y} y2={l.y} stroke="#f1ece1" strokeOpacity={l.o} strokeWidth={l.w} />
+              <line key={i} x1={0} x2={W} y1={l.y} y2={l.y} stroke="#ffffff" strokeOpacity={l.o} strokeWidth={l.w} />
             ))}
           </g>
         </g>

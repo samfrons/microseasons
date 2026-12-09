@@ -340,26 +340,29 @@ html {
 }
 
 /* ------------------------------------------------------------------
- * Almanac design system (home + /classroom), scoped to .ms so the legacy
- * theme switcher and the drafting-plate pages are untouched.
- * Two inks on uncoated paper: Prussian blue (the cyanotype, the
- * blueprint) and near-black. Iron red is kept for "now" only: today's
- * kō and the current in the wire. Earth tones appear only in the core.
+ * Almanac pages (home + /classroom), scoped to .ms. They share the
+ * observatory's system (see .obs below and src/lib/design.ts): white
+ * ground, near-black ink, ONE acid accent, a soft grotesk for titles,
+ * small uppercase mono labels, pill buttons, hairline rules, no shadows.
+ * The old token names are kept so the components did not have to change;
+ * only their values moved. The acid is a fill (buttons, the live current),
+ * never text on white. The sediment core keeps its earth tones: it is data.
  * ------------------------------------------------------------------ */
 .ms {
-  --paper: #ede7da;
-  --paper-2: #e4ddcd;
-  --card: #f4f0e6;
-  --ink: #161513;
-  --ink-2: #4b4740;
-  --ink-3: #8b857a;
-  --rule: #cbc2af;
-  --cyan: #163c6e;
-  --cyan-2: #0d2a52;
-  --cyan-3: #3a6ea6;
-  --bone: #f1ece1;
-  --bone-2: #b9c8da;
-  --signal: #c8432a;
+  --paper: #fff;
+  --paper-2: #f4f4f2;
+  --card: #f4f4f2;
+  --ink: #0b0b0b;
+  --ink-2: #5c5c5c;
+  --ink-3: #767676;
+  --rule: #e4e4e4;
+  --cyan: #000;
+  --cyan-2: #000;
+  --cyan-3: #5c5c5c;
+  --bone: #fff;
+  --bone-2: #b8b8b8;
+  --acid: #dfff3d;
+  --signal: #0b0b0b;
   --moss: #6b7349;
   --ochre: #a98538;
   --rust: #8a4a2e;
@@ -368,45 +371,33 @@ html {
   color: var(--ink);
   font-family: var(--font-hanken), system-ui, sans-serif;
   letter-spacing: 0;
-  font-feature-settings: 'ss01' 1;
+  -webkit-font-smoothing: antialiased;
 }
-.ms ::selection { background: var(--cyan); color: var(--bone); }
-.ms .font-serif, .ms .serif { font-family: var(--font-news), Georgia, serif; }
+.ms ::selection { background: var(--acid); color: #000; }
+.ms .font-serif, .ms .serif { font-family: var(--font-hanken), system-ui, sans-serif; font-weight: 400; font-style: normal; letter-spacing: -0.02em; }
 .ms .mono { font-family: var(--font-plex-mono), ui-monospace, monospace; }
 .ms .label {
   font-family: var(--font-plex-mono), ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.5;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .ms .display {
-  font-family: var(--font-news), Georgia, serif;
-  font-weight: 350;
-  font-variation-settings: 'opsz' 72;
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  font-weight: 400;
   letter-spacing: -0.035em;
-  line-height: 0.92;
+  line-height: 0.98;
   text-wrap: balance;
 }
 .ms .lead {
-  font-family: var(--font-news), Georgia, serif;
-  font-weight: 350;
-  font-variation-settings: 'opsz' 36;
-  letter-spacing: -0.012em;
-  line-height: 1.22;
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 .ms .grain { position: relative; }
-/* One paper-grain overlay for the whole page, so sections never band. */
-.ms::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 40;
-  opacity: 0.22;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .22 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.ms .ms-dark { background: var(--cyan); color: var(--bone); }
+.ms .ms-dark { background: #000; color: #fff; --signal: var(--acid); }
 .ms .link-u {
   background-image: linear-gradient(currentColor, currentColor);
   background-size: 100% 1px;
@@ -415,18 +406,14 @@ html {
   transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ms .link-u:hover, .ms .link-u:focus-visible { background-size: 0% 1px; background-position: 100% 100%; }
-.ms a:focus-visible, .ms button:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+.ms a:focus-visible, .ms button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.ms .ms-dark a:focus-visible, .ms .ms-dark button:focus-visible { outline-color: var(--acid); }
 
-/* Index card: ruled like a library card, red rule at the top. */
+/* Index card: the observatory's soft card. Level, no ruling, no shadow. */
 .ms .index-card {
-  background-color: var(--card);
-  background-image:
-    linear-gradient(to bottom, transparent 47px, rgba(200, 67, 42, 0.55) 47px, rgba(200, 67, 42, 0.55) 48px, transparent 48px),
-    repeating-linear-gradient(to bottom, transparent 0, transparent 21px, rgba(58, 110, 166, 0.24) 21px, rgba(58, 110, 166, 0.24) 22px, transparent 22px, transparent 28px);
-  background-size: 100% 100%, 100% calc(100% - 48px);
-  background-position: 0 0, 0 48px;
-  background-repeat: no-repeat, no-repeat;
-  box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 18px 40px -22px rgba(22, 21, 19, 0.35);
+  background: var(--card);
+  border-radius: 16px;
+  transform: none !important;
 }
 
 /* Reveal on scroll (see components/Commons/Reveal.tsx). */
@@ -453,13 +440,53 @@ html {
 .ms .ms-table th {
   text-align: left; font-weight: 400; padding: 0 24px 12px 0; color: var(--ink-3);
   border-bottom: 1px solid var(--ink);
-  font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 12px;
+  font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 11px;
+  letter-spacing: 0.06em; text-transform: uppercase;
 }
 .ms .ms-table td { padding: 18px 24px 18px 0; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.55; color: var(--ink-2); }
-.ms .ms-table td:first-child { color: var(--ink); font-family: var(--font-news), Georgia, serif; font-size: 18px; }
+.ms .ms-table td:first-child { color: var(--ink); font-family: var(--font-hanken), system-ui, sans-serif; font-size: 18px; letter-spacing: -0.02em; }
 .ms .ms-dark .ms-table th { color: var(--bone-2); border-color: var(--bone); }
-.ms .ms-dark .ms-table td { color: #d3dce6; border-color: rgba(241, 236, 225, 0.18); }
+.ms .ms-dark .ms-table td { color: #d4d4d4; border-color: rgba(255, 255, 255, 0.18); }
 .ms .ms-dark .ms-table td:first-child { color: var(--bone); }
+
+/* ------------------------------------------------------------------
+ * .obs-skin: put the observatory's look on a subtree that was written
+ * against the legacy --color-* theme (the generator wizard, the nav, the
+ * sign-in dialog). It remaps those variables, so the components keep their
+ * markup. The old coral accent becomes near-black ink: it was used as text,
+ * borders and filled buttons, none of which the acid can do on white.
+ * ------------------------------------------------------------------ */
+.obs-skin {
+  --color-bgPrimary: #fff;
+  --color-bgSecondary: #f4f4f2;
+  --color-bgTertiary: #ececea;
+  --color-textPrimary: #0b0b0b;
+  --color-textSecondary: #5c5c5c;
+  --color-textAccent: #0b0b0b;
+  --color-accent: #0b0b0b;
+  --color-accentHover: #333;
+  --color-accentActive: #000;
+  --color-border: #e4e4e4;
+  --color-borderSubtle: #e4e4e4;
+  --color-borderAccent: #0b0b0b;
+  --color-sage: #5c5c5c;
+  --color-blush: #f4f4f2;
+  --obs-acid: #dfff3d;
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  color: #0b0b0b;
+}
+.obs-skin .font-serif {
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+.obs-skin .font-mono.tracking-wider, .obs-skin .font-mono.uppercase { text-transform: uppercase; letter-spacing: 0.06em; }
+.obs-skin button { border-radius: 999px; }
+.obs-skin button.w-full { border-radius: 16px; }
+.obs-skin input, .obs-skin select, .obs-skin textarea { border-radius: 10px; }
+.obs-skin ::selection { background: #dfff3d; color: #000; }
+.obs-skin :focus-visible { outline-color: #0b0b0b; }
 
 /* ── Observatory (/observatory): white ground, near-black, one acid accent ── */
 .obs {

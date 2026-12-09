@@ -1,18 +1,23 @@
 'use client';
 
 /**
- * One place at five scales, each a picture you can handle: the satellite's
- * own pixels, the terrain under them, a slice through a mud cell, the
- * microbes' start-up curve, and the view down a microscope. The first two
- * are measured data; the curve is a model; the slice and the microscope view
- * are illustrations of what those instruments would show, and say so.
+ * One place in three tiers, each view a picture you can handle. Macro: the
+ * satellite's pixels and the terrain under them. Meso: the field in true
+ * colour, the organisms people photographed there, the mapped soil profile.
+ * Micro: a slice through a mud cell, the microbes' start-up curve, the view
+ * down a microscope. Each view says whether it is measured, witnessed,
+ * modelled or drawn.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RELIABILITY, modelVoltage, V_PLATEAU, type Place, type PlaceKey } from '@/lib/observatory';
-import { SCALES, areas, daysToPlateau, elevationAt, startupVoltage, usableShare, type ScaleKey } from '@/lib/scales';
+import { PICTURE_ROOT, SOIL_PROPS, fine, soil, soilSpread, witnessedIn, type SoilProp } from '@/lib/place';
+import { SCALES, TIERS, areas, daysToPlateau, elevationAt, startupVoltage, usableShare, type ScaleKey } from '@/lib/scales';
 
 const ACID = '#dfff3d';
 const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+
+/** iNaturalist's broad groups, in plain words. */
+const LIFE: Record<string, string> = { Plantae: 'Plants', Insecta: 'Insects', Aves: 'Birds', Fungi: 'Fungi and lichens', Arachnida: 'Spiders and mites', Mammalia: 'Mammals', Mollusca: 'Snails and slugs', Amphibia: 'Amphibians', Reptilia: 'Reptiles', Actinopterygii: 'Fish', Animalia: 'Other animals', Protozoa: 'Protozoa', Chromista: 'Algae and kin', Other: 'Other' };
 
 /** Bare ground to full canopy. */
 function green(ndvi: number): [number, number, number] {
@@ -219,6 +224,9 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
   const [focus, setFocus] = useState(0.5);
   const [stain, setStain] = useState(true);
   const [temp, setTemp] = useState<number | null>(null);
+  const [colour, setColour] = useState(false);
+  const [near, setNear] = useState(true);
+  const [prop, setProp] = useState<SoilProp>('soc');
   const [hover, setHover] = useState<{ u: number; v: number } | null>(null);
   const flat = useRef<HTMLCanvasElement>(null);
   const glc = useRef<HTMLCanvasElement>(null);
@@ -227,6 +235,13 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
   const meta = SCALES.find((s) => s.key === scale) as (typeof SCALES)[number];
   const isGL = scale === 'tomography' || scale === 'microscopy';
   const soilT = temp ?? span.soilT;
+  const s2 = fine[placeKey];
+  const pic = s2.pictures[look];
+  const seen = witnessedIn(placeKey, ko);
+  const ground = soil[placeKey];
+  // Views that are a photograph or a set of them, laid over the canvas.
+  const photo = scale === 'field' ? (near ? pic.near : pic.wide) : scale === 'satellite' && colour ? pic.wide : null;
+  const gridded = scale === 'satellite' || scale === 'terrain';
 
   useEffect(() => setTemp(null), [ko, placeKey]);
   useGL(glc, isGL, { mode: scale === 'microscopy' ? 1 : 0, a: scale === 'microscopy' ? focus : slice, b: scale === 'microscopy' ? (stain ? 1 : 0) : 1, seed: ko * 0.37 });
@@ -319,6 +334,54 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
       (off.getContext('2d') as CanvasRenderingContext2D).putImageData(img, 0, 0);
       g.imageSmoothingEnabled = true;
       g.drawImage(off, 0, 0, S, S);
+    } else if (scale === 'soil') {
+      // The mapped profile: four layers to 60 cm, each with the prediction and its 5 % to 95 % range.
+      const meta = SOIL_PROPS[prop];
+      const layers = ground.layers[prop].depths;
+      const m = { l: 0.2 * S, r: 0.07 * S, t: 0.12 * S, b: 0.14 * S };
+      const X = (v: number) => m.l + (v / meta.max) * (S - m.l - m.r);
+      const Y = (cm: number) => m.t + (cm / 60) * (S - m.t - m.b);
+      const edges = [0, 5, 15, 30, 60];
+      const earth = ['#3a2c1f', '#33271c', '#2b2118', '#231b14'];
+      g.font = `${Math.round(11 * dpr)}px ${getComputedStyle(cv).fontFamily}`;
+      layers.forEach((d, i) => {
+        g.fillStyle = earth[i];
+        g.fillRect(m.l, Y(edges[i]), S - m.l - m.r, Y(edges[i + 1]) - Y(edges[i]) - 2 * dpr);
+        g.fillStyle = '#8a8a8a';
+        g.textAlign = 'right';
+        g.fillText(`${edges[i]} TO ${edges[i + 1]} CM`, m.l - 10 * dpr, (Y(edges[i]) + Y(edges[i + 1])) / 2 + 4 * dpr);
+        if (d.mean === null || d.lo === null || d.hi === null) return;
+        const y = (Y(edges[i]) + Y(edges[i + 1])) / 2;
+        g.fillStyle = 'rgba(255,255,255,0.16)';
+        g.fillRect(X(d.lo), y - 7 * dpr, X(Math.min(meta.max, d.hi)) - X(d.lo), 14 * dpr);
+        g.strokeStyle = '#fff';
+        g.lineWidth = 1;
+        g.beginPath();
+        for (const v of [d.lo, Math.min(meta.max, d.hi)]) {
+          g.moveTo(X(v), y - 7 * dpr);
+          g.lineTo(X(v), y + 7 * dpr);
+        }
+        g.stroke();
+        g.fillStyle = ACID;
+        g.beginPath();
+        g.arc(X(d.mean), y, 6 * dpr, 0, 6.3);
+        g.fill();
+        g.textAlign = X(d.mean) > S * 0.7 ? 'right' : 'left';
+        g.fillStyle = '#fff';
+        g.fillText(`${d.mean}`, X(d.mean) + (X(d.mean) > S * 0.7 ? -12 : 12) * dpr, y - 12 * dpr);
+      });
+      g.fillStyle = '#8a8a8a';
+      for (let k = 0; k <= 4; k++) {
+        const v = (meta.max * k) / 4;
+        g.textAlign = k === 0 ? 'left' : k === 4 ? 'right' : 'center';
+        g.fillText(`${+v.toFixed(1)}`, X(v), Y(60) + 20 * dpr);
+      }
+      g.textAlign = 'left';
+      g.fillText(`${meta.label.toUpperCase()}${meta.unit ? ', ' : ''}`, m.l, m.t - 16 * dpr);
+      const w = g.measureText(`${meta.label.toUpperCase()}${meta.unit ? ', ' : ''}`).width;
+      g.fillText(meta.unit, m.l + w, m.t - 16 * dpr);
+      g.textAlign = 'right';
+      g.fillText('DOT: PREDICTION | BAND: 5% TO 95%', S - m.r, m.t - 16 * dpr);
     } else if (scale === 'kinetics') {
       const m = { l: 0.11 * S, r: 0.05 * S, t: 0.1 * S, b: 0.14 * S };
       const X = (d: number) => m.l + (d / 30) * (S - m.l - m.r);
@@ -368,7 +431,7 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
     }
 
     // The site itself: one pixel, outlined.
-    if (scale !== 'kinetics') {
+    if (gridded) {
       const c = scale === 'satellite' ? Math.floor(S / n) : S / n;
       const o = scale === 'satellite' ? Math.floor((S - c * n) / 2) : 0;
       const mid = Math.floor(n / 2);
@@ -387,11 +450,11 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
       g.globalAlpha = 1;
       g.setTransform(1, 0, 0, 1, 0, 0);
     }
-  }, [scale, area, look, overlay, isGL, relief, soilT, place]);
+  }, [scale, area, look, overlay, isGL, relief, soilT, place, prop, ground, gridded]);
 
   // What is under the pointer.
   let readout: string[] = [];
-  if (hover && (scale === 'satellite' || scale === 'terrain')) {
+  if (hover && gridded && !photo) {
     const n = area.n;
     const i = Math.min(n - 1, Math.floor(hover.u * n));
     const j = Math.min(n - 1, Math.floor(hover.v * n));
@@ -405,8 +468,13 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
   }
 
   const captions: Record<ScaleKey, string> = {
-    satellite: `Every square is one ${area.pixelM} m pixel of NASA's MODIS instrument, ${area.n} across. Pale squares are cloud or snow: the satellite looked and the ground was hidden. The outlined pixel is the one this calendar follows.`,
+    satellite: colour
+      ? `The same 11 km square in true colour from ESA's Sentinel-2 on ${pic.day}, at 10 m: what the greenness pixels are averaging. Contains modified Copernicus Sentinel data.`
+      : `Every square is one ${area.pixelM} m pixel of NASA's MODIS instrument, ${area.n} across. Pale squares are cloud or snow: the satellite looked and the ground was hidden. The outlined pixel is the one this calendar follows.`,
     terrain: `The same ground as relief: ${relief.lo} to ${relief.hi} m above sea level, lit from the north-west, with contour lines. Surface heights, so buildings and treetops count. ${placeKey === 'kyoto' ? 'SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey' : 'Produced using Copernicus data and information funded by the European Union, EU-DEM layers'}, via Terrain Tiles.`,
+    field: `The same place through a finer instrument: ESA's Sentinel-2, 10 m pixels, in true colour on ${pic.day}. The white square is the single ${area.pixelM} m pixel the coarse satellite reports as one number. Everything inside it is averaged away up there. Contains modified Copernicus Sentinel data.`,
+    life: `What people photographed within ${3} km of the site in these five days and shared on iNaturalist. A record means someone was there, looked, and had a phone. It shows presence, never absence, and it follows where people walk.`,
+    soil: `The soil under the site according to SoilGrids, a global map at ${ground.cellM} m predicted by machine learning from profiles dug elsewhere. Nobody sampled here. The band is the range the map itself gives: where it is wider than the dot's value, the map barely knows.`,
     tomography: 'What an X-ray CT scan of one cell would show: dense grains bright, water and galleries dark, the felt anode a fibrous band, the cathode mesh a row of bright dots. Drawn, not scanned: no cell exists yet.',
     kinetics: `How fast microbes would colonise the anode at ${soilT.toFixed(1)} °C soil: a logistic curve whose rate doubles every 10 °C. The plateau, the rate and the starting point are all assumed. The faint lines are all 72 microseasons of ${place.name}. A model with assumed parameters; nothing is measured.`,
     microscopy: 'What a microscope would show on the anode: rod-shaped bacteria gathered along carbon fibres, and round algal cells. In fluorescence a DNA stain lights the rods and chlorophyll glows red. Drawn, not photographed.',
@@ -421,54 +489,101 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
 
   return (
     <section id="scales" className="obs-dark px-5 py-16 md:px-10 md:py-24">
-      <p className="obs-label">One place | five scales | {place.name}</p>
+      <p className="obs-label">One place | macro, meso, micro | {place.name}</p>
       <h2 className="obs-title mt-4 max-w-[16ch] text-[clamp(2.2rem,5vw,4.6rem)]">
-        From orbit to a single cell.<sup className="count">5</sup>
+        From orbit to a single cell.<sup className="count">{SCALES.length}</sup>
       </h2>
 
       <div className="mt-10 grid grid-cols-12 gap-x-6 gap-y-8">
         <div className="col-span-12 md:col-span-3" role="tablist" aria-label="Scale">
-          {SCALES.map((s, i) => (
-            <button
-              key={s.key}
-              role="tab"
-              aria-selected={scale === s.key}
-              onClick={() => setScale(s.key)}
-              className="flex w-full items-baseline justify-between gap-3 border-t py-3 text-left transition-colors"
-              style={{ borderColor: scale === s.key ? ACID : '#2e2e2e', color: scale === s.key ? '#fff' : '#8a8a8a' }}
-            >
-              <span>
-                <span className="obs-label mr-3" style={{ color: scale === s.key ? ACID : '#6a6a6a' }}>
-                  0{i + 1}
-                </span>
-                <span className="text-[1.25rem] tracking-[-0.02em]">{s.name}</span>
-              </span>
-              <span className="obs-label whitespace-nowrap" style={{ textTransform: 'none' }}>
-                {s.size}
-              </span>
-            </button>
+          {(Object.keys(TIERS) as (keyof typeof TIERS)[]).map((tier) => (
+            <div key={tier} className="mb-6">
+              <p className="obs-label mb-2 flex justify-between" style={{ color: '#fff' }}>
+                <span>{tier}</span>
+                <span style={{ color: '#6a6a6a' }}>{TIERS[tier]}</span>
+              </p>
+              {SCALES.filter((s) => s.tier === tier).map((s) => (
+                <button
+                  key={s.key}
+                  role="tab"
+                  aria-selected={scale === s.key}
+                  onClick={() => setScale(s.key)}
+                  className="flex w-full items-baseline justify-between gap-3 border-t py-2.5 text-left transition-colors"
+                  style={{ borderColor: scale === s.key ? ACID : '#2e2e2e', color: scale === s.key ? '#fff' : '#8a8a8a' }}
+                >
+                  <span>
+                    <span className="obs-label mr-3" style={{ color: scale === s.key ? ACID : '#6a6a6a' }}>
+                      0{SCALES.indexOf(s) + 1}
+                    </span>
+                    <span className="text-[1.2rem] tracking-[-0.02em]">{s.name}</span>
+                  </span>
+                  <span className="obs-label whitespace-nowrap" style={{ textTransform: 'none' }}>
+                    {s.size}
+                  </span>
+                </button>
+              ))}
+            </div>
           ))}
           <p className="obs-label mt-6 hidden md:block" style={{ color: '#6a6a6a' }}>
-            Eight orders of magnitude between the first and the last.
+            Eight orders of magnitude between the first and the last. Three measured, one witnessed, two modelled, two drawn.
           </p>
         </div>
 
         <div className="col-span-12 md:col-span-6">
           <div
             className="relative aspect-square w-full overflow-hidden"
-            style={{ borderRadius: 10, background: '#050505', cursor: scale === 'satellite' || scale === 'terrain' ? 'crosshair' : 'default' }}
+            style={{ borderRadius: 10, background: '#050505', cursor: gridded && !photo ? 'crosshair' : 'default' }}
             onPointerMove={pointer}
             onPointerLeave={() => setHover(null)}
           >
             <canvas ref={flat} className="obs-label absolute inset-0 h-full w-full" style={{ display: isGL ? 'none' : 'block', imageRendering: 'auto' }} role="img" aria-label={captions[scale]} />
             <canvas ref={glc} className="absolute inset-0 h-full w-full" style={{ display: isGL ? 'block' : 'none' }} role="img" aria-label={captions[scale]} />
-            <span className="obs-label absolute left-3 top-3 rounded-full px-2.5 py-1" style={{ background: meta.kind === 'Measured' ? ACID : 'rgba(0,0,0,0.7)', color: meta.kind === 'Measured' ? '#000' : '#fff', border: meta.kind === 'Measured' ? 'none' : '1px dashed #fff' }}>
+            {photo && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={PICTURE_ROOT + photo} alt={captions[scale]} className="absolute inset-0 h-full w-full object-cover" />
+                {(() => {
+                  // The coarse satellite's one pixel, drawn to scale on the finer picture.
+                  const w = ((area.pixelM / 1000) / (scale === 'field' && near ? s2.nearKm : s2.wideKm)) * 100;
+                  return <span className="pointer-events-none absolute" style={{ left: `${50 - w / 2}%`, top: `${50 - w / 2}%`, width: `${w}%`, height: `${w}%`, minWidth: 6, minHeight: 6, border: '2px solid #fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.5)' }} />;
+                })()}
+              </>
+            )}
+            {scale === 'life' && (
+              <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-px" style={{ background: '#050505' }}>
+                {seen.photos.length === 0 ? (
+                  <div className="col-span-2 row-span-2 flex flex-col justify-end p-6">
+                    <p className="text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.05] tracking-[-0.02em]" style={{ color: '#8a8a8a' }}>
+                      No shareable photograph from these five days.
+                    </p>
+                    <p className="mt-3" style={{ color: '#6a6a6a' }}>
+                      {seen.observations === 0 ? 'Nobody recorded anything here. That is a gap in the looking, not in the living.' : `${seen.observations} records exist, none of them confirmed and openly licensed.`}
+                    </p>
+                  </div>
+                ) : (
+                  seen.photos.map((ph, i) => (
+                    <a key={ph.page} href={ph.page} target="_blank" rel="noreferrer" className={`group relative block overflow-hidden ${seen.photos.length === 1 ? 'col-span-2 row-span-2' : seen.photos.length === 2 ? 'row-span-2' : seen.photos.length === 3 && i === 0 ? 'row-span-2' : ''}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={ph.url} alt={`${ph.common ?? ph.name}, photographed on ${ph.on}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                      <span className="absolute inset-x-0 bottom-0 p-3" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,0.82))', color: '#fff' }}>
+                        <span className="block text-[1.05rem] leading-tight tracking-[-0.01em]">{ph.common ?? ph.name}</span>
+                        <span className="block italic" style={{ color: '#c9c9c9', fontSize: 12 }}>{ph.name}</span>
+                        <span className="obs-label mt-1 block" style={{ color: '#c9c9c9', textTransform: 'none', fontSize: 10 }}>
+                          {ph.on} | {ph.credit}
+                        </span>
+                      </span>
+                    </a>
+                  ))
+                )}
+              </div>
+            )}
+            <span className="obs-label absolute left-3 top-3 rounded-full px-2.5 py-1" style={{ background: meta.kind === 'Measured' ? ACID : meta.kind === 'Witnessed' ? '#fff' : 'rgba(0,0,0,0.7)', color: meta.kind === 'Measured' || meta.kind === 'Witnessed' ? '#000' : '#fff', border: meta.kind === 'Measured' || meta.kind === 'Witnessed' ? 'none' : '1px dashed #fff' }}>
               {meta.kind}
             </span>
-            {scale !== 'kinetics' && (
+            {scale !== 'kinetics' && scale !== 'soil' && scale !== 'life' && (
               <span className="obs-label absolute bottom-3 right-3 flex items-center gap-2" style={{ color: '#fff', textShadow: '0 0 6px #000', textTransform: 'none' }}>
-                <span style={{ display: 'inline-block', width: scale === 'microscopy' ? '20%' : 64, minWidth: 48, height: 2, background: '#fff' }} />
-                {scale === 'satellite' || scale === 'terrain' ? `${((area.km * 64) / 600).toFixed(1)} KM` : scale === 'tomography' ? '1 CM' : '10 µm'}
+                <span style={{ display: 'inline-block', width: scale === 'microscopy' || scale === 'field' ? '20%' : 64, minWidth: 48, height: 2, background: '#fff' }} />
+                {scale === 'field' ? (near ? `${Math.round(s2.nearKm * 200)} m` : `${(s2.wideKm * 0.2).toFixed(1)} KM`) : gridded ? `${((area.km * 64) / 600).toFixed(1)} KM` : scale === 'tomography' ? '1 CM' : '10 µm'}
               </span>
             )}
             {readout.length > 0 && (
@@ -486,7 +601,103 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
         <div className="col-span-12 flex flex-col gap-6 md:col-span-3">
           <p style={{ color: '#c9c9c9' }}>{captions[scale]}</p>
 
-          {(scale === 'satellite' || scale === 'terrain') && (
+          {scale === 'satellite' && (
+            <div className="flex flex-wrap gap-2">
+              <button className="obs-label rounded-full border px-3 py-1.5" style={chip(!colour)} aria-pressed={!colour} onClick={() => setColour(false)}>
+                Greenness, 232 m
+              </button>
+              <button className="obs-label rounded-full border px-3 py-1.5" style={chip(colour)} aria-pressed={colour} onClick={() => setColour(true)}>
+                True colour, 10 m
+              </button>
+            </div>
+          )}
+
+          {scale === 'satellite' && colour && (
+            <div>
+              <p className="obs-label mb-2" style={{ color: '#8a8a8a' }}>
+                Date of the pass
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {s2.pictures.map((pp, i) => (
+                  <button key={pp.day} className="obs-label rounded-full border px-3 py-1.5" style={chip(look === i)} aria-pressed={look === i} onClick={() => setLook(i)}>
+                    {new Date(pp.day + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {scale === 'field' && (
+            <div>
+              <div className="flex flex-wrap gap-2">
+                <button className="obs-label rounded-full border px-3 py-1.5" style={chip(near)} aria-pressed={near} onClick={() => setNear(true)}>
+                  1.2 km
+                </button>
+                <button className="obs-label rounded-full border px-3 py-1.5" style={chip(!near)} aria-pressed={!near} onClick={() => setNear(false)}>
+                  11 km
+                </button>
+              </div>
+              <p className="obs-label mb-2 mt-5" style={{ color: '#8a8a8a' }}>
+                Date of the pass
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {s2.pictures.map((pp, i) => (
+                  <button key={pp.day} className="obs-label rounded-full border px-3 py-1.5" style={chip(look === i)} aria-pressed={look === i} onClick={() => setLook(i)}>
+                    {new Date(pp.day + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}
+                  </button>
+                ))}
+              </div>
+              <p className="obs-label mt-4" style={{ color: '#fff' }}>
+                {pic.sceneCloud}% cloud over the whole scene that day
+              </p>
+            </div>
+          )}
+
+          {scale === 'life' && (
+            <div>
+              <p className="text-[2.6rem] leading-none tracking-[-0.03em] tabular-nums">{seen.species}</p>
+              <p className="obs-label mt-2" style={{ color: '#fff' }}>
+                Kinds of organism in {seen.observations} records | microseason {ko}
+              </p>
+              <ul className="mt-4">
+                {Object.entries(seen.groups).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([gname, c]) => (
+                  <li key={gname} className="obs-label flex justify-between border-t py-1.5" style={{ borderColor: '#2e2e2e', color: '#c9c9c9' }}>
+                    <span>{LIFE[gname] ?? gname}</span>
+                    <span className="tabular-nums">{c}</span>
+                  </li>
+                ))}
+              </ul>
+              {seen.top.length > 0 && (
+                <p className="mt-4" style={{ color: '#8a8a8a' }}>
+                  Most recorded: {seen.top.slice(0, 3).map((t) => t.common ?? t.name).join(', ')}.
+                </p>
+              )}
+            </div>
+          )}
+
+          {scale === 'soil' && (
+            <div>
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(SOIL_PROPS) as SoilProp[]).map((k) => (
+                  <button key={k} className="obs-label rounded-full border px-3 py-1.5" style={chip(prop === k)} aria-pressed={prop === k} onClick={() => setProp(k)}>
+                    {SOIL_PROPS[k].label}
+                  </button>
+                ))}
+              </div>
+              {(() => {
+                const top = ground.layers[prop].depths[0];
+                const sp = soilSpread(top);
+                return (
+                  <p className="obs-label mt-4" style={{ color: '#fff', textTransform: 'none' }}>
+                    TOP 5 CM: {top.mean} {SOIL_PROPS[prop].unit} | RANGE {top.lo} TO {top.hi}
+                    {sp !== null && sp > 1 ? ' | THE RANGE IS WIDER THAN THE VALUE' : ''}
+                  </p>
+                );
+              })()}
+            </div>
+          )}
+
+          {gridded && !(scale === 'satellite' && colour) && (
             <div>
               <p className="obs-label mb-2" style={{ color: '#8a8a8a' }}>
                 {scale === 'satellite' ? 'Date of the look' : 'Lay the satellite over it'}

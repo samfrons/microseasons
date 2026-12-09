@@ -10,7 +10,7 @@ export function Container({ children, className = '' }: { children: React.ReactN
   return <div className={`mx-auto w-full max-w-[1400px] px-5 md:px-10 lg:px-14 ${className}`}>{children}</div>;
 }
 
-/** Section opening: a short running head, a large serif title, an optional standfirst. */
+/** Section opening: a short running head, a large grotesk title, an optional standfirst. */
 export function SectionHead({
   kicker,
   title,
@@ -32,7 +32,7 @@ export function SectionHead({
       </p>
       <h2 className="display text-[clamp(2.6rem,6vw,5.8rem)]">{title}</h2>
       {intro && (
-        <p className="mt-8 max-w-[60ch] text-[17px] leading-[1.7]" style={{ color: dark ? '#d3dce6' : 'var(--ink-2)' }}>
+        <p className="mt-8 max-w-[60ch] text-[17px] leading-[1.7]" style={{ color: dark ? '#d4d4d4' : 'var(--ink-2)' }}>
           {intro}
         </p>
       )}
@@ -49,12 +49,12 @@ export function Arrow({ className = '' }: { className?: string }) {
 }
 
 const buttonTones = {
-  ink: 'bg-[color:var(--ink)] text-[color:var(--bone)] hover:bg-[color:var(--cyan)]',
-  bone: 'bg-[color:var(--bone)] text-[color:var(--ink)] hover:bg-white',
+  ink: 'bg-[color:var(--ink)] text-white hover:bg-[color:var(--acid)] hover:text-black',
+  bone: 'bg-white text-black hover:bg-[color:var(--acid)]',
 };
 
 export function PrimaryLink({ href, children, tone = 'ink' }: { href: string; children: React.ReactNode; tone?: 'ink' | 'bone' }) {
-  const cls = `group inline-flex items-center gap-4 pl-6 pr-5 py-4 text-[15px] transition-colors duration-500 ${buttonTones[tone]}`;
+  const cls = `group label inline-flex items-center gap-4 rounded-full pl-6 pr-5 py-3.5 transition-colors duration-300 ${buttonTones[tone]}`;
   const inner = (
     <>
       {children}
@@ -73,7 +73,7 @@ export function PrimaryLink({ href, children, tone = 'ink' }: { href: string; ch
 }
 
 export function TextLink({ href, children, className = '' }: { href: string; children: React.ReactNode; className?: string }) {
-  const cls = `group inline-flex items-center gap-2 text-[15px] ${className}`;
+  const cls = `group label inline-flex items-center gap-2 ${className}`;
   const inner = (
     <>
       <span className="link-u pb-0.5">{children}</span>
@@ -141,7 +141,7 @@ export function SiteFooter() {
                 ['/generate', 'Make your own'],
               ].map(([href, label]) => (
                 <li key={href}>
-                  <Link href={href} className="hover:text-[color:var(--cyan)] transition-colors">
+                  <Link href={href} className="hover:text-[color:var(--ink-2)] transition-colors">
                     {label}
                   </Link>
                 </li>
@@ -154,17 +154,17 @@ export function SiteFooter() {
             </p>
             <ul className="space-y-2.5 text-[15px]">
               <li>
-                <a href="https://messai.io" className="hover:text-[color:var(--cyan)] transition-colors">
+                <a href="https://messai.io" className="hover:text-[color:var(--ink-2)] transition-colors">
                   MESSAI
                 </a>
               </li>
               <li>
-                <a href="https://messai.io/learn/lessons" className="hover:text-[color:var(--cyan)] transition-colors">
+                <a href="https://messai.io/learn/lessons" className="hover:text-[color:var(--ink-2)] transition-colors">
                   Open lessons
                 </a>
               </li>
               <li>
-                <a href="https://messai.io/collaborate" className="hover:text-[color:var(--cyan)] transition-colors">
+                <a href="https://messai.io/collaborate" className="hover:text-[color:var(--ink-2)] transition-colors">
                   Pilot it with your class
                 </a>
               </li>

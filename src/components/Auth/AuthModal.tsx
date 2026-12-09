@@ -141,10 +141,11 @@ export function AuthModal() {
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
             <div
-              className="relative w-full max-w-md p-8 border"
+              className="obs-skin relative w-full max-w-md p-8 border"
               style={{
                 backgroundColor: 'var(--color-bgPrimary)',
                 borderColor: 'var(--color-border)',
+                borderRadius: 16,
               }}
               onClick={(e) => e.stopPropagation()}
             >
