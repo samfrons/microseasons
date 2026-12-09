@@ -17,7 +17,8 @@ import * as THREE from 'three';
 import { ALGAE_STYLES, HALL, MUD_STYLES, hallLayout, litLevels, panelRecipes, type LitMode } from '@/lib/hall';
 import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, type Place } from '@/lib/observatory';
 import { microseasons } from '@/data/microseasons';
-import { FirstFrames } from '@/components/Model/SceneKit';
+import { FirstFrames, tuneRenderer } from '@/components/Model/SceneKit';
+import { probeTier } from '@/lib/three/materials';
 
 /**
  * One slow gradient round the year instead of 72 separate colours: ice, first
@@ -856,8 +857,33 @@ function Figures() {
  * walking up, it stands 1.9 m in front of the chosen panel at eye height and
  * a drag turns the head.
  */
+/**
+ * How far back the orbit sits, and how wide the lens is, for a viewport's
+ * shape. Landscape keeps the composed view; on a portrait phone the lens
+ * widens a little and the camera steps back and up until the whole ring fits
+ * across the screen, instead of cropping to the middle few panels.
+ */
+export function orbitFor(aspect: number): { fov: number; dist: number; height: number; lift: number } {
+  const BASE = { fov: 48, dist: 16.5, height: 3.4, lift: 0 };
+  if (aspect >= 1.3) return BASE;
+  const k = Math.min(1, (1.3 - aspect) / 0.7);
+  const fov = 48 + 14 * k;
+  const halfH = Math.atan(Math.tan(((fov / 2) * Math.PI) / 180) * aspect);
+  const dist = Math.min(26, Math.max(BASE.dist, (HALL.radius + HALL.stagger + 1) / Math.tan(halfH)));
+  // Lift the picture so the ring sits in the clear band above the entry text.
+  return { fov, dist, height: BASE.height * (dist / BASE.dist), lift: 0.1 * k };
+}
+
 function Rig({ ko, walking }: { ko: number; walking: boolean }) {
-  const { camera, gl } = useThree();
+  const { camera, gl, size } = useThree();
+  const orbit = useMemo(() => orbitFor(size.width / Math.max(1, size.height)), [size.width, size.height]);
+  useEffect(() => {
+    const c = camera as THREE.PerspectiveCamera;
+    c.fov = orbit.fov;
+    if (orbit.lift) c.setViewOffset(size.width, size.height, 0, orbit.lift * size.height, size.width, size.height);
+    else c.clearViewOffset();
+    c.updateProjectionMatrix();
+  }, [camera, orbit, size.width, size.height]);
   const s = useRef({ az: 0.5, look: 0, drag: false, x: 0, idle: 0 });
   const pos = useRef(new THREE.Vector3(8, 3.2, 15));
   const at = useRef(new THREE.Vector3(0, 1.6, 0));
@@ -906,7 +932,7 @@ function Rig({ ko, walking }: { ko: number; walking: boolean }) {
       look.set(want.x + Math.sin(a) * 2, HALL.eye, want.z + Math.cos(a) * 2);
     } else {
       if (!st.drag && !still && st.idle++ > 90) st.az += dt * 0.03;
-      want.set(Math.sin(st.az) * 16.5, 3.4, Math.cos(st.az) * 16.5);
+      want.set(Math.sin(st.az) * orbit.dist, orbit.height, Math.cos(st.az) * orbit.dist);
       look.set(0, 1.5, 0);
     }
     const k = still ? 1 : 1 - Math.exp(-dt * 2.6);
@@ -924,13 +950,15 @@ export default function Hall(props: SceneProps) {
     return lit.filter((v) => v > 0.5).length / 72;
   }, [props.place, props.mode, props.written]);
   const coil = useRef<THREE.InstancedMesh>(null);
+  const tier = useMemo(() => probeTier(), []);
   return (
     <Canvas
       frameloop={props.active === false ? 'never' : 'always'}
-      dpr={[1, 1.75]}
+      dpr={tier === 'high' ? [1, 1.75] : [1, 1.5]}
       camera={{ fov: 48, near: 0.1, far: 120, position: [8, 3.2, 15] }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       onCreated={({ gl, scene }) => {
+        tuneRenderer(gl);
         gl.setClearColor('#030303');
         scene.fog = new THREE.FogExp2('#030303', 0.03);
       }}

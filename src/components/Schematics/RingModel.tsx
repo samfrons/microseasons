@@ -17,7 +17,7 @@ import { OrbitControls } from '@react-three/drei';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { FirstFrames, useOwned, useReducedMotion } from '@/components/Model/SceneKit';
+import { FirstFrames, tuneRenderer, useOwned, useReducedMotion } from '@/components/Model/SceneKit';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { makeMaterial, probeTier, type Tier } from '@/lib/three/materials';
 import { HALL, hallLayout } from '@/lib/hall';
@@ -561,7 +561,7 @@ export default function RingModel(props: RingModelProps) {
   const tier = useMemo(() => probeTier(), []);
   const still = useReducedMotion();
   return (
-    <Canvas frameloop={props.active === false ? 'never' : 'always'} camera={{ position: [0, 3.6, 14.2], fov: 42, near: 0.1, far: 120 }} dpr={tier === 'high' ? [1, 2] : 1} gl={{ antialias: true, powerPreference: 'high-performance' }} onPointerMissed={() => props.onSelect(null)}>
+    <Canvas frameloop={props.active === false ? 'never' : 'always'} camera={{ position: [0, 3.6, 14.2], fov: 42, near: 0.1, far: 120 }} dpr={tier === 'high' ? [1, 2] : 1} gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={({ gl }) => tuneRenderer(gl)} onPointerMissed={() => props.onSelect(null)}>
       <color attach="background" args={['#070807']} />
       <fog attach="fog" args={['#070807', 22, 60]} />
       <Room />

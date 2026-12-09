@@ -176,7 +176,7 @@ export default function Time({ placeKey, place, ko, setKo, annotate }: { placeKe
             {picture ? (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={DECADE_ROOT + picture.file} alt={`${place.name} from orbit on ${picture.day}`} className="absolute inset-0 h-full w-full object-cover" />
+                <img src={DECADE_ROOT + picture.file} alt={`${place.name} from orbit on ${picture.day}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                 <span className="obs-label absolute left-3 top-3 rounded-full px-2.5 py-1" style={{ background: 'var(--obs-acid)', color: '#000' }}>
                   Measured | {picture.day.slice(0, 4)}
                 </span>

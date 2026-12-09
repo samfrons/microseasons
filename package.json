@@ -16,7 +16,8 @@
     "test:all": "npm run test && npm run test:e2e",
     "health-check": "bash scripts/health-check.sh",
     "type-check": "tsc --noEmit",
-    "test:responsive": "node scripts/responsive-audit.js"
+    "test:responsive": "node scripts/responsive-audit.js",
+    "test:mobile-models": "node scripts/mobile-models-audit.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.71.2",

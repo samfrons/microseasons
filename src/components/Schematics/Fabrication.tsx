@@ -18,6 +18,10 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { MONO_FONT } from '@/lib/twin/blueprint';
 import { ANODE_COVER, ELECTRODE_M2, MUD_L, OPEN_QUESTIONS, PANEL, PARTS, PHASES, STEPS, WATER_L, allTools, buildTime, orderFor, panelMassKg, part, partsAt, stepOf } from '@/lib/twin/fabrication';
 
+// The same chunks, fetched early by ModelFrame when the page is idle.
+const loadPanel = () => import('./PanelModel');
+const loadMonolith = () => import('./MonolithModel');
+const loadRing = () => import('./RingModel');
 const PanelModel = dynamic(() => import('./PanelModel'), { ssr: false });
 const MonolithModel = dynamic(() => import('./MonolithModel'), { ssr: false });
 const RingModel = dynamic(() => import('./RingModel'), { ssr: false });
@@ -93,11 +97,11 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
       <div className="col-span-12 min-w-0 lg:col-span-7">
         <div style={{ ...stage, aspectRatio: '1 / 1', background: form === 'ring' ? '#070807' : stage.background, borderColor: form === 'ring' ? '#070807' : '#e5e7eb' }}>
           {form === 'ring' ? (
-            <ModelFrame key="ring" poster="/images/models/ring.jpg" alt="Seventy-two glass panels hung in a ring, each showing a satellite picture above a microscope view" style={{ position: 'absolute', inset: 0 }}>
+            <ModelFrame key="ring" preload={loadRing} poster="/images/models/ring.jpg" alt="Seventy-two glass panels hung in a ring, each showing a satellite picture above a microscope view" style={{ position: 'absolute', inset: 0 }}>
               {(api) => <RingModel {...api} place={place} panels={ring} pictures={pictures} tints={tints} view={view} today={today.n} selected={sel} onSelect={setSel} />}
             </ModelFrame>
           ) : (
-            <ModelFrame key="monolith" poster="/images/models/monolith.jpg" alt="Seventy-two panels in an oak frame on a plinth, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
+            <ModelFrame key="monolith" preload={loadMonolith} poster="/images/models/monolith.jpg" alt="Seventy-two panels in an oak frame on a plinth, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
               {(api) => <MonolithModel {...api} panels={panels} today={today.n} selected={sel} onSelect={setSel} />}
             </ModelFrame>
           )}
@@ -235,7 +239,7 @@ export function Explorer() {
     <div className="grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-6">
       <div className="col-span-12 min-w-0 lg:col-span-7">
         <div style={stage}>
-          <ModelFrame poster="/images/models/panel-apart.jpg" alt="One panel pulled apart into its seventeen parts" style={{ position: 'absolute', inset: 0 }}>
+          <ModelFrame preload={loadPanel} poster="/images/models/panel-apart.jpg" alt="One panel pulled apart into its seventeen parts" style={{ position: 'absolute', inset: 0 }}>
             {(api) => <PanelModel {...api} present={all} explode={explode} cut={cut} selected={sel} onSelect={setSel} balloons={balloons} />}
           </ModelFrame>
           <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999, zIndex: 30 }}>Design model | not built | {PANEL.w} × {PANEL.h} × {PANEL.d} mm</span>
@@ -343,7 +347,7 @@ export function BuildSequence() {
       <div className="mt-6 grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-6">
         <div className="col-span-12 min-w-0 lg:col-span-7">
           <div style={stage}>
-            <ModelFrame poster="/images/models/panel-built.jpg" alt="One panel, assembled" style={{ position: 'absolute', inset: 0 }}>
+            <ModelFrame preload={loadPanel} poster="/images/models/panel-built.jpg" alt="One panel, assembled" style={{ position: 'absolute', inset: 0 }}>
               {(api) => <PanelModel {...api} present={present} fresh={s.adds} explode={explode} cut={false} selected={sel} onSelect={setSel} fills={s.fills} live={s.live} balloons={false} />}
             </ModelFrame>
             <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '2px 6px', border: `1px solid ${INK}` }}>

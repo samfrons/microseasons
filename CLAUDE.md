@@ -19,12 +19,16 @@ This applies to every page, nav, and component, new or changed. Not done until i
 
 **Graceful loading**
 - Every three.js / WebGL view sits in `ModelFrame` (`src/components/Model/ModelFrame.tsx`) with a still poster in `public/images/models/`: still first, model loaded near the viewport, paused off screen, still kept with a note if WebGL is missing or the model throws. Pass position via `style`, not `className` (ModelFrame sets `position: relative` inline).
-- Heavy client components load with `next/dynamic` (`ssr: false`) and never block first paint.
+- Pass the model's import as `preload` to `ModelFrame` so its code downloads when the page is idle, not when it is reached. Every Canvas calls `tuneRenderer(gl)` in `onCreated` (no blocking shader-log reads in production) and caps `dpr` on the low tier.
+- A model must show all of itself on a portrait phone: frame the camera for the viewport's aspect (see `orbitFor` in `Observatory/Hall.tsx`), don't crop to the middle.
+- Heavy client components load with `next/dynamic` (`ssr: false`) and never block first paint. Images below the fold get `loading="lazy" decoding="async"`.
+- Fonts: preload only the design system's faces (Hanken Grotesk, IBM Plex Mono); others `preload: false`. Don't add a font nothing uses.
 - Motion respects `prefers-reduced-motion` (framer: `MotionConfig reducedMotion="user"`; three.js: `useReducedMotion` in `SceneKit`).
 
 **Check before you call it done**
 ```bash
 npm run build && npx next start -p 3100 &
 npm run test:responsive        # fails on sideways scroll or page errors at every width
+npm run test:mobile-models     # every 3D model drawn on a throttled iPhone within 8 s of opening
 ```
 In a cloud session, prefix with `CHROMIUM_PATH=/opt/pw-browsers/chromium`. Look at screenshots of the nav at 375, 1024 and 1280 px when it changes.

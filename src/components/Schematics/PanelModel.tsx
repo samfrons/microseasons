@@ -15,7 +15,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { FirstFrames, Studio, useOwned, useReducedMotion } from '@/components/Model/SceneKit';
+import { FirstFrames, Studio, tuneRenderer, useOwned, useReducedMotion } from '@/components/Model/SceneKit';
 import { makeMaterial, probeTier, type Tier } from '@/lib/three/materials';
 import { CAVITY, MUD_H, PANEL, PARTS, WATER_H, part, type Part, type Solid } from '@/lib/twin/fabrication';
 
@@ -299,6 +299,7 @@ export default function PanelModel(props: PanelModelProps) {
       camera={{ position: [9.4, 2.4, 9.4], fov: 27, near: 0.1, far: 80 }}
       dpr={tier === 'high' ? [1, 2] : 1}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      onCreated={({ gl }) => tuneRenderer(gl)}
       onPointerMissed={() => props.onSelect(null)}
     >
       <Studio tier={tier} floorY={FLOOR} reach={7} />

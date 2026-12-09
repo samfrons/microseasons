@@ -41,6 +41,16 @@ export function Studio({ tier, floorY, reach = 6 }: { tier: Tier; floorY: number
   );
 }
 
+/**
+ * Production renderer settings for every model. three.js reads back each
+ * shader's log after linking to report errors; that read blocks until the GPU
+ * has finished compiling, which on a phone stalls the page for hundreds of ms.
+ * Keep the check in development, where the errors are wanted.
+ */
+export function tuneRenderer(gl: THREE.WebGLRenderer) {
+  gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
+}
+
 /** Tells the frame the model is on screen, after two drawn frames. */
 export function FirstFrames({ onReady }: { onReady: () => void }) {
   const n = useRef(0);

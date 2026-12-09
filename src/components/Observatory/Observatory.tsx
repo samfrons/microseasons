@@ -26,7 +26,8 @@ const SOURCES = sourcesFile.sources as Source[];
 
 const Scales = dynamic(() => import('./Scales'), { ssr: false });
 const Time = dynamic(() => import('./Time'), { ssr: false });
-// ModelFrame shows the still while this loads.
+// ModelFrame shows the still while this loads, and fetches it early when idle.
+const loadHall = () => import('./Hall');
 const Hall = dynamic(() => import('./Hall'), { ssr: false });
 
 type Mode = 'seen' | 'green' | 'temp';
@@ -240,7 +241,7 @@ export function Observatory() {
       {/* ── The hall ── */}
       <section id="hall" className="obs-dark relative h-[100svh] min-h-[640px] overflow-hidden" onKeyDown={onKey}>
         {/* A still shows at once; the live hall loads near the viewport, pauses off screen, and the still stays if WebGL is missing. */}
-        <ModelFrame poster="/images/models/hall.jpg" alt="A dark hall with 72 glass panels hung in a ring, each a cell of algae above patterned mud, and a wide screen behind showing the year as a satellite saw it" style={{ position: 'absolute', inset: 0 }}>
+        <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" alt="A dark hall with 72 glass panels hung in a ring, each a cell of algae above patterned mud, and a wide screen behind showing the year as a satellite saw it" style={{ position: 'absolute', inset: 0 }}>
           {(api) => (
             <Hall
               {...api}

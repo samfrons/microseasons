@@ -12,7 +12,7 @@ import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { FirstFrames, Studio, useOwned, useReducedMotion } from '@/components/Model/SceneKit';
+import { FirstFrames, Studio, tuneRenderer, useOwned, useReducedMotion } from '@/components/Model/SceneKit';
 import { makeMaterial, probeTier, type Tier } from '@/lib/three/materials';
 import { MONOLITH, envelopeOf } from '@/lib/twin/build-calendar';
 import type { CalendarPanel } from '@/lib/twin/spec';
@@ -315,6 +315,7 @@ export default function MonolithModel(props: MonolithModelProps) {
       camera={{ position: [3.4, mid + 1.2, 7.4], fov: 27, near: 0.1, far: 80 }}
       dpr={tier === 'high' ? [1, 2] : 1}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      onCreated={({ gl }) => tuneRenderer(gl)}
       onPointerMissed={() => props.onSelect(null)}
     >
       <Studio tier={tier} floorY={0} reach={5} />
