@@ -116,7 +116,7 @@ export default function ClassroomPage() {
           <ol className="flex gap-8 overflow-x-auto py-4 label whitespace-nowrap" style={{ color: 'var(--ink-2)' }}>
             {toc.map(([id, t], i) => (
               <li key={id}>
-                <a href={`#${id}`} className="hover:text-[color:var(--cyan)] transition-colors">
+                <a href={`#${id}`} className="hover:text-[color:var(--ink-2)] transition-colors">
                   <span style={{ color: 'var(--ink-3)' }}>{i + 1}</span>&nbsp; {t}
                 </a>
               </li>
@@ -305,7 +305,7 @@ export default function ClassroomPage() {
             {classroomLessons.map((l) => (
               <li key={l.title} className="border-b" style={{ borderColor: 'var(--rule)' }}>
                 <a href={l.href} className="group grid grid-cols-12 gap-x-6 gap-y-2 py-8 items-baseline">
-                  <span className="col-span-12 md:col-span-5 serif text-[clamp(1.5rem,2.2vw,2rem)] leading-tight transition-colors duration-300 group-hover:text-[color:var(--cyan)]">
+                  <span className="col-span-12 md:col-span-5 serif text-[clamp(1.5rem,2.2vw,2rem)] leading-tight transition-colors duration-300 group-hover:text-[color:var(--ink-2)]">
                     {l.title}
                   </span>
                   <span className="col-span-6 md:col-span-2 label" style={{ color: 'var(--ink-3)' }}>
@@ -407,7 +407,7 @@ export default function ClassroomPage() {
                 Part of the 72-panel calendar
               </p>
               <h2 className="display text-[clamp(2.6rem,5.6vw,5.4rem)]">Classroom readings would be its first measured values.</h2>
-              <p className="mt-8 max-w-[56ch] text-[16px] leading-relaxed" style={{ color: '#d3dce6' }}>
+              <p className="mt-8 max-w-[56ch] text-[16px] leading-relaxed" style={{ color: '#d4d4d4' }}>
                 The classroom panels use the same spec as the full calendar&rsquo;s digital twin, where every number is marked as design,
                 literature, vendor, assumed or measured.
               </p>

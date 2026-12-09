@@ -83,7 +83,7 @@ export default function Home() {
         </div>
         <div
           className="absolute inset-0"
-          style={{ background: 'linear-gradient(to top, rgba(10,30,60,0.88) 0%, rgba(10,30,60,0.25) 48%, rgba(10,30,60,0.45) 100%)' }}
+          style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.25) 48%, rgba(0,0,0,0.45) 100%)' }}
         />
         <div className="relative h-full flex flex-col">
           <Container className="pt-28 lg:pt-32">
@@ -96,8 +96,8 @@ export default function Home() {
           </Container>
           <Container className="mt-auto pb-12 lg:pb-16">
             <h1 className="display text-[clamp(3.6rem,10.4vw,11.5rem)] max-w-[11ch]">An almanac of living ground</h1>
-            <div className="mt-10 lg:mt-14 grid grid-cols-12 gap-6 items-end border-t pt-8" style={{ borderColor: 'rgba(241,236,225,0.35)' }}>
-              <p className="col-span-12 md:col-span-6 lg:col-span-5 lead text-[clamp(1.2rem,1.7vw,1.5rem)]" style={{ color: '#e3e9ef' }}>
+            <div className="mt-10 lg:mt-14 grid grid-cols-12 gap-6 items-end border-t pt-8" style={{ borderColor: 'rgba(255,255,255,0.35)' }}>
+              <p className="col-span-12 md:col-span-6 lg:col-span-5 lead text-[clamp(1.2rem,1.7vw,1.5rem)]" style={{ color: '#ececec' }}>
                 A calendar a community writes about its own ground: named by the people who live there, read from living mud, shared in
                 the open.
               </p>
@@ -263,13 +263,13 @@ export default function Home() {
             <Reveal delay={0.1} className="col-span-12 lg:col-span-4 lg:col-start-9">
               <ol className="border-t" style={{ borderColor: 'var(--bone)' }}>
                 {mudCellParts.map((p) => (
-                  <li key={p.n} className="grid grid-cols-[2rem_1fr] gap-4 py-4 border-b" style={{ borderColor: 'rgba(241,236,225,0.18)' }}>
+                  <li key={p.n} className="grid grid-cols-[2rem_1fr] gap-4 py-4 border-b" style={{ borderColor: 'rgba(255,255,255,0.18)' }}>
                     <span className="mono text-[13px]" style={{ color: 'var(--bone-2)' }}>
                       {p.n}
                     </span>
                     <span>
                       <span className="block serif text-[19px]">{p.part}</span>
-                      <span className="block text-[14px] leading-relaxed mt-1" style={{ color: '#c6d2df' }}>
+                      <span className="block text-[14px] leading-relaxed mt-1" style={{ color: '#cfcfcf' }}>
                         {p.note}
                       </span>
                     </span>
@@ -286,9 +286,9 @@ export default function Home() {
               ['Days – weeks', 'for the bacteria to settle on the electrode, so classes build before the first season they want to read.'],
               ['30 – 37 °C', 'is where these bacteria work fastest. School mud is colder, so a frost is a fair test.'],
             ].map(([n, t], i) => (
-              <div key={n} className={`py-8 pr-6 ${i > 0 ? 'lg:border-l lg:pl-6' : ''}`} style={{ borderColor: 'rgba(241,236,225,0.18)' }}>
+              <div key={n} className={`py-8 pr-6 ${i > 0 ? 'lg:border-l lg:pl-6' : ''}`} style={{ borderColor: 'rgba(255,255,255,0.18)' }}>
                 <dt className="display text-[clamp(2.4rem,3.6vw,3.4rem)]">{n}</dt>
-                <dd className="mt-4 text-[14px] leading-relaxed" style={{ color: '#c6d2df' }}>
+                <dd className="mt-4 text-[14px] leading-relaxed" style={{ color: '#cfcfcf' }}>
                   {t}
                 </dd>
               </div>
@@ -363,7 +363,7 @@ export default function Home() {
                   {g.items.map(([t, d, href], i) => (
                     <li key={t} className={i > 0 ? 'border-t' : ''} style={{ borderColor: 'var(--rule)' }}>
                       <a href={href} className="group grid md:grid-cols-[1fr_1.3fr_auto] gap-x-8 gap-y-1 py-6 lg:py-8 items-baseline">
-                        <span className="serif text-[clamp(1.4rem,2vw,1.75rem)] leading-tight transition-colors duration-300 group-hover:text-[color:var(--cyan)]">
+                        <span className="serif text-[clamp(1.4rem,2vw,1.75rem)] leading-tight transition-colors duration-300 group-hover:text-[color:var(--ink-2)]">
                           {t}
                         </span>
                         <span className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
@@ -389,7 +389,7 @@ export default function Home() {
         <div className="absolute inset-0">
           <Plate plate={plates.ptilota} cover sizes="100vw" caption={false} />
         </div>
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(10,30,60,0.9), rgba(10,30,60,0.35) 60%, rgba(10,30,60,0.2))' }} />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.35) 60%, rgba(0,0,0,0.2))' }} />
         <Container className="relative pb-14 lg:pb-20 pt-40">
           <p className="label mb-8" style={{ color: 'var(--bone-2)' }}>
             Teachers, schools, field centres

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { ACID, BLACK, INK, INK_2, LINE, monoLabel } from '@/lib/design';
 
 interface NavLink {
   href: string;
@@ -24,7 +25,7 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm md:hidden"
+        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm md:hidden"
         onClick={onClose}
       />
 
@@ -34,8 +35,8 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
         transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-        className="fixed top-0 right-0 bottom-0 z-50 w-[280px] md:hidden"
-        style={{ backgroundColor: 'var(--color-bgPrimary)' }}
+        className="obs-skin fixed top-0 right-0 bottom-0 z-50 w-[280px] md:hidden"
+        style={{ backgroundColor: '#fff', borderLeft: `1px solid ${LINE}` }}
       >
         <div className="flex flex-col h-full pt-20 px-6 pb-8">
           {/* Close button area - top right */}
@@ -52,7 +53,7 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.5"
-                style={{ color: 'var(--color-textPrimary)' }}
+                style={{ color: INK }}
               >
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
@@ -74,23 +75,28 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
                     <Link
                       href={link.href}
                       onClick={onClose}
-                      className="block py-4 text-lg font-serif border-b transition-colors duration-300"
+                      className="block py-4 border-b transition-colors duration-300"
                       style={{
-                        color: link.highlight
-                          ? 'var(--color-accent)'
-                          : isActive
-                            ? 'var(--color-textPrimary)'
-                            : 'var(--color-textSecondary)',
-                        borderColor: 'var(--color-borderSubtle)',
-                        fontWeight: link.highlight || isActive ? 500 : 400,
+                        ...monoLabel,
+                        fontSize: 12,
+                        color: INK,
+                        borderColor: LINE,
                       }}
+                      aria-current={isActive ? 'page' : undefined}
                     >
-                      {link.label}
+                      <span
+                        style={{
+                          padding: '3px 9px',
+                          borderRadius: 999,
+                          backgroundColor: isActive ? ACID : 'transparent',
+                          color: isActive ? BLACK : INK,
+                          marginLeft: -9,
+                        }}
+                      >
+                        {link.label}
+                      </span>
                       {link.highlight && (
-                        <span
-                          className="ml-2 text-xs font-sans uppercase tracking-wider"
-                          style={{ color: 'var(--color-accent)', opacity: 0.7 }}
-                        >
+                        <span className="ml-2" style={{ color: INK_2 }}>
                           New
                         </span>
                       )}
@@ -102,15 +108,17 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
           </nav>
 
           {/* Auth Section */}
-          <div className="pt-6 border-t" style={{ borderColor: 'var(--color-borderSubtle)' }}>
+          <div className="pt-6 border-t" style={{ borderColor: LINE }}>
             <motion.button
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="w-full py-3 text-sm border transition-all duration-300"
+              className="w-full py-3 border transition-all duration-300"
               style={{
-                color: 'var(--color-textSecondary)',
-                borderColor: 'var(--color-border)',
+                ...monoLabel,
+                color: INK,
+                borderColor: INK,
+                borderRadius: 999,
                 backgroundColor: 'transparent',
               }}
             >
@@ -126,8 +134,7 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
             className="pt-6 text-center"
           >
             <span
-              className="text-xs font-mono uppercase tracking-wider"
-              style={{ color: 'var(--color-textSecondary)', opacity: 0.5 }}
+              style={{ ...monoLabel, color: INK_2 }}
             >
               七十二候
             </span>

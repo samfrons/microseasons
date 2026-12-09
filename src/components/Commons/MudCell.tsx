@@ -7,8 +7,8 @@
  * numbers match mudCellParts.
  */
 
-const BONE = '#f1ece1';
-const FAINT = '#b9c8da';
+const BONE = '#ffffff';
+const FAINT = '#b8b8b8';
 
 function dots(seed: number, n: number, x0: number, x1: number, y0: number, y1: number) {
   let s = seed;
