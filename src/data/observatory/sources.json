@@ -300,6 +300,66 @@
     "The closing day, 18 December 2015, is as reported in the German Wikipedia article, which cites a newspaper."
    ],
    "accessed": "2026-12-09"
+  },
+  {
+   "id": "kyoto-cherry",
+   "title": "Kyoto cherry full-flowering dates since the 9th century",
+   "provider": "Y. Aono and colleagues, Osaka Prefecture University; held by the NOAA World Data Service for Paleoclimatology",
+   "citation": "Aono, Y. and Kazui, K. (2008). Phenological data series of cherry tree flowering in Kyoto, Japan, and its application to reconstruction of springtime temperatures since the 9th century. International Journal of Climatology, 28, 905-914. https://doi.org/10.1002/joc.1594. Aono, Y. and Saito, S. (2010). Clarifying springtime temperature reconstructions of the medieval period by gap-filling the cherry blossom phenological data series at Kyoto, Japan. International Journal of Biometeorology, 54, 211-219. https://doi.org/10.1007/s00484-009-0272-x",
+   "doi": "10.1002/joc.1594",
+   "url": "https://www.ncei.noaa.gov/pub/data/paleo/historical/phenology/japan/kyoto2010flower.txt",
+   "licence": "Open; NOAA asks that the publications and the online resource be cited",
+   "licenceUrl": null,
+   "attribution": null,
+   "resolution": "One day a year, 812 to 2010: 785 years with a date, the rest without.",
+   "group": "witnessed",
+   "caveats": [
+    "One sign, one species (Prunus jamasakura), one city. It says nothing about the other 71 microseasons.",
+    "Dates come from diaries and chronicles of court and temple: where the writer was and which trees they meant changes over the centuries.",
+    "Whole decades have no record, most of them before 1400. Where a year is empty the page shows the middle of the records within fifteen years and says so.",
+    "A few dates were estimated in the source from records of wisteria.",
+    "The copy used here ends in 2010."
+   ],
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "ceu-temperature",
+   "title": "Central European temperature since 1500 from documentary evidence",
+   "provider": "P. Dobrovolny and colleagues; held by the NOAA World Data Service for Paleoclimatology",
+   "citation": "Dobrovolny, P., Moberg, A., Brazdil, R., Pfister, C., Glaser, R., Wilson, R., van Engelen, A., Limanowka, D., Kiss, A., Halickova, M., Mackova, J., Riemann, D., Luterbacher, J. and Bohm, R. (2010). Monthly, seasonal and annual temperature reconstructions for Central Europe derived from documentary evidence and instrumental records since AD 1500. Climatic Change, 101, 69-107. https://doi.org/10.1007/s10584-009-9724-x",
+   "doi": "10.1007/s10584-009-9724-x",
+   "url": "https://www.ncei.noaa.gov/pub/data/paleo/historical/europe/",
+   "licence": "Open; NOAA asks that the publication and the online resource be cited",
+   "licenceUrl": null,
+   "attribution": null,
+   "resolution": "One value a month, 1500 to 2007, for Central Europe as a whole (Germany, Switzerland, the Czech lands).",
+   "group": "model",
+   "caveats": [
+    "Before 1760 the values are rebuilt from written accounts graded on a seven-step scale, and carry a standard error of roughly one to one and a half degrees. From 1760 they are averages of instruments.",
+    "A region, not a city: Berlin and Leipzig are inside it but are not resolved.",
+    "Monthly: it cannot place anything in a five-day season.",
+    "Anomalies are against 1901 to 2000, not the 1961 to 1990 used for the station."
+   ],
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "dwd-phenology",
+   "title": "Phenological observations in Germany: blackthorn, beginning of flowering",
+   "provider": "Deutscher Wetterdienst, Climate Data Center",
+   "citation": "DWD Climate Data Center (CDC): Phenological observations of wild plants from sowing to harvest (annual reporters, historical), blackthorn (Prunus spinosa), phase 5, version as downloaded.",
+   "doi": null,
+   "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/wild/historical/",
+   "licence": "DWD open data; source to be credited (terms not re-checked for this prototype)",
+   "licenceUrl": "https://www.dwd.de/EN/service/legal_notice/legal_notice.html",
+   "attribution": "Source: Deutscher Wetterdienst",
+   "resolution": "One date a year per volunteer station. Here: the middle of all stations within 40 km of the site; Berlin from 1936 (76 years with a report), Leipzig from 1951 (63 years).",
+   "group": "witnessed",
+   "caveats": [
+    "Volunteers, hedges and gardens, not one fixed plant: the set of stations changes from year to year.",
+    "Forty kilometres takes in countryside cooler than the city.",
+    "Before the reports begin, the page infers a date from regional spring temperature by a straight-line fit. That figure is an inference with a margin of a week or more, never an observation."
+   ],
+   "accessed": "2026-12-09"
   }
  ]
 }

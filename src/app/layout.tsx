@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter, EB_Garamond, IBM_Plex_Mono, Newsreader, Hanken_Grotesk } from 'next/font/google'
+import { Inter, EB_Garamond, IBM_Plex_Mono, Hanken_Grotesk } from 'next/font/google'
 import { Navigation } from '@/components/Navigation'
 import { AuthProvider, AuthModal } from '@/components/Auth'
 import './globals.css'
@@ -8,7 +8,7 @@ const inter = Inter({
   subsets: ['latin'],
   variable: '--font-geist-sans',
   display: 'swap',
-  preload: true,
+  preload: false,
   adjustFontFallback: true,
 })
 
@@ -16,7 +16,7 @@ const ebGaramond = EB_Garamond({
   subsets: ['latin'],
   variable: '--font-eb-garamond',
   display: 'swap',
-  preload: true,
+  preload: false,
   adjustFontFallback: true,
 })
 
@@ -24,14 +24,6 @@ const plexMono = IBM_Plex_Mono({
   subsets: ['latin'],
   weight: ['400', '500'],
   variable: '--font-plex-mono',
-  display: 'swap',
-})
-
-const newsreader = Newsreader({
-  subsets: ['latin'],
-  style: ['normal', 'italic'],
-  axes: ['opsz'],
-  variable: '--font-news',
   display: 'swap',
 })
 
@@ -53,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${ebGaramond.variable} ${plexMono.variable} ${newsreader.variable} ${hanken.variable}`}>
+    <html lang="en" className={`${inter.variable} ${ebGaramond.variable} ${plexMono.variable} ${hanken.variable}`}>
       <body className="antialiased">
         <AuthProvider>
           <Navigation />

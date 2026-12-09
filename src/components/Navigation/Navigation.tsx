@@ -3,7 +3,7 @@
 import { useCallback, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { MobileMenu } from './MobileMenu';
 import { UserMenu } from '@/components/Auth';
 import { ACID, BLACK, INK, INK_2, LINE, WHITE, monoLabel, titleType } from '@/lib/design';
@@ -59,7 +59,7 @@ export function Navigation() {
   if (pathname.startsWith('/observatory')) return null;
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <motion.header
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -74,7 +74,7 @@ export function Navigation() {
         <nav className="container mx-auto px-6 lg:px-10 2xl:px-20 max-w-[1600px]" aria-label="Site">
           <div className="flex items-center justify-between h-16 lg:h-20">
             {/* Logo */}
-            <Link href="/" className="flex min-h-[44px] items-center gap-2 group">
+            <Link href="/" className="flex min-h-[44px] shrink-0 items-center gap-2 group">
               <span
                 className="text-xl lg:text-2xl transition-colors duration-300"
                 style={{ ...titleType, lineHeight: 1.1, color: inkPrimary }}
@@ -132,7 +132,7 @@ export function Navigation() {
               })}
 
               {/* User menu / Sign in */}
-              <div className="ml-4">
+              <div className="ml-2 2xl:ml-4">
                 <UserMenu />
               </div>
             </div>
@@ -183,6 +183,6 @@ export function Navigation() {
           />
         )}
       </AnimatePresence>
-    </>
+    </MotionConfig>
   );
 }

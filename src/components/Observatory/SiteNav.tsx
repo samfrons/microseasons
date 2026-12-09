@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * The observatory's own header links. Nine links do not fit beside the
+ * The observatory's own header links. Ten links do not fit beside the
  * wordmark below about 1000 px, so there they fold into a full-screen menu:
  * one button that says whether it is open, Escape to close, the page behind
  * held still, and focus returned to the button afterwards.
@@ -16,6 +16,7 @@ const LINKS: [href: string, label: string][] = [
   ['#time', 'Time'],
   ['#scales', 'Scales'],
   ['#sources', 'Sources'],
+  ['/observatory/instrument', 'Instrument'],
   ['/methodology', 'Method'],
   ['/classroom', 'Classroom'],
   ['/twin', 'Drawings'],

@@ -1,7 +1,7 @@
 /**
  * The contour panel: the ground around a site, cut into channels.
  *
- * Elevation over the square around the site, smoothed, is split into bands of equal area, so each
+ * Elevation over a strip of the square around the site, smoothed, is split into bands of equal area, so each
  * band becomes one channel network of about the same size. A cell on the
  * border between two bands stays oak: those cells are the walls.
  *
@@ -30,7 +30,9 @@ export const SEDIMENTS: Sediment[] = [
 ];
 
 export interface Strata {
+  /** Cells across and down. */
   n: number;
+  rows: number;
   /** Band of each cell, 0 for the lowest ground. */
   band: Uint8Array;
   /** 1 where the cell is an oak wall between two bands. */
@@ -43,22 +45,23 @@ export interface Strata {
   hi: number;
 }
 
-export function strata(place: PlaceKey, n = 84, bands = SEDIMENTS.length): Strata {
+export function strata(place: PlaceKey, n = BASE_CELLS.n, rows = BASE_CELLS.rows, bands = SEDIMENTS.length): Strata {
   const a = areas[place];
-  const e = new Float32Array(n * n);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) e[j * n + i] = elevationAt(a, i / (n - 1), j / (n - 1));
+  const e = new Float32Array(n * rows);
+  // The full width of the square, and a strip through its middle as tall as the base allows.
+  for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) e[j * n + i] = elevationAt(a, i / (n - 1), 0.5 + (j - (rows - 1) / 2) / (n - 1));
   // Smooth first: a channel has to be wide enough to rout and to fill.
   for (let pass = 0; pass < 3; pass++) {
     const src = Float32Array.from(e);
-    for (let j = 0; j < n; j++)
+    for (let j = 0; j < rows; j++)
       for (let i = 0; i < n; i++) {
         let sum = 0;
         let w = 0;
-        for (let dj = -2; dj <= 2; dj++)
-          for (let di = -2; di <= 2; di++) {
+        for (let dj = -1; dj <= 1; dj++)
+          for (let di = -1; di <= 1; di++) {
             const x = i + di;
             const y = j + dj;
-            if (x < 0 || y < 0 || x >= n || y >= n) continue;
+            if (x < 0 || y < 0 || x >= n || y >= rows) continue;
             sum += src[y * n + x];
             w++;
           }
@@ -67,7 +70,7 @@ export function strata(place: PlaceKey, n = 84, bands = SEDIMENTS.length): Strat
   }
   const sorted = Float32Array.from(e).sort();
   const cut = Array.from({ length: bands - 1 }, (_, k) => sorted[Math.floor(((k + 1) * sorted.length) / bands)]);
-  const band = new Uint8Array(n * n);
+  const band = new Uint8Array(n * rows);
   const range: [number, number][] = Array.from({ length: bands }, () => [Infinity, -Infinity]);
   for (let k = 0; k < e.length; k++) {
     let b = 0;
@@ -76,40 +79,34 @@ export function strata(place: PlaceKey, n = 84, bands = SEDIMENTS.length): Strat
     range[b][0] = Math.min(range[b][0], e[k]);
     range[b][1] = Math.max(range[b][1], e[k]);
   }
-  const wall = new Uint8Array(n * n);
+  const wall = new Uint8Array(n * rows);
   const count = new Array(bands).fill(0);
-  for (let j = 0; j < n; j++)
+  for (let j = 0; j < rows; j++)
     for (let i = 0; i < n; i++) {
       const k = j * n + i;
-      const edge = i === 0 || j === 0 || i === n - 1 || j === n - 1;
+      const edge = i === 0 || j === 0 || i === n - 1 || j === rows - 1;
       // The higher side of a border keeps the wall, so walls are one cell thick.
-      const lower = (i + 1 < n && band[k + 1] < band[k]) || (i > 0 && band[k - 1] < band[k]) || (j + 1 < n && band[k + n] < band[k]) || (j > 0 && band[k - n] < band[k]);
+      const lower = (i + 1 < n && band[k + 1] < band[k]) || (i > 0 && band[k - 1] < band[k]) || (j + 1 < rows && band[k + n] < band[k]) || (j > 0 && band[k - n] < band[k]);
       wall[k] = edge || lower ? 1 : 0;
       if (!wall[k]) count[band[k]]++;
     }
-  return { n, band, wall, range, share: count.map((c) => c / (n * n)), lo: sorted[0], hi: sorted[sorted.length - 1] };
+  return { n, rows, band, wall, range, share: count.map((c) => c / (n * rows)), lo: sorted[0], hi: sorted[sorted.length - 1] };
 }
 
 /**
- * The contour panel, mm: upright, as deep as a hanging panel. Behind the
- * front pane each channel is a closed pocket as deep as the panel's cavity.
+ * The base of the panel, mm: the bottom of the hanging panel, where its mud
+ * is, built as a dark oak cabinet the full width and depth of the panel. Its
+ * face is cut into channels, each a pocket behind glass as deep as the cavity.
  */
-export const TABLE = { side: 1300, d: 70, back: 14, cavity: 42, glass: 6, rim: 40, clear: 450, mudShare: 0.4 } as const;
+export const BASE = { w: 550, h: 260, d: 70, back: 14, cavity: 42, glass: 6, rim: 24, mudShare: 0.7 } as const;
+/** Cells across and down: about 10 mm each, wide enough to rout. */
+export const BASE_CELLS = { n: Math.round((BASE.w - 2 * BASE.rim) / 10), rows: Math.round((BASE.h - 2 * BASE.rim) / 10) } as const;
 
-/** Litres one band's pockets hold: sediment settled in the lower part, water above it. */
+/** The projection screen, mm: fabric in a tube frame, hung `drop` below the top rail and `off` in front of the glass. */
+export const SCREEN = { w: 230, h: 145, tube: 5, off: 38, drop: 330, opacity: 0.8 } as const;
+
+/** Litres one band's pockets hold: sediment in the lower part, water above it. */
 export function bandLitres(s: Strata, b: number): { mud: number; water: number } {
-  const inner = TABLE.side - 2 * TABLE.rim;
-  const litres = (s.share[b] * inner * inner * TABLE.cavity) / 1e6;
-  return { mud: litres * TABLE.mudShare, water: litres * (1 - TABLE.mudShare) };
-}
-
-/** Filled weight, kg: two panes, oak at 0.7 kg/L, wet sediment at 1.6, water at 1. Walls counted as oak. */
-export function panelKg(s: Strata): number {
-  const m2 = (TABLE.side / 1000) ** 2;
-  const glass = m2 * TABLE.glass * 2.5;
-  const inner = TABLE.side - 2 * TABLE.rim;
-  const open = s.share.reduce((t, x) => t + x, 0);
-  const fill = s.share.reduce((t, _, b) => t + bandLitres(s, b).mud * 1.6 + bandLitres(s, b).water, 0);
-  const oakL = (TABLE.side * TABLE.side * TABLE.d - inner * inner * (TABLE.cavity * open + TABLE.glass)) / 1e6;
-  return glass + fill + oakL * 0.7;
+  const litres = (s.share[b] * (BASE.w - 2 * BASE.rim) * (BASE.h - 2 * BASE.rim) * BASE.cavity) / 1e6;
+  return { mud: litres * BASE.mudShare, water: litres * (1 - BASE.mudShare) };
 }

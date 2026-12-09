@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { UserMenu } from '@/components/Auth';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ACID, BLACK, INK, INK_2, LINE, monoLabel } from '@/lib/design';
 
@@ -142,8 +143,10 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
           </nav>
 
           {/* Auth Section */}
-          {!user && (
-            <div className="pt-6 border-t" style={{ borderColor: LINE }}>
+          <div className="pt-6 border-t" style={{ borderColor: LINE }}>
+            {user ? (
+              <UserMenu />
+            ) : (
               <button
                 onClick={() => {
                   onClose();
@@ -160,8 +163,8 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
               >
                 Sign In
               </button>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Brand footer */}
           <motion.div

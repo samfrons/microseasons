@@ -23,6 +23,7 @@ import { Annotate } from './Annotate';
 import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
 import { DATA, GROUPS, STANCES, datum, rawUrl, validNote, type Group, type Source, type Stance } from '@/lib/sources';
 import sourcesFile from '@/data/observatory/sources.json';
+import ModelFrame from '@/components/Model/ModelFrame';
 
 const SOURCES = sourcesFile.sources as Source[];
 /** A link in the sources list: a full-height tap target, underlined. */
@@ -30,10 +31,9 @@ const SRC_LINK = 'inline-flex min-h-[44px] items-center underline underline-offs
 
 const Scales = dynamic(() => import('./Scales'), { ssr: false });
 const Time = dynamic(() => import('./Time'), { ssr: false });
-const Hall = dynamic(() => import('./Hall'), {
-  ssr: false,
-  loading: () => <p className="obs-label absolute inset-0 flex items-center justify-center">Opening the hall</p>,
-});
+// ModelFrame shows the still while this loads, and fetches it early when idle.
+const loadHall = () => import('./Hall');
+const Hall = dynamic(() => import('./Hall'), { ssr: false });
 
 type Mode = 'seen' | 'green' | 'temp';
 type NoteKind = 'verdict' | 'name' | 'watch' | 'datum';
@@ -238,19 +238,23 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
 
       {/* ── The hall ── */}
       <section id="hall" className="obs-dark relative h-[100svh] min-h-[640px] overflow-hidden" onKeyDown={onKey}>
-        <div className="absolute inset-0">
-          <Hall
-            place={p}
-            ko={ko}
-            mode={lit}
-            written={written}
-            walking={walking}
-            onPick={(id) => {
-              setKo(id);
-              setWalking(true);
-            }}
-          />
-        </div>
+        {/* A still shows at once; the live hall loads near the viewport, pauses off screen, and the still stays if WebGL is missing. */}
+        <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" alt="A dark hall with 72 glass panels hung in a ring, each a cell of algae above patterned mud, and a wide screen behind showing the year as a satellite saw it" style={{ position: 'absolute', inset: 0 }}>
+          {(api) => (
+            <Hall
+              {...api}
+              place={p}
+              ko={ko}
+              mode={lit}
+              written={written}
+              walking={walking}
+              onPick={(id) => {
+                setKo(id);
+                setWalking(true);
+              }}
+            />
+          )}
+        </ModelFrame>
         {/* Keeps the labels readable when a lit panel sits behind them. */}
         <div
           aria-hidden
@@ -871,7 +875,7 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
             const used = DATA.filter((d) => d.source === src.id);
             const noted = notes.filter((n) => used.some((d) => d.id === n.target)).length;
             return (
-              <li key={src.id} className="grid grid-cols-12 gap-x-6 gap-y-3 border-b py-6" style={{ borderColor: 'var(--obs-line)' }}>
+              <li key={src.id} className="grid grid-cols-12 gap-x-6 gap-y-3 border-b py-6 [overflow-wrap:anywhere]" style={{ borderColor: 'var(--obs-line)' }}>
                 <div className="col-span-12 min-w-0 md:col-span-3">
                   <Chip tone={src.group === 'measured' ? 'solid' : src.group === 'illustration' ? 'ghost' : 'line'}>{GROUPS[src.group].label}</Chip>
                   <p className="mt-3 text-[1.35rem] leading-[1.15] tracking-[-0.02em]">{src.title}</p>
@@ -879,7 +883,7 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
                     {src.provider}
                   </p>
                 </div>
-                <div className="col-span-12 min-w-0 break-words md:col-span-6">
+                <div className="col-span-12 min-w-0 md:col-span-6">
                   <p>{src.citation}</p>
                   {src.resolution && (
                     <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
