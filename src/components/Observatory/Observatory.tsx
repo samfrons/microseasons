@@ -199,6 +199,7 @@ export function Observatory() {
             <a href="#time">Time</a>
             <a href="#scales">Scales</a>
             <a href="#sources">Sources</a>
+            <Link href="/observatory/instrument">Instrument</Link>
             <Link href="/classroom">Classroom</Link>
             <Link href="/twin">Drawings</Link>
           </nav>
