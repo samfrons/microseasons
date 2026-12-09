@@ -2,7 +2,8 @@
 into one file for the page: src/data/observatory/history.json.
 
 usage: python3 build_history.py <data.json> <history-raw.json> <decades-raw.json> <modis dir> <out.json>"""
-import json, sys, datetime as dt
+import json, os, sys, datetime as dt
+from places import merge_places
 data = json.load(open(sys.argv[1])); hist = json.load(open(sys.argv[2]))['places']; dec = json.load(open(sys.argv[3]))['places']
 MD = [(s['from'][5:], s['to'][5:]) for s in data['places']['berlin']['spans']]
 def span(Y, k):
@@ -37,4 +38,4 @@ for key, h in hist.items():
                     green=dict(v=green), records=dict(n=records), pictures=dec[key]['pictures'])
     out[key]['from'] = h['from_']; out[key]['soil']['from'] = 1981; out[key]['future']['from'] = 2000; out[key]['green']['from'] = 2000; out[key]['records']['from'] = 2008
     print(key, h['from_'], 'green seen', sum(1 for r in green for v in r if v is not None and v >= 0), 'hidden', sum(1 for r in green for v in r if v == -1), 'records', sum(map(sum, records)), file=sys.stderr)
-json.dump(dict(built=dt.date.today().isoformat(), places=out), open(sys.argv[5], 'w'), separators=(',', ':'))
+merge_places(sys.argv[5], out, built=dt.date.today().isoformat())

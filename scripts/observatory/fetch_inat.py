@@ -6,6 +6,7 @@ nothing is recorded. Resumable: responses are cached in ./cache.
 
 usage: python3 fetch_inat.py <data.json> <out.json>"""
 import json, urllib.request, urllib.parse, time, sys, os, hashlib
+from places import PLACES, merge_places
 RADIUS_KM = 3
 def get(url, tries=6):
     os.makedirs('cache', exist_ok=True)
@@ -22,6 +23,8 @@ def get(url, tries=6):
 data = json.load(open(sys.argv[1]))
 out = {}
 for key, p in data['places'].items():
+    if key not in PLACES:
+        continue
     spans = []
     for s in p['spans']:
         q = dict(lat=p['lat'], lng=p['lon'], radius=RADIUS_KM, d1=s['from'], d2=s['to'], verifiable='true', locale='en')
@@ -49,4 +52,4 @@ for key, p in data['places'].items():
         spans.append(dict(id=s['id'], species=sc['total_results'], observations=ob['total_results'], groups=groups, top=top, photos=photos))
         print(key, s['id'], sc['total_results'], ob['total_results'], len(photos), file=sys.stderr)
     out[key] = dict(radiusKm=RADIUS_KM, spans=spans)
-json.dump(dict(fetched=time.strftime('%Y-%m-%d'), places=out), open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':'))
+merge_places(sys.argv[2], out, fetched=time.strftime('%Y-%m-%d'))

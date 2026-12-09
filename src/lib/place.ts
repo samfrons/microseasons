@@ -8,7 +8,9 @@ import s2 from '@/data/observatory/sentinel.json';
 import soilRaw from '@/data/observatory/soil.json';
 import seenRaw from '@/data/observatory/witnessed.json';
 
-export type PlaceKey = 'berlin' | 'leipzig' | 'kyoto';
+import type { PlaceKey } from '@/lib/observatory';
+
+export type { PlaceKey };
 
 /** One pass of Sentinel-2 over the site box. */
 export interface FineLook {

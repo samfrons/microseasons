@@ -4,7 +4,7 @@ Tiles archive.
 Writes scales-raw.json to the working directory."""
 from PIL import Image
 import json, urllib.request, time, sys, math, os, hashlib
-PLACES = {'berlin': (52.473, 13.404), 'leipzig': (51.357, 12.325), 'kyoto': (35.0254, 135.7621)}
+from places import LATLON as PLACES
 WANT = ['2025-03-06', '2025-06-10', '2025-09-14', '2025-12-03']
 KM = 6
 N = 64  # elevation grid, N x N over the same 12 km square

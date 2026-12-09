@@ -533,7 +533,10 @@ html {
 .obs-card { border-radius: 16px; background: var(--obs-soft); padding: 24px; }
 .obs-input { width: 100%; border: 0; border-bottom: 1px solid var(--obs-ink); background: transparent; padding: 8px 0; font: inherit; }
 .obs-input::placeholder { color: var(--obs-3); }
-.obs-btn { border: 1px solid var(--obs-ink); border-radius: 999px; padding: 6px 14px; transition: background 0.2s ease, color 0.2s ease; }
+.obs-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; border: 1px solid var(--obs-ink); border-radius: 999px; padding: 6px 16px; white-space: nowrap; transition: background 0.2s ease, color 0.2s ease; }
 .obs-btn:hover, .obs-btn[aria-pressed='true'] { background: var(--obs-ink); color: #fff; }
 .obs-btn.acid[aria-pressed='true'] { background: var(--obs-acid); color: #000; border-color: var(--obs-ink); }
+/* Every pill control, text field and slider in the observatory is at least a 44 px target. */
+.obs button.obs-label.rounded-full, .obs a.obs-label.rounded-full { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; white-space: nowrap; }
+.obs-input, .obs input[type='range'] { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .obs-cell { transition: none; } }

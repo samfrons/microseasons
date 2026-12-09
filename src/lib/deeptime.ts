@@ -17,6 +17,9 @@ import { microseasons } from '@/data/microseasons';
 import { KO_DAYS } from '@/lib/history';
 import type { PlaceKey } from '@/lib/place';
 
+/** The places that have a long record of one seasonal sign. Marl, the mine site, has none yet. */
+export type DeepPlace = Exclude<PlaceKey, 'marl'>;
+
 interface Thorn {
   from: number;
   to: number;
@@ -208,7 +211,7 @@ function thornSign(place: 'berlin' | 'leipzig', year: number): Sign {
 }
 
 /** The one seasonal sign each place has a long record of, in one year. */
-export const signFor = (place: PlaceKey, year: number): Sign => (place === 'kyoto' ? cherrySign(year) : thornSign(place, year));
+export const signFor = (place: DeepPlace, year: number): Sign => (place === 'kyoto' ? cherrySign(year) : thornSign(place, year));
 
 /** Days as five-day seasons, to one decimal. */
 export const asSeasons = (days: number) => days / KO_DAYS;

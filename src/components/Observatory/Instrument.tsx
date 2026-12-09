@@ -12,12 +12,12 @@ import Link from 'next/link';
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, INK_3, LINE, SOFT } from '@/lib/design';
-import { CEU, CHERRY, asSeasons, blackthorn, ceuAt, dateOfDoy, monthOfKo, signFor, type Lane } from '@/lib/deeptime';
+import { CEU, CHERRY, asSeasons, blackthorn, ceuAt, dateOfDoy, monthOfKo, signFor, type DeepPlace, type Lane } from '@/lib/deeptime';
 import { history, moment } from '@/lib/history';
 import { observatory } from '@/lib/observatory';
-import type { PlaceKey } from '@/lib/place';
 
-const PLACES: PlaceKey[] = ['berlin', 'leipzig', 'kyoto'];
+// Marl has no long record of a seasonal sign, so the instrument does not offer it.
+const PLACES: DeepPlace[] = ['berlin', 'leipzig', 'kyoto'];
 const Y0 = 801;
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase' };
@@ -41,7 +41,7 @@ function axis(y1: number) {
   return { x, year };
 }
 
-function lanesFor(place: PlaceKey): Lane[] {
+function lanesFor(place: DeepPlace): Lane[] {
   const h = history[place];
   const out: Lane[] = [];
   if (place === 'kyoto') out.push({ key: 'sign', label: 'Cherry diaries', from: CHERRY[0], to: CHERRY[1], broken: true });
@@ -74,7 +74,7 @@ function wedge(i: number, r0: number, r1: number) {
 const angleOfDoy = (doy: number) => (((doy - 35 + 365) % 365) / 365) * 2 * Math.PI - Math.PI / 2;
 
 export function Instrument() {
-  const [place, setPlace] = useState<PlaceKey>('berlin');
+  const [place, setPlace] = useState<DeepPlace>('berlin');
   const [year, setYear] = useState(1812);
   const [ko, setKo] = useState(14);
   const [off, setOff] = useState<Set<Lane['key']>>(new Set());

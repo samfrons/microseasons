@@ -1,4 +1,4 @@
-import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, type Look } from '@/lib/observatory';
+import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, voltageBand, type Look } from '@/lib/observatory';
 
 const looks: Look[] = [
   { window: '2025-02-02', day: '2025-02-03', ndvi: 0.55, reliability: 0 },
@@ -30,12 +30,22 @@ describe('lookFor', () => {
 });
 
 describe('modelVoltage', () => {
-  it('is zero in frozen ground and never above the assumed plateau', () => {
+  it('is zero in frozen ground and never above the plateau', () => {
     expect(modelVoltage(-4)).toBe(0);
-    expect(modelVoltage(40)).toBeLessThanOrEqual(0.35);
+    expect(V_PLATEAU).toBe(0.35);
+    for (let t = 0; t <= 50; t += 1) expect(modelVoltage(t)).toBeLessThanOrEqual(V_PLATEAU);
   });
-  it('halves for every 10 degrees below 25', () => {
-    expect(modelVoltage(15)).toBeCloseTo(0.175, 3);
+  it('reaches the plateau at the optimum and falls by a factor of 1.6 per 10 °C below it', () => {
+    expect(modelVoltage(30)).toBeCloseTo(0.35, 3);
+    expect(modelVoltage(20)).toBeCloseTo(0.35 / 1.6, 3);
+    expect(modelVoltage(10)).toBeCloseTo(0.35 / 1.6 / 1.6, 3);
+  });
+  it('carries a range that contains the best guess and is the same every time', () => {
+    const b = voltageBand(12);
+    expect(b.p05).toBeLessThan(modelVoltage(12));
+    expect(b.p95).toBeGreaterThan(modelVoltage(12));
+    expect(voltageBand(12)).toEqual(b);
+    expect(voltageBand(-2)).toEqual({ p05: 0, p50: 0, p95: 0 });
   });
 });
 

@@ -35,3 +35,6 @@ next-env.d.ts
 # claude-flow / swarm runtime files
 .claude-flow/metrics/
 .swarm/
+
+# Python bytecode from the data scripts
+__pycache__/

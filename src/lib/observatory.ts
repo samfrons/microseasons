@@ -1,16 +1,20 @@
 /**
  * The observatory's data and the small amount of logic on top of it.
  *
- * One cycle of the 72 microseasons (4 Feb 2025 to 3 Feb 2026) for three
- * places. Two real open sources, built by scripts/observatory/:
+ * One cycle of the 72 microseasons (4 Feb 2025 to 3 Feb 2026) for four
+ * places: three city sites and the ground of a closed coal mine. Two real open sources, built by scripts/observatory/:
  *  - "model": Open-Meteo historical archive (default model choice; for this period most
  *    likely ECMWF IFS on a 9 km grid, not a reanalysis), daily
  *    values averaged over each microseason.
  *  - "satellite": NASA MODIS MOD13Q1 vegetation index (NDVI), one 250 m pixel,
  *    one best look per 16-day window, via the ORNL DAAC subset service.
- * The mud-cell voltage is a model with assumed parameters. No cell exists.
+ * The mud-cell voltage is a model whose parameters are ranges read from
+ * published cells (src/lib/bio). No cell exists here.
  */
 import raw from '@/data/observatory/data.json';
+import { MUD_CENTRAL, mudVoltage, mudVoltageCentral } from '@/lib/bio/models';
+import { MUD_PRIORS } from '@/lib/bio/priors';
+import { band, monteCarlo, type Band } from '@/lib/bio/uncertainty';
 
 export interface Span {
   id: number;
@@ -44,13 +48,19 @@ export interface Place {
   site: string;
   lat: number;
   lon: number;
+  /** A city site, or the ground of a closed mine. Absent means a city. */
+  kind?: 'city' | 'mine';
+  /** For a mine: the day it closed. */
+  closed?: string;
+  /** Which weather model the spans come from, where it is not the default (Open-Meteo, about 9 km). */
+  model?: { source: string; label: string; gridKm: number; note: string };
   modelGrid: { lat: number; lon: number };
   pixelM: number;
   spans: Span[];
   looks: Look[];
 }
 
-export const placeKeys = ['berlin', 'leipzig', 'kyoto'] as const;
+export const placeKeys = ['berlin', 'leipzig', 'kyoto', 'marl'] as const;
 export type PlaceKey = (typeof placeKeys)[number];
 
 export const observatory = raw as unknown as {
@@ -103,16 +113,25 @@ export function coverage(place: Place): number {
   return place.spans.filter((s) => lookFor(place.looks, s.from, s.to).inSpan).length;
 }
 
-/** Assumed plateau under load for a settled mud cell, in volts. */
-export const V_PLATEAU = 0.35;
+/** The plateau under load a settled mud cell is drawn with, in volts: the most likely value of a range of 0.05 to 0.5 V. */
+export const V_PLATEAU = MUD_CENTRAL['mud.vPlateau'];
 
 /**
- * A guess at what a settled mud cell would read under its resistor, from soil
- * temperature alone: zero in frozen ground, otherwise the assumed plateau
- * halved for every 10 °C below 25 °C (Q10 = 2). A model to be replaced by
- * readings, not a prediction to quote.
+ * The single best guess at what a settled mud cell would read under its
+ * resistor, from soil temperature alone: zero in frozen ground, otherwise the
+ * plateau scaled by how published cells answer to cold (a factor of 1.6 per
+ * 10 °C below an optimum of 30 °C). Every number in it is the middle of a
+ * range; `voltageBand` gives the range. A model to be replaced by readings,
+ * not a prediction to quote. Method and sources: /methodology.
  */
 export function modelVoltage(soilT: number): number {
-  if (soilT <= 0) return 0;
-  return Math.round(V_PLATEAU * Math.min(1, Math.pow(2, (soilT - 25) / 10)) * 1000) / 1000;
+  return mudVoltageCentral(soilT);
+}
+
+const BAND_RUN = monteCarlo(MUD_PRIORS, (d) => d, { n: 800, seed: 'mud-band' });
+
+/** The 5 % to 95 % range of the same guess, over the ranges of every assumption behind it. */
+export function voltageBand(soilT: number): Band {
+  const draws = Array.from({ length: BAND_RUN.n }, (_, i) => Object.fromEntries(Object.entries(BAND_RUN.inputs).map(([k, v]) => [k, v[i]])));
+  return band(draws.map((d) => mudVoltage(soilT, d)));
 }

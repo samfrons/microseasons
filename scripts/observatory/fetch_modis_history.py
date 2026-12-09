@@ -4,7 +4,7 @@ reliability and the day the pixel was actually seen. Resumable: ./cache.
 usage: python3 fetch_modis_history.py <place> <out.json> [reverse]
 A second run with 'reverse' works from the other end and shares the cache."""
 import json, urllib.request, time, sys, os, hashlib
-PLACES = {'berlin': (52.473, 13.404), 'leipzig': (51.357, 12.325), 'kyoto': (35.0254, 135.7621)}
+from places import LATLON as PLACES
 def get(url, tries=8):
     os.makedirs('cache', exist_ok=True)
     cf = 'cache/m-' + hashlib.sha1(url.encode()).hexdigest() + '.json'

@@ -39,7 +39,7 @@ function StepIndicator({
               onClick={() => canClick && onStepClick(step)}
               disabled={!canClick}
               className={`
-                flex items-center gap-2 min-h-[44px] px-2 sm:px-4 py-2 text-sm transition-all duration-300
+                flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 px-2 sm:px-4 py-2 text-sm transition-all duration-300
                 ${canClick ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}
               `}
               style={{

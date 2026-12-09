@@ -119,6 +119,7 @@ export function rawUrl(sourceId: string, site: SitePoint): string | null {
         { id: 'GME00111445', lat: 52.4683, lon: 13.4039 },
         { id: 'GME00125218', lat: 51.3164, lon: 12.4475 },
         { id: 'JA000047759', lat: 35.017, lon: 135.733 },
+        { id: 'GME00130318', lat: 51.4803, lon: 7.2706 },
       ].sort((a, b) => Math.hypot(a.lat - lat, a.lon - lon) - Math.hypot(b.lat - lat, b.lon - lon))[0];
       return `https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/${st.id}.csv`;
     }

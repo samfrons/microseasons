@@ -5,7 +5,7 @@
  * real cell is scanned and put under a microscope. Every view says which it is.
  */
 import raw from '@/data/observatory/scales.json';
-import { modelVoltage } from '@/lib/observatory';
+import { modelVoltage, type PlaceKey } from '@/lib/observatory';
 
 export interface AreaLook {
   date: string;
@@ -27,7 +27,7 @@ export interface Area {
   /** Elevation in metres on an elevN by elevN grid. */
   elev: number[];
 }
-export const areas = raw as unknown as Record<'berlin' | 'leipzig' | 'kyoto', Area>;
+export const areas = raw as unknown as Record<PlaceKey, Area>;
 
 export type Provenance = 'Measured' | 'Witnessed' | 'Model' | 'Illustration';
 export type Tier = 'Macro' | 'Meso' | 'Micro';

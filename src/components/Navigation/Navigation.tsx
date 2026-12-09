@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
@@ -15,6 +15,7 @@ const navLinks: { href: string; label: string; highlight?: boolean }[] = [
   { href: '/twin', label: 'Digital Twin' },
   { href: '/schematics', label: 'Schematics' },
   { href: '/led-twin', label: 'LED Twin' },
+  { href: '/methodology', label: 'Methodology' },
   { href: '/generate', label: 'Make Your Own' },
 ];
 
@@ -31,6 +32,7 @@ export function Navigation() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setIsMobileMenuOpen(false), []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -69,10 +71,10 @@ export function Navigation() {
           borderBottom: isScrolled ? `1px solid ${LINE}` : '1px solid transparent',
         }}
       >
-        <nav className="container mx-auto px-4 sm:px-6 xl:px-20 max-w-[1600px]" aria-label="Main">
+        <nav className="container mx-auto px-6 lg:px-10 2xl:px-20 max-w-[1600px]" aria-label="Site">
           <div className="flex items-center justify-between h-16 lg:h-20">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2 group min-h-[44px] shrink-0">
+            <Link href="/" className="flex min-h-[44px] shrink-0 items-center gap-2 group">
               <span
                 className="text-xl lg:text-2xl transition-colors duration-300"
                 style={{ ...titleType, lineHeight: 1.1, color: inkPrimary }}
@@ -89,15 +91,15 @@ export function Navigation() {
               </svg>
             </Link>
 
-            {/* Desktop Navigation: only where every label fits on one line */}
-            <div className="hidden xl:flex items-center gap-2 2xl:gap-5">
+            {/* Desktop Navigation */}
+            <div className="hidden xl:flex items-center gap-1 2xl:gap-4 whitespace-nowrap pl-8">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="relative px-3 py-1.5 whitespace-nowrap transition-colors duration-300"
+                    className="relative inline-flex min-h-[44px] items-center px-3 transition-colors duration-300"
                     style={{
                       ...monoLabel,
                       // The acid is a fill: the active link sits on it in black.
@@ -115,8 +117,8 @@ export function Navigation() {
                     {isActive && (
                       <motion.div
                         layoutId="nav-pill"
-                        className="absolute inset-0"
-                        style={{ backgroundColor: ACID, borderRadius: 999 }}
+                        className="absolute inset-x-0"
+                        style={{ top: 'calc(50% - 15px)', height: 30, backgroundColor: ACID, borderRadius: 999 }}
                         initial={false}
                         transition={{
                           type: 'spring',
@@ -138,10 +140,10 @@ export function Navigation() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="xl:hidden -mr-2 flex h-11 w-11 items-center justify-center"
+              className="xl:hidden -mr-2.5 flex h-11 w-11 items-center justify-center"
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileMenuOpen}
-              aria-controls="mobile-menu"
+              aria-controls="site-menu"
             >
               <div className="w-6 h-5 relative flex flex-col justify-between">
                 <motion.span
@@ -177,7 +179,7 @@ export function Navigation() {
           <MobileMenu
             links={navLinks}
             pathname={pathname}
-            onClose={() => setIsMobileMenuOpen(false)}
+            onClose={closeMenu}
           />
         )}
       </AnimatePresence>
