@@ -8,11 +8,15 @@
  * thing, as on the classic P&ID sheets below it.
  */
 import dynamic from 'next/dynamic';
+import ModelFrame from '@/components/Model/ModelFrame';
+import { MONOLITH, envelopeOf } from '@/lib/twin/build-calendar';
+import type { CalendarPanel } from '@/lib/twin/spec';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { MONO_FONT } from '@/lib/twin/blueprint';
 import { ELECTRODE_M2, OPEN_QUESTIONS, PARTS, PHASES, STEPS, allTools, buildTime, chamberLitres, orderFor, part, partsAt, stackDepth, stepOf } from '@/lib/twin/fabrication';
 
-const PanelModel = dynamic(() => import('./PanelModel'), { ssr: false, loading: () => <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontFamily: MONO_FONT, fontSize: 11, letterSpacing: '.12em' }}>LOADING MODEL</div> });
+const PanelModel = dynamic(() => import('./PanelModel'), { ssr: false });
+const MonolithModel = dynamic(() => import('./MonolithModel'), { ssr: false });
 
 export const INK = '#111827';
 export const BLUE = '#1D4ED8';
@@ -58,7 +62,69 @@ export function Section({ id, n, title, lead, children }: { id: string; n: strin
   );
 }
 
-const stage: CSSProperties = { position: 'relative', border: `1px solid ${INK}`, background: '#fff', aspectRatio: '4 / 3', minHeight: 320 };
+export const stage: CSSProperties = { position: 'relative', border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden', background: 'radial-gradient(120% 90% at 50% 35%, #ffffff 0%, #f1f2ee 70%, #e6e8e2 100%)', aspectRatio: '4 / 3', minHeight: 320 };
+
+/* ── the whole object ─────────────────────────────────────────────── */
+
+export function Whole({ panels, today }: { panels: CalendarPanel[]; today: CalendarPanel }) {
+  const [sel, setSel] = useState<number | null>(today.n);
+  const p = sel ? panels[sel - 1] : null;
+  const env = envelopeOf();
+  const perFace = MONOLITH.cols * MONOLITH.rows;
+  const date = (d: { month: number; day: number }) => `${d.day}.${d.month}.`;
+  return (
+    <div className="grid grid-cols-12 gap-x-8 gap-y-6">
+      <div className="col-span-12 lg:col-span-7">
+        <div style={{ ...stage, aspectRatio: '1 / 1' }}>
+          <ModelFrame poster="/images/models/monolith.jpg" alt="Seventy-two panels in an oak frame on a plinth, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
+            {(api) => <MonolithModel {...api} panels={panels} today={today.n} selected={sel} onSelect={setSel} />}
+          </ModelFrame>
+          <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999 }}>
+            Design model | not built | {env.wMm} × {env.hMm} × {env.dMm} mm
+          </span>
+          <span style={{ ...mono, position: 'absolute', right: 10, bottom: 10, color: MUTED, fontSize: 10 }}>Drag to turn | scroll to zoom | click a panel</span>
+        </div>
+      </div>
+      <div className="col-span-12 lg:col-span-5">
+        <div style={{ border: `1px solid ${p ? BLUE : '#d1d5db'}`, borderRadius: 14, padding: 16, marginBottom: 16, minHeight: 148 }}>
+          {p ? (
+            <>
+              <p style={{ ...mono, color: BLUE, margin: 0 }}>
+                Panel {p.n} of {panels.length} | face {p.face} | row {p.row + 1}, place {p.col + 1} | {p.tag}
+                {p.n === today.n ? ' | today' : ''}
+              </p>
+              <p style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', margin: '6px 0 4px' }}>{p.nameEn}</p>
+              <p style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', margin: 0, lineHeight: 1.6 }}>
+                {date(p.start)} to {date(p.end)} | {p.days} days | {p.solarTerm} | culture enters on the {p.ports.in}
+              </p>
+              <span style={{ display: 'inline-block', width: 44, height: 12, background: p.tint, borderRadius: 999, marginTop: 10 }} aria-label="Culture tint drawn for this panel" />
+            </>
+          ) : (
+            <p style={{ margin: 0, color: MUTED }}>Click a panel to see which five days it stands for.</p>
+          )}
+        </div>
+        <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
+          {[
+            ['Panels', `${panels.length}: ${perFace} on each of two faces, ${MONOLITH.cols} across and ${MONOLITH.rows} up, read from the top left like a page.`],
+            ['Frame', `Oak, ${MONOLITH.frame.sectionMm} mm sections, ${MONOLITH.frame.gapMm} mm between panels. A ${MONOLITH.cavityMm} mm cavity between the faces takes the wiring.`],
+            ['Culture', 'One glass tube runs in the grooves under each row and round the row ends, up one face and on to the other. Every panel taps it: in on one side, out on the other, the side alternating row by row. Whether one loop can feed seventy-two panels in turn is an open question below.'],
+            ['Current', 'Every panel is wired in parallel onto copper bus rods on the posts, as on sheet MS-CAL-002: the voltage stays that of one cell, about half a volt, and the currents add. The rods run down to the electronics in the plinth.'],
+            ['Light', 'Only the panel of the present microseason is lit, from the mains. The cells cannot power it: a cell of this size gives microwatts to a few milliwatts.'],
+            ['Plinth', `${MONOLITH.plinth.wMm} × ${MONOLITH.plinth.dMm} × ${MONOLITH.plinth.hMm} mm: culture vessel, pump, drip tray, power supply.`],
+          ].map(([k, v]) => (
+            <div key={k} style={{ display: 'contents' }}>
+              <dt style={{ ...mono, paddingTop: 3 }}>{k}</dt>
+              <dd style={{ margin: 0, color: '#374151' }}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p style={{ ...mono, color: MUTED, fontSize: 10, marginTop: 14, textTransform: 'none', letterSpacing: '.02em', lineHeight: 1.6 }}>
+          Illustration. The tints are a drawn gradient through the year, not measured cultures. The moving dots only show which way the culture would flow.
+        </p>
+      </div>
+    </div>
+  );
+}
 
 /* ── 1. take it apart ─────────────────────────────────────────────── */
 
@@ -75,8 +141,10 @@ export function Explorer() {
     <div className="grid grid-cols-12 gap-x-8 gap-y-6">
       <div className="col-span-12 lg:col-span-7">
         <div style={stage}>
-          <PanelModel present={all} explode={explode} cut={cut} selected={sel} onSelect={setSel} balloons={balloons} fills={explode < 0.15 ? ['anolyte', 'culture'] : []} />
-          <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '2px 6px', border: `1px solid ${INK}` }}>Design model | not built | 180 × 110 × 95 mm</span>
+          <ModelFrame poster="/images/models/panel-apart.jpg" alt="One panel pulled apart into its seventeen parts" style={{ position: 'absolute', inset: 0 }}>
+            {(api) => <PanelModel {...api} present={all} explode={explode} cut={cut} selected={sel} onSelect={setSel} balloons={balloons} fills={explode < 0.15 ? ['anolyte', 'culture'] : []} />}
+          </ModelFrame>
+          <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999, zIndex: 30 }}>Design model | not built | 180 × 110 × 95 mm</span>
           <span style={{ ...mono, position: 'absolute', right: 10, bottom: 10, color: MUTED, fontSize: 10 }}>Drag to turn | scroll to zoom | click a part</span>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 12 }}>
@@ -181,7 +249,9 @@ export function BuildSequence() {
       <div className="mt-6 grid grid-cols-12 gap-x-8 gap-y-6">
         <div className="col-span-12 lg:col-span-7">
           <div style={stage}>
-            <PanelModel present={present} fresh={s.adds} explode={explode} cut={false} selected={sel} onSelect={setSel} fills={s.fills} live={s.live} balloons={false} />
+            <ModelFrame poster="/images/models/panel-built.jpg" alt="One panel, assembled" style={{ position: 'absolute', inset: 0 }}>
+              {(api) => <PanelModel {...api} present={present} fresh={s.adds} explode={explode} cut={false} selected={sel} onSelect={setSel} fills={s.fills} live={s.live} balloons={false} />}
+            </ModelFrame>
             <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '2px 6px', border: `1px solid ${INK}` }}>
               Step {i + 1} of {STEPS.length} | {present.length} of {PARTS.length} parts in
             </span>

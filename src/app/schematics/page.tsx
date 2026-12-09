@@ -18,7 +18,7 @@
 import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
 import { CalendarTwinSheet, PidSheet, VenuePlanSheet } from '@/components/DigitalTwin';
-import { BLUE, BuildSequence, Explorer, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
+import { BLUE, BuildSequence, Explorer, Whole, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
 import { microseasons } from '@/data/microseasons';
 import { buildCalendarTwin, panelForDate } from '@/lib/twin/build-calendar';
 import { PARTS, STEPS, buildTime } from '@/lib/twin/fabrication';
@@ -75,9 +75,10 @@ export default function SchematicsPage() {
             {[
               ['#parts', `01 Take it apart | ${PARTS.length} parts`],
               ['#build', `02 Put it together | ${STEPS.length} steps, ${span(t.hands)}`],
-              ['#needs', '03 What it takes'],
-              ['#open', '04 Before anything is cut'],
-              ['#drawings', '05 The drawings'],
+              ['#whole', '03 Join seventy-two'],
+              ['#needs', '04 What it takes'],
+              ['#open', '05 Before anything is cut'],
+              ['#drawings', '06 The drawings'],
             ].map(([href, label]) => (
               <a key={href} href={href} style={{ color: INK, textDecoration: 'underline', textUnderlineOffset: 3 }}>
                 {label}
@@ -96,17 +97,21 @@ export default function SchematicsPage() {
           <BuildSequence />
         </Section>
 
-        <Section id="needs" n="03" title="What it takes" lead="One panel, then seventy-two of them: time, parts, tools, and the rooms and people the work assumes.">
+        <Section id="whole" n="03" title="Join seventy-two" lead="The panels stand in an oak frame on a plinth, thirty-six to a face, one for each microseason of the year. A glass tube carries the culture past every panel; copper rods on the posts collect each panel's current. Click a panel to see its five days.">
+          <Whole panels={twin.panels} today={today} />
+        </Section>
+
+        <Section id="needs" n="04" title="What it takes" lead="One panel, then seventy-two of them: time, parts, tools, and the rooms and people the work assumes.">
           <Requirements />
         </Section>
 
-        <Section id="open" n="04" title="Before anything is cut" lead="Working out the build showed where the design sheet and the object disagree, or where the sheet promises more than such a cell can give. These are open, not solved.">
+        <Section id="open" n="05" title="Before anything is cut" lead="Working out the build showed where the design sheet and the object disagree, or where the sheet promises more than such a cell can give. These are open, not solved.">
           <OpenQuestions />
         </Section>
 
         <Section
           id="drawings"
-          n="05"
+          n="06"
           title="The drawings"
           lead={
             <>
