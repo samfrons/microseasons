@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * A variation on the cabinet: one upright oak panel, as deep as a hanging
- * panel, whose face is the ground around the site cut into channels along
- * its contours. Each band of height holds a different sediment behind glass.
+ * A variation: an upright oak section paired with a glass panel, below it or
+ * beside it and as deep. Its face is the ground around the site cut into
+ * channels along its contours, each band holding a different sediment.
  *
  * The terrain is measured (see strata.ts). The object is a proposal: nothing
  * is built and no sediment has been tested.
@@ -14,17 +14,18 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { FirstFrames, Studio, useOwned } from '@/components/Model/SceneKit';
 import { makeMaterial, probeTier, type Tier } from '@/lib/three/materials';
-import { SEDIMENTS, TABLE, type Strata } from '@/lib/strata';
+import { SEDIMENTS, SIDE, TABLE, type Pairing, type Strata } from '@/lib/strata';
+import { CAVITY, MUD_H, PANEL, WATER_H } from '@/lib/twin/fabrication';
 
 const S = 0.002; // mm to scene units
 const T = TABLE;
-const INNER = T.side - 2 * T.rim;
-const CY = T.clear + T.side / 2; // centre of the panel above the floor, mm
 const Z_BACK = -T.d / 2 + T.back; // floor of the channels
 const WOOD = '#9c7a58'; // the darker oak of the cabinet
 
 export interface StrataModelProps {
   strata: Strata;
+  /** Where the contour section sits against the glass panel. */
+  pair: Pairing;
   /** Selected band, 0 for the lowest ground. */
   selected: number | null;
   onSelect: (band: number | null) => void;
@@ -32,7 +33,8 @@ export interface StrataModelProps {
   active?: boolean;
 }
 
-function Top({ strata, selected, onSelect, tier }: StrataModelProps & { tier: Tier }) {
+function Top({ strata, pair, selected, onSelect, tier }: StrataModelProps & { tier: Tier }) {
+  const INNER = SIDE[pair] - 2 * T.rim;
   const { n, band, wall } = strata;
   const cell = INNER / n;
   const walls = useRef<THREE.InstancedMesh>(null);
@@ -103,7 +105,8 @@ function Top({ strata, selected, onSelect, tier }: StrataModelProps & { tier: Ti
   );
 }
 
-function Carcass({ tier }: { tier: Tier }) {
+function Carcass({ tier, side }: { tier: Tier; side: number }) {
+  const INNER = side - 2 * T.rim;
   const oak = useOwned(() => makeMaterial('oak', tier, { repeat: [3, 3], colour: WOOD }), [tier]);
   const steel = useOwned(() => makeMaterial('steel', tier), [tier]);
   const copper = useOwned(() => makeMaterial('copper', tier), [tier]);
@@ -113,37 +116,86 @@ function Carcass({ tier }: { tier: Tier }) {
     if ('envMapIntensity' in m) m.envMapIntensity = 0.3;
     return m;
   }, [tier]);
-  const drop = 2600 - CY - T.side / 2;
   return (
     <group>
       <mesh position={[0, 0, -T.d / 2 + T.back / 2]} material={oak} castShadow receiveShadow>
-        <boxGeometry args={[T.side, T.side, T.back]} />
+        <boxGeometry args={[side, side, T.back]} />
       </mesh>
       {/* Rim, the full depth of the panel. */}
       {[0, 1, 2, 3].map((q) => (
-        <mesh key={q} rotation={[0, 0, (q * Math.PI) / 2]} position={[q === 1 ? -(T.side - T.rim) / 2 : q === 3 ? (T.side - T.rim) / 2 : 0, q === 0 ? (T.side - T.rim) / 2 : q === 2 ? -(T.side - T.rim) / 2 : 0, 0]} material={oak} castShadow receiveShadow>
-          <boxGeometry args={[q % 2 ? INNER : T.side, T.rim, T.d]} />
+        <mesh key={q} rotation={[0, 0, (q * Math.PI) / 2]} position={[q === 1 ? -(side - T.rim) / 2 : q === 3 ? (side - T.rim) / 2 : 0, q === 0 ? (side - T.rim) / 2 : q === 2 ? -(side - T.rim) / 2 : 0, 0]} material={oak} castShadow receiveShadow>
+          <boxGeometry args={[q % 2 ? INNER : side, T.rim, T.d]} />
         </mesh>
       ))}
       <mesh position={[0, 0, Z_BACK + T.cavity + T.glass / 2]} material={glass} renderOrder={2}>
         <boxGeometry args={[INNER + 16, INNER + 16, T.glass]} />
       </mesh>
-      {/* Hung like the panels of the ring: two cables, two clamps. */}
-      {[-1, 1].map((sx) => (
-        <group key={sx} position={[sx * (T.side / 2 - 140), T.side / 2, 0]}>
-          <mesh position={[0, 14, 0]} material={steel} castShadow>
-            <boxGeometry args={[46, 28, T.d + 12]} />
-          </mesh>
-          <mesh position={[0, 28 + drop / 2, 0]} material={steel}>
-            <cylinderGeometry args={[2.2, 2.2, drop, 8]} />
-          </mesh>
-        </group>
-      ))}
       {/* One copper rod down each side collects the leads of the channels. */}
       {[-1, 1].map((sx) => (
-        <mesh key={sx} position={[sx * (T.side / 2 + 5), 0, -10]} material={copper} castShadow>
-          <cylinderGeometry args={[3, 3, T.side - 160, 12]} />
+        <mesh key={sx} position={[sx * (side / 2 + 5), 0, -10]} material={copper} castShadow>
+          <cylinderGeometry args={[3, 3, side - 160, 12]} />
         </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** The glass panel the contour section is paired with: frame, mud, culture, two panes. Simplified from the exploded model. */
+function GlassPanel({ tier }: { tier: Tier }) {
+  const frame = useOwned(() => makeMaterial('anodised', tier), [tier]);
+  const mud = useOwned(() => makeMaterial('mud', tier), [tier]);
+  const culture = useOwned(() => {
+    const m = makeMaterial('culture', tier);
+    m.transparent = false;
+    m.opacity = 1;
+    m.depthWrite = true;
+    return m;
+  }, [tier]);
+  const glass = useOwned(() => {
+    const m = makeMaterial('glass', tier);
+    m.opacity = 0.08;
+    return m;
+  }, [tier]);
+  const P = PANEL;
+  const bar = (key: string, size: [number, number, number], pos: [number, number, number]) => (
+    <mesh key={key} position={pos} material={frame} castShadow receiveShadow>
+      <boxGeometry args={size} />
+    </mesh>
+  );
+  return (
+    <group>
+      {bar('t', [P.w, P.wall, P.d], [0, (P.h - P.wall) / 2, 0])}
+      {bar('b', [P.w, P.wall, P.d], [0, -(P.h - P.wall) / 2, 0])}
+      {bar('l', [P.wall, P.h - 2 * P.wall, P.d], [-(P.w - P.wall) / 2, 0, 0])}
+      {bar('r', [P.wall, P.h - 2 * P.wall, P.d], [(P.w - P.wall) / 2, 0, 0])}
+      <mesh position={[0, CAVITY.bottom + MUD_H / 2, 0]} material={mud}>
+        <boxGeometry args={[CAVITY.w, MUD_H, CAVITY.t]} />
+      </mesh>
+      <mesh position={[0, CAVITY.bottom + MUD_H + WATER_H / 2, 0]} material={culture}>
+        <boxGeometry args={[CAVITY.w, WATER_H, CAVITY.t]} />
+      </mesh>
+      {[-1, 1].map((sz) => (
+        <mesh key={sz} position={[0, 0, sz * (CAVITY.t / 2 + 4)]} material={glass} renderOrder={2}>
+          <boxGeometry args={[P.w - 2 * P.wall, P.h - 2 * P.wall, 6]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Hang({ tier, at, top }: { tier: Tier; at: [number, number][]; top: number }) {
+  const steel = useOwned(() => makeMaterial('steel', tier), [tier]);
+  return (
+    <group>
+      {at.map(([x, y], i) => (
+        <group key={i} position={[x, y, 0]}>
+          <mesh position={[0, 12, 0]} material={steel} castShadow>
+            <boxGeometry args={[40, 24, T.d + 10]} />
+          </mesh>
+          <mesh position={[0, 24 + (top - y) / 2, 0]} material={steel}>
+            <cylinderGeometry args={[2, 2, top - y, 8]} />
+          </mesh>
+        </group>
       ))}
     </group>
   );
@@ -151,12 +203,23 @@ function Carcass({ tier }: { tier: Tier }) {
 
 export default function StrataModel(props: StrataModelProps) {
   const tier = useMemo(() => probeTier(), []);
-  const mid = CY * S;
+  const steel = useOwned(() => makeMaterial('steel', tier), [tier]);
+  const side = SIDE[props.pair];
+  const below = props.pair === 'below';
+  const H = below ? PANEL.h + T.gap + side : PANEL.h;
+  const W = below ? PANEL.w : PANEL.w + T.gap + side;
+  const glassAt: [number, number] = below ? [0, H / 2 - PANEL.h / 2] : [-W / 2 + PANEL.w / 2, 0];
+  const woodAt: [number, number] = below ? [0, -H / 2 + side / 2] : [W / 2 - side / 2, 0];
+  const mid = (T.clear + H / 2) * S;
+  const top = 2700 - T.clear - H / 2;
+  const hang: [number, number][] = below
+    ? [[-PANEL.w / 2 + 90, H / 2], [PANEL.w / 2 - 90, H / 2]]
+    : [[glassAt[0] - 150, H / 2], [glassAt[0] + 150, H / 2], [woodAt[0] - side / 2 + 120, H / 2], [woodAt[0] + side / 2 - 120, H / 2]];
   return (
     <Canvas
       shadows
       frameloop={props.active === false ? 'never' : 'always'}
-      camera={{ position: [3.6, mid + 0.5, 7.6], fov: 27, near: 0.1, far: 80 }}
+      camera={{ position: [3.2, mid + 0.4, 8.2], fov: 27, near: 0.1, far: 80 }}
       dpr={tier === 'high' ? [1, 2] : 1}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onPointerMissed={() => props.onSelect(null)}
@@ -164,8 +227,20 @@ export default function StrataModel(props: StrataModelProps) {
       <Studio tier={tier} floorY={0} reach={5} />
       {props.onReady && <FirstFrames onReady={props.onReady} />}
       <group scale={S} position={[0, mid, 0]}>
-        <Carcass tier={tier} />
-        <Top {...props} tier={tier} />
+        <group position={[glassAt[0], glassAt[1], 0]}>
+          <GlassPanel tier={tier} />
+        </group>
+        <group key={props.pair} position={[woodAt[0], woodAt[1], 0]}>
+          <Carcass tier={tier} side={side} />
+          <Top {...props} tier={tier} />
+        </group>
+        {/* Two steel straps tie the pair into one piece. */}
+        {[-1, 1].map((k) => (
+          <mesh key={k} position={below ? [k * (PANEL.w / 2 - 60), glassAt[1] - PANEL.h / 2 - T.gap / 2, -T.d / 2 - 2] : [glassAt[0] + PANEL.w / 2 + T.gap / 2, k * (H / 2 - 90), -T.d / 2 - 2]} material={steel}>
+            <boxGeometry args={below ? [30, 120, 4] : [120, 30, 4]} />
+          </mesh>
+        ))}
+        <Hang tier={tier} at={hang} top={top} />
       </group>
       <OrbitControls target={[0, mid, 0]} enablePan={false} enableDamping minDistance={3} maxDistance={14} maxPolarAngle={Math.PI * 0.56} />
     </Canvas>

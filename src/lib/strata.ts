@@ -90,25 +90,32 @@ export function strata(place: PlaceKey, n = 84, bands = SEDIMENTS.length): Strat
 }
 
 /**
- * The contour panel, mm: upright, as deep as a hanging panel. Behind the
- * front pane each channel is a closed pocket as deep as the panel's cavity.
+ * The contour section, mm: upright, as deep as a hanging panel, and paired
+ * with one. Behind its front pane each channel is a closed pocket as deep as
+ * the panel's cavity.
  */
-export const TABLE = { side: 1300, d: 70, back: 14, cavity: 42, glass: 6, rim: 40, clear: 450, mudShare: 0.4 } as const;
+export const TABLE = { d: 70, back: 14, cavity: 42, glass: 6, rim: 30, clear: 450, gap: 24, mudShare: 0.4 } as const;
+
+/** Where the contour section sits against the glass panel, and how big that makes it. */
+export type Pairing = 'below' | 'beside';
+/** Below, it takes the panel's width; beside, its height. Square either way, like the ground it shows. */
+export const SIDE: Record<Pairing, number> = { below: 550, beside: 860 };
+/** Cells across: about 10 mm each, wide enough to rout. */
+export const cellsFor = (pair: Pairing) => Math.round((SIDE[pair] - 2 * TABLE.rim) / 10);
 
 /** Litres one band's pockets hold: sediment settled in the lower part, water above it. */
-export function bandLitres(s: Strata, b: number): { mud: number; water: number } {
-  const inner = TABLE.side - 2 * TABLE.rim;
+export function bandLitres(s: Strata, b: number, side: number): { mud: number; water: number } {
+  const inner = side - 2 * TABLE.rim;
   const litres = (s.share[b] * inner * inner * TABLE.cavity) / 1e6;
   return { mud: litres * TABLE.mudShare, water: litres * (1 - TABLE.mudShare) };
 }
 
-/** Filled weight, kg: two panes, oak at 0.7 kg/L, wet sediment at 1.6, water at 1. Walls counted as oak. */
-export function panelKg(s: Strata): number {
-  const m2 = (TABLE.side / 1000) ** 2;
-  const glass = m2 * TABLE.glass * 2.5;
-  const inner = TABLE.side - 2 * TABLE.rim;
+/** Filled weight of the contour section alone, kg: one pane, oak at 0.7 kg/L, wet sediment at 1.6, water at 1. */
+export function sectionKg(s: Strata, side: number): number {
+  const glass = (side / 1000) ** 2 * TABLE.glass * 2.5;
+  const inner = side - 2 * TABLE.rim;
   const open = s.share.reduce((t, x) => t + x, 0);
-  const fill = s.share.reduce((t, _, b) => t + bandLitres(s, b).mud * 1.6 + bandLitres(s, b).water, 0);
-  const oakL = (TABLE.side * TABLE.side * TABLE.d - inner * inner * (TABLE.cavity * open + TABLE.glass)) / 1e6;
+  const fill = s.share.reduce((t, _, b) => t + bandLitres(s, b, side).mud * 1.6 + bandLitres(s, b, side).water, 0);
+  const oakL = (side * side * TABLE.d - inner * inner * (TABLE.cavity * open + TABLE.glass)) / 1e6;
   return glass + fill + oakL * 0.7;
 }

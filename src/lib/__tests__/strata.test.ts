@@ -1,8 +1,8 @@
-import { SEDIMENTS, TABLE, bandLitres, panelKg, strata } from '@/lib/strata';
+import { SEDIMENTS, SIDE, TABLE, bandLitres, cellsFor, sectionKg, strata } from '@/lib/strata';
 
 describe('contour table', () => {
   for (const place of ['berlin', 'leipzig', 'kyoto'] as const) {
-    const s = strata(place);
+    const s = strata(place, cellsFor('beside'));
     it(`${place}: every band has a channel and the bands rise in order`, () => {
       expect(s.range).toHaveLength(SEDIMENTS.length);
       s.share.forEach((x) => expect(x).toBeGreaterThan(0.03));
@@ -20,11 +20,15 @@ describe('contour table', () => {
       for (let i = 0; i < n; i++) expect(wall[i] && wall[(n - 1) * n + i] && wall[i * n] && wall[i * n + n - 1]).toBeTruthy();
     });
     it(`${place}: volumes fit the table`, () => {
-      const mud = s.share.reduce((t, _, b) => t + bandLitres(s, b).mud, 0);
-      expect(mud).toBeGreaterThan(5);
-      expect(mud).toBeLessThan((TABLE.side * TABLE.side * TABLE.cavity) / 1e6);
-      expect(panelKg(s)).toBeGreaterThan(60);
-      expect(panelKg(s)).toBeLessThan(160);
+      for (const pair of ['below', 'beside'] as const) {
+        const g = strata(place, cellsFor(pair));
+        const side = SIDE[pair];
+        const mud = g.share.reduce((t, _, b) => t + bandLitres(g, b, side).mud, 0);
+        expect(mud).toBeGreaterThan(1);
+        expect(mud).toBeLessThan((side * side * TABLE.cavity) / 1e6);
+        expect(sectionKg(g, side)).toBeGreaterThan(10);
+        expect(sectionKg(g, side)).toBeLessThan(70);
+      }
     });
   }
 });
