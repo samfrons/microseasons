@@ -198,8 +198,8 @@ export function PreviewStep({
         </h2>
         <p style={{ color: 'var(--color-textSecondary)' }}>
           {isGenerating
-            ? 'Our AI is crafting 72 unique seasons for you'
-            : 'Review your selections and generate your personalized microseasons'}
+            ? 'A language model is drafting 72 seasons for you to correct'
+            : 'Check what you entered, then draft the 72 seasons of your place'}
         </p>
       </div>
 

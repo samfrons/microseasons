@@ -32,7 +32,8 @@ export default function LEDTwinPage() {
                 LED Digital Twin
               </h1>
               <p className="text-gray-400">
-                Real-time simulation of Microseasons Calendar LED system
+                A desk-sized version of the calendar: 35 small lights that show today&apos;s microseason. This page
+                simulates them, so the lighting can be tried before any hardware is built.
               </p>
             </div>
             <a

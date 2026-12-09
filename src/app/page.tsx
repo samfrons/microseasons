@@ -3,8 +3,8 @@
  * own microseasons, reads living mud cells once per season and shares every
  * reading in an open scientific record (MESSAI). Illustrated with Anna
  * Atkins's cyanotypes (public domain, The Met): sunlight and time drawing
- * living things, which is the idea of the calendar. The page says what is
- * built, what is only drawn, and what is next.
+ * living things, which is the idea of the calendar. The page says why it
+ * matters, who it is for, what is built, what is only drawn, and what is next.
  */
 import type { Metadata } from 'next';
 import { CoreStrip } from '@/components/Commons/CoreStrip';
@@ -39,11 +39,39 @@ const moves = [
   },
 ];
 
+/** Who keeps the almanac, and what each gets from it. */
+const keepers = [
+  [
+    'Citizens and schools',
+    'Name the seasons of your own street and measure the ground under it. Your words stay yours, and your readings count as science.',
+  ],
+  [
+    'Ecologists and naturalists',
+    'Set what you see in the field beside the satellite record of the same five days, and mark what the satellite could not see.',
+  ],
+  [
+    'Scientists',
+    'Readings from school grounds, gardens and river banks no laboratory would reach, each with the conditions that make it comparable.',
+  ],
+  [
+    'Artists and museums',
+    'A living instrument and an open dataset to make work from, and the drawings to build a calendar of your own.',
+  ],
+  [
+    'Engineers and industry',
+    'Open drawings, an open record of what these cells have really done, and field results from conditions a test bench cannot copy.',
+  ],
+];
+
 const principles = [
   ['Written by the people who live there.', 'No central list of seasons. Each class writes its own, in its own words, and owns them.'],
   ['An open record, not a dashboard.', 'Readings join MESSAI’s open record of microbial electrochemistry, each with the conditions that make it comparable.'],
   ['A blueprint anyone can build.', 'Parts list, drawings, lessons and the reading record, published together so a school can start without us.'],
   ['Honest about every number.', 'Each value is marked as design, literature, assumed or measured. Today nothing here is measured; the pilot changes that.'],
+  [
+    'Models a community can run itself.',
+    'The models that turn a soil temperature into an expected voltage are open, and small enough to run in a web browser. Where a language model helps, the aim is an open one on a school’s own computer, so no place rents its understanding of its ground from a closed company.',
+  ],
 ];
 
 const ledger = [
@@ -67,6 +95,16 @@ const ledger = [
     items: [
       ['Classroom pilot, 2027–28', 'A few schools build cells from their own mud and send the first measured readings.', 'https://messai.io/collaborate'],
       ['Open blueprint, version 1', 'Revised with the teachers who used it, then published for anyone to build.', '/classroom'],
+      [
+        'A season-writing tool on an open model',
+        'Today the tool that drafts a place’s 72 seasons calls a hosted commercial model. Next it moves to an open one a school can run itself.',
+        '/generate',
+      ],
+      [
+        'Beyond the pilot',
+        'School programmes starting in Leipzig, a European research proposal, and residencies inside working science and media art.',
+        '/observatory',
+      ],
     ],
   },
 ];
@@ -300,6 +338,35 @@ export default function Home() {
         </Container>
       </section>
 
+      {/* WHO IT IS FOR */}
+      <section className="pt-28 lg:pt-44">
+        <Container>
+          <Reveal>
+            <SectionHead
+              kicker="Why, and for whom"
+              title="One almanac, kept by many hands."
+              intro="Most of what we are told about the seasons now arrives from far away: a satellite pass, a weather model, a forecast on a phone. These are remarkable instruments, and they miss almost everything small: the soil, the first frost on one field, what a neighbour has watched for thirty years. Microseasons puts that near knowledge on the same page as the far kind, and gives the people who hold it the means to measure it, publish it and be credited for it."
+            />
+          </Reveal>
+          <ul className="border-t" style={{ borderColor: 'var(--ink)' }}>
+            {keepers.map(([who, what], i) => (
+              <Reveal as="li" key={who} delay={i * 0.06} className="grid grid-cols-12 gap-x-4 lg:gap-x-6 gap-y-3 py-8 border-b border-[color:var(--rule)]">
+                <h3 className="col-span-12 md:col-span-5 serif text-[clamp(1.5rem,2.4vw,2.1rem)] leading-tight">{who}</h3>
+                <p className="col-span-12 md:col-span-6 md:col-start-7 text-[16px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
+                  {what}
+                </p>
+              </Reveal>
+            ))}
+          </ul>
+          <Reveal>
+            <p className="mt-10 max-w-[60ch] text-[17px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
+              A pupil with a jar of mud, a soil scientist and an engineer rarely read the same page. Here they do, and each can see what
+              the others added and how far to trust it.
+            </p>
+          </Reveal>
+        </Container>
+      </section>
+
       {/* COMMONS: a manifesto */}
       <section className="py-28 lg:py-44">
         <Container>
@@ -392,7 +459,7 @@ export default function Home() {
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.35) 60%, rgba(0,0,0,0.2))' }} />
         <Container className="relative pb-14 lg:pb-20 pt-40">
           <p className="label mb-8" style={{ color: 'var(--bone-2)' }}>
-            Teachers, schools, field centres
+            Teachers, ecologists, scientists, artists, neighbours
           </p>
           <h2 className="display text-[clamp(3rem,8vw,8.5rem)] max-w-[12ch]">Build the first calendar with us.</h2>
           <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">

@@ -1,242 +1,108 @@
-# Microseasons Calendar Showcase
+# Microseasons
 
-An exceptional, award-worthy showcase website for a customizable microseasons calendar that beautifully merges the Japanese 72 microseasons (七十二候) with the Western calendar system.
+An open almanac of living ground, written by the places that keep it.
 
-![Microseasons Calendar](/.github/preview.jpg)
+Japan's old almanac cuts the year into 72 microseasons (kō, 七十二候) of about five days, each named for something a person can notice: "East wind melts the ice", "Worms surface". Microseasons rebuilds that almanac as a shared record. A class or a neighbourhood names the seasons of its own ground, reads them from jars of living mud whose bacteria make a small electric current, and sets what it finds beside the satellite and weather record of the same five days.
 
-## ✨ Features
+**Status: concept and working prototype.** The website, the data pipeline, the models and the drawing set exist. No panel has been built and nothing has been measured by this project yet. The first classroom pilot is planned for 2027–28.
 
-### Interactive 3D Calendar
-- **Real-time 3D rendering** using Three.js and React Three Fiber
-- **Mouse-responsive interactions** with smooth orbital controls
-- **Auto-rotation** with customizable speed
-- **Premium materials** including wood, washi paper, metal, and ceramic finishes
+## Why
 
-### Sophisticated Customization
-- **Material Selection**: Choose from four premium materials, each with unique textures and properties
-- **Color Palettes**: Natural, Sakura, Sumi Ink, and Seasonal color schemes
-- **Display Modes**:
-  - Microseason-primary (emphasizes Japanese microseasons)
-  - Western-primary (emphasizes dates)
-  - Balanced (equal emphasis)
-  - Minimal (clean, simplified)
-- **Light/Dark Mode**: Elegant theme switching with smooth transitions
+Most of what we are told about the seasons now arrives from far away: a satellite pass, a weather model, a forecast on a phone. These instruments miss almost everything small: the soil, the first frost on one field, what a neighbour has watched for thirty years. In the prototype's data, NASA's vegetation product got a usable look at one Berlin field in 20 of 72 microseasons.
 
-### Design Excellence
-- **Swiss Modern meets Japanese Minimalism** aesthetic
-- **Generous white space** and precise mathematical grid
-- **Sophisticated animations** using Framer Motion
-- **Smooth scroll effects** with parallax
-- **Premium typography** with careful hierarchy
-- **Fully responsive** design for all device sizes
+Microseasons puts near knowledge on the same page as the far kind, labels each item as what it is (measured, modelled, witnessed or guessed), and shows what nobody saw.
 
-### Digital Twin — engineering sheets
-- **`/twin`**: the bioreactor calendar — a freestanding, double-sided monolith on a plinth, 36 panels per face, one per kō — as two elevations, a venue plan, ISA-5.1 P&ID sheets for the array and for every panel, and a full parameters table where every number carries its basis, all drawn from declarative specs on a blueprint plate. See [`docs/DIGITAL_TWIN.md`](docs/DIGITAL_TWIN.md).
+## Who it is for
 
-### The 72 Microseasons
-The calendar showcases all 72 traditional Japanese microseasons (kō), each lasting approximately five days and marking subtle environmental changes throughout the year. These ancient observations of nature are beautifully overlaid with the familiar Western calendar system.
+- **Citizens and schools** name the seasons of their own street and measure the ground under it. Their words stay theirs, and their readings count as science.
+- **Ecologists and naturalists** set what they see in the field beside the satellite record of the same five days.
+- **Scientists** get readings from school grounds, gardens and river banks no laboratory would reach, each with the conditions that make it comparable.
+- **Artists and museums** get a living instrument, an open dataset and the drawings to build a calendar of their own.
+- **Engineers and industry** get open drawings and an open record of what microbial fuel cells have really done.
 
-## 🚀 Getting Started
+## Open, and owned where it is kept
 
-### Prerequisites
-- Node.js 18+
-- npm, yarn, or pnpm
+- The data, code, drawings, lessons and review rules are open.
+- Every number says whether it is a design figure, from the literature, assumed or measured.
+- The models that turn a soil temperature into an expected voltage are small and open (`src/lib/bio/`), and run in a browser or at build time.
+- One part is not there yet: the tool that drafts a place's 72 seasons (`/generate`) calls a hosted commercial language model. The aim is to move it to an open model a school or a museum can run on its own computer, so that no community rents its understanding of its own ground from a closed company.
 
-### Installation
+## What is on the site
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd microseasons
-   ```
+| Page | What it is |
+| --- | --- |
+| `/` | The idea, who it is for, how a class would do it, and what is built so far |
+| `/observatory` | One place and one microseason at a time: satellite, weather model, soil map and citizen records side by side, with what none of them saw |
+| `/observatory/instrument` | A single screen from the year 801 to 2044: which records exist for a place, a year and a microseason |
+| `/observatory/v2` | A concept model of the standing calendar |
+| `/classroom` | The classroom blueprint: kit, reading record, term plan, lessons and safety |
+| `/twin` | The 72-panel calendar as engineering sheets, with the design run through a year at four places |
+| `/schematics` | How one panel is built, step by step, and every drawing |
+| `/led-twin` | A simulation of a desk-sized calendar of 35 lights |
+| `/methodology` | Which numbers are measured, which are modelled, how each is worked out, and what would change the answer |
+| `/generate` | Draft the 72 seasons of your own place |
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   # or
-   yarn install
-   # or
-   pnpm install
-   ```
+## Run it
 
-3. **Run the development server**
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   # or
-   pnpm dev
-   ```
-
-4. **Open your browser**
-   Navigate to [http://localhost:3000](http://localhost:3000)
-
-### Building for Production
+Node.js 18 or newer.
 
 ```bash
-npm run build
-npm run start
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-### Running Tests
+The pages work without any keys. Two optional features need them (copy `.env.local.example` to `.env.local`): sign-in and saved calendars use Supabase, and `/generate` needs a language-model API key.
 
 ```bash
-# Run unit tests
-npm test
-
-# Run e2e tests
-npm run test:e2e
-
-# Run all tests
-npm run test:all
-
-# Run tests with coverage
-npm run test:coverage
+npm run build && npm run start   # production build
+npm test                         # unit tests (jest)
+npm run test:e2e                 # browser tests (Playwright)
 ```
 
-For detailed testing documentation, see [TESTING.md](./TESTING.md).
+Before calling interface work done:
 
-## 🏗️ Tech Stack
-
-- **Framework**: Next.js 14 with App Router
-- **Language**: TypeScript
-- **3D Rendering**: Three.js, React Three Fiber, Drei
-- **Animation**: Framer Motion
-- **Styling**: Tailwind CSS
-- **State Management**: Zustand
-- **Utilities**: clsx, date-fns
-
-## 📁 Project Structure
-
-```
-microseasons/
-├── src/
-│   ├── app/                 # Next.js app directory
-│   │   ├── globals.css      # Global styles
-│   │   ├── layout.tsx       # Root layout
-│   │   ├── page.tsx         # Home page
-│   │   └── loading.tsx      # Loading state
-│   ├── components/          # React components
-│   │   ├── Calendar3D/      # 3D calendar component
-│   │   ├── CustomizationPanel/
-│   │   ├── HeroSection/
-│   │   ├── MicroseasonsSection/
-│   │   └── Footer/
-│   ├── data/
-│   │   └── microseasons.ts  # All 72 microseasons data
-│   ├── store/
-│   │   └── useCalendarStore.ts  # Zustand state management
-│   └── utils/
-│       └── materials.ts     # Material properties and utilities
-├── public/
-│   └── fonts/              # Custom fonts directory
-├── tailwind.config.ts      # Tailwind configuration
-├── tsconfig.json           # TypeScript configuration
-└── next.config.js          # Next.js configuration
+```bash
+npm run build && npx next start -p 3100 &
+npm run test:responsive      # fails on sideways scroll or page errors, 320 to 1440 px
+npm run test:mobile-models   # every 3D model drawn on a throttled phone within 8 s
 ```
 
-## 🎨 Design Philosophy
+See [TESTING.md](./TESTING.md) and [CLAUDE.md](./CLAUDE.md) for the working rules.
 
-### Visual Language
-The design combines **Swiss modern precision** with **Japanese minimalist aesthetics**:
+## Reproduce the data
 
-- Clean, mathematical grid system
-- Generous negative space (ma - 間)
-- Precise typography with careful hierarchy
-- Subtle, sophisticated micro-interactions
-- Premium materials and textures
-- Harmonious color palettes inspired by Japanese aesthetics
+The observatory's data files are built by the scripts in `scripts/observatory/`, one per source, from a single table of places (`places.py`). Adding a place is one entry there and one run of each script. The commands, the sources and their limits are on the `/methodology` page.
 
-### Color Palettes
-
-**Natural**: Warm earth tones and natural materials
-**Sakura**: Soft pink cherry blossom hues
-**Sumi**: Traditional Japanese ink gradients
-**Seasonal**: Dynamic colors that reflect each microseason
-
-### Materials
-
-Each material has been carefully crafted with realistic properties:
-- **Wood**: Warm grain with subtle roughness
-- **Washi Paper**: Soft, traditional Japanese paper texture
-- **Metal**: Sleek, modern metallic finish
-- **Ceramic**: Smooth, elegant glazed surface
-
-## 🌸 The 72 Microseasons
-
-The Japanese calendar traditionally divides the year into:
-- **24 solar terms** (sekki - 節気)
-- **72 microseasons** (kō - 候), each lasting ~5 days
-
-Each microseason marks a subtle shift in nature:
-- "East wind melts the ice" (February 4-8)
-- "First cherry blossoms" (March 26-30)
-- "Fireflies emerge" (June 11-15)
-- "First frost" (October 23-27)
-
-This calendar beautifully overlays these ancient observations with the Western calendar system, creating a unique hybrid that honors both traditions.
-
-## 🔧 Customization
-
-### Adding Custom Microseasons
-Edit `src/data/microseasons.ts` to add location-specific microseasons:
-
-```typescript
-{
-  id: 73,
-  nameJa: "Your Japanese Name",
-  nameEn: "Your English Translation",
-  description: "Your description",
-  startDate: { month: 1, day: 1 },
-  endDate: { month: 1, day: 5 },
-  solarTerm: "Solar Term",
-  imagery: ["keyword1", "keyword2"],
-  colors: ["#HEX1", "#HEX2", "#HEX3"]
-}
+```bash
+npx jest src/lib/bio src/lib/__tests__/analysis.test.ts   # the models and every number on the methodology page
 ```
 
-### Modifying Materials
-Edit `src/utils/materials.ts` to adjust material properties or add new materials.
+## How it is built
 
-### Customizing Colors
-Update `tailwind.config.ts` to modify the color palette.
+Next.js 14 (App Router) and TypeScript, Tailwind CSS, three.js with React Three Fiber for the models, Framer Motion, Zustand, and Python scripts for the data.
 
-## 🎯 Performance
+```
+src/app/                 pages
+src/components/          Observatory, DigitalTwin, Schematics, Commons, …
+src/lib/bio/             the mud-cell and calendar models, their ranges and tests
+src/lib/twin/            the drawing sheets as checked specs
+src/data/observatory/    the built data files
+scripts/observatory/     the scripts that build them
+docs/                    the digital twin, hardware and LED notes
+firmware/                LED controller firmware
+```
 
-- **Optimized 3D rendering** with React Three Fiber
-- **Lazy loading** for smooth page loads
-- **Responsive images** and assets
-- **Efficient animations** with GPU acceleration
-- **Code splitting** for optimal bundle size
+## Sources and credit
 
-## 📱 Browser Support
+- The 72 kō: the Japanese almanac, revised for Japan by Shibukawa Shunkai. The English names closely follow a 2015 rendering by Nippon.com and will be re-translated or licensed before this leaves prototype.
+- Satellite, weather, soil, station and citizen records: cited one by one, with licences, under Sources on `/observatory` and on `/methodology`.
+- Plates: Anna Atkins, cyanotypes, 1843–54, The Metropolitan Museum of Art, Open Access.
+- The open record of microbial electrochemistry: [MESSAI](https://messai.io).
 
-- Chrome/Edge (latest)
-- Firefox (latest)
-- Safari (latest)
-- Mobile browsers (iOS Safari, Chrome Mobile)
+## Contributing
 
-Note: WebGL support required for 3D features.
+Contributions are welcome. Open an issue or a pull request.
 
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📄 License
+## License
 
 This project is open source and available under the MIT License.
-
-## 🙏 Acknowledgments
-
-- Japanese 72 microseasons traditional calendar system
-- Inspired by award-winning design studios: Studio Dumbar, Instrument, XXIX
-- Three.js and React Three Fiber communities
-- Next.js and Vercel teams
-
-## 📞 Contact
-
-For questions or feedback, please open an issue on GitHub.
-
----
-
-**Crafted with attention to detail and respect for both Japanese and Western calendar traditions.**

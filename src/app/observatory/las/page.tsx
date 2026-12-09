@@ -7,7 +7,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { microseasons } from '@/data/microseasons';
-import { answers, application, lasQuestions, layers, milestones, outputs, words } from '@/data/las';
+import { answers, application, lasQuestions, layers, milestones, nextDoors, outputs, ownership, serves, words } from '@/data/las';
 import { lookFor, observatory, placeKeys, type PlaceKey } from '@/lib/observatory';
 import { fine, fineLooks, fineSummary, soil, witnessed } from '@/lib/place';
 import { history, seasonShift, BASE, RECENT } from '@/lib/history';
@@ -16,7 +16,7 @@ import sourcesFile from '@/data/observatory/sources.json';
 export const metadata: Metadata = {
   title: 'Microseasons × LAS | Mozilla Fellowship application',
   description:
-    'Track I, Embedded Fellow with LAS Art Foundation: a planetary observatory organised by the 72 microseasons. The concept, what the prototype found, the year plan and every answer.',
+    'Track I, Embedded Fellow with LAS Art Foundation: a planetary observatory organised by the 72 microseasons. The concept, who it serves, what the prototype found, the year plan, what comes after and every answer.',
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -302,13 +302,15 @@ export default function LasPage() {
       {/* ── Hero ── */}
       <section className="obs-dark relative flex min-h-[100svh] flex-col overflow-hidden">
         <header className="relative z-10 flex items-center justify-between px-5 pt-6 md:px-10">
-          <Link href="/observatory" className="obs-label">
+          <Link href="/observatory" className="obs-label inline-flex min-h-[44px] items-center whitespace-nowrap">
             ← Microseasons Observatory
           </Link>
-          <nav className="obs-label hidden gap-8 md:flex" aria-label="On this page">
+          <nav className="obs-label hidden gap-8 whitespace-nowrap lg:flex" aria-label="On this page">
             <a href="#concept">Concept</a>
+            <a href="#serves">Who it serves</a>
             <a href="#evidence">Evidence</a>
             <a href="#year">Year</a>
+            <a href="#next">What&apos;s next</a>
             <a href="#answers">Answers</a>
           </nav>
         </header>
@@ -424,6 +426,47 @@ export default function LasPage() {
               <p className="mt-auto pt-6">
                 <span className={`obs-chip obs-label max-w-full ${l.tone === 'line' ? '' : l.tone}`} style={{ whiteSpace: 'normal' }}>{l.label}</span>
               </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Who it serves ── */}
+      <section id="serves" className="scroll-mt-6 px-5 pb-24 md:px-10">
+        <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          <Kicker>Who it serves | the four groups the call names</Kicker>
+        </div>
+        <div className="mt-8 grid grid-cols-12 gap-x-4 gap-y-6 lg:gap-x-6">
+          <h2 className="obs-title col-span-12 text-[clamp(2rem,4vw,3.6rem)] md:col-span-5">Built with the people it observes.</h2>
+          <p className="col-span-12 leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
+            LAS asks for an observatory that scientists, artists, ecologists and citizens can all annotate and question. Each of the four
+            adds something no other can, and each takes something away. Nobody here is only a source of data.
+          </p>
+        </div>
+        <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {serves.map((g, i) => (
+            <article key={g.who} className="obs-card flex min-w-0 flex-col">
+              <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                0{i + 1}
+              </p>
+              <h3 className="obs-title mt-3 text-[2rem]">{g.who}</h3>
+              <p className="mt-2 leading-snug" style={{ color: 'var(--obs-2)' }}>
+                {g.detail}
+              </p>
+              <dl className="mt-6 space-y-4">
+                <div>
+                  <dt className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                    Brings
+                  </dt>
+                  <dd className="mt-1 leading-snug">{g.brings}</dd>
+                </div>
+                <div>
+                  <dt className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                    Takes away
+                  </dt>
+                  <dd className="mt-1 leading-snug">{g.gets}</dd>
+                </div>
+              </dl>
             </article>
           ))}
         </div>
@@ -583,10 +626,49 @@ export default function LasPage() {
         </div>
       </section>
 
+      {/* ── After the fellowship ── */}
+      <section id="next" className="scroll-mt-6 px-5 py-24 md:px-10">
+        <Kicker>After the fellowship | the next doors, and who would need to say yes</Kicker>
+        <h2 className="obs-title mt-4 max-w-[20ch] text-[clamp(2rem,4.4vw,4rem)]">What the year opens.</h2>
+        <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          One almanac for one place is the proof. What follows is the work of carrying it into schools, into research and into the places
+          where art and science already meet. These are aims, not agreements: none has been applied for or promised yet.
+        </p>
+        <div className="mt-10 border-t" style={{ borderColor: 'var(--obs-ink)' }}>
+          {nextDoors.map((d) => (
+            <div key={d.door} className="grid grid-cols-12 gap-x-4 gap-y-3 border-b py-6 lg:gap-x-6" style={{ borderColor: 'var(--obs-line)' }}>
+              <p className="obs-label col-span-12 md:col-span-2" style={{ color: 'var(--obs-2)' }}>
+                {d.kind}
+                <span className="block">{d.when}</span>
+              </p>
+              <p className="obs-title col-span-12 text-[1.5rem] md:col-span-4">{d.door}</p>
+              <p className="col-span-12 leading-[1.5] md:col-span-3">{d.what}</p>
+              <p className="col-span-12 leading-[1.5] md:col-span-3">
+                <span className="obs-label block" style={{ color: 'var(--obs-2)' }}>
+                  Who says yes
+                </span>
+                {d.yes}
+              </p>
+            </div>
+          ))}
+        </div>
+        <div className="obs-card mt-10 grid grid-cols-12 gap-x-4 gap-y-4 lg:gap-x-6" style={{ background: 'var(--obs-acid)' }}>
+          <div className="col-span-12 md:col-span-4">
+            <p className="obs-label">Beneath all of them | who holds it</p>
+            <p className="obs-title mt-3 text-[clamp(1.6rem,2.6vw,2.4rem)]">{ownership.title}</p>
+          </div>
+          <p className="col-span-12 text-[1.08rem] leading-[1.55] md:col-span-7 md:col-start-6">{ownership.body}</p>
+        </div>
+      </section>
+
       {/* ── Answers ── */}
       <section id="answers" className="scroll-mt-6 px-5 py-24 md:px-10">
         <Kicker>The application | Letter of Intent due {application.loiDue}</Kicker>
-        <h2 className="obs-title mt-4 text-[clamp(2rem,4.4vw,4rem)]">Every answer, within its limit.</h2>
+        <h2 className="obs-title mt-4 text-[clamp(2rem,4.4vw,4rem)]">Every project answer, within its limit.</h2>
+        <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          The form&apos;s questions about the project, in the order it asks them. The three about the applicant (experience, technical
+          skills, role in the field) and the list of other funders are written by the applicant and are not shown here.
+        </p>
         <div className="mt-12 space-y-3">
           {answers.map((a) => {
             const n = words(a.draft);

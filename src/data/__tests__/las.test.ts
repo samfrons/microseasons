@@ -1,4 +1,4 @@
-import { answers, application, layers, milestones, words } from '../las';
+import { answers, application, layers, milestones, nextDoors, serves, words } from '../las';
 
 const nextDay = (iso: string): string => {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -61,6 +61,32 @@ describe('LAS layers', () => {
   it('keeps four layers with the expected names', () => {
     expect(layers).toHaveLength(4);
     expect(layers.map((l) => l.name)).toEqual(['From above', 'From below', 'From here', 'Not seen']);
+  });
+});
+
+describe('who it serves', () => {
+  it('answers for the four groups the call names', () => {
+    expect(serves.map((g) => g.who)).toEqual(['Citizens', 'Ecologists', 'Scientists', 'Artists']);
+  });
+
+  it('says what each group brings and what it takes away', () => {
+    serves.forEach((g) => {
+      expect(g.brings.length).toBeGreaterThan(0);
+      expect(g.gets.length).toBeGreaterThan(0);
+    });
+  });
+});
+
+describe('what comes next', () => {
+  it('answers the form question', () => {
+    expect(answers.find((a) => a.id === 'next')?.limit).toBe(150);
+  });
+
+  it('names who would need to say yes for every door', () => {
+    nextDoors.forEach((d) => {
+      expect(d.yes.length).toBeGreaterThan(0);
+      expect(d.when.length).toBeGreaterThan(0);
+    });
   });
 });
 

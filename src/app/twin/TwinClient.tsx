@@ -46,14 +46,18 @@ export default function TwinClient({ analysis }: { analysis: TwinAnalysis }) {
             72 microseasons bioreactor calendar — engineering sheets
           </h1>
           <p style={{ maxWidth: 760, fontSize: '.85rem', lineHeight: 1.55, color: B.ink, margin: 0 }}>
-            A freestanding, double-sided monolith on a plinth: seventy-two timber-framed photobioreactor panels,
-            one per kō, thirty-six on face A (spring + summer) and thirty-six on face B (autumn + winter), each with
-            a microbial fuel cell behind the culture window and a strip of day LEDs. Drawn as four ISA-5.1 sheets
-            from one declarative spec — two elevations, the venue plan, the array P&amp;ID and a sheet per panel —
-            with the full parameters layer below. Every number carries its <strong>basis</strong>; nothing has been
-            measured. Click a panel on an elevation to open its own P&amp;ID. Under the parameters, the design is run
-            through a year at four places with every uncertain figure given its range, and its claims are checked
-            against published cells.
+            The whole calendar as an engineer would draw it, so that anyone can check it, cost it or build it. It
+            stands free on a plinth and is read from both sides: seventy-two small timber-framed panels, one for each
+            microseason (kō), with spring and summer on face A and autumn and winter on face B. Each panel holds
+            green algae in water, in front of a microbial fuel cell (mud bacteria that give a small current), and a
+            strip of lights that counts the days.
+          </p>
+          <p style={{ maxWidth: 760, fontSize: '.85rem', lineHeight: 1.55, color: B.ink, margin: '10px 0 0' }}>
+            Below are the drawing sheets, in the notation process engineers use (ISA-5.1): two elevations, a floor
+            plan for a venue, the plumbing and wiring of the whole array (a P&amp;ID), and a sheet for any one panel.
+            Click a panel on an elevation to open its sheet. Every number says where it comes from, its{' '}
+            <strong>basis</strong>; nothing has been measured. Further down, the design is run through a year at four
+            places with every uncertain figure given its range, and its claims are checked against published cells.
           </p>
         </div>
       </header>
