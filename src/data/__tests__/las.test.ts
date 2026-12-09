@@ -1,0 +1,71 @@
+import { answers, application, layers, milestones, words } from '../las';
+
+const nextDay = (iso: string): string => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
+
+describe('LAS application answers', () => {
+  test.each(answers.map((a) => [a.id, a] as const))('%s fits its word limit', (id, a) => {
+    const count = words(a.draft);
+    const over = Math.max(0, count - a.limit);
+    // Compared as an object so the failure shows the id, count, limit and overage.
+    expect({ id, words: count, limit: a.limit, over }).toEqual({
+      id,
+      words: count,
+      limit: a.limit,
+      over: 0,
+    });
+  });
+
+  it('has unique answer ids', () => {
+    const ids = answers.map((a) => a.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('LAS milestones', () => {
+  it('has four quarters', () => {
+    expect(milestones).toHaveLength(4);
+  });
+
+  it('runs quarters contiguously', () => {
+    for (let i = 1; i < milestones.length; i++) {
+      expect(milestones[i].from).toBe(nextDay(milestones[i - 1].to));
+    }
+  });
+
+  it('starts and ends with the fellowship term', () => {
+    expect(milestones[0].from).toBe(application.term.from);
+    expect(milestones[milestones.length - 1].to).toBe(application.term.to);
+  });
+
+  it('places every mark inside its quarter', () => {
+    milestones.forEach((m) => {
+      (m.marks ?? []).forEach((mark) => {
+        expect(mark.day >= m.from && mark.day <= m.to).toBe(true);
+      });
+    });
+  });
+});
+
+describe('LAS money', () => {
+  it('splits the total into stipend and project', () => {
+    const { total, stipend, project } = application.money;
+    expect(stipend + project).toBe(total);
+  });
+});
+
+describe('LAS layers', () => {
+  it('keeps four layers with the expected names', () => {
+    expect(layers).toHaveLength(4);
+    expect(layers.map((l) => l.name)).toEqual(['From above', 'From below', 'From here', 'Not seen']);
+  });
+});
+
+describe('words', () => {
+  it('counts runs of non-space characters', () => {
+    expect(words('  a  b\nc ')).toBe(3);
+  });
+});
