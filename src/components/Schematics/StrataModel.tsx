@@ -3,8 +3,8 @@
 /**
  * A variation on the hanging panel: its bottom, where the mud is, becomes a
  * dark oak cabinet whose face is the ground around the site cut into
- * channels, each holding a different sediment. A small touch screen on the
- * glass shows what the panel stands for and what is being read from it.
+ * channels, each holding a different sediment. A small fabric screen hung in
+ * front of the glass, projected onto, shows what the panel stands for and what is being read from it.
  *
  * The terrain is measured (see strata.ts). The object is a proposal: nothing
  * is built and no sediment has been tested.
@@ -40,7 +40,7 @@ export interface StrataModelProps {
   /** Selected band, 0 for the lowest ground. */
   selected: number | null;
   onSelect: (band: number | null) => void;
-  /** What the touch screen shows. */
+  /** What is projected onto the fabric screen. */
   screen: ScreenText;
   onReady?: () => void;
   active?: boolean;
@@ -184,9 +184,13 @@ function Glass({ tier }: { tier: Tier }) {
   );
 }
 
-/** The touch screen, drawn from the text it is given. Mains-fed, like the lights. */
+/**
+ * The projection screen: semi-rigid fabric, about four-fifths opaque, stretched in a thin
+ * metal frame and hung a little in front of the glass. The text is projected onto it, so
+ * the culture still shows faintly through. Projector mains-fed, like the lights.
+ */
 function Screen({ tier, text }: { tier: Tier; text: ScreenText }) {
-  const bezel = useOwned(() => makeMaterial('anodised', tier), [tier]);
+  const steel = useOwned(() => makeMaterial('steel', tier), [tier]);
   const canvas = useMemo(() => {
     const c = document.createElement('canvas');
     c.width = 640;
@@ -203,41 +207,61 @@ function Screen({ tier, text }: { tier: Tier; text: ScreenText }) {
     const g = canvas.getContext('2d');
     if (!g) return;
     const mono = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
-    g.fillStyle = '#ffffff';
+    g.fillStyle = '#f6f4ee';
     g.fillRect(0, 0, 640, 400);
-    g.fillStyle = '#dfff3d';
-    g.fillRect(0, 0, 640, 54);
+    // The weave of the cloth.
+    g.globalAlpha = 0.05;
     g.fillStyle = '#0b0b0b';
-    g.font = `500 22px ${mono}`;
-    g.fillText(text.kicker.toUpperCase(), 24, 35);
-    g.font = '500 40px "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif';
-    g.fillText(text.title, 24, 108, 592);
-    g.font = `400 21px ${mono}`;
+    for (let y = 0; y < 400; y += 3) g.fillRect(0, y, 640, 1);
+    for (let x = 0; x < 640; x += 3) g.fillRect(x, 0, 1, 400);
+    g.globalAlpha = 1;
+    g.fillStyle = '#dfff3d';
+    g.fillRect(0, 0, 640, 58);
+    g.fillStyle = '#0b0b0b';
+    g.font = `500 24px ${mono}`;
+    g.fillText(text.kicker.toUpperCase(), 24, 38, 592);
+    g.font = '500 44px "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif';
+    g.fillText(text.title, 24, 116, 592);
+    g.font = `400 23px ${mono}`;
     text.rows.forEach(([k, v], i) => {
-      const y = 158 + i * 44;
+      const y = 168 + i * 46;
       g.fillStyle = '#5c5c5c';
       g.fillText(k.toUpperCase(), 24, y);
       g.fillStyle = '#0b0b0b';
       g.textAlign = 'right';
-      g.fillText(v, 616, y, 380);
+      g.fillText(v, 616, y, 400);
       g.textAlign = 'left';
-      g.fillStyle = '#e4e4e4';
+      g.fillStyle = '#d6d3ca';
       g.fillRect(24, y + 14, 592, 1);
     });
     g.fillStyle = '#5c5c5c';
-    g.font = `400 17px ${mono}`;
-    g.fillText(text.foot, 24, 380, 592);
+    g.font = `400 18px ${mono}`;
+    g.fillText(text.foot, 24, 384, 592);
     tex.needsUpdate = true;
   }, [canvas, tex, text]);
+  const r = SCREEN.tube / 2;
+  const drop = SCREEN.drop;
   return (
     <group>
-      <mesh material={bezel} castShadow>
-        <boxGeometry args={[SCREEN.w + 10, SCREEN.h + 10, SCREEN.d]} />
-      </mesh>
-      <mesh position={[0, 0, SCREEN.d / 2 + 0.4]}>
+      <mesh renderOrder={3}>
         <planeGeometry args={[SCREEN.w, SCREEN.h]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
+        {/* Unlit: what is seen is the projected picture itself. */}
+        <meshBasicMaterial map={tex} toneMapped={false} transparent opacity={SCREEN.opacity} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
+      {[-1, 1].map((k) => (
+        <group key={k}>
+          <mesh position={[0, k * (SCREEN.h / 2 + r), 0]} rotation={[0, 0, Math.PI / 2]} material={steel} castShadow>
+            <cylinderGeometry args={[r, r, SCREEN.w + 4 * r, 10]} />
+          </mesh>
+          <mesh position={[k * (SCREEN.w / 2 + r), 0, 0]} material={steel} castShadow>
+            <cylinderGeometry args={[r, r, SCREEN.h + 4 * r, 10]} />
+          </mesh>
+          {/* It hangs from the top rail of the panel on two fine wires. */}
+          <mesh position={[k * (SCREEN.w / 2 - 14), SCREEN.h / 2 + 2 * r + drop / 2, 0]} material={steel}>
+            <cylinderGeometry args={[0.7, 0.7, drop, 6]} />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }
@@ -282,8 +306,8 @@ export default function StrataModel(props: StrataModelProps) {
           <Base tier={tier} />
           <Top {...props} tier={tier} />
         </group>
-        {/* On the front pane, low and to the right, at hand height. */}
-        <group position={[P.w / 2 - P.wall - SCREEN.w / 2 - 22, -P.h / 2 + B.h + SCREEN.h / 2 + 34, P.d / 2 + SCREEN.d / 2 + 1]}>
+        {/* In front of the glass, low and to the right, at reading height. */}
+        <group position={[P.w / 2 - P.wall - SCREEN.w / 2 - 20, P.h / 2 - P.wall - SCREEN.drop - SCREEN.h / 2 - SCREEN.tube, P.d / 2 + SCREEN.off]}>
           <Screen tier={tier} text={props.screen} />
         </group>
         <Hang tier={tier} top={1500} />

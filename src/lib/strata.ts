@@ -101,8 +101,8 @@ export const BASE = { w: 550, h: 260, d: 70, back: 14, cavity: 42, glass: 6, rim
 /** Cells across and down: about 10 mm each, wide enough to rout. */
 export const BASE_CELLS = { n: Math.round((BASE.w - 2 * BASE.rim) / 10), rows: Math.round((BASE.h - 2 * BASE.rim) / 10) } as const;
 
-/** The touch screen on the glass, mm. */
-export const SCREEN = { w: 200, h: 125, d: 9 } as const;
+/** The projection screen, mm: fabric in a tube frame, hung `drop` below the top rail and `off` in front of the glass. */
+export const SCREEN = { w: 230, h: 145, tube: 5, off: 38, drop: 330, opacity: 0.8 } as const;
 
 /** Litres one band's pockets hold: sediment in the lower part, water above it. */
 export function bandLitres(s: Strata, b: number): { mud: number; water: number } {

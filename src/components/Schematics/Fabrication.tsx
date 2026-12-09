@@ -98,7 +98,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
         band !== null ? ['Sediment', `${SEDIMENTS[band].name}, ${Math.round(ground.range[band][0])} to ${Math.round(ground.range[band][1])} m`] : ['Sediments', `${SEDIMENTS.length} channels`],
         ['Voltage', 'not built: no reading'],
       ] as [string, string][],
-      foot: 'Touch a channel',
+      foot: 'Projection | figures from the satellite record',
     };
   }, [ring, today, panels.length, place, band, ground]);
   const pictures = useMemo(() => pictureFiles(place), [place]);
@@ -117,7 +117,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               {(api) => <RingModel {...api} place={place} panels={ring} pictures={pictures} tints={tints} view={view} today={today.n} selected={sel} onSelect={setSel} />}
             </ModelFrame>
           ) : form === 'table' ? (
-            <ModelFrame key="table" poster="/images/models/table.jpg" alt="A hanging glass panel of green culture whose base is dark oak cut into contour channels of different sediments, with a small screen on the glass" style={{ position: 'absolute', inset: 0 }}>
+            <ModelFrame key="table" poster="/images/models/table.jpg" alt="A hanging glass panel of green culture whose base is dark oak cut into contour channels of different sediments, with a small fabric projection screen hung in front of the glass" style={{ position: 'absolute', inset: 0 }}>
               {(api) => <StrataModel {...api} strata={ground} screen={face} selected={band} onSelect={setBand} />}
             </ModelFrame>
           ) : (
@@ -244,7 +244,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               ['Idea', `The hanging panel, same size, with its bottom ${BASE.h / 10} cm built as a dark oak cabinet. Where the plain panel has one bed of mud, this one has the ground around the site cut along its contours into five channels.`],
               ['Sediments', `One kind to a channel, lowest ground first: ${SEDIMENTS.map((x) => x.name.toLowerCase()).join(', ')}. Under the same water, light and temperature, the base becomes a comparison of grounds.`],
               ['Cell', 'Each channel has its own anode in its own sediment. Whether the channels open into the water above and share one cathode there, or are sealed with their own, is not decided: shared water is simpler and lets each anode be read against the same cathode, but the sediments would slowly mix.'],
-              ['Screen', `A touch screen of ${SCREEN.w / 10} × ${SCREEN.h / 10} cm on the front pane, at hand height. It shows the panel's microseason, its days, what the satellite saw, and the channel touched. Mains-fed, like the lights. In this model the voltage line reads "not built" because there is nothing to read.`],
+              ['Screen', `Not a display: a piece of semi-rigid fabric, ${SCREEN.w / 10} × ${SCREEN.h / 10} cm and about ${Math.round(SCREEN.opacity * 100)}% opaque, stretched in a thin metal frame and hung on two wires ${SCREEN.off / 10} cm in front of the glass. A projector throws the panel's microseason, its days, what the satellite saw and the chosen channel onto it; the culture shows faintly through. The projector is mains-fed, and where it sits is not decided. The voltage line reads "not built" because there is nothing to read.`],
               ['Ground', `${observatory.places[place].name}: a strip through the middle of the ${areas[place].km} km square, ${Math.round(ground.lo)} to ${Math.round(ground.hi)} m above sea level. The bands are of equal area, so flat ground still gives five channels.`],
               ['Current', 'Each channel is one cell, read on its own. Expect about half a volt each and microwatts to a few milliwatts; which sediment gives most is what the table would show, not something known here.'],
             ].map(([k, v]) => (
@@ -274,7 +274,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
           {form === 'ring'
             ? 'Two forms of the object exist in this prototype. The ring is the one shown in the observatory; the parts and steps above, and the drawing sheets below, still describe the cabinet. They have not been reconciled.'
             : form === 'table'
-              ? 'A variation, not a decision. The terrain is measured; the choice of sediments, the channel sizes, the seals and the electrodes are not designed yet. Oak that stays wet swells and rots, so the channels would need a lining; pockets of the same band that do not touch would each need their own anode. The screen shows real satellite figures for the panel of today and no electrical reading.'
+              ? 'A variation, not a decision. The terrain is measured; the choice of sediments, the channel sizes, the seals and the electrodes are not designed yet. Oak that stays wet swells and rots, so the channels would need a lining; pockets of the same band that do not touch would each need their own anode. The projection shows real satellite figures for the panel of today and no electrical reading.'
               : 'Illustration. The tints are a drawn gradient through the year, not measured cultures.'}
         </p>
       </div>
