@@ -72,6 +72,10 @@ export const DATA: Datum[] = [
   { id: 'scale.tomography', label: 'CT slice of a cell', source: 'drawn', group: 'illustration', perKo: false },
   { id: 'scale.kinetics', label: 'Start-up curve', source: 'cell-model', group: 'model', perKo: false },
   { id: 'scale.microscopy', label: 'Microscope view', source: 'drawn', group: 'illustration', perKo: false },
+  { id: 'scale.air', label: 'Aircraft noise over the city', source: 'berlin-noise', group: 'model', perKo: false },
+  { id: 'scale.traffic', label: 'Traffic noise over the square', source: 'berlin-noise', group: 'model', perKo: false },
+  { id: 'scale.hearing', label: 'How far a song carries on the field', source: 'berlin-noise', group: 'model', perKo: false },
+  { id: 'scale.record', label: 'Flights and skylark counts at Tempelhof', source: 'thf-skylarks', group: 'witnessed', perKo: false },
 ];
 
 /** How a visitor can respond to a datum. */
@@ -138,6 +142,13 @@ export function rawUrl(sourceId: string, site: SitePoint): string | null {
       return `https://rest.isric.org/soilgrids/v2.0/properties/query?lon=${lon}&lat=${lat}&property=sand&property=silt&property=clay&property=soc&property=phh2o&property=bdod&depth=0-5cm&depth=5-15cm&depth=15-30cm&depth=30-60cm&value=mean&value=Q0.05&value=Q0.95`;
     case 'inaturalist':
       return `https://www.inaturalist.org/observations?lat=${lat}&lng=${lon}&radius=3&d1=2025-02-04&d2=2026-02-03&verifiable=true`;
+    case 'berlin-noise': {
+      // The 2022 map of all traffic noise, 3 km around the site, as the city's service draws it. Berlin only.
+      if (Math.abs(lat - 52.5) > 0.2 || Math.abs(lon - 13.4) > 0.4) return null;
+      const dLat = 1.5 / 111.32;
+      const dLon = 1.5 / (111.32 * Math.cos((lat * Math.PI) / 180));
+      return `https://gdi.berlin.de/services/wms/ua_stratlaerm_2022?service=WMS&version=1.1.1&request=GetMap&layers=bf_gesamtlaerm_den2022&styles=&srs=CRS:84&bbox=${(lon - dLon).toFixed(5)},${(lat - dLat).toFixed(5)},${(lon + dLon).toFixed(5)},${(lat + dLat).toFixed(5)}&width=600&height=600&format=image/png`;
+    }
     default:
       return null;
   }

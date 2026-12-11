@@ -38,3 +38,4 @@ next-env.d.ts
 
 # Python bytecode from the data scripts
 __pycache__/
+scripts/observatory/cache/

@@ -360,6 +360,85 @@
     "Before the reports begin, the page infers a date from regional spring temperature by a straight-line fit. That figure is an inference with a margin of a week or more, never an observation."
    ],
    "accessed": "2026-12-09"
+  },
+  {
+   "id": "berlin-noise",
+   "title": "Strategic noise maps of Berlin, 2007, 2012, 2017 and 2022",
+   "provider": "Umweltatlas Berlin, Berlin Senate",
+   "citation": "Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen Berlin. Strategische Lärmkarten 2007, 2012, 2017 und 2022 (Umweltatlas): Flugverkehr L_DEN und Gesamtlärm L_DEN. Geoportal Berlin, map service ua_stratlaerm. Read on 11 December 2026.",
+   "doi": null,
+   "url": "https://www.berlin.de/umweltatlas/verkehr-laerm/laermbelastung/",
+   "licence": "Datenlizenz Deutschland Zero 2.0",
+   "licenceUrl": "https://www.govdata.de/dl-de/zero-2-0",
+   "attribution": null,
+   "resolution": "Computed on a 10 m grid and published in bands of 5 dB; read here at 80 m for the city, 20 m for the square and 6 m for the field.",
+   "group": "model",
+   "caveats": [
+    "Computed from counted traffic, not recorded by microphones.",
+    "L_DEN is an average over a whole year with evening and night weighted up, in dB(A), a scale fitted to human hearing. It says nothing about a single loud moment, and birds hear differently.",
+    "The 2022 maps were computed by a different method from the earlier ones and stop at 55 dB where the earlier ones resolve down to 50, so a difference between years is partly the method.",
+    "Each map uses an earlier year of flying: 2005 for the 2007 map, 2011 and 2010 for 2012, 2015 and 2010 for 2017, and 2021 for 2022, when the pandemic had thinned traffic. The city itself notes that its 2007 map overstated Tegel.",
+    "Only ground inside the city line is mapped. Most of the noise of the airport at Schönefeld, now BER, falls outside it, and BER's part was computed by Brandenburg on a 50 m grid.",
+    "Tempelhof's own aircraft noise is in none of the maps: the 2007 map covers Tegel only, although Tempelhof was still flying, and it closed in 2008."
+   ],
+   "accessed": "2026-12-11"
+  },
+  {
+   "id": "berlin-green",
+   "title": "Register of public green spaces, Berlin",
+   "provider": "Geoportal Berlin, Berlin Senate",
+   "citation": "Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen Berlin. Grünanlagenbestand Berlin (einschließlich der öffentlichen Spielplätze). Geoportal Berlin, feature service gruenanlagen. Read on 11 December 2026.",
+   "doi": null,
+   "url": "https://gdi.berlin.de/services/wfs/gruenanlagen?service=WFS&request=GetCapabilities",
+   "licence": "Datenlizenz Deutschland Zero 2.0",
+   "licenceUrl": "https://www.govdata.de/dl-de/zero-2-0",
+   "attribution": null,
+   "resolution": "The surveyed boundary of each park; the field is one entry of 268 hectares.",
+   "group": "measured",
+   "caveats": [
+    "The boundary is the park as the city administers it, not the edge of the grass or of the old airfield."
+   ],
+   "accessed": "2026-12-11"
+  },
+  {
+   "id": "thf-skylarks",
+   "title": "Skylark territories on Tempelhofer Feld, 2005 to 2025",
+   "provider": "Grün Berlin; survey by R. Altenkamp",
+   "citation": "Altenkamp, R. Monitoring Avifauna Tempelhofer Feld 2022 (tables 3a and 4a) and 2025 (summary). Reports for Grün Berlin GmbH. Read on 11 December 2026.",
+   "doi": null,
+   "url": "https://www.tempelhoferfeld.de/natur-umwelt/schutzzone-der-feldlerche/",
+   "licence": "Published reports; figures quoted with their source",
+   "licenceUrl": null,
+   "attribution": null,
+   "resolution": "One count of territories a year over about 300 hectares.",
+   "group": "witnessed",
+   "caveats": [
+    "Commissioned reports, not peer-reviewed.",
+    "No count in 2006 to 2009, 2013, 2023 or 2024.",
+    "A count of territories says how many, never why. The field's use, mowing and fencing all changed after 2008.",
+    "The 2025 figure was read from the report's summary; its full table was not read."
+   ],
+   "accessed": "2026-12-11"
+  },
+  {
+   "id": "thf-flights",
+   "title": "Commercial flights at Berlin-Tempelhof, 1995 to 2008",
+   "provider": "Statistisches Bundesamt; Amt für Statistik Berlin-Brandenburg",
+   "citation": "Statistisches Bundesamt. Fachserie 8 Reihe 6, Luftverkehr, December issues 1995 to 2004, table 3.1.1; and Amt für Statistik Berlin-Brandenburg, Statistisches Jahrbuch Berlin 2007, 2008 and 2009, commercial air traffic at Tegel, Tempelhof and Schönefeld. Read on 11 December 2026.",
+   "doi": null,
+   "url": "https://www.statistischebibliothek.de",
+   "licence": "Official statistics; figures quoted with their source",
+   "licenceUrl": null,
+   "attribution": null,
+   "resolution": "Take-offs and landings of commercial flights, one total a year.",
+   "group": "measured",
+   "caveats": [
+    "Commercial flights only; private flying is not in it. The airports' own association counted 35,299 movements of every kind in 2007 against 23,475 commercial.",
+    "1995 to 2001 were read by eye from scanned pages and should be checked before being quoted.",
+    "1994 and 2002 are left out because the printed figures could not be trusted.",
+    "2008 runs to the last flight on 30 October."
+   ],
+   "accessed": "2026-12-11"
   }
  ]
 }

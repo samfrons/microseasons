@@ -1,6 +1,7 @@
 import file from '@/data/observatory/sources.json';
 import { DATA, GROUPS, STANCES, rawUrl, validNote, sourceOf, type Source } from '@/lib/sources';
 import { SCALES } from '@/lib/scales';
+import { SOUND_VIEWS } from '@/lib/noise';
 
 const SOURCES = file.sources as Source[];
 
@@ -26,7 +27,7 @@ describe('source registry', () => {
     }
   });
   it('makes every scale of the viewer annotatable', () => {
-    for (const sc of SCALES) {
+    for (const sc of [...SCALES, ...SOUND_VIEWS]) {
       const d = DATA.find((x) => x.id === `scale.${sc.key}`);
       expect(d).toBeDefined();
       expect(GROUPS[d!.group].label).toBe(sc.kind);
@@ -40,6 +41,8 @@ describe('source registry', () => {
     }
     expect(rawUrl('terrain-tiles', berlin)).toBe('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2200/1344.png');
     expect(rawUrl('drawn', berlin)).toBeNull();
+    expect(rawUrl('berlin-noise', berlin)).toMatch(/^https:\/\/gdi\.berlin\.de\/.*bbox=13\.38\d+,52\.45\d+,13\.42\d+,52\.48\d+/);
+    expect(rawUrl('berlin-noise', { lat: 35.0254, lon: 135.7621 })).toBeNull();
   });
 });
 
