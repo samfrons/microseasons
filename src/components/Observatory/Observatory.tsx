@@ -15,16 +15,12 @@ import { microseasons } from '@/data/microseasons';
 import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, voltageBand, type PlaceKey } from '@/lib/observatory';
 import type { PlaceAnalysis } from '@/lib/analysis';
 import Analysis from './Analysis';
-import { SiteNav } from './SiteNav';
-import { describeRecipe, panelRecipes, type HallLayout, type LitMode } from '@/lib/hall';
-import { describeSuccession, succession } from '@/lib/succession';
-import { useRouter } from 'next/navigation';
+import { Instrument } from './Instrument';
 
 import { Annotate } from './Annotate';
 import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
 import { DATA, GROUPS, STANCES, datum, rawUrl, validNote, type Group, type Source, type Stance } from '@/lib/sources';
 import sourcesFile from '@/data/observatory/sources.json';
-import ModelFrame from '@/components/Model/ModelFrame';
 
 const SOURCES = sourcesFile.sources as Source[];
 /** A link in the sources list: a full-height tap target, underlined. */
@@ -32,9 +28,6 @@ const SRC_LINK = 'inline-flex min-h-[44px] items-center underline underline-offs
 
 const Scales = dynamic(() => import('./Scales'), { ssr: false });
 const Time = dynamic(() => import('./Time'), { ssr: false });
-// ModelFrame shows the still while this loads, and fetches it early when idle.
-const loadHall = () => import('./Hall');
-const Hall = dynamic(() => import('./Hall'), { ssr: false });
 
 type Mode = 'seen' | 'green' | 'temp';
 type NoteKind = 'verdict' | 'name' | 'watch' | 'datum';
@@ -92,10 +85,6 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
   const [groupFilter, setGroupFilter] = useState<Group | 'all'>('all');
   const [draftName, setDraftName] = useState('');
   const [draftWatch, setDraftWatch] = useState('');
-  const [lit, setLit] = useState<LitMode>('all');
-  const [walking, setWalking] = useState(false);
-  const [layout, setLayout] = useState<HallLayout>('rings');
-  const router = useRouter();
 
   // Open on the microseason that holds today's month and day.
   useEffect(() => {
@@ -146,8 +135,6 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
   );
 
   const p = observatory.places[place];
-  /** A panel's own page: the instrument, opened on this place and these days. Marl has no long record there yet, so its panels open the entry below. */
-  const panelHref = (id: number) => (place === 'marl' ? '#instrument' : `/observatory/instrument?place=${place}&ko=${id}&year=${observatory.cycle.from.slice(0, 4)}`);
   const span = p.spans[ko - 1];
   const ms = microseasons[ko - 1];
   const look = useMemo(() => lookFor(p.looks, span.from, span.to), [p, span]);
@@ -166,7 +153,6 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
   const localName = mine.find((n) => n.kind === 'name')?.value;
   const watches = mine.filter((n) => n.kind === 'watch');
   const isKyoto = place === 'kyoto';
-  const recipes = useMemo(() => panelRecipes(p), [p]);
   const written = useMemo(() => Array.from(new Set(notes.filter((n) => n.place === place).map((n) => n.ko))), [notes, place]);
 
   const cells = useMemo(() => {
@@ -198,149 +184,11 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
 
   return (
     <div className="obs">
-      {/* ── Hero ── */}
-      {/* ── The hall, which is also the opening ── */}
-      <section id="hall" className="obs-dark relative h-[100svh] min-h-[640px] overflow-hidden" onKeyDown={onKey}>
-        {/* A still shows at once; the live hall loads near the viewport, pauses off screen, and the still stays if WebGL is missing. */}
-        <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" alt="A dark hall with 72 glass panels hung in a ring, each a cell of algae above patterned mud, and a wide screen behind showing the year as a satellite saw it" style={{ position: 'absolute', inset: 0 }}>
-          {(api) => (
-            <Hall
-              {...api}
-              place={p}
-              ko={ko}
-              mode={lit}
-              written={written}
-              walking={walking}
-              layout={layout}
-              onPick={(id) => {
-                // The first click walks up to a panel; a click on the panel you are standing at opens its page.
-                if (walking && id === ko) router.push(panelHref(id));
-                else {
-                  setKo(id);
-                  setWalking(true);
-                }
-              }}
-            />
-          )}
-        </ModelFrame>
-        {/* Keeps the labels readable when a lit panel sits behind them. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.86) 100%)',
-          }}
-        />
-                <header className="pointer-events-auto absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 pt-3 md:px-10">
-          <Link href="/" className="obs-label inline-flex min-h-[44px] items-center">
-            Microseasons
-          </Link>
-          <SiteNav />
-        </header>
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 pt-16 md:p-10 md:pt-20">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div>
-              <p className="obs-label">Prototype | installation, concept render | 72 microseasons | {p.name}</p>
-              <h1 className="obs-title mt-4 text-[clamp(2.4rem,6.4vw,6.2rem)]">
-                Microseasons
-                <br />
-                Observatory
-              </h1>
-              <p className="mt-3 max-w-[30ch] text-[clamp(1rem,1.4vw,1.25rem)]" style={{ color: '#d0d0d0' }}>A year you can walk between.</p>
-            </div>
-            <div className="flex flex-col gap-2 md:items-end">
-            <div className="pointer-events-auto flex flex-wrap gap-2 md:justify-end" role="group" aria-label="Hang the panels as">
-              {(
-                [
-                  ['rings', 'Three rings'],
-                  ['serpentine', 'Serpentine'],
-                ] as [HallLayout, string][]
-              ).map(([m, label]) => (
-                <button
-                  key={m}
-                  className="obs-label rounded-full border px-3.5 py-1.5 transition-colors"
-                  style={{ borderColor: '#fff', background: layout === m ? 'var(--obs-acid)' : 'transparent', color: layout === m ? '#000' : '#fff' }}
-                  aria-pressed={layout === m}
-                  onClick={() => setLayout(m)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="pointer-events-auto flex flex-wrap gap-2 md:justify-end" role="group" aria-label="Light the panels by">
-              {(
-                [
-                  ['all', 'Every panel'],
-                  ['seen', 'What the satellite saw'],
-                  ['yours', 'What you wrote'],
-                ] as [LitMode, string][]
-              ).map(([m, label]) => (
-                <button
-                  key={m}
-                  className="obs-label rounded-full border px-3.5 py-1.5 transition-colors"
-                  style={{ borderColor: '#fff', background: lit === m ? 'var(--obs-acid)' : 'transparent', color: lit === m ? '#000' : '#fff' }}
-                  aria-pressed={lit === m}
-                  onClick={() => setLit(m)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            </div>
-          </div>
-          <div className="grid grid-cols-12 items-end gap-6">
-            <div className="col-span-12 md:col-span-7" aria-live="polite">
-              <p className="obs-label">
-                Panel {ko} of 72 | {day(span.from)} — {day(span.to, true)}
-              </p>
-              <p className="obs-title mt-2 text-[clamp(1.5rem,2.8vw,2.6rem)]">{ms.nameEn}</p>
-              <p className="mt-2 max-w-[52ch]" style={{ color: '#b5b5b5' }}>
-                {lit === 'seen'
-                  ? look.inSpan
-                    ? `Lit: the satellite saw this ground on ${day(look.inSpan.day as string)}.`
-                    : look.blocked
-                      ? `Faint: the satellite looked and met ${RELIABILITY[look.blocked.reliability].toLowerCase()}.`
-                      : 'Dark: no usable look from orbit in these days.'
-                  : lit === 'yours'
-                    ? written.includes(ko)
-                      ? 'Lit: you wrote on this one.'
-                      : 'Dark until someone here writes on it.'
-                    : `${describeSuccession(succession[ko - 1])} ${describeRecipe(recipes[ko - 1])}`}
-              </p>
-              <div className="pointer-events-auto mt-5 flex flex-wrap gap-2">
-                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => step(-1)} aria-label="Previous panel">
-                  ←
-                </button>
-                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => step(1)} aria-label="Next panel">
-                  →
-                </button>
-                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => setWalking((w) => !w)}>
-                  {walking ? 'Step back' : 'Walk up'}
-                </button>
-                <Link className="obs-label rounded-full border px-3.5 py-1.5" style={{ borderColor: 'var(--obs-acid)', background: 'var(--obs-acid)', color: '#000' }} href={panelHref(ko)}>
-                  Open this panel →
-                </Link>
-                <a className="obs-label rounded-full border border-white px-3.5 py-1.5" href="#instrument">
-                  Read this entry ↓
-                </a>
-              </div>
-            </div>
-            <p className="obs-label col-span-12 md:col-span-5 md:text-right" style={{ color: '#8a8a8a' }}>
-              Click a panel to walk up; click it again to open its page. Drag to look round.
-              <br />
-              The light is a mains backlight. The algae and mud are alive; the light is not theirs.
-              <br />
-              Each panel&apos;s texture is drawn from that microseason&apos;s modelled weather. Its colours follow the organisms proposed to lead those days: a design proposal, not a measured succession.
-              <br />
-              72 panels, 55 by 86 cm, in 24 solar terms of three: {layout === 'rings' ? 'three rings, 18 m across' : 'one walk of four lanes, 12 by 12 m'}. 72 visitors for scale. Nothing here is built.
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* ── The opening: the hall, the records beside it and the long timeline, on one screen ── */}
+      <Instrument embedded ko={ko} onKo={setKo} place={place} onPlace={setPlace} written={written} />
 
       {/* ── Thesis ── */}
-      <section className="px-5 py-24 md:px-10 md:py-36">
+      <section id="thesis" className="scroll-mt-6 px-5 py-24 md:px-10 md:py-36">
         <p className="obs-title max-w-[20ch] text-[clamp(2.2rem,5.6vw,5.4rem)]">Who gets to say what season it is?</p>
         <div className="mt-14 grid grid-cols-12 gap-6">
           <p className="col-span-12 text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
