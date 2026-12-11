@@ -72,7 +72,7 @@ export function Home({ seasons, initialKo, place }: Props) {
   const s = seasons[ko - 1];
   const isToday = ko === today;
   const next = [1, 2, 3].map((d) => seasons[(ko - 1 + d) % 72]);
-  const observatoryHref = `/observatory?ko=${ko}`;
+  const observatoryHref = `/observatory/${s.slug}`;
 
   return (
     <MotionConfig reducedMotion="user">
