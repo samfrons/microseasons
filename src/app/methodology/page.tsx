@@ -14,6 +14,7 @@ import { AWAKE, CALENDAR_DESIGN, CALENDAR_PRIORS, MUD_PRIORS, REFERENCES, design
 import { BASE, KO_DAYS, RECENT, history } from '@/lib/history';
 import { observatory, placeKeys } from '@/lib/observatory';
 import { DATA, GROUPS, rawUrl, type Source } from '@/lib/sources';
+import { REPO_URL } from '@/data/status';
 
 export const metadata: Metadata = {
   title: 'Methodology | Microseasons',
@@ -39,6 +40,7 @@ const toc = [
   ['mine', 'The mine site'],
   ['lineage', 'Where the method came from'],
   ['limits', 'Limits'],
+  ['review', 'Review and keeping'],
   ['references', 'References'],
   ['reproduce', 'Reproduce it'],
 ];
@@ -176,7 +178,7 @@ export default function MethodologyPage() {
                 In one paragraph
               </p>
               <p className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-                Nothing has been built, so nothing about a cell or a panel is measured. The weather, the satellite record and the species
+                The observatory is working software; the mud cells and the installation are not built, so nothing about a cell or a panel is measured. The weather, the satellite record and the species
                 records are real and open. The two models turn temperature into a voltage or a power using ranges read from published
                 work, and report a band, not a figure. On those ranges the calendar&apos;s fuel cells give well under a tenth of the power
                 the design sheet states.
@@ -631,7 +633,69 @@ T = outdoor mean of the span + 0 to 5 °C          in an unheated hall`}</Formul
         </ul>
       </Section>
 
-      <Section id="references" kicker="11 · References" title="The papers behind the ranges.">
+      <Section id="review" kicker="11 · Review and keeping" title="Who may change what, and who keeps it.">
+        <Prose>
+          <p>
+            A proposal, not yet in force. Today every note a visitor writes stays in their own browser. In the fellowship year the review
+            rules are to be written with the people who will use them, starting in Berlin, and published as version 1. This is the starting
+            draft they would work from. The <Link href="/observatory#review" className="link-u">observatory shows three example notes</Link>{' '}
+            moving through it.
+          </p>
+        </Prose>
+        <div className="mt-10">
+          <Table
+            head={['Layer', 'What is in it', 'Who can change it', 'How']}
+            min={760}
+            rows={[
+              [
+                'Instrument data',
+                'Satellite pictures, the weather model, the soil map, station records',
+                'Nobody, by hand',
+                'Read again from the source by a script. Every version is kept with the date it was read.',
+              ],
+              [
+                'Ground readings',
+                'Voltages and temperatures from jars of local mud, once they exist',
+                'The person who took the reading',
+                'Each reading is signed and says how it was taken. A correction is a new entry pointing at the old one; nothing is overwritten.',
+              ],
+              [
+                'Notes',
+                'Disputes, context, what someone saw',
+                'Anyone, signed',
+                'Added, never edited away. Unreviewed, then peer-checked by someone who knows the subject. A note never changes the number it is about.',
+              ],
+              [
+                'Names and proposals',
+                'Local season names, things worth watching',
+                'Anyone proposes; the place’s keepers ratify',
+                'Unreviewed, peer-checked, then community-ratified at an open meeting or walk. Earlier names stay in the record beside the new one.',
+              ],
+            ]}
+          />
+        </div>
+        <Prose>
+          <p className="mt-10">
+            <strong style={{ color: 'var(--ink)' }}>Who reviews.</strong> Each place has a small group of keepers: in Berlin, people who use and
+            look after Tempelhofer Feld, a field ecologist and a teacher; elsewhere the same mix, found locally. Keepers check notes and run the
+            naming. They cannot edit instrument data or delete a note, only mark its state.
+          </p>
+          <p>
+            <strong style={{ color: 'var(--ink)' }}>Where it lives.</strong> The whole record is plain data files in a{' '}
+            <a href={REPO_URL} className="link-u">
+              public code repository
+            </a>
+            , so every change has an author and a date. Anyone can copy the observatory for their own park or watershed and keep it on their
+            own machines.
+          </p>
+          <p>
+            <strong style={{ color: 'var(--ink)' }}>What is not decided.</strong> How keepers are chosen and replaced, how a dispute between
+            keepers is settled, and who holds the record after the fellowship. A written plan for these is one of the year&apos;s outputs.
+          </p>
+        </Prose>
+      </Section>
+
+      <Section id="references" kicker="12 · References" title="The papers behind the ranges.">
         <ul className="border-t" style={{ borderColor: 'var(--ink)' }}>
           {REFERENCES.map((r) => (
             <li key={r.id} id={`ref-${r.id}`} className="grid scroll-mt-24 grid-cols-12 gap-x-6 gap-y-2 border-b py-6" style={{ borderColor: 'var(--rule)' }}>
@@ -657,7 +721,7 @@ T = outdoor mean of the span + 0 to 5 °C          in an unheated hall`}</Formul
         </ul>
       </Section>
 
-      <Section id="reproduce" kicker="12 · Reproduce it" title="Run it yourself.">
+      <Section id="reproduce" kicker="13 · Reproduce it" title="Run it yourself.">
         <Prose>
           <p>
             The data files are built by the scripts in <code>scripts/observatory/</code>, one per source, from a single table of places

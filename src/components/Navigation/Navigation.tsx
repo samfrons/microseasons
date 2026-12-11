@@ -7,6 +7,8 @@ import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { MobileMenu } from './MobileMenu';
 import { UserMenu } from '@/components/Auth';
 import { ACID, BLACK, INK, INK_2, LINE, WHITE, monoLabel, titleType } from '@/lib/design';
+import { REPO_URL } from '@/data/status';
+import { GitHubMark } from './GitHubMark';
 
 const navLinks: { href: string; label: string; highlight?: boolean }[] = [
   { href: '/observatory', label: 'Observatory' },
@@ -127,6 +129,19 @@ export function Navigation() {
                   </Link>
                 );
               })}
+
+              {/* The code and the data, one click from every page */}
+              <a
+                href={REPO_URL}
+                className="inline-flex h-11 w-11 items-center justify-center transition-colors duration-300"
+                style={{ color: inkSecondary }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = inkPrimary)}
+                onMouseLeave={(e) => (e.currentTarget.style.color = inkSecondary)}
+                aria-label="Code and data on GitHub"
+                title="Code and data on GitHub"
+              >
+                <GitHubMark />
+              </a>
 
               {/* User menu / Sign in */}
               <div className="ml-2 2xl:ml-4">

@@ -20,10 +20,15 @@ import { Instrument } from './Instrument';
 
 import { Annotate } from './Annotate';
 import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
-import { GROUPS, STANCES, datum, validNote, type Group, type Source, type Stance } from '@/lib/sources';
+import { GROUPS, NOTES_STORE, STANCES, datum, validNote, type Group, type Source, type Stance } from '@/lib/sources';
 import sourcesFile from '@/data/observatory/sources.json';
+import { berlinSeasons, type LocalSeason } from '@/data/berlin';
+import { REPO_URL, status } from '@/data/status';
 
 const SOURCES = sourcesFile.sources as Source[];
+
+/** Places that already have a written draft of their own 72 (shown on /calendar). */
+const LOCAL_DRAFTS: Partial<Record<PlaceKey, LocalSeason[]>> = { berlin: berlinSeasons };
 
 const Scales = dynamic(() => import('./Scales'), { ssr: false });
 const Time = dynamic(() => import('./Time'), { ssr: false });
@@ -44,7 +49,7 @@ interface Note {
 /** The kind of knowledge a note is about. */
 const groupOf = (n: Note): Group => (n.kind === 'datum' ? datum(n.target ?? '')?.group ?? 'measured' : n.kind === 'verdict' ? 'interpretation' : n.kind === 'name' ? 'local' : 'speculation');
 
-const STORE = 'ms-observatory-v1';
+const STORE = NOTES_STORE;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const day = (iso: string, year = false) => {
   const [y, m, d] = iso.split('-').map(Number);
@@ -52,6 +57,51 @@ const day = (iso: string, year = false) => {
 };
 const num = (v: number, digits = 1) => v.toFixed(digits).replace('-', '−');
 const coord = (lat: number, lon: number) => `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
+
+/** The three states a shared note would move through. */
+const REVIEW = {
+  unreviewed: { label: 'Unreviewed', tone: 'ghost', what: 'Posted and signed, visible to everyone, marked as not yet checked.' },
+  checked: { label: 'Peer-checked', tone: 'line', what: 'A second person who knows the subject has checked it against a source, and signs that check.' },
+  ratified: {
+    label: 'Community-ratified',
+    tone: 'solid',
+    what: 'The people who keep the place agreed in the open to take it into their almanac. Only names and proposals reach this state; a measurement is never put to a vote.',
+  },
+} as const;
+
+/** Three made-up notes that show the review path. Marked as examples wherever they appear. */
+const EXAMPLE_NOTES: { who: string; place: PlaceKey; ko: number; group: Group; on: string; text: string; review: keyof typeof REVIEW; how: string }[] = [
+  {
+    who: 'An ecologist',
+    place: 'berlin',
+    ko: 1,
+    group: 'model',
+    on: 'Soil map | does not match',
+    text: 'The soil map gives this cell as mostly sand. Much of the field is levelled ground under turf, and a map built from profiles dug elsewhere may not see that.',
+    review: 'checked',
+    how: 'In this example a second soil scientist checks it against Berlin’s own soil maps and signs the check. The map’s numbers stay as they are; the dispute sits beside them.',
+  },
+  {
+    who: 'A neighbour',
+    place: 'berlin',
+    ko: 1,
+    group: 'local',
+    on: 'Local name',
+    text: 'In our corner of the field it is hooded crows, not rooks, that walk the turf in pairs. Call it “Crows walk the frozen turf”.',
+    review: 'ratified',
+    how: 'In this example neighbours agree at an open season-naming walk to keep it in the Berlin almanac, beside the draft name rather than over it.',
+  },
+  {
+    who: 'An artist',
+    place: 'berlin',
+    ko: 1,
+    group: 'speculation',
+    on: 'Something to watch',
+    text: 'Record ten minutes of sound at dusk in every microseason. The skylarks should start singing before any satellite sees the grass turn green.',
+    review: 'unreviewed',
+    how: 'In this example it has just been posted and waits for someone to check it.',
+  },
+];
 
 const NOTE_LABEL: Record<NoteKind, string> = {
   verdict: 'Interpretation',
@@ -169,6 +219,7 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
   const verdict = mine.find((n) => n.kind === 'verdict')?.value;
   const localName = mine.find((n) => n.kind === 'name')?.value;
   const watches = mine.filter((n) => n.kind === 'watch');
+  const draft = LOCAL_DRAFTS[place]?.[ko - 1];
   const isKyoto = place === 'kyoto';
   const written = useMemo(() => Array.from(new Set(notes.filter((n) => n.place === place).map((n) => n.ko))), [notes, place]);
 
@@ -209,7 +260,9 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
         {(
           [
             ['#hall', 'Hall'],
-            ['#instrument', 'Entries'],
+            ['#entry', 'Four columns'],
+            ['#instrument', 'All 72'],
+            ['#review', 'Review'],
             ['#analysis', 'Cell'],
             ['#time', 'Time'],
             ['#scales', 'Scales'],
@@ -238,6 +291,52 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
             they know, and every addition is labelled as what it is: a measurement, a model, something witnessed, or a guess. The data,
             the code and the models are open, so a place can keep its own almanac on its own machines.
           </p>
+        </div>
+
+        {/* One season, read four ways: the gap between the sources, in a glance */}
+        <div className="mt-20 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }} aria-live="polite">
+          <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
+            Microseason {ko} | {day(span.from)} — {day(span.to, true)} | {p.site}, {p.name}
+          </p>
+          <p className="obs-title mt-4 max-w-[24ch] text-[clamp(1.8rem,3.4vw,3rem)]">The same five days, four different answers.</p>
+          <ol className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+            {(
+              [
+                [
+                  'Measured | satellite',
+                  'solid',
+                  look.inSpan
+                    ? `The coarse satellite got one usable look, on ${day(look.inSpan.day as string)}: greenness ${num(look.inSpan.ndvi as number, 2)}, for one square ${p.pixelM} m wide.`
+                    : `The coarse satellite got no usable look${look.blocked ? `: it saw ${RELIABILITY[look.blocked.reliability].toLowerCase()}` : ''}.`,
+                ],
+                ['Model | weather model', 'line', `The weather model gave a mean of ${num(span.tMean)} °C for a box about ${p.model?.gridKm ?? 9} km wide. Nobody stood there with a thermometer.`],
+                [
+                  'Witnessed | people',
+                  'acid',
+                  seen.species
+                    ? `People within 3 km recorded ${seen.species} kind${seen.species === 1 ? '' : 's'} of organism, most often ${seen.top
+                        .slice(0, 2)
+                        .map((t) => t.common ?? t.name)
+                        .join(' and ')}.`
+                    : 'Nobody shared a sighting within 3 km.',
+                ],
+                ['Not measured', 'ghost', `Nobody measured the soil. The mud-cell reading, ${num(volts, 2)} V, is a model: no jar has been built yet.`],
+              ] as [string, 'solid' | 'line' | 'acid' | 'ghost', string][]
+            ).map(([chip, tone, text]) => (
+              <li key={chip} className="obs-card min-w-0" style={tone === 'ghost' ? { background: '#fff', border: '1px dashed var(--obs-ink)' } : undefined}>
+                <Chip tone={tone}>{chip}</Chip>
+                <p className="mt-4 leading-[1.45]">{text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <a href="#entry" className="obs-btn obs-label">
+              Read all four columns ↓
+            </a>
+            <a href="#review" className="obs-btn obs-label">
+              How a note is reviewed ↓
+            </a>
+          </div>
         </div>
       </section>
 
@@ -346,7 +445,7 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
         </div>
 
         {/* the entry */}
-        <div className="mt-16 grid grid-cols-12 items-end gap-6 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }} aria-live="polite">
+        <div id="entry" className="mt-16 grid scroll-mt-20 grid-cols-12 items-end gap-6 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }} aria-live="polite">
           <div className="col-span-12 md:col-span-8">
             <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
               Microseason {ko} of 72 | {day(span.from)} — {day(span.to, true)} | {p.name}
@@ -563,8 +662,23 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
               </p>
               {annotate('witnessed.species')}
             </div>
+            {draft && (
+              <div className="mt-8">
+                <Chip>Local draft | 2025–26</Chip>
+                <p className="mt-4 text-[1.7rem] leading-[1.1] tracking-[-0.02em]">“{draft.name}”</p>
+                <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
+                  {draft.line}
+                </p>
+                <p className="obs-label mt-3" style={{ color: 'var(--obs-3)', textTransform: 'none' }}>
+                  Rests on: {draft.basis}. Written for this site from one year&apos;s records; not yet reviewed by people who know the field.{' '}
+                  <Link href={`/calendar#${slugOf(ms)}`} className="border-b">
+                    All 72
+                  </Link>
+                </p>
+              </div>
+            )}
             <div className="mt-8">
-              <Chip tone={localName ? 'acid' : 'ghost'}>{localName ? 'Local knowledge | yours' : 'Not written yet'}</Chip>
+              <Chip tone={localName ? 'acid' : 'ghost'}>{localName ? 'Local knowledge | yours' : draft ? 'Your name for it' : 'Not written yet'}</Chip>
               {localName && <p className="mt-4 text-[1.7rem] leading-[1.1] tracking-[-0.02em]">“{localName}”</p>}
               <form
                 className="mt-3"
@@ -575,7 +689,7 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
                 }}
               >
                 <label className="block" style={{ color: 'var(--obs-2)' }}>
-                  What would {p.name} call these five days?
+                  {draft ? 'Propose another name for these five days' : `What would ${p.name} call these five days?`}
                   <input className="obs-input mt-1" value={draftName} onChange={(e) => setDraftName(e.target.value)} placeholder="First frost on the airfield" maxLength={80} />
                 </label>
               </form>
@@ -591,7 +705,12 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
               <li>The soil itself. Its temperature and water are modelled, its texture mapped from profiles dug elsewhere; nobody put a probe in.</li>
               <li>Whatever nobody photographed. Records show presence, never absence.</li>
               <li>Life in the soil. No mud cell, no count, no sample.</li>
-              {!localName && <li>What people in {p.name} noticed. No one has written this entry.</li>}
+              {!localName &&
+                (draft ? (
+                  <li>What people who know the field would call these days. The name in column 03 is one reading of one year&apos;s records; nobody else has checked it.</li>
+                ) : (
+                  <li>What people in {p.name} noticed. No one has written this entry.</li>
+                ))}
             </ul>
             <div className="mt-8">
               <Chip tone={watches.length ? 'acid' : 'ghost'}>Speculation{watches.length ? ' | yours' : ''}</Chip>
@@ -700,6 +819,68 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
         </p>
       </section>
 
+      {/* ── How a note is reviewed: three examples ── */}
+      <section id="review" className="scroll-mt-20 px-5 pb-24 md:px-10">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          <h2 className="obs-title text-[clamp(2rem,4.4vw,4rem)]">How a note is reviewed</h2>
+          <Link href="/methodology#review" className="obs-btn obs-label">
+            Who reviews what →
+          </Link>
+        </div>
+        <p className="mt-6 max-w-[62ch] text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          In the full observatory a note is public and signed, and moves through three states. It never changes the instrument data: a disputed
+          number keeps its value, with the dispute shown beside it. The three notes below are examples written by the project to show the path.
+          Nobody has reviewed them.
+        </p>
+        <ol className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {(Object.keys(REVIEW) as (keyof typeof REVIEW)[]).map((k, i) => (
+            <li key={k} className="border-t pt-4" style={{ borderColor: 'var(--obs-line)' }}>
+              <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                0{i + 1}
+              </p>
+              <p className="mt-2">
+                <Chip tone={REVIEW[k].tone}>{REVIEW[k].label}</Chip>
+              </p>
+              <p className="mt-3 leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+                {REVIEW[k].what}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <ul className="mt-10">
+          {EXAMPLE_NOTES.map((n) => (
+            <li key={n.text} className="grid grid-cols-12 items-baseline gap-x-4 gap-y-3 border-b py-5" style={{ borderColor: 'var(--obs-line)' }}>
+              <span className="col-span-12 flex flex-wrap gap-2 md:col-span-3">
+                <Chip tone="ghost">Example</Chip>
+                <Chip tone="acid">{GROUPS[n.group].label}</Chip>
+              </span>
+              <div className="col-span-12 min-w-0 md:col-span-6">
+                <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                  {n.who} | on: {n.on}
+                </p>
+                <p className="mt-1 text-[1.2rem] leading-[1.35] tracking-[-0.01em]">{n.text}</p>
+                <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
+                  {n.how}
+                </p>
+              </div>
+              <span className="col-span-12 flex flex-wrap items-center gap-2 md:col-span-3 md:justify-end">
+                <Chip tone={REVIEW[n.review].tone}>{REVIEW[n.review].label}</Chip>
+                <button
+                  className="obs-label inline-flex min-h-[44px] items-center underline underline-offset-4"
+                  onClick={() => {
+                    setPlace(n.place);
+                    setKo(n.ko);
+                    document.getElementById('entry')?.scrollIntoView();
+                  }}
+                >
+                  {observatory.places[n.place].name} | microseason {n.ko}
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <Analysis place={p} ko={ko} setKo={setKo} data={analysis[place]} />
 
       <Time placeKey={place} place={p} ko={ko} setKo={setKo} annotate={(target) => annotate(target)} />
@@ -783,7 +964,12 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
       <footer className="px-5 py-12 md:px-10">
         <div className="obs-label grid grid-cols-12 gap-6" style={{ color: 'var(--obs-2)' }}>
           <p className="col-span-12 md:col-span-4">
-            Prototype. Nothing has been built or measured by this project. Model values are not measurements.
+            {status.working.short}: this page runs on open data.{' '}
+            {status.design.label}: the mud cells and the installation, so nothing here is measured by the project. Model values are not
+            measurements.{' '}
+            <a className="border-b" href={REPO_URL}>
+              Code and data
+            </a>
           </p>
           <p className="col-span-12 md:col-span-5">
             Satellite: NASA MODIS MOD13Q1 v6.1, via the{' '}

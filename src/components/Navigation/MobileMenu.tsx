@@ -6,6 +6,8 @@ import { motion } from 'framer-motion';
 import { UserMenu } from '@/components/Auth';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ACID, BLACK, INK, INK_2, LINE, monoLabel } from '@/lib/design';
+import { REPO_URL } from '@/data/status';
+import { GitHubMark } from './GitHubMark';
 
 interface NavLink {
   href: string;
@@ -140,6 +142,14 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
                 );
               })}
             </ul>
+            <a
+              href={REPO_URL}
+              className="mt-4 flex min-h-[48px] items-center gap-3 whitespace-nowrap"
+              style={{ ...monoLabel, fontSize: 12, color: INK }}
+            >
+              <GitHubMark />
+              Code and data on GitHub
+            </a>
           </nav>
 
           {/* Auth Section */}

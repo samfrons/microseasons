@@ -68,6 +68,7 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
   const panelSheet = useMemo(() => buildPanelPid(panel), [panel]);
   const lint = useMemo(() => ({ twin: lintCalendarTwin(twin), venue: lintVenuePlan(venue), array: lintPid(arrayPid), panel: lintPid(panelSheet) }), [twin, venue, panelSheet]);
   const t = buildTime();
+  const flagged = analysis.checks.filter((c) => c.verdict !== 'holds').length;
 
   return (
     <div className="lg:flex lg:items-start" style={{ minHeight: '100svh', background: '#fff', color: INK, paddingTop: 80 }}>
@@ -103,6 +104,40 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
             object would take to make.
           </p>
           <p style={{ ...mono, margin: '16px 0 0', padding: '8px 10px', border: `1px dashed ${INK}`, display: 'inline-block' }}>A design, not a record | nothing has been cut or measured | every time is an estimate</p>
+
+          {/* Two forms on one page: say which is which before the reader meets them */}
+          <div className="mt-8 grid min-w-0 gap-3 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <div className="min-w-0" style={{ border: `1px solid ${INK}`, borderRadius: 16, padding: 18 }}>
+              <p style={{ ...mono, margin: 0 }}>Two designs are on this page</p>
+              <ul style={{ margin: '10px 0 0', padding: 0, listStyle: 'none', lineHeight: 1.55, color: '#374151' }}>
+                <li>
+                  <strong style={{ color: INK, fontWeight: 500 }}>Now: hanging panels in a ring</strong> (December 2026), sections{' '}
+                  <a href="#parts" style={{ color: INK, textDecoration: 'underline' }}>01 to 04</a>.
+                </li>
+                <li style={{ marginTop: 6 }}>
+                  <strong style={{ color: INK, fontWeight: 500 }}>Before: one freestanding object</strong>, thirty-six panels on each face (September 2026), the drawings MS-CAL-001 to 004 and their numbers, sections{' '}
+                  <a href="#drawings" style={{ color: INK, textDecoration: 'underline' }}>06 to 08</a>.
+                </li>
+              </ul>
+              <p style={{ margin: '10px 0 0', lineHeight: 1.55, color: '#374151' }}>
+                Both stay public, with the checks that show where each one breaks against the physics, so the reasoning can be followed before anything is cut. The first thing to be
+                built is smaller than either: a jar of mud, measured, in the fellowship year.
+              </p>
+            </div>
+            <a
+              href="#checks"
+              className="min-w-0"
+              style={{ display: 'block', background: ACID, color: '#000', borderRadius: 16, padding: 18, textDecoration: 'none' }}
+            >
+              <span style={{ ...mono, display: 'block' }}>Design checks</span>
+              <span style={{ display: 'block', fontSize: 'clamp(1.6rem, 3vw, 2.2rem)', letterSpacing: '-0.02em', lineHeight: 1.05, margin: '8px 0 0' }}>
+                {flagged} of {analysis.checks.length} figures flagged
+              </span>
+              <span style={{ display: 'block', lineHeight: 1.5, margin: '8px 0 0' }}>
+                The design sheet&apos;s own claims, tested against published cells before building. See them ↓
+              </span>
+            </a>
+          </div>
         </div>
       </header>
 

@@ -24,6 +24,9 @@ import { pictureFiles, ringPanels } from '@/lib/ring';
 import { PARTS, part } from '@/lib/twin/fabrication';
 import { PartCard } from '@/components/Schematics/PartCard';
 import { PanelSlider } from './PanelSlider';
+import PanelDetail from './PanelDetail';
+import { berlinSeasons } from '@/data/berlin';
+import { dateRange } from '@/lib/seasons';
 
 // ModelFrame shows a still while the hall loads, and fetches it early when the page is idle.
 const loadHall = () => import('./Hall');
@@ -103,10 +106,12 @@ interface InstrumentProps {
   onPlace?: (place: DeepPlace) => void;
   /** Microseasons the visitor has written on, for lighting the hall by them. */
   written?: number[];
+  /** True on the homepage, where the essay and the entries are not below: the links to them, and the extra switches, are left out. */
+  home?: boolean;
 }
 
 
-export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, onPlace, written }: InstrumentProps = {}) {
+export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, onPlace, written, home = false }: InstrumentProps = {}) {
   const [placeOwn, setPlaceOwn] = useState<DeepPlace>('berlin');
   const place = placeIn && (PLACES as string[]).includes(placeIn) ? (placeIn as DeepPlace) : placeOwn;
   const setPlace = (k: DeepPlace) => {
@@ -135,6 +140,17 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   const chosen = sel ? part(sel) : null;
   // On the observatory's opening the hall stands alone; the records, the details and the timeline open when a panel is clicked.
   const [open, setOpen] = useState(!embedded);
+  // What the details card shows. The season comes first; the panel and the long record are a click away.
+  const [tab, setTab] = useState<'season' | 'panel' | 'time'>('season');
+  // A new tab or a new panel starts at the top of the card, not wherever the last one was scrolled to.
+  const asideRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (asideRef.current) asideRef.current.scrollTop = 0;
+  }, [tab, ko]);
+  const takeApart = () => {
+    setApart(true);
+    setTab('panel');
+  };
   const choose = (v: View) => {
     setView(v);
     if (v !== 'wheel') setLayout(v);
@@ -228,23 +244,23 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           </label>
           <button style={pill(false)} onClick={() => setYear((y) => Math.min(y1, y + 1))} aria-label="One year later">+</button>
         </span>
-        {embedded ? <a href="#thesis" style={pill(false)}>The long read ↓</a> : <Link href="/observatory" style={pill(false)}>The long read</Link>}
+        {home ? null : embedded ? <a href="#thesis" style={pill(false)}>The long read ↓</a> : <Link href="/observatory" style={pill(false)}>The long read</Link>}
       </header>
 
-      <div className={`grid flex-1 grid-cols-1 lg:grid-rows-[minmax(0,1fr)] ${open ? (apart ? 'lg:grid-cols-[210px_minmax(0,1fr)_minmax(380px,42%)]' : 'lg:grid-cols-[210px_minmax(0,1fr)_300px]') : ''}`} style={{ minHeight: 0 }}>
-        {/* layers */}
-        <aside className="order-3 lg:order-none" hidden={!open} style={{ padding: 14, minHeight: 0, overflow: 'auto', borderRight: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
+      <div className={`grid flex-1 grid-cols-1 lg:grid-rows-[minmax(0,1fr)] ${open ? (apart ? 'lg:grid-cols-[200px_minmax(0,1fr)_minmax(340px,40%)] xl:grid-cols-[220px_minmax(0,1fr)_minmax(380px,40%)]' : 'lg:grid-cols-[200px_minmax(0,1fr)_340px] xl:grid-cols-[220px_minmax(0,1fr)_380px]') : ''}`} style={{ minHeight: 0 }}>
+        {/* The records for this place: which reach the chosen year, and which to show. */}
+        <aside className="order-3 lg:order-none" hidden={!open} aria-label={`Records for ${observatory.places[place].name}`} style={{ display: open ? 'block' : 'none', padding: 14, minHeight: 0, overflow: 'auto', borderRight: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
           <p style={{ ...mono, color: INK_2, margin: '0 0 8px' }}>Records for {observatory.places[place].name}</p>
           {lanes.map((l) => {
             const there = year >= l.from && year <= l.to;
             return (
-              <button key={l.key} onClick={() => toggle(l.key)} aria-pressed={show(l.key)} style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '7px 0', border: 0, borderBottom: `1px solid ${LINE}`, background: 'transparent', textAlign: 'left', cursor: 'pointer', color: there ? INK : INK_3, fontSize: 13.5 }}>
-                <span>{l.label}</span>
-                <span style={{ ...mono, fontSize: 9, border: `1px solid ${there ? INK : INK_3}`, borderRadius: 999, padding: '1px 6px', background: show(l.key) && there ? ACID : '#fff' }}>{!there ? `${l.from}–${l.to > 2030 ? l.to : String(l.to).slice(-2)}` : show(l.key) ? 'on' : 'off'}</span>
+              <button key={l.key} onClick={() => toggle(l.key)} aria-pressed={show(l.key)} style={{ display: 'flex', width: '100%', minHeight: 44, justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '6px 0', border: 0, borderBottom: `1px solid ${LINE}`, background: 'transparent', textAlign: 'left', cursor: 'pointer', color: there ? INK : INK_3, fontSize: 13.5 }}>
+                <span style={{ minWidth: 0 }}>{l.label}</span>
+                <span style={{ ...mono, fontSize: 9, border: `1px solid ${there ? INK : INK_3}`, borderRadius: 999, padding: '1px 6px', background: show(l.key) && there ? ACID : '#fff', whiteSpace: 'nowrap' }}>{!there ? `${l.from}–${l.to > 2030 ? l.to : String(l.to).slice(-2)}` : show(l.key) ? 'on' : 'off'}</span>
               </button>
             );
           })}
-          <p style={{ ...mono, color: INK_2, textTransform: 'none', letterSpacing: '.02em', lineHeight: 1.6, marginTop: 12 }}>Grey rows hold nothing for {year}; the tag gives the years they cover.</p>
+          <p style={{ ...mono, color: INK_2, textTransform: 'none', letterSpacing: '.02em', lineHeight: 1.6, marginTop: 12 }}>Grey rows hold nothing for {year}; the tag gives the years they cover. Change the year at the top, or under Through time.</p>
         </aside>
 
         {/* stage */}
@@ -308,12 +324,12 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                     </h1>
                   </div>
                   <div className="flex flex-col gap-2 md:items-end" style={{ pointerEvents: 'auto' }}>
-                    <div role="group" aria-label="Show the year as" className="flex flex-wrap gap-1.5 md:justify-end">
+                    <div role="group" aria-label="Show the year as" className={home ? 'hidden' : 'flex flex-wrap gap-1.5 md:justify-end'}>
                       {([['rings', 'Three rings'], ['serpentine', 'Serpentine'], ['wheel', 'Year wheel']] as [View, string][]).map(([v, label]) => (
                     <button key={v} style={darkPill(view === v)} aria-pressed={view === v} onClick={() => choose(v)}>{label}</button>
                   ))}
                     </div>
-                    {view !== 'wheel' && (
+                    {view !== 'wheel' && !home && (
                       <div role="group" aria-label="Light the panels by" className="hidden flex-wrap gap-1.5 sm:flex md:justify-end">
                         {([['all', 'Every panel'], ['seen', 'What the satellite saw'], ...(written ? [['yours', 'What you wrote']] : [])] as [LitMode, string][]).map(([v, label]) => (
                     <button key={v} style={darkPill(lit === v)} aria-pressed={lit === v} onClick={() => setLit(v)}>{label}</button>
@@ -330,7 +346,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                 <div className="grid grid-cols-12 items-end gap-x-4 gap-y-4 lg:gap-x-8">
                   <div className="col-span-12 min-w-0 md:col-span-7" aria-live="polite">
                     <p style={{ ...mono, margin: 0 }}>
-                      Panel {ko} of 72 | {dm(seen.from)} to {dm(seen.to)}
+                      Panel {ko} of 72 · {dateRange(ms)}
                     </p>
                     <p className="text-[clamp(1.5rem,2.8vw,2.6rem)]" style={{ letterSpacing: '-0.03em', lineHeight: 1.05, margin: '8px 0 0' }}>{ms.nameEn}</p>
                     <p className="hidden sm:block" style={{ margin: '8px 0 0', maxWidth: '52ch', color: '#b5b5b5', lineHeight: 1.45 }}>
@@ -339,9 +355,9 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 16, pointerEvents: 'auto' }}>
                       <button style={darkPill(false)} onClick={() => setKo((k) => ((k + 70) % 72) + 1)} aria-label="Previous panel">←</button>
                       <button style={darkPill(false)} onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next panel">→</button>
-                      {view !== 'wheel' && <button style={darkPill(false)} onClick={() => setWalking((w) => !w)}>{walking ? 'Step back' : 'Walk up'}</button>}
+                      {view !== 'wheel' && !home && <button style={darkPill(false)} onClick={() => setWalking((w) => !w)}>{walking ? 'Step back' : 'Walk up'}</button>}
                       <button style={darkPill(true)} onClick={() => { setOpen(true); if (view !== 'wheel') setWalking(true); }}>Open this panel →</button>
-                      <a href="#thesis" style={{ ...darkPill(false), textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>The long read ↓</a>
+                      {!home && <a href="#thesis" style={{ ...darkPill(false), textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>The long read ↓</a>}
                     </div>
                     {view !== 'wheel' && (
                       <div style={{ marginTop: 14, pointerEvents: 'auto' }}>
@@ -356,7 +372,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                     <br />
                     Each panel&apos;s texture is drawn from that microseason&apos;s modelled weather. Its colours follow the organisms proposed to lead those days: a design proposal, not a measured succession.
                     <br />
-                    72 panels, 55 by 86 cm, in 24 solar terms of three. 72 visitors for scale. Nothing here is built.
+                    72 panels, 55 by 86 cm, in 24 solar terms of three. 72 visitors for scale. The installation is not built yet.
                   </p>
                 </div>
               </div>
@@ -364,20 +380,25 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           )}
           {!cover && !apart && (
             <>
-          <div style={{ position: 'absolute', left: 14, right: 14, top: 12, zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'flex-start', justifyContent: 'space-between', pointerEvents: 'none' }}>
-            <div role="group" aria-label="Show the year as" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, pointerEvents: 'auto' }}>
-              {([['rings', 'Three rings'], ['serpentine', 'Serpentine'], ['wheel', 'Year wheel']] as [View, string][]).map(([v, label]) => (
-                <button key={v} style={darkPill(view === v)} aria-pressed={view === v} onClick={() => choose(v)}>{label}</button>
-              ))}
-            </div>
-            {view !== 'wheel' && (
-              <div role="group" aria-label="Light the panels by" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, pointerEvents: 'auto' }}>
-                {([['all', 'Every panel'], ['seen', 'What the satellite saw'], ...(written ? [['yours', 'What you wrote']] : [])] as [LitMode, string][]).map(([v, label]) => (
-                  <button key={v} style={darkPill(lit === v)} aria-pressed={lit === v} onClick={() => setLit(v)}>{label}</button>
+          <details className="obs-display" style={{ position: 'absolute', left: 14, top: 12, zIndex: 3, maxWidth: 'calc(100% - 28px)' }}>
+            <summary style={{ ...darkPill(false), display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, listStyle: 'none' }}>Display ▾</summary>
+            <div style={{ marginTop: 6, padding: 10, borderRadius: 12, background: 'rgba(0,0,0,0.82)', border: '1px solid #333', display: 'grid', gap: 8 }}>
+              <div role="group" aria-label="Show the year as" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                <span style={{ ...mono, color: '#9a9a9a', width: '100%' }}>Hang the panels as</span>
+                {([['rings', 'Three rings'], ['serpentine', 'Serpentine'], ['wheel', 'Year wheel']] as [View, string][]).map(([v, label]) => (
+                  <button key={v} style={darkPill(view === v)} aria-pressed={view === v} onClick={() => choose(v)}>{label}</button>
                 ))}
               </div>
-            )}
-          </div>
+              {view !== 'wheel' && (
+                <div role="group" aria-label="Light the panels by" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  <span style={{ ...mono, color: '#9a9a9a', width: '100%' }}>Light the panels by</span>
+                  {([['all', 'Every panel'], ['seen', 'What the satellite saw'], ...(written ? [['yours', 'What you wrote']] : [])] as [LitMode, string][]).map(([v, label]) => (
+                    <button key={v} style={darkPill(lit === v)} aria-pressed={lit === v} onClick={() => setLit(v)}>{label}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </details>
           {view !== 'wheel' && (
             <div className={open ? 'bottom-[58px]' : 'bottom-[112px] md:bottom-[58px]'} style={{ position: 'absolute', left: 14, right: 14, zIndex: 2 }}>
               <PanelSlider ko={ko} onKo={setKo} />
@@ -386,15 +407,12 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           {view !== 'wheel' && (
             <div style={{ position: 'absolute', left: 14, right: 14, bottom: 12, zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between', pointerEvents: 'none' }}>
               <span style={{ display: 'flex', gap: 6, pointerEvents: 'auto' }}>
-                <button style={darkPill(false)} onClick={() => setKo((k) => ((k + 70) % 72) + 1)} aria-label="Previous panel">←</button>
-                <button style={darkPill(false)} onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next panel">→</button>
+                {!open && <button style={darkPill(false)} onClick={() => setKo((k) => ((k + 70) % 72) + 1)} aria-label="Previous panel">←</button>}
+                {!open && <button style={darkPill(false)} onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next panel">→</button>}
                 <button style={darkPill(false)} onClick={() => setWalking((w) => !w)}>{walking ? 'Step back' : 'Walk up'}</button>
-                {open && <button style={darkPill(false)} onClick={() => setApart(true)}>Take apart</button>}
               </span>
               {open ? (
-                <span className="hidden md:block" style={{ ...mono, color: '#9a9a9a', textAlign: 'right' }}>
-                  Click a panel to walk up | drag to look round | concept render, nothing here is built
-                </span>
+                <span className="hidden xl:block" style={{ ...mono, color: '#8a8a8a', textAlign: 'right' }}>Concept render | installation not built yet</span>
               ) : (
                 <span style={{ ...mono, color: '#d0d0d0', textAlign: 'right', pointerEvents: 'auto', display: 'inline-flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'flex-end' }}>
                   <span aria-live="polite">Panel {ko} | {ms.nameEn}</span>
@@ -454,22 +472,93 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           )}
         </section>
 
-        {/* readout */}
-        <aside className="order-2 lg:order-none" hidden={!open} style={{ padding: 14, minHeight: 0, borderLeft: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, fontSize: 13.5, overflow: 'auto' }}>
-          {embedded && (
-            <button style={{ ...pill(false), float: 'right', minHeight: 32, marginLeft: 8 }} onClick={() => { setOpen(false); setWalking(false); setApart(false); }}>
-              Close ×
-            </button>
-          )}
-          <p style={{ ...mono, color: INK_2, margin: 0 }}>
-            Season {ko} of 72 | {ms.startDate.day}.{ms.startDate.month}. to {ms.endDate.day}.{ms.endDate.month}.
-          </p>
-          <p style={{ fontSize: 21, letterSpacing: '-0.02em', margin: '4px 0 8px', lineHeight: 1.1 }}>{ms.nameEn}</p>
-          <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
-            <button style={pill(false)} onClick={() => setKo((k) => ((k + 70) % 72) + 1)}>Earlier</button>
-            <button style={pill(false)} onClick={() => setKo((k) => (k % 72) + 1)}>Later</button>
+        {/* details: one card, three tabs, the season first */}
+        <aside ref={asideRef} className="order-2 lg:order-none" hidden={!open} aria-label={`Panel ${ko}: ${ms.nameEn}`} style={{ minHeight: 0, borderLeft: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflow: 'auto', display: open ? 'flex' : 'none', flexDirection: 'column' }}>
+          <div style={{ padding: '14px 16px 0', position: 'sticky', top: 0, background: '#fff', zIndex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+              <div style={{ minWidth: 0 }}>
+                <p style={{ ...mono, color: INK_2, margin: 0 }}>
+                  Panel {ko} of 72 · {dateRange(ms)}
+                </p>
+                <h2 style={{ fontSize: 24, fontWeight: 400, letterSpacing: '-0.02em', margin: '4px 0 0', lineHeight: 1.1 }}>{ms.nameEn}</h2>
+              </div>
+              <span style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+                <button style={{ ...pill(false), minWidth: 44, minHeight: 44 }} onClick={() => setKo((k) => ((k + 70) % 72) + 1)} aria-label="Previous panel">←</button>
+                <button style={{ ...pill(false), minWidth: 44, minHeight: 44 }} onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next panel">→</button>
+                {embedded && (
+                  <button style={{ ...pill(false), minWidth: 44, minHeight: 44 }} aria-label="Close the details" onClick={() => { setOpen(false); setWalking(false); setApart(false); setTab('season'); }}>
+                    ×
+                  </button>
+                )}
+              </span>
+            </div>
+            <div role="tablist" aria-label="Details" style={{ display: 'flex', gap: 0, marginTop: 12, borderBottom: `1px solid ${INK}` }}>
+              {([['season', 'This season'], ['panel', 'The panel'], ['time', 'Through time']] as ['season' | 'panel' | 'time', string][]).map(([k, label]) => (
+                <button
+                  key={k}
+                  role="tab"
+                  id={`tab-${k}`}
+                  aria-selected={tab === k}
+                  aria-controls={`tabpanel-${k}`}
+                  onClick={() => setTab(k)}
+                  style={{ ...mono, flex: 1, minHeight: 44, border: 0, borderBottom: `3px solid ${tab === k ? INK : 'transparent'}`, marginBottom: -1, background: 'transparent', color: tab === k ? INK : INK_2, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-          {apart ? (
+
+          <div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`} style={{ padding: '14px 16px 18px' }}>
+          {tab === 'season' && (
+            <>
+              {/* Three readings for these days, each saying what kind of thing it is. */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+                {(
+                  [
+                    ['Air', m.temp !== null ? `${m.temp.toFixed(1)}°` : '—', m.kind === 'projected' ? 'Projected' : 'Measured', m.anomaly !== null ? `${m.anomaly > 0 ? '+' : '−'}${Math.abs(m.anomaly).toFixed(1)}° vs 1961–90` : `${year}`],
+                    ['Greenness', seen.ndvi !== null ? seen.ndvi.toFixed(2) : '—', 'Measured', seen.clear === 0 ? 'ground hidden' : `${seen.clear} clear look${seen.clear === 1 ? '' : 's'}`],
+                    ['Sightings', m.records !== null ? String(m.records) : '—', 'Witnessed', `species, ${year}`],
+                  ] as [string, string, Kind, string][]
+                ).map(([k, v, kind, sub]) => (
+                  <div key={k} style={{ background: SOFT, borderRadius: 12, padding: '10px 10px 9px', minWidth: 0 }}>
+                    <p style={{ ...mono, fontSize: 9.5, color: INK_2, margin: 0 }}>{k}</p>
+                    <p style={{ fontSize: 26, letterSpacing: '-0.03em', margin: '4px 0 2px', lineHeight: 1 }} className="tabular-nums">{v}</p>
+                    <p style={{ ...mono, fontSize: 9, margin: 0, color: INK_2, textTransform: 'none', letterSpacing: '.02em', overflowWrap: 'anywhere' }}>{sub}</p>
+                    <span style={{ ...chip(kind), marginLeft: 0, marginTop: 6, display: 'inline-block' }}>{kind}</span>
+                  </div>
+                ))}
+              </div>
+
+              {place === 'berlin' && (
+                <div style={{ marginTop: 14, padding: '12px 0', borderTop: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
+                  <p style={{ ...mono, color: INK_2, margin: 0 }}>
+                    Berlin’s microseason<span style={chip('Inferred')}>Interpretation</span>
+                  </p>
+                  <p style={{ fontSize: 18, letterSpacing: '-0.02em', margin: '6px 0 2px', lineHeight: 1.2 }}>{berlinSeasons[ko - 1].name}</p>
+                  <p style={{ margin: 0, color: INK_2, lineHeight: 1.45 }}>{berlinSeasons[ko - 1].line}</p>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: 12, marginTop: 14 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={PICTURE_ROOT + pictures[seen.picture]} alt={`${observatory.places[place].name} from orbit on ${dm(seen.pictureDay)}`} loading="lazy" decoding="async" style={{ flex: '0 0 88px', width: 88, height: 88, objectFit: 'cover', borderRadius: 8, opacity: seen.clear === 0 ? 0.45 : 1 }} />
+                <p style={{ margin: 0, color: INK_2, lineHeight: 1.45, minWidth: 0 }}>
+                  From orbit on {new Date(`${seen.pictureDay}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}. The satellite passed {seen.passes} {seen.passes === 1 ? 'time' : 'times'} in these days and saw the ground {seen.clear === 0 ? 'in none of them' : `${seen.clear} ${seen.clear === 1 ? 'time' : 'times'}`}.
+                </p>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 18 }}>
+                {embedded && !home && (
+                  <a href="#instrument" style={{ ...pill(true), display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 16px', textDecoration: 'none' }}>Read the full entry ↓</a>
+                )}
+                <button style={{ ...pill(false), minHeight: 44, padding: '0 16px' }} onClick={() => setTab('panel')}>See the panel</button>
+              </div>
+            </>
+          )}
+
+          {tab === 'panel' && (apart ? (
+
             <div style={{ marginTop: 10 }}>
               {chosen ? (
                 <PartCard chosen={chosen} stepHref="/installation#build" />
@@ -492,67 +581,25 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
               </ol>
             </div>
           ) : (
-          <>
-          {/* The hanging panel for these days: what would grow in it and what mud sits under it. */}
-          <div style={{ display: 'flex', gap: 12, alignItems: 'stretch', margin: '10px 0 12px', paddingBottom: 12, borderBottom: `1px solid ${LINE}` }}>
-            <div aria-hidden style={{ flex: '0 0 54px', height: 84, borderRadius: 4, border: `2px solid ${INK}`, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-              <div style={{ flex: 62, background: `radial-gradient(circle at 40% 30%, ${su.organism.bright}, ${su.organism.deep})` }} />
-              <div style={{ flex: 5, background: su.sediment.band }} />
-              <div style={{ flex: 33, background: su.sediment.earth }} />
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <p style={{ ...mono, color: INK_2, margin: 0 }}>
-                Panel {ko} in the hall<span style={chip('Inferred')}>Proposed</span>
+            <PanelDetail
+              su={su}
+              recipe={recipes[ko - 1]}
+              span={observatory.places[place].spans[ko - 1]}
+              place={place}
+              placeName={observatory.places[place].name}
+              canTakeApart={view !== 'wheel'}
+              onTakeApart={(id) => {
+                setSel(id ?? null);
+                takeApart();
+              }}
+            />
+          ))}
+
+          {tab === 'time' && (
+            <>
+              <p style={{ margin: '0 0 10px', color: INK_2, lineHeight: 1.5 }}>
+                Pick a year with the timeline below the hall, or the year box at the top. Records for {observatory.places[place].name} reach back to {Math.min(...lanes.map((l) => l.from))}{h.future.to > h.to ? ` and climate models run to ${h.future.to}` : ''}.
               </p>
-              <p style={{ margin: '4px 0 0', lineHeight: 1.3 }}>
-                {su.organism.name} <i style={{ color: INK_2 }}>{su.organism.latin}</i>
-              </p>
-              <p style={{ margin: '2px 0 0', color: INK_2, lineHeight: 1.3 }}>
-                over {su.sediment.name.toLowerCase()}, banded by {su.sediment.bandName}
-              </p>
-            </div>
-          </div>
-          <p style={{ margin: '0 0 6px', color: INK_2, lineHeight: 1.4 }}>
-            {su.organism.note} {describeRecipe(recipes[ko - 1])}
-          </p>
-          <div style={{ display: 'flex', gap: 10, margin: '4px 0 10px' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={PICTURE_ROOT + pictures[seen.picture]} alt={`${observatory.places[place].name} from orbit on ${dm(seen.pictureDay)}`} loading="lazy" decoding="async" style={{ flex: '0 0 96px', width: 96, height: 96, objectFit: 'cover', borderRadius: 4, opacity: seen.clear === 0 ? 0.45 : 1 }} />
-            <div style={{ minWidth: 0 }}>
-              <p style={{ ...mono, color: INK_2, margin: 0 }}>
-                On the glass, from orbit<span style={chip('Measured')}>Measured</span>
-              </p>
-              <p style={{ margin: '4px 0 0', color: INK_2, lineHeight: 1.35 }}>
-                Sentinel-2 passed {seen.passes} {seen.passes === 1 ? 'time' : 'times'} in these days and saw the ground {seen.clear === 0 ? 'in none of them' : `${seen.clear} ${seen.clear === 1 ? 'time' : 'times'}`}
-                {seen.ndvi !== null ? `; greenness ${seen.ndvi.toFixed(2)}` : ''}. Picture from {dm(seen.pictureDay)}, {seen.pictureGapDays} days from the middle of this microseason.
-              </p>
-            </div>
-          </div>
-          <details style={{ margin: '0 0 10px', borderTop: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, padding: '4px 0' }}>
-            <summary style={{ ...mono, cursor: 'pointer', minHeight: 36, display: 'flex', alignItems: 'center' }}>How this panel is built</summary>
-            <dl style={{ margin: '4px 0 8px', display: 'grid', gap: 6, color: INK_2, lineHeight: 1.4 }}>
-              {(
-                [
-                  ['Panel', 'Two panes of glass about 7 cm apart, 55 by 86 cm: mud at the bottom with the anode buried in it, water and algae above with the cathode near the surface. No membrane; the mud keeps oxygen from the anode.'],
-                  ['Coil', 'A glass coil on the outer face passes the culture three times across the light before it goes on to the next panel.'],
-                  ['Under the lens', `Drawn, not photographed: round green cells of the Chlorella kind, about as many as the greenness ${seen.greenMeasured ? 'measured in these days' : 'of the nearest clear look'} suggests.`],
-                  ['Light', 'Backlight and projection are mains-fed. A cell of this kind gives microwatts to a few milliwatts.'],
-                  ['Voltage', 'Not built: no reading.'],
-                ] as [string, string][]
-              ).map(([k, v]) => (
-                <div key={k}>
-                  <dt style={{ ...mono, color: INK }}>{k}</dt>
-                  <dd style={{ margin: '2px 0 0' }}>{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <Link href="/installation#parts" style={{ ...mono, textDecoration: 'underline', textUnderlineOffset: 3, display: 'inline-flex', minHeight: 44, alignItems: 'center' }}>Take the panel apart on the installation page →</Link>
-          </details>
-          {embedded && (
-            <p style={{ margin: '0 0 8px' }}>
-              <a href="#instrument" style={{ ...pill(false), display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 14px', textDecoration: 'none' }}>Read this entry ↓</a>
-            </p>
-          )}
           {show('station') && <Row k="Temperature" v={m.temp !== null ? `${m.temp.toFixed(1)} °C` : undefined} kind={m.kind === 'projected' ? 'Projected' : 'Measured'} none={`none before ${h.from}`} />}
           {show('station') && m.anomaly !== null && <Row k="Against 1961–90" v={`${m.anomaly > 0 ? '+' : '−'}${Math.abs(m.anomaly).toFixed(1)} °C`} />}
           {place !== 'kyoto' && show('documents') && (
@@ -587,13 +634,14 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           <p style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', lineHeight: 1.55, color: INK_2, marginTop: 10 }}>
             One sign is one sign. It says when {place === 'kyoto' ? 'cherry flowered' : 'blackthorn flowered'}, not how the other 71 seasons moved.
           </p>
-          </>
+            </>
           )}
+          </div>
         </aside>
       </div>
 
       {/* evidence */}
-      <footer hidden={!open} style={{ padding: '10px 16px 12px' }}>
+      <footer hidden={!open || tab !== 'time'} style={{ padding: '10px 16px 12px' }}>
         <p style={{ ...mono, color: INK_2, margin: '0 0 6px' }}>What exists, by year | drag to choose | the scale opens up at 1500 and again at 1900</p>
         <div className="grid grid-cols-[120px_1fr] md:grid-cols-[190px_1fr]" style={{ columnGap: 8 }}>
           <div>

@@ -41,6 +41,42 @@ export const call = {
 } as const;
 
 /**
+ * The RFP in short, for readers who have not opened it: who is asking, on
+ * which track, through which host, and what it says will not fit. Paraphrased
+ * from Mozilla's 2027/2028 Fellowship RFP and call page (read 11 Dec 2026);
+ * quotes are marked as quotes.
+ */
+export const rfp = {
+  url: 'https://assets.mofoprod.net/network/documents/PUBLIC_2027_2028_Fellowship_RFP-3.pdf',
+  lead:
+    'Mozilla Foundation will fund ten Fellows for 2027–28, each for 12 months from 1 June 2027. It looks for builders working on technology that is “too early, too unexpected, or too ambitious for anyone else to fund”, and asks of every project who it serves and who controls it.',
+  parts: [
+    {
+      label: 'The programme',
+      title: 'Mozilla Fellowships 2027–28',
+      body: 'Ten Fellows across two tracks, up to $125,000 each. Fellows join a cohort and a network of over 200 past Fellows. The Letter of Intent is the main review; a few applicants are invited to a full application.',
+    },
+    {
+      label: 'The track',
+      title: 'Track I, Embedded Fellow',
+      body: 'A mid-career Fellow takes on a challenge a civil-society host has already named. The Letter of Intent proposes a project; it is refined with the host in the first weeks. The host gives mentorship and a community. Mozilla gives $75,000 stipend and $25,000 for the project.',
+    },
+    {
+      label: 'The host',
+      title: 'LAS Art Foundation, Berlin',
+      body: 'A Berlin foundation that commissions and presents work where art, science and technology meet. Its challenge for this call is an experimental planetary observatory, quoted below clause by clause.',
+    },
+  ],
+  notFit: [
+    'Work that makes an extractive system run more smoothly without asking who it serves',
+    'Work designed about a community rather than with it',
+    'A technology looking for a problem',
+    'An idea with no path to a working prototype within the 12 months',
+    'Wanting the funding without taking part in the cohort',
+  ],
+} as const;
+
+/**
  * The brief, clause by clause: what the call asks for (its own words), what
  * the prototype does today, and what the fellowship year adds.
  */
@@ -135,27 +171,43 @@ export const layers = [
   },
 ] as const;
 
-/** The hard questions LAS's call names, and what the observatory answers with. */
+/**
+ * The hard questions LAS's call names, what the observatory answers with, and
+ * where on the live site a reviewer can see each answer working.
+ */
 export const lasQuestions = [
   {
     asks: 'How to represent absence and uncertainty',
-    answer: 'A "Not seen" layer in every entry, a stated range on every number, and a dark panel in the hall for a season nobody read.',
-    where: 'Entries, the hall',
+    answer: 'A "Not seen" column in every entry, a count of the microseasons each satellite missed, a 5 to 95% range on every modelled number, and a dark panel in the hall for a season nobody read.',
+    links: [
+      { label: 'Not seen, live', href: '/observatory#entry' },
+      { label: 'What satellites missed', href: '#evidence' },
+      { label: 'How the ranges are made', href: '/methodology#ranges' },
+    ],
   },
   {
     asks: 'How to tell data from interpretation, situated knowledge and speculation',
-    answer: 'Four labels on every item. MESSAI already labels every value as measured, literature, design or assumed.',
-    where: 'Every chip, every note',
+    answer: 'A label on every item and every note: measured, model, witnessed, interpretation, local knowledge or speculation. The four columns are never mixed. MESSAI already labels every value as measured, literature, design or assumed.',
+    links: [
+      { label: 'The labels, live', href: '/observatory#thesis' },
+      { label: 'Every source and its kind', href: '/methodology#sources' },
+    ],
   },
   {
     asks: 'How contributions are reviewed',
-    answer: 'Anyone can annotate or dispute any datum, by kind. Changes keep their history. Review rules written with LAS and published.',
-    where: 'Notes, sources',
+    answer: 'Notes are signed and added, never edited away. Each moves from unreviewed to peer-checked, and a name or proposal can be ratified by the people who keep the place. A measurement is never put to a vote, and a note never changes the number it is about.',
+    links: [
+      { label: 'Three example notes', href: '/observatory#review' },
+      { label: 'Who may change what', href: '/methodology#review' },
+    ],
   },
   {
     asks: 'How the space is governed and sustained',
-    answer: 'Each place owns its almanac and can run it on its own machines: the data, code, drawings and models are all open. A written plan, agreed in the year, names who holds it afterwards.',
-    where: 'Blueprint, Q4',
+    answer: 'Each place owns its almanac and can run it on its own machines: the data, code, drawings and models are all open, and any park or watershed can copy it. Local keepers check notes and run the naming; a written plan, agreed in the year, names who holds it afterwards.',
+    links: [
+      { label: 'The proposed rules', href: '/methodology#review' },
+      { label: 'Code and data', href: 'https://github.com/samfrons/microseasons' },
+    ],
   },
 ] as const;
 
@@ -251,7 +303,7 @@ export const milestones: Milestone[] = [
     items: [
       'Scope agreed with LAS',
       'Labels and review rules, version 1',
-      'First twelve mud cells in one Berlin place',
+      'First twelve mud cells at Berlin sites, read into “From below”, with calibration and every failure logged in the open',
       'Entries begin: one per microseason, from above, from below, from here',
     ],
   },
@@ -266,7 +318,6 @@ export const milestones: Milestone[] = [
       'Review rules published',
       'Shown at MozFest',
     ],
-    marks: [{ day: '2027-10-15', label: 'MozFest' }],
   },
   {
     q: 'Q3',
@@ -325,11 +376,11 @@ export const answers: Answer[] = [
     section: 'Section 3',
     question: 'Project summary',
     limit: 200,
-    draft: `Satellites, sensors and models decide what counts as observed on Earth. Soil life, small species and local knowledge rarely appear. Microseasons is a planetary observatory organised by time, not by map. Its unit is one of the 72 microseasons of the old Japanese almanac: about five days in one place, each named for something a person can notice.
+    draft: `Satellites, sensors and models decide what counts as observed on Earth. Soil life, small species and local knowledge rarely appear. Microseasons is a planetary observatory organised by time, not by map. Its unit is one of the 72 microseasons of the old Japanese almanac: about five days, each named for something a person can notice. Each place rewrites the borrowed names.
 
-Every entry keeps four layers apart: from above (satellites and models, with their gaps stated), from below (mud cells, jars of local soil whose bacteria make a small voltage), from here (the season a class or neighbourhood names), and not seen. Each item is labelled as data, interpretation, local knowledge or speculation, and anyone can dispute it.
+Every entry is built to keep four layers apart: from above (satellites and models, with their gaps stated), from below (mud cells, jars of local soil whose bacteria make a small voltage), from here (the season a class or neighbourhood names), and not seen. Each item is labelled as data, interpretation, local knowledge or speculation, and anyone can dispute it.
 
-A working prototype on real open data for Berlin, Leipzig and Kyoto already shows the gap: NASA's vegetation product saw the Berlin field in 20 of 72 microseasons. It reads each place at three scales and across decades of the same five days.
+Layer one already runs on open data for Berlin, Leipzig and Kyoto: NASA's vegetation product saw the Berlin field in 20 of 72 microseasons. The prototype reads each place at three scales and across decades of the same five days.
 
 The fellowship is one full turn of the 72 with LAS: the first complete almanac for one place, a hall of living panels people walk through, and open drawings, data and models any school or museum can run itself.`,
   },
@@ -355,7 +406,7 @@ The fellowship is one full turn of the 72 with LAS: the first complete almanac f
     question: 'Traction to date',
     limit: 50,
     draft:
-      'MESSAI: 19,415 papers and 214,682 traced measurements live; nine open packages. Microseasons: a working observatory on real open data for three cities, a full drawing set and a classroom guide. Scientists engaged through a research visit and shared review pages. Nothing built or measured yet.',
+      'MESSAI: 19,415 papers and 214,682 traced measurements live; nine open packages. Microseasons: a working observatory on real open data for three cities, a full drawing set and a classroom guide. Scientists engaged through a research visit and shared review pages. No mud cell or panel is built yet.',
   },
   {
     id: 'impact',
@@ -376,7 +427,7 @@ Ownership moves. A place's almanac, and the open models that read it, sit with t
     question: 'Disruption',
     limit: 50,
     draft:
-      'The assumption that the best view of the Earth is the highest one. Environmental dashboards show every number with the same confidence and hide what they missed. Microseasons sets the satellite beside the soil and the neighbour, labels each, and shows the gaps.',
+      'Makers of environmental dashboards, and the agencies that buy them. Their maps show every number with the same confidence and hide what they missed. Microseasons sets the satellite beside the soil and the neighbour, labels each, and makes publishing the gaps the norm.',
   },
   {
     id: 'milestones',

@@ -547,3 +547,16 @@ html {
 /* From orbit to a cell: the bar that fills while one view holds during the zoom. */
 @keyframes scales-dwell { from { width: 0; } to { width: 100%; } }
 .scales-dwell { animation: scales-dwell linear forwards; }
+
+/* The Observatory's "Display" menu: no browser triangle beside its button. */
+.obs-display summary::-webkit-details-marker { display: none; }
+
+/* The year wheel at the top of /calendar: the microseasons come in round the year, today's hand pulses. */
+@keyframes cal-wheel-in { from { opacity: 0; } to { opacity: 1; } }
+.cal-wheel-ko { animation: cal-wheel-in 500ms ease-out both; animation-delay: calc(var(--i) * 8ms); }
+.cal-wheel-ko:focus-visible path { stroke: #0b0b0b; stroke-width: 2.4; }
+@keyframes cal-wheel-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.cal-wheel-today { animation: cal-wheel-pulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cal-wheel-ko, .cal-wheel-today { animation: none; }
+}
