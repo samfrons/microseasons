@@ -152,24 +152,19 @@ export function SiteFooter() {
           </nav>
           <div className="col-span-6 md:col-span-2">
             <p className="label mb-5" style={{ color: 'var(--ink-3)' }}>
-              The open record
+              Classroom
             </p>
             <ul className="space-y-2.5 text-[15px]">
-              <li>
-                <a href="https://messai.io" className="hover:text-[color:var(--ink-2)] transition-colors">
-                  MESSAI
-                </a>
-              </li>
-              <li>
-                <a href="https://messai.io/learn/lessons" className="hover:text-[color:var(--ink-2)] transition-colors">
-                  Open lessons
-                </a>
-              </li>
-              <li>
-                <a href="https://messai.io/collaborate" className="hover:text-[color:var(--ink-2)] transition-colors">
-                  Pilot it with your class
-                </a>
-              </li>
+              {[
+                ['/classroom#lessons', 'Lessons'],
+                ['/classroom#full', 'Pilot it with your class'],
+              ].map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className="hover:text-[color:var(--ink-2)] transition-colors">
+                    {label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
           <div className="col-span-12 md:col-span-2">
