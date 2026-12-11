@@ -224,6 +224,14 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                   >
                     Open the Observatory <Arrow />
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => setFocus(true)}
+                    className="inline-flex min-h-[48px] items-center whitespace-nowrap rounded-full px-6 transition-colors hover:bg-white hover:text-black"
+                    style={{ ...mono, fontSize: 12, border: '1px solid #fff', background: 'rgba(0,0,0,0.45)', color: '#fff', cursor: 'pointer' }}
+                  >
+                    Walk up to this panel
+                  </button>
                   <Link href={`/calendar#${s.slug}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4" style={{ ...mono, color: '#fff' }}>
                     Browse all 72 microseasons
                   </Link>
