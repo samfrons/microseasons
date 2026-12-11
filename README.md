@@ -31,16 +31,17 @@ Microseasons puts near knowledge on the same page as the far kind, labels each i
 
 | Page | What it is |
 | --- | --- |
-| `/` | The idea, who it is for, how a class would do it, and what is built so far |
-| `/observatory` | One place and one microseason at a time: satellite, weather model, soil map and citizen records side by side, with what none of them saw |
+| `/` | The microseason we are in now, what the project is, who it is for, and one real field through a year |
+| `/observatory` | One place and one microseason at a time: satellite, weather model, soil map and citizen records side by side, with what none of them saw. Each microseason has its own address |
 | `/observatory/instrument` | A single screen from the year 801 to 2044: which records exist for a place, a year and a microseason |
 | `/observatory/v2` | A concept model of the standing calendar |
+| `/calendar` | All 72 microseasons, with today's marked |
+| `/installation` | How one panel is built, how seventy-two are joined, every drawing, and the design run through a year at four places |
 | `/classroom` | The classroom blueprint: kit, reading record, term plan, lessons and safety |
-| `/twin` | The 72-panel calendar as engineering sheets, with the design run through a year at four places |
-| `/schematics` | How one panel is built, step by step, and every drawing |
-| `/led-twin` | A simulation of a desk-sized calendar of 35 lights |
 | `/methodology` | Which numbers are measured, which are modelled, how each is worked out, and what would change the answer |
+| `/about` | Why the project exists, who it is for, and what is built so far |
 | `/generate` | Draft the 72 seasons of your own place |
+| `/las` | A fellowship application built on the project: the call, how the project answers it, and the plan for one year |
 
 ## Run it
 
@@ -83,7 +84,7 @@ Next.js 14 (App Router) and TypeScript, Tailwind CSS, three.js with React Three 
 
 ```
 src/app/                 pages
-src/components/          Observatory, DigitalTwin, Schematics, Commons, …
+src/components/          Home, Observatory, DigitalTwin, Schematics, Commons, …
 src/lib/bio/             the mud-cell and calendar models, their ranges and tests
 src/lib/twin/            the drawing sheets as checked specs
 src/data/observatory/    the built data files

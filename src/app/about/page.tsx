@@ -14,6 +14,7 @@ import { MudCell, mudCellParts } from '@/components/Commons/MudCell';
 import { Plate } from '@/components/Commons/Plate';
 import { Reveal } from '@/components/Commons/Reveal';
 import { Container, KoMarquee, PrimaryLink, SectionHead, SiteFooter, TextLink } from '@/components/Commons/ui';
+import { keepers, together, why } from '@/data/audience';
 import { localSeasonExamples } from '@/data/classroom';
 import { plates } from '@/data/plates';
 
@@ -46,6 +47,10 @@ const principles = [
   ['An open record, not a dashboard.', 'Readings join MESSAI’s open record of microbial electrochemistry, each with the conditions that make it comparable.'],
   ['A blueprint anyone can build.', 'Parts list, drawings, lessons and the reading record, published together so a school can start without us.'],
   ['Honest about every number.', 'Each value is marked as design, literature, assumed or measured. Today nothing here is measured; the pilot changes that.'],
+  [
+    'Models a community can run itself.',
+    'The models that turn a soil temperature into an expected voltage are open, and small enough to run in a web browser. Where a language model helps, the aim is an open one on a school’s own computer, so no place rents its understanding of its ground from a closed company.',
+  ],
 ];
 
 const ledger = [
@@ -69,6 +74,16 @@ const ledger = [
     items: [
       ['Classroom pilot, 2027–28', 'A few schools build cells from their own mud and send the first measured readings.', 'https://messai.io/collaborate'],
       ['Open blueprint, version 1', 'Revised with the teachers who used it, then published for anyone to build.', '/classroom'],
+      [
+        'A season-writing tool on an open model',
+        'Today the tool that drafts a place’s 72 seasons calls a hosted commercial model. Next it moves to an open one a school can run itself.',
+        '/generate',
+      ],
+      [
+        'Beyond the pilot',
+        'School programmes starting in Leipzig, a European research proposal, and residencies inside working science and media art.',
+        '/observatory',
+      ],
     ],
   },
 ];
@@ -302,6 +317,30 @@ export default function AboutPage() {
         </Container>
       </section>
 
+      {/* WHO IT IS FOR */}
+      <section className="pt-28 lg:pt-44">
+        <Container>
+          <Reveal>
+            <SectionHead kicker="Why, and for whom" title="One almanac, kept by many hands." intro={why} />
+          </Reveal>
+          <ul className="border-t" style={{ borderColor: 'var(--ink)' }}>
+            {keepers.map(([who, what], i) => (
+              <Reveal as="li" key={who} delay={i * 0.06} className="grid grid-cols-12 gap-x-4 lg:gap-x-6 gap-y-3 py-8 border-b border-[color:var(--rule)]">
+                <h3 className="col-span-12 md:col-span-5 serif text-[clamp(1.5rem,2.4vw,2.1rem)] leading-tight">{who}</h3>
+                <p className="col-span-12 md:col-span-6 md:col-start-7 text-[16px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
+                  {what}
+                </p>
+              </Reveal>
+            ))}
+          </ul>
+          <Reveal>
+            <p className="mt-10 max-w-[60ch] text-[17px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
+              {together}
+            </p>
+          </Reveal>
+        </Container>
+      </section>
+
       {/* COMMONS: a manifesto */}
       <section className="py-28 lg:py-44">
         <Container>
@@ -394,7 +433,7 @@ export default function AboutPage() {
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.35) 60%, rgba(0,0,0,0.2))' }} />
         <Container className="relative pb-14 lg:pb-20 pt-40">
           <p className="label mb-8" style={{ color: 'var(--bone-2)' }}>
-            Teachers, schools, field centres
+            Teachers, ecologists, scientists, artists, neighbours
           </p>
           <h2 className="display text-[clamp(3rem,8vw,8.5rem)] max-w-[12ch]">Build the first calendar with us.</h2>
           <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">

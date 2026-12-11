@@ -1,13 +1,15 @@
 /**
- * /observatory/las — the Mozilla Fellowship Track I application with LAS Art
- * Foundation, laid out in the observatory's own visual system. Words live in
+ * /las — the Mozilla Fellowship Track I application with LAS Art Foundation,
+ * laid out in the observatory's own visual system: the call itself, how the
+ * project answers it clause by clause, and every project answer. This is the
+ * one page that names the host; the homepage and About do not. Words live in
  * src/data/las.ts; every number about what was or was not observed is
  * computed here from the same data the observatory runs on.
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { microseasons } from '@/data/microseasons';
-import { answers, application, lasQuestions, layers, milestones, nextDoors, outputs, ownership, serves, words } from '@/data/las';
+import { answers, application, bets, brief, call, judged, lasQuestions, layers, milestones, nextDoors, outputs, ownership, serves, words } from '@/data/las';
 import { lookFor, observatory, placeKeys, type PlaceKey } from '@/lib/observatory';
 import { fine, fineLooks, fineSummary, soil, witnessed } from '@/lib/place';
 import { history, seasonShift, BASE, RECENT } from '@/lib/history';
@@ -307,6 +309,7 @@ export default function LasPage() {
           </Link>
           <nav className="obs-label hidden gap-8 whitespace-nowrap lg:flex" aria-label="On this page">
             <a href="#concept">Concept</a>
+            <a href="#call">The call</a>
             <a href="#serves">Who it serves</a>
             <a href="#evidence">Evidence</a>
             <a href="#year">Year</a>
@@ -392,7 +395,7 @@ export default function LasPage() {
       </section>
 
       {/* ── Thesis ── */}
-      <section id="concept" className="scroll-mt-6 px-5 py-24 md:px-10 md:py-32">
+      <section id="concept" className="scroll-mt-20 px-5 py-24 md:px-10 md:py-32">
         <p className="obs-title max-w-[20ch] text-[clamp(2.2rem,5.6vw,5.4rem)]">Who gets to say what season it is?</p>
         <div className="mt-14 grid grid-cols-12 gap-6">
           <div className="col-span-12 space-y-5 text-[clamp(1.05rem,1.4vw,1.3rem)] leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
@@ -408,6 +411,58 @@ export default function LasPage() {
             <p style={{ color: 'var(--obs-ink)' }}>The year of the fellowship is one full turn of the 72. The output is the first complete almanac.</p>
           </div>
         </div>
+      </section>
+
+      {/* ── The call, and the brief clause by clause ── */}
+      <section id="call" className="scroll-mt-20 px-5 pb-24 md:px-10">
+        <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          <Kicker>The call | {application.programme} | {application.track} | set by {application.host}</Kicker>
+        </div>
+        <div className="mt-8 grid grid-cols-12 gap-x-4 gap-y-6 lg:gap-x-6">
+          <h2 className="obs-title col-span-12 text-[clamp(2rem,4vw,3.6rem)] md:col-span-5">What the call asks for.</h2>
+          <figure className="col-span-12 min-w-0 md:col-span-6 md:col-start-7">
+            <blockquote className="text-[clamp(1.05rem,1.4vw,1.3rem)] leading-[1.5]">&ldquo;{call.problem}&rdquo;</blockquote>
+            <figcaption className="obs-label mt-4" style={{ color: 'var(--obs-2)', textTransform: 'none' }}>
+              {call.source}.{' '}
+              <a href={call.url} className="underline underline-offset-4">
+                The call for applications
+              </a>
+            </figcaption>
+          </figure>
+        </div>
+        <p className="mt-12 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          The call goes on to describe an experimental planetary observatory. Here is that description clause by clause, in its own words,
+          with what the prototype does today and what the fellowship year would add.
+        </p>
+        <div className="mt-8 border-t" style={{ borderColor: 'var(--obs-ink)' }}>
+          {brief.map((b, i) => (
+            <div key={b.asks} className="grid grid-cols-12 gap-x-4 gap-y-3 border-b py-6 lg:gap-x-6" style={{ borderColor: 'var(--obs-line)' }}>
+              <p className="obs-label col-span-12 md:col-span-1" style={{ color: 'var(--obs-2)' }}>
+                0{i + 1}
+              </p>
+              <p className="obs-title col-span-12 min-w-0 text-[1.35rem] md:col-span-4">&ldquo;{b.asks}&rdquo;</p>
+              <p className="col-span-12 min-w-0 leading-[1.5] md:col-span-4">
+                <span className="obs-label block" style={{ color: 'var(--obs-2)' }}>
+                  Today, in the prototype
+                </span>
+                {b.today}
+              </p>
+              <p className="col-span-12 min-w-0 leading-[1.5] md:col-span-3">
+                <span className="obs-label block" style={{ color: 'var(--obs-2)' }}>
+                  In the fellowship year
+                </span>
+                {b.year}
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          The call ends with four hard design questions.{' '}
+          <a href="#questions" className="underline underline-offset-4">
+            They are answered further down
+          </a>
+          .
+        </p>
       </section>
 
       {/* ── Four layers ── */}
@@ -432,7 +487,7 @@ export default function LasPage() {
       </section>
 
       {/* ── Who it serves ── */}
-      <section id="serves" className="scroll-mt-6 px-5 pb-24 md:px-10">
+      <section id="serves" className="scroll-mt-20 px-5 pb-24 md:px-10">
         <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
           <Kicker>Who it serves | the four groups the call names</Kicker>
         </div>
@@ -473,7 +528,7 @@ export default function LasPage() {
       </section>
 
       {/* ── Evidence: what was seen ── */}
-      <section id="evidence" className="obs-soft scroll-mt-6 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
+      <section id="evidence" className="obs-soft scroll-mt-20 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
         <Kicker>What the prototype already shows | real open data, one cycle</Kicker>
         <p className="obs-title mt-6 max-w-[22ch] text-[clamp(2rem,4.4vw,4rem)]">
           From orbit, most of the year goes{' '}
@@ -584,7 +639,7 @@ export default function LasPage() {
       </section>
 
       {/* ── LAS's questions ── */}
-      <section className="px-5 pb-24 md:px-10">
+      <section id="questions" className="scroll-mt-20 px-5 pb-24 md:px-10">
         <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
           <Kicker>The questions LAS names | and where the observatory answers them</Kicker>
         </div>
@@ -605,7 +660,7 @@ export default function LasPage() {
       </section>
 
       {/* ── The year ── */}
-      <section id="year" className="scroll-mt-6 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
+      <section id="year" className="scroll-mt-20 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
         <Kicker>Milestones | quarterly from June 2027 | refined with LAS in the first weeks</Kicker>
         <h2 className="obs-title mt-4 max-w-[20ch] text-[clamp(2rem,4.4vw,4rem)]">One full turn of the 72.</h2>
         <div className="mt-14">
@@ -627,7 +682,7 @@ export default function LasPage() {
       </section>
 
       {/* ── After the fellowship ── */}
-      <section id="next" className="scroll-mt-6 px-5 py-24 md:px-10">
+      <section id="next" className="scroll-mt-20 px-5 py-24 md:px-10">
         <Kicker>After the fellowship | the next doors, and who would need to say yes</Kicker>
         <h2 className="obs-title mt-4 max-w-[20ch] text-[clamp(2rem,4.4vw,4rem)]">What the year opens.</h2>
         <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
@@ -661,8 +716,52 @@ export default function LasPage() {
         </div>
       </section>
 
+      {/* ── How the call is judged ── */}
+      <section id="judged" className="scroll-mt-20 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
+        <Kicker>How Mozilla decides | its questions about the project, and the short answer to each</Kicker>
+        <h2 className="obs-title mt-4 max-w-[20ch] text-[clamp(2rem,4.4vw,4rem)]">Measured against the call.</h2>
+        <div className="mt-10 border-t" style={{ borderColor: 'var(--obs-ink)' }}>
+          {judged.map((q) => (
+            <div key={q.asks} className="grid grid-cols-12 gap-x-4 gap-y-3 border-b py-6 lg:gap-x-6" style={{ borderColor: 'var(--obs-line)' }}>
+              <p className="obs-title col-span-12 text-[1.5rem] md:col-span-4">{q.asks}</p>
+              <p className="col-span-12 min-w-0 leading-[1.5] md:col-span-6">{q.answer}</p>
+              <p className="col-span-12 md:col-span-2 md:text-right">
+                <a href={q.where} className="obs-label inline-flex min-h-[44px] items-center underline underline-offset-4">
+                  See it on this page
+                </a>
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          Mozilla&apos;s two other questions, what the applicant brings to the cohort and whether they could become a defining voice, are
+          about the person and are answered in the applicant&apos;s own words.
+        </p>
+        <div className="mt-12 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {bets.map((b) => (
+            <article key={b.name} className="obs-card min-w-0" style={{ background: '#fff' }}>
+              <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                {b.asks}
+              </p>
+              <h3 className="obs-title mt-3 text-[1.7rem]">{b.name}</h3>
+              <p className="mt-3 leading-snug">{b.answer}</p>
+            </article>
+          ))}
+        </div>
+        <dl className="mt-12 grid grid-cols-2 gap-x-4 gap-y-6 border-t pt-6 md:grid-cols-5 lg:gap-x-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          {call.dates.map(([what, when]) => (
+            <div key={what} className="min-w-0">
+              <dt className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                {what}
+              </dt>
+              <dd className="mt-1 text-[1.15rem] tabular-nums">{when}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       {/* ── Answers ── */}
-      <section id="answers" className="scroll-mt-6 px-5 py-24 md:px-10">
+      <section id="answers" className="scroll-mt-20 px-5 py-24 md:px-10">
         <Kicker>The application | Letter of Intent due {application.loiDue}</Kicker>
         <h2 className="obs-title mt-4 text-[clamp(2rem,4.4vw,4rem)]">Every project answer, within its limit.</h2>
         <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>

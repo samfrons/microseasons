@@ -1,4 +1,4 @@
-import { answers, application, layers, milestones, nextDoors, serves, words } from '../las';
+import { answers, application, brief, call, judged, layers, milestones, nextDoors, serves, words } from '../las';
 
 const nextDay = (iso: string): string => {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -87,6 +87,26 @@ describe('what comes next', () => {
       expect(d.yes.length).toBeGreaterThan(0);
       expect(d.when.length).toBeGreaterThan(0);
     });
+  });
+});
+
+describe('the call', () => {
+  it('gives the fellowship start the application plans for', () => {
+    const begins = call.dates.find(([what]) => what === 'Fellowship begins');
+    expect(begins?.[1]).toBe('1 Jun 2027');
+    expect(application.term.from).toBe('2027-06-01');
+  });
+
+  it('answers every clause of the brief for today and for the year', () => {
+    expect(brief.length).toBeGreaterThanOrEqual(5);
+    brief.forEach((b) => {
+      expect(b.today.length).toBeGreaterThan(0);
+      expect(b.year.length).toBeGreaterThan(0);
+    });
+  });
+
+  it('points every judging question at a section of the page', () => {
+    judged.forEach((q) => expect(q.where.startsWith('#')).toBe(true));
   });
 });
 
