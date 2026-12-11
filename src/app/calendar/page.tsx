@@ -12,6 +12,7 @@ import { SOLAR_TERM_EN, dateRange, slugOf } from '@/lib/seasons';
 import { succession } from '@/lib/succession';
 import { Today } from './Today';
 import { Seasons, type CalendarTerm } from './Seasons';
+import { Wheel } from './Wheel';
 import { berlinSeasons } from '@/data/berlin';
 
 export const metadata: Metadata = {
@@ -42,7 +43,8 @@ export default function CalendarPage() {
   });
   return (
     <main className="obs overflow-x-clip" style={{ background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
-      <header className="mx-auto w-full max-w-[1400px] px-5 pb-10 pt-28 md:px-10 lg:px-14 lg:pt-36">
+      <header className="mx-auto grid w-full max-w-[1400px] grid-cols-1 items-center gap-x-4 gap-y-10 px-5 pb-10 pt-28 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-8 lg:px-14 lg:pt-36">
+        <div className="min-w-0">
         <p style={{ ...mono, margin: 0, color: INK_2 }}>72 microseasons · read for Berlin</p>
         <h1 className="text-[clamp(2.5rem,7vw,6rem)]" style={{ fontWeight: 400, letterSpacing: '-0.04em', lineHeight: 0.98, margin: '12px 0 0', maxWidth: '14ch' }}>
           The year in 72 short seasons.
@@ -51,6 +53,10 @@ export default function CalendarPage() {
           Japan’s traditional calendar divides the year into 24 solar terms, and each of those into three microseasons of about five days, each named for something you could notice outdoors. Here they are named again for one place in Berlin.
         </p>
         <Today />
+        </div>
+        <div className="min-w-0">
+          <Wheel terms={terms} />
+        </div>
       </header>
 
       <Seasons terms={terms} />
