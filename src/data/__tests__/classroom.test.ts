@@ -40,9 +40,25 @@ describe('classroom blueprint data', () => {
     kitParts.forEach((p) => expect(p.role.length).toBeGreaterThan(10));
   });
 
-  it('links each lesson to the MESSAI lessons page', () => {
+  it('writes every lesson out in full on the page, with no outside links', () => {
     expect(classroomLessons.length).toBeGreaterThanOrEqual(3);
-    classroomLessons.forEach((l) => expect(l.href).toMatch(/^https:\/\/messai\.io\/learn\/lessons/));
+    const slugs = classroomLessons.map((l) => l.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    classroomLessons.forEach((l) => {
+      expect(l.slug).toMatch(/^lesson-[a-z-]+$/);
+      expect(l.materials.length).toBeGreaterThan(0);
+      expect(l.steps.length).toBeGreaterThanOrEqual(3);
+      expect(l.prediction.answer.length).toBeGreaterThan(20);
+      expect(l.quiz.length).toBeGreaterThanOrEqual(3);
+      expect(JSON.stringify(l)).not.toMatch(/https?:\/\//);
+    });
+  });
+
+  it('keeps every lesson inside one cell’s limits', () => {
+    const text = JSON.stringify(classroomLessons);
+    const volts = [...text.matchAll(/(\d+(?:\.\d+)?)\s*V\b/g)].map((m) => Number(m[1]));
+    // 5 V appears only as the quiz question whose answer is "no".
+    volts.filter((v) => v !== 5).forEach((v) => expect(v).toBeLessThanOrEqual(1.1));
   });
 
   it('plans the term from building to sharing', () => {

@@ -3,8 +3,7 @@
  * builds a few mud cells from its own ground, names its own microseasons and
  * reads the cells once per microseason. Content only; the page renders it.
  *
- * The science follows MESSAI's ground truth (docs/science/mes-fundamentals.md
- * in the MESSAI repo) and its school lessons at messai.io/learn/lessons:
+ * The science follows the published sediment-cell literature (sources below):
  * one cell never exceeds about 1.1 V, open-circuit voltage is not working
  * voltage, a sediment cell gives microwatts to milliwatts, and temperature has
  * an optimum rather than "warmer is better". The tests hold the page to it.
@@ -33,7 +32,7 @@ export const steps: Step[] = [
   },
   {
     title: 'Share what you measured',
-    body: 'Readings go into an open record with MESSAI, the research platform for these systems. Your ground becomes data that scientists can use, and other classes can compare.',
+    body: 'Readings go into an open record kept with this project, each with the conditions that make it comparable. Your ground becomes data that scientists can use, and other classes can compare.',
   },
 ];
 
@@ -130,44 +129,169 @@ export const readingRecord: RecordField[] = [
   { field: 'What the class noticed', unit: '', why: 'The microseason in your words: frost, leaf-out, a dry week. It is half the calendar.' },
 ];
 
+export interface QuizItem {
+  q: string;
+  a: string;
+}
+
 export interface ClassroomLesson {
+  /** Anchor on /classroom, e.g. /classroom#lesson-mud-battery. */
+  slug: string;
   title: string;
   ages: string;
   minutes: number;
+  /** Where the lesson sits in the term. */
   use: string;
-  href: string;
+  /** What students can do by the end. */
+  goal: string;
+  materials: string[];
+  steps: string[];
+  /** Asked before the measurement; the answer follows. */
+  prediction: { ask: string; answer: string };
+  quiz: QuizItem[];
 }
 
-const LESSONS_URL = 'https://messai.io/learn/lessons';
-
+/** Four lessons, written out in full so a teacher needs nothing else. */
 export const classroomLessons: ClassroomLesson[] = [
   {
+    slug: 'lesson-mud-battery',
     title: 'A battery powered by mud',
     ages: '11–14',
     minutes: 35,
     use: 'Before building: what the anode, cathode and wire do, and which way the electrons go.',
-    href: LESSONS_URL,
+    goal: 'Students can point to the anode and the cathode, say where the electrons come from and where they go, and read a cell with a meter.',
+    materials: [
+      'One mud cell that has settled for at least two weeks (or a photo of one, if the class has not built its own yet)',
+      'A multimeter set to DC volts',
+      'A 1 kΩ resistor and two crocodile leads',
+      'Paper and coloured pens for a drawing of the cell',
+    ],
+    steps: [
+      'Look at the jar (5 min). Mud at the bottom with a carbon electrode buried in it: the anode. Water above with a second electrode near the top: the cathode. A wire joins them outside the jar.',
+      'Tell the story (10 min). Bacteria in the mud feed on dead plant matter. Deep in the mud there is no oxygen, so instead of handing their spare electrons to oxygen they hand them to the buried electrode. The electrons travel up the wire to the cathode, where oxygen from the water takes them up. Inside the jar, hydrogen ions drift up through the mud to close the circuit.',
+      'Measure (10 min). Read the voltage across the two electrodes with nothing else connected. Then clip the 1 kΩ resistor across them, wait two minutes, and read again. Write both numbers down.',
+      'Draw it (10 min). Each group draws the cell with arrows for the electrons (mud electrode → wire → water electrode) and labels where the food and the oxygen are.',
+    ],
+    prediction: {
+      ask: 'Before you clip on the resistor: will the voltage go up, stay the same or go down?',
+      answer: 'It goes down. With no current flowing nothing is lost inside the cell; once current flows, some of the voltage is used up pushing it through the mud and water.',
+    },
+    quiz: [
+      { q: 'Which electrode is buried in the mud?', a: 'The anode. The bacteria hand their electrons to it.' },
+      { q: 'Which way do electrons flow through the wire?', a: 'From the anode in the mud to the cathode in the water.' },
+      {
+        q: 'Why does the anode have to be in the mud and not in the water?',
+        a: 'The bacteria only use the electrode when there is no oxygen around. In the water they would hand their electrons straight to oxygen.',
+      },
+      {
+        q: 'Could one jar ever give 5 volts?',
+        a: 'No. One cell never gives more than about 1.1 V. To get more you join cells one after another, in series.',
+      },
+    ],
   },
   {
+    slug: 'lesson-sun-powered',
     title: 'Sun-powered bacteria',
     ages: '11–14',
     minutes: 40,
     use: 'For a panel with algae at the cathode: how light and oxygen change the cell.',
-    href: LESSONS_URL,
+    goal: 'Students can explain why the cathode needs oxygen, how algae supply it in light, and why a cell with algae can change between bright and dark.',
+    materials: [
+      'Two settled mud cells: one with a green film of algae near the top electrode (a cell kept on a bright windowsill for a few weeks usually grows one), one without',
+      'A bright window or a desk lamp',
+      'A box or thick cloth to cover one cell',
+      'A multimeter and a 1 kΩ resistor on each cell',
+    ],
+    steps: [
+      'Recap (5 min). The cathode can only take up electrons if there is oxygen near it. In light, algae make oxygen; in the dark they use it up.',
+      'Read both cells in the light (5 min), with the resistor connected.',
+      'Cover the algae cell (15 min). While it waits, the class writes down its prediction and draws where the oxygen comes from.',
+      'Read both again (5 min), then uncover the cell.',
+      'Talk it through (10 min). Did the covered cell change more than the other one? If the change was small, plan a reading first thing next morning, after a whole night in the dark.',
+    ],
+    prediction: {
+      ask: 'When the algae cell is covered, will its voltage rise, fall or stay the same?',
+      answer: 'Usually it falls, because the oxygen near the cathode runs down. It can take hours rather than minutes, so a small change in one lesson is a real result, not a failure.',
+    },
+    quiz: [
+      { q: 'What do the algae add at the cathode when it is light?', a: 'Oxygen, which takes up the electrons arriving through the wire.' },
+      { q: 'Why can the voltage drop in the dark?', a: 'The algae stop making oxygen and keep using it, so the cathode has less oxygen to hand electrons to.' },
+      {
+        q: 'The change in one lesson was tiny. Does that prove the idea wrong?',
+        a: 'Not yet. The cell may need hours to respond. Read it again after a night in the dark before deciding.',
+      },
+    ],
   },
   {
+    slug: 'lesson-best-load',
     title: 'Ohm’s law and the best load',
     ages: '14–18',
     minutes: 60,
     use: 'Why every class uses the same resistor, and how to turn a voltage into a power.',
-    href: LESSONS_URL,
+    goal: 'Students can work out current and power from a voltage and a resistance, find the load that draws the most power from a cell, and explain why the reading record fixes the resistor.',
+    materials: [
+      'One settled mud cell',
+      'A multimeter',
+      'Resistors of 100 Ω, 470 Ω, 1 kΩ, 4.7 kΩ and 10 kΩ',
+      'A calculator or a spreadsheet',
+    ],
+    steps: [
+      'Read the voltage with nothing connected (5 min). This is the open-circuit voltage.',
+      'Load the cell (25 min). Connect each resistor in turn, from largest to smallest. Wait three minutes for the reading to settle, then record the voltage.',
+      'Work it out (15 min). Current I = V ÷ R. Power P = V × I = V² ÷ R. For example, 0.30 V across 1 kΩ is 0.30 mA and 0.09 mW, that is 90 µW.',
+      'Plot power against resistance (10 min) and find the peak. The resistor that draws the most power is close to the cell’s own internal resistance.',
+      'Discuss (5 min). If two schools used different resistors, identical mud would give different voltages. That is why every class uses the same one.',
+    ],
+    prediction: {
+      ask: 'Which resistor will draw the most power: the smallest, the largest, or one in the middle?',
+      answer: 'One in the middle. A small resistor draws a lot of current but the voltage collapses; a large one keeps the voltage but lets little current through.',
+    },
+    quiz: [
+      { q: 'A cell reads 0.40 V across 1 kΩ. What are the current and the power?', a: '0.40 mA and 0.16 mW (160 µW).' },
+      {
+        q: 'Why is the open-circuit voltage not the voltage the cell works at?',
+        a: 'With no current there are no losses inside the cell. As soon as current flows, the voltage falls.',
+      },
+      { q: 'Why must every class use the same resistor?', a: 'The voltage depends on the load. The same resistor makes one school’s reading comparable with another’s.' },
+    ],
   },
   {
-    title: 'Uncertainty in field MFC data',
+    slug: 'lesson-uncertainty',
+    title: 'Uncertainty in field readings',
     ages: 'older students and teachers',
     minutes: 60,
     use: 'At the end of the term: why readings from different schools spread, and what an honest range looks like.',
-    href: LESSONS_URL,
+    goal: 'Students can say how much a reading wobbles on its own, list what makes two cells differ, and report a range rather than a single number.',
+    materials: [
+      'The class’s reading records for the term, in a shared spreadsheet',
+      'One settled cell, a multimeter and the class resistor',
+      'Readings from a second school, or from cells built with mud from a different place',
+    ],
+    steps: [
+      'Read one cell three times, a minute apart (5 min). How much does the number move? That is the reading’s own wobble.',
+      'List what differs between cells (10 min): the mud, its temperature, the electrode area, the days since building, the resistor, the meter.',
+      'Make cells comparable (15 min). Divide each power by the anode area to get power per square centimetre.',
+      'Report a range (15 min). For each microseason give the lowest, the highest and the middle value across the cells, not only the average.',
+      'Compare (15 min). Set your ranges beside the other school’s. Which differences could be the mud, and which could be the conditions?',
+    ],
+    prediction: {
+      ask: 'Will two cells built on the same day from the same bucket of mud read the same?',
+      answer: 'Rarely. Even twin cells drift apart as different bacteria settle on each anode. That spread is part of the result, and it is why one reading is never enough.',
+    },
+    quiz: [
+      {
+        q: 'Two cells read 0.31 V and 0.36 V. Are they really different?',
+        a: 'You can’t tell from two numbers. Compare the gap with the wobble of repeat readings and the spread of twin cells.',
+      },
+      {
+        q: 'Why does the record ask for days since the cell was built?',
+        a: 'New cells take weeks to settle while bacteria grow on the anode, so an early reading can’t be set beside a late one.',
+      },
+      {
+        q: 'Does warmer mud always give more power?',
+        a: 'No. The bacteria have a best temperature. Below it they slow down; well above it they slow down too.',
+      },
+    ],
   },
 ];
 
