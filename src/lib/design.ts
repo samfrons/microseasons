@@ -32,6 +32,14 @@ export const monoLabel: CSSProperties = {
   textTransform: 'uppercase',
 };
 
+/** The site menu's labels: larger and a step heavier than monoLabel, so they read cleanly at a glance. */
+export const navLabel: CSSProperties = {
+  ...monoLabel,
+  fontSize: 13,
+  fontWeight: 500,
+  letterSpacing: '0.04em',
+};
+
 /** Title type (.obs-title). */
 export const titleType: CSSProperties = {
   fontFamily: FONT_TITLE,

@@ -451,7 +451,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
             </div>
           )}
           {view !== 'wheel' && !apart && !solo && (
-            <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them" style={{ position: 'absolute', inset: 0 }}>
+            <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" posterPortrait="/images/models/hall-portrait.jpg" alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them" style={{ position: 'absolute', inset: 0 }}>
               {(api) => (
                 <Hall
                   {...api}

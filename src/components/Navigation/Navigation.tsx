@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { MobileMenu } from './MobileMenu';
 import { UserMenu } from '@/components/Auth';
-import { ACID, BLACK, INK, INK_2, LINE, WHITE, monoLabel, titleType } from '@/lib/design';
+import { ACID, BLACK, INK, LINE, WHITE, navLabel, titleType } from '@/lib/design';
 import { REPO_URL } from '@/data/status';
 import { GitHubMark } from './GitHubMark';
 
@@ -55,7 +55,7 @@ export function Navigation() {
     (isDarkHero(pathname) ||
       DARK_PLATE_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`)));
   const inkPrimary = onDarkPlate ? WHITE : INK;
-  const inkSecondary = onDarkPlate ? '#b8b8b8' : INK_2;
+  const inkSecondary = onDarkPlate ? '#e2e2e2' : '#333';
 
   return (
     <MotionConfig reducedMotion="user">
@@ -100,7 +100,7 @@ export function Navigation() {
                     href={link.href}
                     className="relative inline-flex min-h-[44px] items-center px-3 transition-colors duration-300"
                     style={{
-                      ...monoLabel,
+                      ...navLabel,
                       // The acid is a fill: the active link sits on it in black.
                       color: isActive ? BLACK : inkSecondary,
                     }}
@@ -117,7 +117,7 @@ export function Navigation() {
                       <motion.div
                         layoutId="nav-pill"
                         className="absolute inset-x-0"
-                        style={{ top: 'calc(50% - 15px)', height: 30, backgroundColor: ACID, borderRadius: 999 }}
+                        style={{ top: 'calc(50% - 16px)', height: 32, backgroundColor: ACID, borderRadius: 999 }}
                         initial={false}
                         transition={{
                           type: 'spring',
