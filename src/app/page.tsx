@@ -7,7 +7,7 @@
  */
 import type { Metadata } from 'next';
 import { microseasons } from '@/data/microseasons';
-import { witnessed } from '@/lib/place';
+import { PICTURE_ROOT, fine, witnessed } from '@/lib/place';
 import { observatory } from '@/lib/observatory';
 import { succession } from '@/lib/succession';
 import { SOLAR_TERM_EN, dateRange, koOn, slugOf } from '@/lib/seasons';
@@ -47,7 +47,9 @@ export default function HomePage() {
     <Home
       seasons={seasons}
       initialKo={koOn(new Date())}
-      place={{ key: PLACE, name: observatory.places[PLACE].name, radiusKm: witnessed[PLACE].radiusKm }}
+      place={{ key: PLACE, name: observatory.places[PLACE].name, site: observatory.places[PLACE].site, radiusKm: witnessed[PLACE].radiusKm }}
+      field={fine[PLACE].pictures.map((p) => ({ day: p.day, src: PICTURE_ROOT + p.near, cloud: p.sceneCloud }))}
+      fieldKm={fine[PLACE].nearKm}
     />
   );
 }

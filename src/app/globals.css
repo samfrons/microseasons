@@ -543,3 +543,7 @@ html {
 
 /* The 72-season calendar: the microseason the address points at is marked. */
 .cal-row:target { background: linear-gradient(to right, #dfff3d 0 4px, #f4f4f2 4px); padding-left: 12px; }
+
+/* From orbit to a cell: the bar that fills while one view holds during the zoom. */
+@keyframes scales-dwell { from { width: 0; } to { width: 100%; } }
+.scales-dwell { animation: scales-dwell linear forwards; }
