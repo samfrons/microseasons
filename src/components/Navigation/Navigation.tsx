@@ -12,6 +12,8 @@ const navLinks: { href: string; label: string; highlight?: boolean }[] = [
   { href: '/observatory', label: 'Observatory' },
   { href: '/calendar', label: '72-season calendar' },
   { href: '/installation', label: 'Installation' },
+  { href: '/methodology', label: 'Methodology' },
+  { href: '/about', label: 'About' },
 ];
 
 /**
@@ -21,7 +23,9 @@ const navLinks: { href: string; label: string; highlight?: boolean }[] = [
  */
 const DARK_PLATE_ROUTES: string[] = [];
 /** Pages that open on a full-bleed cyanotype; exact match only. */
-const DARK_HERO_PAGES = ['/', '/observatory', '/observatory/las'];
+const DARK_HERO_PAGES = ['/', '/about', '/observatory', '/observatory/las'];
+/** Season pages (/observatory/<season>) open on the same dark hall; the other sub-pages do not. */
+const isDarkHero = (p: string) => DARK_HERO_PAGES.includes(p) || (p.startsWith('/observatory/') && !['/observatory/v2', '/observatory/instrument'].includes(p));
 
 export function Navigation() {
   const pathname = usePathname();
@@ -45,7 +49,7 @@ export function Navigation() {
 
   const onDarkPlate =
     !isScrolled &&
-    (DARK_HERO_PAGES.includes(pathname) ||
+    (isDarkHero(pathname) ||
       DARK_PLATE_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`)));
   const inkPrimary = onDarkPlate ? WHITE : INK;
   const inkSecondary = onDarkPlate ? '#b8b8b8' : INK_2;

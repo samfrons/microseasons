@@ -13,7 +13,7 @@ import { LEAF_KO, MIN_YEARS, SOIL_EARLY, SOIL_LATE, calendarAnalysis, closureRec
 import { AWAKE, CALENDAR_DESIGN, CALENDAR_PRIORS, MUD_PRIORS, REFERENCES, designChecks, temperatureFactor, warmingFactor, type Prior } from '@/lib/bio';
 import { BASE, KO_DAYS, RECENT, history } from '@/lib/history';
 import { observatory, placeKeys } from '@/lib/observatory';
-import { GROUPS, type Source } from '@/lib/sources';
+import { DATA, GROUPS, rawUrl, type Source } from '@/lib/sources';
 
 export const metadata: Metadata = {
   title: 'Methodology | Microseasons',
@@ -238,7 +238,8 @@ export default function MethodologyPage() {
         <Prose>
           <p>
             Each source is one of seven kinds of knowledge, and the pages never merge kinds: a measured value and a modelled one are shown
-            apart and labelled. The list below is the registry the observatory itself reads.
+            apart and labelled. The list below is the registry the observatory itself reads, with what each source is shown as there and a link
+            that fetches the same raw data for each place.
           </p>
         </Prose>
         <ul className="mt-12 grid gap-x-6 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
@@ -272,6 +273,24 @@ export default function MethodologyPage() {
                 {s.caveats.map((c) => (
                   <p key={c}>{c}</p>
                 ))}
+                {DATA.some((d) => d.source === s.id) && (
+                  <p className="label" style={{ color: 'var(--ink-3)' }}>
+                    Shown in the Observatory as: {DATA.filter((d) => d.source === s.id).map((d) => d.label).join(' | ')}
+                  </p>
+                )}
+                {rawUrl(s.id, observatory.places[placeKeys[0]]) && (
+                  <p className="label flex flex-wrap items-center gap-x-5" style={{ color: 'var(--ink-3)' }}>
+                    <span>Raw data for</span>
+                    {placeKeys.map((k) => {
+                      const raw = rawUrl(s.id, observatory.places[k]);
+                      return raw ? (
+                        <a key={k} href={raw} className={META_LINK}>
+                          {observatory.places[k].name}
+                        </a>
+                      ) : null;
+                    })}
+                  </p>
+                )}
                 <p className="label flex flex-wrap items-center gap-x-5 pt-1" style={{ color: 'var(--ink-3)' }}>
                   {s.doi && (
                     <a href={`https://doi.org/${s.doi}`} className="inline-flex min-h-[44px] items-center break-all" style={{ textTransform: 'none', textDecoration: 'underline', textUnderlineOffset: 3 }}>

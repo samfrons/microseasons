@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { ACID, FONT_MONO, INK } from '@/lib/design';
 import { dateRange, koOn, slugOf } from '@/lib/seasons';
+import { berlinSeasons } from '@/data/berlin';
 
 export function Today() {
   const [ko, setKo] = useState<number | null>(null);
@@ -18,7 +19,7 @@ export function Today() {
         className="inline-flex min-h-[44px] flex-wrap items-center gap-x-2 rounded-full px-4 py-2"
         style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', background: ACID, color: INK }}
       >
-        Today: microseason {m.id}, {m.nameEn} · {dateRange(m)} ↓
+        Today: microseason {m.id}, {berlinSeasons[ko - 1].name} · {dateRange(m)} ↓
       </a>
     </p>
   );

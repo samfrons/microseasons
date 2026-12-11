@@ -8,7 +8,7 @@
  */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { MotionConfig } from 'framer-motion';
 import ModelFrame from '@/components/Model/ModelFrame';
 import { PanelSlider } from '@/components/Observatory/PanelSlider';
@@ -19,6 +19,8 @@ import { koOn } from '@/lib/seasons';
 
 const loadHall = () => import('@/components/Observatory/Hall');
 const Hall = dynamic(() => import('@/components/Observatory/Hall'), { ssr: false });
+// The orbit-to-cell views carry their own data, so they are fetched only when the reader nears them.
+const Scales = dynamic(() => import('@/components/Observatory/Scales'), { ssr: false });
 
 export interface HomeSeason {
   id: number;
@@ -40,7 +42,52 @@ interface Props {
   seasons: HomeSeason[];
   /** The season holding the day the page was built; corrected on the reader's device. */
   initialKo: number;
-  place: { key: 'berlin'; name: string; radiusKm: number };
+  place: { key: 'berlin'; name: string; site: string; radiusKm: number };
+  /** The finer satellite's true-colour pictures of the site, a few through the year. */
+  field: { day: string; src: string; cloud: number }[];
+  /** Width of those pictures on the ground, in km. */
+  fieldKm: number;
+}
+
+/** Mounts its children once the reader has scrolled to within a screen of them. */
+function WhenNear({ children, minHeight }: { children: ReactNode; minHeight: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '100% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={box} style={{ minHeight: near ? undefined : minHeight }}>
+      {near && children}
+    </div>
+  );
+}
+
+/** The year as a ring of 72 wedges, each in its panel's colour, the one shown in acid. Starts at 4 February, at the top. */
+function YearRing({ seasons, ko, size = 220 }: { seasons: HomeSeason[]; ko: number; size?: number }) {
+  const wedge = (i: number, r0: number, r1: number) => {
+    const a0 = ((i + 0.08) / 72) * 2 * Math.PI - Math.PI / 2;
+    const a1 = ((i + 0.92) / 72) * 2 * Math.PI - Math.PI / 2;
+    const pt = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+    return `M${pt(r0, a0)} L${pt(r1, a0)} A${r1} ${r1} 0 0 1 ${pt(r1, a1)} L${pt(r0, a1)} A${r0} ${r0} 0 0 0 ${pt(r0, a0)}Z`;
+  };
+  return (
+    <svg viewBox="-110 -110 220 220" width={size} height={size} role="img" aria-label={`The year as 72 microseasons in a ring; number ${ko} is marked`} style={{ maxWidth: '100%', height: 'auto' }}>
+      {seasons.map((x, i) => (
+        <path key={x.id} d={wedge(i, i + 1 === ko ? 62 : 70, i + 1 === ko ? 108 : 100)} fill={i + 1 === ko ? ACID : x.colour} stroke={i + 1 === ko ? INK : 'none'} strokeWidth={1} />
+      ))}
+      <text x="0" y="-4" textAnchor="middle" style={{ fontFamily: FONT_TITLE, fontSize: 30, letterSpacing: '-0.03em' }} fill={INK}>
+        {ko}
+      </text>
+      <text x="0" y="16" textAnchor="middle" style={{ fontFamily: FONT_MONO, fontSize: 8, letterSpacing: '0.1em' }} fill={INK_2}>
+        OF 72
+      </text>
+    </svg>
+  );
 }
 
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', lineHeight: 1.6 };
@@ -60,7 +107,7 @@ function Kind({ children, solid = false }: { children: React.ReactNode; solid?: 
   );
 }
 
-export function Home({ seasons, initialKo, place }: Props) {
+export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
   const [today, setToday] = useState(initialKo);
   const [ko, setKo] = useState(initialKo);
   // The page may have been built on another day: settle on the season that holds the reader's own date.
@@ -72,7 +119,10 @@ export function Home({ seasons, initialKo, place }: Props) {
   const s = seasons[ko - 1];
   const isToday = ko === today;
   const next = [1, 2, 3].map((d) => seasons[(ko - 1 + d) % 72]);
-  const observatoryHref = `/observatory?ko=${ko}`;
+  const observatoryHref = `/observatory/${s.slug}`;
+  const sectionTitle = 'text-[clamp(1.9rem,3.6vw,3.2rem)]';
+  const titleStyle: CSSProperties = { fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.02, margin: '10px 0 0' };
+  const dayOf = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
   return (
     <MotionConfig reducedMotion="user">
@@ -157,6 +207,103 @@ export function Home({ seasons, initialKo, place }: Props) {
           </div>
         </section>
 
+        {/* ── What this is: a calendar, an observatory, an installation ── */}
+        <section aria-labelledby="what" className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">
+          <p style={{ ...mono, color: INK_2, margin: 0 }}>What Microseasons is</p>
+          <h2 id="what" className={sectionTitle} style={{ ...titleStyle, maxWidth: '24ch' }}>
+            An old way of dividing the year, used to watch how places are changing now.
+          </h2>
+          <ol className="mt-10 grid gap-5 md:grid-cols-3 lg:gap-8">
+            {[
+              {
+                n: '1',
+                title: 'A calendar',
+                body: 'Japan’s 72 microseasons, each about five days and named for something you can notice: frogs singing, first frost, bears going to their dens.',
+                href: '/calendar',
+                cta: 'The 72-season calendar',
+                pic: (
+                  <div className="flex h-full items-center justify-center p-6">
+                    <YearRing seasons={seasons} ko={ko} />
+                  </div>
+                ),
+              },
+              {
+                n: '2',
+                title: 'An observatory',
+                body: `For each microseason, what satellites, weather records and people saw at real places (${place.name}, Leipzig, Kyoto), with every figure labelled as measured, witnessed or modelled.`,
+                href: observatoryHref,
+                cta: 'Open the Observatory',
+                pic: field[1] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={field[1].src} alt={`${place.site}, ${place.name}, from orbit on ${dayOf(field[1].day)}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                ) : null,
+              },
+              {
+                n: '3',
+                title: 'An installation',
+                body: 'A room of 72 living panels of algae and mud, one for each microseason, that brings the calendar indoors. Designed, not yet built.',
+                href: '#installation',
+                cta: 'How it works',
+                pic: (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src="/images/models/ring.jpg" alt="Panels of algae over mud hung in a ring in a dark room" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                ),
+              },
+            ].map((x) => (
+              <li key={x.n} className="flex min-w-0 flex-col">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl" style={{ background: x.n === '1' ? '#f4f4f2' : '#0b0b0b' }}>
+                  {x.pic}
+                </div>
+                <p style={{ ...mono, color: INK_2, margin: '18px 0 0' }}>{x.n}</p>
+                <h3 className="text-[clamp(1.4rem,2.2vw,1.9rem)]" style={{ fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.1, margin: '4px 0 0' }}>
+                  {x.title}
+                </h3>
+                <p style={{ margin: '10px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '40ch' }}>{x.body}</p>
+                <Link href={x.href} className="mt-auto inline-flex min-h-[44px] items-center gap-2 self-start pt-3 underline underline-offset-4" style={mono}>
+                  {x.cta} <Arrow />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* ── The installation: part of saying what the project is, so it comes straight after ── */}
+        <section id="installation" aria-labelledby="installation-title" className="scroll-mt-20" style={{ background: '#f4f4f2', borderTop: `1px solid ${LINE}` }}>
+          <div className="mx-auto grid w-full max-w-[1400px] grid-cols-12 items-center gap-x-4 gap-y-8 px-5 py-16 md:px-10 md:py-24 lg:gap-x-8 lg:px-14">
+            <div className="col-span-12 min-w-0 md:col-span-5">
+              <img
+                src="/images/models/panel-built.jpg"
+                alt="One panel of the installation: a tall glass frame of green algae over a band of brown mud, hung from two wires"
+                width={680}
+                height={681}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full rounded-2xl"
+                style={{ maxWidth: 520 }}
+              />
+            </div>
+            <div className="col-span-12 min-w-0 md:col-span-7 lg:col-span-6 lg:col-start-7">
+              <p style={{ ...mono, color: INK_2, margin: 0 }}>The installation</p>
+              <h2 id="installation-title" className="text-[clamp(1.9rem,3.6vw,3.2rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.02, margin: '10px 0 0', maxWidth: '18ch' }}>
+                The installation has 72 living algae panels, one for each microseason.
+              </h2>
+              <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '44ch' }}>
+                The panel for the current microseason lights up.
+              </p>
+              <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '50ch' }}>
+                Each panel holds green algae above a layer of mud, behind glass. It is a design so far: nothing has been built.
+              </p>
+              <Link
+                href="/installation"
+                className="mt-7 inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-black hover:text-white"
+                style={{ ...mono, fontSize: 12, border: `1px solid ${INK}` }}
+              >
+                See how it works <Arrow />
+              </Link>
+            </div>
+          </div>
+        </section>
+
         {/* ── This microseason, from the calendar and from one real place, kept apart ── */}
         <section aria-labelledby="two-ways" className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">
           <p style={{ ...mono, color: INK_2, margin: 0 }}>Microseason {s.id} · {s.dates}</p>
@@ -227,8 +374,47 @@ export function Home({ seasons, initialKo, place }: Props) {
           </div>
         </section>
 
+        {/* ── One real place through the year, from orbit ── */}
+        <section aria-labelledby="field" style={{ background: '#f4f4f2', borderTop: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
+          <div className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">
+            <div className="flex flex-wrap items-center gap-2">
+              <Kind solid>Measured</Kind>
+              <span style={{ ...mono, color: INK_2 }}>ESA Sentinel-2, true colour, {fieldKm.toFixed(1)} km across</span>
+            </div>
+            <h2 id="field" className={sectionTitle} style={{ ...titleStyle, maxWidth: '22ch' }}>
+              The same ground, four times in one year.
+            </h2>
+            <p style={{ margin: '14px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '56ch' }}>
+              {place.site} in {place.name}, seen from orbit in {field.length} different microseasons of {field[0]?.day.slice(0, 4)}. The Observatory sets pictures like these beside the
+              weather, the soil and what people recorded on the ground.
+            </p>
+            <ol className="mt-10 grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
+              {field.map((f) => (
+                <li key={f.day} className="min-w-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={f.src} alt={`${place.site} from orbit on ${dayOf(f.day)}`} width={480} height={480} loading="lazy" decoding="async" className="aspect-square h-auto w-full rounded-xl object-cover" />
+                  <p style={{ ...mono, margin: '10px 0 0' }}>{dayOf(f.day)}</p>
+                  <p style={{ ...mono, fontSize: 10, margin: 0, color: INK_2 }}>{f.cloud}% cloud over the scene</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* ── From orbit to a single cell: the Observatory's eight scales, zooming by themselves ── */}
+        <div className="obs-dark">
+          <WhenNear minHeight={900}>
+            <Scales placeKey={place.key} place={observatory.places[place.key]} ko={ko} />
+          </WhenNear>
+          <div className="mx-auto w-full max-w-[1400px] px-5 pb-16 md:px-10 lg:px-14">
+            <Link href={`${observatoryHref}#scales`} className="inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4" style={{ ...mono, color: '#fff' }}>
+              The same zoom for Leipzig and Kyoto, in the Observatory <Arrow />
+            </Link>
+          </div>
+        </div>
+
         {/* ── The seasons coming next ── */}
-        <section aria-labelledby="coming" className="mx-auto w-full max-w-[1400px] px-5 pb-16 md:px-10 md:pb-24 lg:px-14">
+        <section aria-labelledby="coming" className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">
           <div className="flex flex-wrap items-end justify-between gap-4" style={{ borderBottom: `1px solid ${INK}`, paddingBottom: 12 }}>
             <h2 id="coming" style={{ ...mono, margin: 0 }}>
               Coming next
@@ -255,43 +441,6 @@ export function Home({ seasons, initialKo, place }: Props) {
               </li>
             ))}
           </ol>
-        </section>
-
-        {/* ── The installation, once the seasons make sense ── */}
-        <section aria-labelledby="installation" style={{ background: '#f4f4f2', borderTop: `1px solid ${LINE}` }}>
-          <div className="mx-auto grid w-full max-w-[1400px] grid-cols-12 items-center gap-x-4 gap-y-8 px-5 py-16 md:px-10 md:py-24 lg:gap-x-8 lg:px-14">
-            <div className="col-span-12 min-w-0 md:col-span-5">
-              <img
-                src="/images/models/panel-built.jpg"
-                alt="One panel of the installation: a tall glass frame of green algae over a band of brown mud, hung from two wires"
-                width={680}
-                height={681}
-                loading="lazy"
-                decoding="async"
-                className="h-auto w-full rounded-2xl"
-                style={{ maxWidth: 520 }}
-              />
-            </div>
-            <div className="col-span-12 min-w-0 md:col-span-7 lg:col-span-6 lg:col-start-7">
-              <p style={{ ...mono, color: INK_2, margin: 0 }}>The installation</p>
-              <h2 id="installation" className="text-[clamp(1.9rem,3.6vw,3.2rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.02, margin: '10px 0 0', maxWidth: '18ch' }}>
-                The installation has 72 living algae panels, one for each microseason.
-              </h2>
-              <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '44ch' }}>
-                The panel for the current microseason lights up.
-              </p>
-              <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '50ch' }}>
-                Each panel holds green algae above a layer of mud, behind glass. It is a design so far: nothing has been built.
-              </p>
-              <Link
-                href="/installation"
-                className="mt-7 inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-black hover:text-white"
-                style={{ ...mono, fontSize: 12, border: `1px solid ${INK}` }}
-              >
-                See how it works <Arrow />
-              </Link>
-            </div>
-          </div>
         </section>
 
         <div className="ms">

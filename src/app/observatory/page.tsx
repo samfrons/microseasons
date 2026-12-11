@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Observatory } from '@/components/Observatory/Observatory';
-import { placeAnalysis } from '@/lib/analysis';
-import { placeKeys } from '@/lib/observatory';
+import { allAnalysis } from './analysis';
 
 export const metadata: Metadata = {
   title: 'Microseasons Observatory | Who gets to say what season it is?',
@@ -10,7 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function ObservatoryPage() {
-  // Worked out once when the page is built, so the reader's device draws numbers and does not compute them.
-  const analysis = Object.fromEntries(placeKeys.map((k) => [k, placeAnalysis(k)])) as Record<(typeof placeKeys)[number], ReturnType<typeof placeAnalysis>>;
-  return <Observatory analysis={analysis} />;
+  return <Observatory analysis={allAnalysis()} />;
 }

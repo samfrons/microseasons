@@ -10,8 +10,9 @@
  */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
+import { slugOf } from '@/lib/seasons';
 import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, voltageBand, type PlaceKey } from '@/lib/observatory';
 import type { PlaceAnalysis } from '@/lib/analysis';
 import Analysis from './Analysis';
@@ -19,12 +20,10 @@ import { Instrument } from './Instrument';
 
 import { Annotate } from './Annotate';
 import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
-import { DATA, GROUPS, STANCES, datum, rawUrl, validNote, type Group, type Source, type Stance } from '@/lib/sources';
+import { GROUPS, STANCES, datum, validNote, type Group, type Source, type Stance } from '@/lib/sources';
 import sourcesFile from '@/data/observatory/sources.json';
 
 const SOURCES = sourcesFile.sources as Source[];
-/** A link in the sources list: a full-height tap target, underlined. */
-const SRC_LINK = 'inline-flex min-h-[44px] items-center underline underline-offset-4';
 
 const Scales = dynamic(() => import('./Scales'), { ssr: false });
 const Time = dynamic(() => import('./Time'), { ssr: false });
@@ -77,9 +76,9 @@ function Row({ k, v, unit }: { k: string; v: string; unit?: string }) {
   );
 }
 
-export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnalysis> }) {
+export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey, PlaceAnalysis>; initialKo?: number }) {
   const [place, setPlace] = useState<PlaceKey>('berlin');
-  const [ko, setKo] = useState(1);
+  const [ko, setKo] = useState(initialKo ?? 1);
   const [mode, setMode] = useState<Mode>('seen');
   const [notes, setNotes] = useState<Note[]>([]);
   const [groupFilter, setGroupFilter] = useState<Group | 'all'>('all');
@@ -95,10 +94,10 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
       const b = m.endDate.month * 100 + m.endDate.day;
       return a <= b ? md >= a && md <= b : md >= a || md <= b;
     });
-    // A link from the homepage or the calendar names a microseason: open on that one instead.
+    // A season page already names its season. An old link with ?ko= asks for one; otherwise open on today's.
     const asked = Number(new URLSearchParams(window.location.search).get('ko'));
     if (Number.isInteger(asked) && asked >= 1 && asked <= 72) setKo(asked);
-    else if (hit) setKo(hit.id);
+    else if (initialKo === undefined && hit) setKo(hit.id);
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) ?? '[]');
       if (Array.isArray(saved)) setNotes(saved);
@@ -106,6 +105,21 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
       /* a blocked or corrupt store just means no saved notes */
     }
   }, []);
+
+  // Keep the address bar on the season being read, without reloading or adding history entries.
+  const addressReady = useRef(false);
+  useEffect(() => {
+    if (!addressReady.current) {
+      addressReady.current = true;
+      return;
+    }
+    const q = new URLSearchParams(window.location.search);
+    q.delete('ko');
+    if (place === 'berlin') q.delete('place');
+    else q.set('place', place);
+    const qs = q.toString();
+    window.history.replaceState(window.history.state, '', `/observatory/${slugOf(microseasons[ko - 1])}${qs ? `?${qs}` : ''}${window.location.hash}`);
+  }, [ko, place]);
 
   const save = useCallback((next: Note[]) => {
     setNotes(next);
@@ -744,87 +758,20 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
         </div>
       </section>
 
-      {/* ── Sources ── */}
+      {/* ── Sources: the full list, with raw data for every place, is on the methodology page ── */}
       <section id="sources" className="px-5 pb-24 md:px-10">
-        <h2 className="obs-title border-t pt-6 text-[clamp(2rem,4.4vw,4rem)]" style={{ borderColor: 'var(--obs-ink)' }}>
-          Sources
-          <sup className="count">{SOURCES.length}</sup>
-        </h2>
-        <p className="mt-6 max-w-[60ch]" style={{ color: 'var(--obs-2)' }}>
-          Everything shown on this page, where it comes from, what kind of knowledge it is, and a link that fetches the same raw data for{' '}
-          {p.name}. Citations and licences checked on {sourcesFile.accessed}.
-        </p>
-        <ul className="mt-8">
-          {SOURCES.map((src) => {
-            const raw = rawUrl(src.id, { lat: p.lat, lon: p.lon });
-            const used = DATA.filter((d) => d.source === src.id);
-            const noted = notes.filter((n) => used.some((d) => d.id === n.target)).length;
-            return (
-              <li key={src.id} className="grid grid-cols-12 gap-x-6 gap-y-3 border-b py-6 [overflow-wrap:anywhere]" style={{ borderColor: 'var(--obs-line)' }}>
-                <div className="col-span-12 min-w-0 md:col-span-3">
-                  <Chip tone={src.group === 'measured' ? 'solid' : src.group === 'illustration' ? 'ghost' : 'line'}>{GROUPS[src.group].label}</Chip>
-                  <p className="mt-3 text-[1.35rem] leading-[1.15] tracking-[-0.02em]">{src.title}</p>
-                  <p className="obs-label mt-2" style={{ color: 'var(--obs-2)' }}>
-                    {src.provider}
-                  </p>
-                </div>
-                <div className="col-span-12 min-w-0 md:col-span-6">
-                  <p>{src.citation}</p>
-                  {src.resolution && (
-                    <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
-                      {src.resolution}
-                    </p>
-                  )}
-                  {src.caveats.map((c) => (
-                    <p key={c} className="mt-2" style={{ color: 'var(--obs-2)' }}>
-                      {c}
-                    </p>
-                  ))}
-                  {used.length > 0 && (
-                    <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
-                      Shown here as: {used.map((d) => d.label).join(' | ')}
-                    </p>
-                  )}
-                </div>
-                <div className="obs-label col-span-12 flex min-w-0 flex-col items-start md:col-span-3 md:items-end md:text-right">
-                  {src.doi && (
-                    <a className={SRC_LINK} href={`https://doi.org/${src.doi}`} style={{ textTransform: 'none', overflowWrap: 'anywhere' }}>
-                      doi:{src.doi}
-                    </a>
-                  )}
-                  {src.provider !== 'This project' && (
-                    <a className={SRC_LINK} href={src.url}>
-                      About this dataset
-                    </a>
-                  )}
-                  {raw && (
-                    <a className={SRC_LINK} href={raw}>
-                      Raw data for {p.name}
-                    </a>
-                  )}
-                  {src.licenceUrl ? (
-                    <a className={SRC_LINK} href={src.licenceUrl}>
-                      {src.licence}
-                    </a>
-                  ) : (
-                    <span className="inline-flex min-h-[44px] items-center">{src.licence}</span>
-                  )}
-                  <span style={{ color: 'var(--obs-2)' }}>
-                    {noted} annotation{noted === 1 ? '' : 's'} from you
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-3">
-          {(Object.keys(GROUPS) as Group[]).map((gk) => (
-            <p key={gk}>
-              <span className="obs-label block">{GROUPS[gk].label}</span>
-              <span style={{ color: 'var(--obs-2)' }}>{GROUPS[gk].note}</span>
-            </p>
-          ))}
+        <div className="flex flex-wrap items-baseline justify-between gap-4 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          <h2 className="obs-title text-[clamp(1.6rem,3vw,2.4rem)]">
+            Sources
+            <sup className="count">{SOURCES.length}</sup>
+          </h2>
+          <Link href="/methodology#sources" className="obs-btn obs-label">
+            Every source, licence and raw data link →
+          </Link>
         </div>
+        <p className="mt-4 max-w-[60ch]" style={{ color: 'var(--obs-2)' }}>
+          {SOURCES.map((src) => src.provider).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}. Citations and licences checked on {sourcesFile.accessed}.
+        </p>
       </section>
 
       {/* ── Colophon ── */}

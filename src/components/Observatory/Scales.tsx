@@ -8,12 +8,21 @@
  * down a microscope. Each view says whether it is measured, witnessed,
  * modelled or drawn.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RELIABILITY, modelVoltage, V_PLATEAU, type Place, type PlaceKey } from '@/lib/observatory';
 import { PICTURE_ROOT, SOIL_PROPS, fine, soil, soilSpread, witnessedIn, type SoilProp } from '@/lib/place';
 import { SCALES, TIERS, areas, daysToPlateau, elevationAt, startupVoltage, usableShare, type ScaleKey } from '@/lib/scales';
 
 const ACID = '#dfff3d';
+/** How long each view holds while the zoom plays, and how long the zoom between two views takes. */
+const DWELL_MS = 4200;
+const ZOOM_OUT_MS = 520;
+const ZOOM_IN_MS = 900;
+/** The ruler runs from the satellite square (about 10 km) down to a bacterium's world (about 10 µm). */
+const LOG_TOP = Math.log10(11400);
+const LOG_BOTTOM = Math.log10(5e-5);
+const along = (metres: number) => (LOG_TOP - Math.log10(metres)) / (LOG_TOP - LOG_BOTTOM);
+const RULER: [number, string][] = [[1e4, '10 km'], [1e3, '1 km'], [1e2, '100 m'], [10, '10 m'], [1, '1 m'], [0.1, '10 cm'], [0.01, '1 cm'], [1e-3, '1 mm'], [1e-4, '100 µm']];
 const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 
 /** iNaturalist's broad groups, in plain words. */
@@ -228,6 +237,12 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
   const [near, setNear] = useState(true);
   const [prop, setProp] = useState<SoilProp>('soc');
   const [hover, setHover] = useState<{ u: number; v: number } | null>(null);
+  // The zoom from orbit to a cell: each view grows into the next, round the eight in order.
+  const [phase, setPhase] = useState<'still' | 'out' | 'enter' | 'in'>('still');
+  const [playing, setPlaying] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const timers = useRef<number[]>([]);
   const flat = useRef<HTMLCanvasElement>(null);
   const glc = useRef<HTMLCanvasElement>(null);
   const area = areas[placeKey];
@@ -245,6 +260,55 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
 
   useEffect(() => setTemp(null), [ko, placeKey]);
   useGL(glc, isGL, { mode: scale === 'microscopy' ? 1 : 0, a: scale === 'microscopy' ? focus : slice, b: scale === 'microscopy' ? (stain ? 1 : 0) : 1, seed: ko * 0.37 });
+
+  const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const go = useCallback(
+    (next: ScaleKey) => {
+      timers.current.forEach(clearTimeout);
+      if (reduced) {
+        setScale(next);
+        return;
+      }
+      setPhase('out');
+      timers.current = [
+        window.setTimeout(() => {
+          setScale(next);
+          setPhase('enter');
+        }, ZOOM_OUT_MS),
+        window.setTimeout(() => setPhase('in'), ZOOM_OUT_MS + 40),
+        window.setTimeout(() => setPhase('still'), ZOOM_OUT_MS + 40 + ZOOM_IN_MS),
+      ];
+    },
+    [reduced],
+  );
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // Start the zoom the first time the section is well in view, unless the visitor has already chosen a view or asked for less motion.
+  useEffect(() => {
+    const el = section.current;
+    if (!el || reduced || touched) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setPlaying(true), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduced, touched]);
+  useEffect(() => {
+    if (!playing) return;
+    const t = window.setTimeout(() => {
+      const i = SCALES.findIndex((x) => x.key === scale);
+      go(SCALES[(i + 1) % SCALES.length].key);
+    }, DWELL_MS);
+    return () => clearTimeout(t);
+  }, [playing, scale, go]);
+  const choose = (k: ScaleKey) => {
+    setPlaying(false);
+    setTouched(true);
+    if (k !== scale) go(k);
+  };
+  const zoom: React.CSSProperties =
+    phase === 'out'
+      ? { transform: 'scale(2.6)', opacity: 0, filter: 'blur(6px)', transition: `transform ${ZOOM_OUT_MS}ms cubic-bezier(.55,0,1,.45), opacity ${ZOOM_OUT_MS}ms ease-in, filter ${ZOOM_OUT_MS}ms ease-in` }
+      : phase === 'enter'
+        ? { transform: 'scale(0.42)', opacity: 0, filter: 'blur(4px)', transition: 'none' }
+        : { transform: 'scale(1)', opacity: 1, filter: 'blur(0)', transition: `transform ${ZOOM_IN_MS}ms cubic-bezier(.16,1,.3,1), opacity ${ZOOM_IN_MS * 0.6}ms ease-out, filter ${ZOOM_IN_MS}ms ease-out` };
 
   const relief = useMemo(() => ({ lo: Math.min(...area.elev), hi: Math.max(...area.elev) }), [area]);
 
@@ -488,7 +552,7 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
   const d90 = daysToPlateau(soilT);
 
   return (
-    <section id="scales" className="obs-dark px-5 py-16 md:px-10 md:py-24">
+    <section ref={section} id="scales" className="obs-dark px-5 py-16 md:px-10 md:py-24">
       <p className="obs-label">One place | macro, meso, micro | {place.name}</p>
       <h2 className="obs-title mt-4 max-w-[16ch] text-[clamp(2.2rem,5vw,4.6rem)]">
         From orbit to a single cell.<sup className="count">{SCALES.length}</sup>
@@ -507,7 +571,7 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
                   key={s.key}
                   role="tab"
                   aria-selected={scale === s.key}
-                  onClick={() => setScale(s.key)}
+                  onClick={() => choose(s.key)}
                   className="flex w-full items-baseline justify-between gap-3 border-t py-2.5 text-left transition-colors"
                   style={{ borderColor: scale === s.key ? ACID : '#2e2e2e', color: scale === s.key ? '#fff' : '#8a8a8a' }}
                 >
@@ -536,6 +600,7 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
             onPointerMove={pointer}
             onPointerLeave={() => setHover(null)}
           >
+            <div className="absolute inset-0" style={{ ...zoom, transformOrigin: '50% 50%', willChange: 'transform, opacity' }}>
             <canvas ref={flat} className="obs-label absolute inset-0 h-full w-full" style={{ display: isGL ? 'none' : 'block', imageRendering: 'auto' }} role="img" aria-label={captions[scale]} />
             <canvas ref={glc} className="absolute inset-0 h-full w-full" style={{ display: isGL ? 'block' : 'none' }} role="img" aria-label={captions[scale]} />
             {photo && (
@@ -577,6 +642,7 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
                 )}
               </div>
             )}
+            </div>
             <span className="obs-label absolute left-3 top-3 rounded-full px-2.5 py-1" style={{ background: meta.kind === 'Measured' ? ACID : meta.kind === 'Witnessed' ? '#fff' : 'rgba(0,0,0,0.7)', color: meta.kind === 'Measured' || meta.kind === 'Witnessed' ? '#000' : '#fff', border: meta.kind === 'Measured' || meta.kind === 'Witnessed' ? 'none' : '1px dashed #fff' }}>
               {meta.kind}
             </span>
@@ -594,6 +660,34 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
                   </span>
                 ))}
               </span>
+            )}
+            {playing && <span key={scale} aria-hidden className="scales-dwell absolute bottom-0 left-0 h-[3px]" style={{ background: ACID, animationDuration: `${DWELL_MS}ms` }} />}
+          </div>
+
+          {/* Where this view sits between orbit and cell, on a scale of powers of ten. */}
+          <div className="mt-5" aria-hidden>
+            <div className="relative h-8">
+              <div className="absolute inset-x-0 top-3 h-px" style={{ background: '#3a3a3a' }} />
+              {RULER.map(([m, label], i) => (
+                <span key={label} className={`obs-label absolute top-0 -translate-x-1/2 whitespace-nowrap ${i % 2 ? 'hidden sm:block' : ''}`} style={{ left: `${along(m) * 100}%`, color: '#6a6a6a', fontSize: 9, paddingTop: 16 }}>
+                  <span className="absolute left-1/2 top-[9px] h-2 w-px" style={{ background: '#5a5a5a' }} />
+                  {label}
+                </span>
+              ))}
+              <span
+                className="absolute top-[7px] h-[13px] w-[13px] -translate-x-1/2 rounded-full"
+                style={{ left: `${along(meta.metres) * 100}%`, background: ACID, boxShadow: '0 0 0 4px rgba(223,255,61,0.18)', transition: reduced ? 'none' : `left ${ZOOM_OUT_MS + ZOOM_IN_MS}ms cubic-bezier(.65,0,.35,1)` }}
+              />
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="obs-label m-0" style={{ color: '#fff' }} aria-live="polite">
+              {meta.tier} | {TIERS[meta.tier]} | {meta.name}, {meta.size.toLowerCase()}
+            </p>
+            {!reduced && (
+              <button type="button" className="obs-label inline-flex min-h-[44px] items-center rounded-full border px-4" style={chip(playing)} aria-pressed={playing} onClick={() => { setTouched(true); setPlaying((v) => !v); }}>
+                {playing ? 'Pause the zoom' : 'Play the zoom, orbit to cell'}
+              </button>
             )}
           </div>
         </div>

@@ -17,6 +17,7 @@
  */
 import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
+import { SideNav } from '@/components/Schematics/SideNav';
 import { CalendarTwinSheet, ParametersTable, PidSheet, VenuePlanSheet } from '@/components/DigitalTwin';
 import { YearSection, type TwinAnalysis } from '@/components/DigitalTwin/YearSection';
 import { PALETTES, type TwinTheme } from '@/lib/twin/blueprint';
@@ -41,9 +42,9 @@ function LintLine({ result }: { result: LintResult }) {
   );
 }
 
-function Sheet({ drawing, title, blurb, lint, children }: { drawing: string; title: string; blurb: string; lint: LintResult; children: ReactNode }) {
+function Sheet({ id, drawing, title, blurb, lint, children }: { id: string; drawing: string; title: string; blurb: string; lint: LintResult; children: ReactNode }) {
   return (
-    <div aria-label={`${title}, drawing ${drawing}`} style={{ borderTop: '1px solid #d1d5db', paddingTop: 18, marginTop: 28 }}>
+    <div id={id} className="scroll-mt-24" aria-label={`${title}, drawing ${drawing}`} style={{ borderTop: '1px solid #d1d5db', paddingTop: 18, marginTop: 28 }}>
       <h3 style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', fontWeight: 500, margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 12px' }}>
         {title}
         <span style={{ ...mono, color: '#5c5c5c', fontWeight: 400 }}>Drawing {drawing}</span>
@@ -69,8 +70,31 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
   const t = buildTime();
 
   return (
-    <div style={{ minHeight: '100vh', background: '#fff', color: INK }}>
-      <header style={{ padding: '120px 24px 28px' }}>
+    <div className="lg:flex lg:items-start" style={{ minHeight: '100svh', background: '#fff', color: INK, paddingTop: 80 }}>
+      <SideNav
+        items={[
+          { id: 'parts', n: '01', label: 'Take it apart', note: `${PARTS.length} parts` },
+          { id: 'build', n: '02', label: 'Put it together', note: `${STEPS.length} steps, ${span(t.hands)}` },
+          { id: 'whole', n: '03', label: 'Join seventy-two' },
+          { id: 'needs', n: '04', label: 'What it takes' },
+          { id: 'open', n: '05', label: 'Before anything is cut' },
+          {
+            id: 'drawings',
+            n: '06',
+            label: 'The drawings',
+            children: [
+              { id: 'panel-layout', label: 'Panel layout' },
+              { id: 'system-diagram', label: 'System diagram' },
+              { id: 'panel-diagram', label: 'One panel’s diagram' },
+              { id: 'venue-plan', label: 'Venue plan' },
+            ],
+          },
+          { id: 'parameters', n: '07', label: 'The numbers' },
+          { id: 'through-a-year', n: '08', label: 'Through a year' },
+        ]}
+      />
+      <div className="min-w-0 flex-1">
+      <header style={{ padding: '40px 24px 28px' }}>
         <div style={{ maxWidth: 1240, margin: '0 auto' }}>
           <p style={{ ...mono, color: INK, margin: 0 }}>Microseasons | installation | drawings MS-CAL-001 to 004</p>
           <h1 style={{ fontSize: 'clamp(2.4rem, 6vw, 5rem)', lineHeight: 0.98, letterSpacing: '-0.03em', fontWeight: 500, margin: '10px 0 16px', maxWidth: '14ch' }}>How a panel is built.</h1>
@@ -79,22 +103,6 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
             object would take to make.
           </p>
           <p style={{ ...mono, margin: '16px 0 0', padding: '8px 10px', border: `1px dashed ${INK}`, display: 'inline-block' }}>A design, not a record | nothing has been cut or measured | every time is an estimate</p>
-          <nav aria-label="On this page" style={{ display: 'flex', flexWrap: 'wrap', gap: '0 22px', marginTop: 10, ...mono }}>
-            {[
-              ['#parts', `01 Take it apart | ${PARTS.length} parts`],
-              ['#build', `02 Put it together | ${STEPS.length} steps, ${span(t.hands)}`],
-              ['#whole', '03 Join seventy-two'],
-              ['#needs', '04 What it takes'],
-              ['#open', '05 Before anything is cut'],
-              ['#drawings', '06 The drawings'],
-              ['#parameters', '07 The numbers'],
-              ['#through-a-year', '08 Through a year'],
-            ].map(([href, label]) => (
-              <a key={href} href={href} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: INK, textDecoration: 'underline', textUnderlineOffset: 3 }}>
-                {label}
-              </a>
-            ))}
-          </nav>
         </div>
       </header>
 
@@ -146,15 +154,15 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
             ))}
           </div>
 
-          <Sheet drawing={twin.title.drawing} title="Panel layout: both faces" blurb="The object from both sides: thirty-six panels per face, the culture loop, the bus rails and the crossover through the plinth head. Click a panel to open its own sheet below." lint={lint.twin}>
+          <Sheet id="panel-layout" drawing={twin.title.drawing} title="Panel layout: both faces" blurb="The object from both sides: thirty-six panels per face, the culture loop, the bus rails and the crossover through the plinth head. Click a panel to open its own sheet below." lint={lint.twin}>
             <CalendarTwinSheet key={theme} spec={twin} initialState="today" theme={theme} onSelectPanel={setPanel} />
           </Sheet>
 
-          <Sheet drawing={arrayPid.title.drawing} title="System diagram: water and power" blurb="Reservoir, pump and the seventy-two-panel loop, the return and drain, and the cells onto the bus, with the instrument loops and the interlocks." lint={lint.array}>
+          <Sheet id="system-diagram" drawing={arrayPid.title.drawing} title="System diagram: water and power" blurb="Reservoir, pump and the seventy-two-panel loop, the return and drain, and the cells onto the bus, with the instrument loops and the interlocks." lint={lint.array}>
             <PidSheet key={theme} spec={arrayPid} theme={theme} />
           </Sheet>
 
-          <Sheet drawing={panelSheet.title.drawing} title={`One panel’s diagram: #${panel.n} ${panel.nameEn}`} blurb="One panel as a process: the anode chamber, the membrane, the culture window and cathode, the light and the day strip. Seventy-two of these exist; pick one." lint={lint.panel}>
+          <Sheet id="panel-diagram" drawing={panelSheet.title.drawing} title={`One panel’s diagram: #${panel.n} ${panel.nameEn}`} blurb="One panel as a process: the anode chamber, the membrane, the culture window and cathode, the light and the day strip. Seventy-two of these exist; pick one." lint={lint.panel}>
             <div role="group" aria-label="Choose a panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 4, margin: '0 0 16px', maxHeight: 180, overflowY: 'auto', border: `1px solid ${INK}`, padding: 8 }}>
               {twin.panels.map((p) => {
                 const on = p.id === panel.id;
@@ -168,7 +176,7 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
             <PidSheet key={panelSheet.id + theme} spec={panelSheet} theme={theme} />
           </Sheet>
 
-          <Sheet drawing={venue.title.drawing} title="Venue plan" blurb="Footprint, viewing and service clearances on a venue floor, a section through the plinth, and the datasheet block, each row carrying the basis of its number." lint={lint.venue}>
+          <Sheet id="venue-plan" drawing={venue.title.drawing} title="Venue plan" blurb="Footprint, viewing and service clearances on a venue floor, a section through the plinth, and the datasheet block, each row carrying the basis of its number." lint={lint.venue}>
             <VenuePlanSheet key={theme} spec={venue} theme={theme} />
           </Sheet>
         </Section>
@@ -185,6 +193,7 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
           </div>
         </Section>
       </main>
+      </div>
     </div>
   );
 }
