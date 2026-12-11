@@ -164,12 +164,12 @@ export default function PanelSchematic({ place, ko, layer, onLayer, style }: { p
       <ul style={{ listStyle: 'none', margin: 0, padding: '8px 0 0', display: 'flex', flexWrap: 'nowrap', overflowX: 'auto', gap: 6, flex: 'none', borderTop: `1px solid ${LINE}` }} aria-label="Parts in the drawing">
         {PANEL_LAYERS.map((l) => (
           <li key={l.key} style={{ flex: 'none' }}>
-            <button type="button" onClick={pick(l.key)} aria-pressed={on(l.key)} style={{ ...mono, minHeight: 36, padding: '0 10px', border: `1px solid ${INK}`, borderRadius: 999, background: on(l.key) ? ACID : '#fff', color: INK, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+            <button type="button" onClick={pick(l.key)} aria-pressed={on(l.key)} style={{ ...mono, minHeight: 44, padding: '0 10px', border: `1px solid ${INK}`, borderRadius: 999, background: on(l.key) ? ACID : '#fff', color: INK, cursor: 'pointer', whiteSpace: 'nowrap' }}>
               {l.n} {l.label}
             </button>
           </li>
         ))}
-        <li style={{ ...mono, flex: 'none', minHeight: 36, padding: '0 10px', display: 'inline-flex', alignItems: 'center', color: INK_2, whiteSpace: 'nowrap' }}>6 Screen</li>
+        <li style={{ ...mono, flex: 'none', minHeight: 44, padding: '0 10px', display: 'inline-flex', alignItems: 'center', color: INK_2, whiteSpace: 'nowrap' }}>6 Screen</li>
       </ul>
     </div>
   );

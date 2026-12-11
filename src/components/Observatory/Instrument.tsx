@@ -432,6 +432,9 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
               {!drawing && (<span className="hidden sm:inline" style={{ ...mono, fontSize: 9.5, position: 'absolute', right: 14, bottom: 64, zIndex: 3, color: INK, background: 'rgba(255,255,255,0.85)', borderRadius: 999, padding: '4px 9px', pointerEvents: 'none' }}>Design model, not built | drag to turn</span>)}
             </>
           )}
+          {!embedded && apart && (
+            <button style={{ ...darkPill(false), minHeight: 44, position: 'absolute', left: 12, top: 10, zIndex: 4 }} onClick={() => setApart(false)}>← Back to the hall</button>
+          )}
           {open && embedded && view !== 'wheel' && (
             <div role="group" aria-label="Show the panel" style={{ position: 'absolute', left: 12, top: 10, zIndex: 4, display: 'flex', flexWrap: 'wrap', gap: 6, maxWidth: 'calc(100% - 24px)' }}>
               <button style={{ ...darkPill(false), minHeight: 44, background: '#fff', color: INK, borderColor: INK }} onClick={closePanel}>← Back to all 72</button>

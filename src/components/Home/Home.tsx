@@ -122,7 +122,7 @@ const PANEL_VERSIONS: { img: string; name: string; note: string; href: string; a
   { img: 'table-flat', name: 'Contour table', note: 'The first version: the same ground laid flat as a table under water and glass.', href: '/installation?panel=flat#whole', alt: 'A low oak table whose top is cut into contour channels' },
   { img: 'ring', name: 'Seventy-two in a ring', note: 'Each panel carrying a satellite picture over a microscope view of its five days.', href: '/installation?panel=ring#whole', alt: 'Glass panels hung in a ring in a dark room' },
   { img: 'hall', name: 'The hall', note: 'Three rings you can walk between, lit by season. The view at the top of this page.', href: '/observatory', alt: 'A dark hall with 72 lit panels hung in rings' },
-  { img: 'monolith', name: 'Standing wall', note: 'An earlier form: 72 smaller cells in one freestanding wall, 36 to a face.', href: '/installation?panel=monolith#whole', alt: 'A freestanding wall of 36 small green panels on a stand' },
+  { img: 'monolith', name: 'Standing wall', note: 'An earlier form: 72 smaller cells in one freestanding wall, 36 to a face. Since reworked as the standing calendar.', href: '/standing-calendar', alt: 'A freestanding wall of 36 small green panels on a stand' },
   { img: 'standing-grid', name: 'Standing calendar', note: 'The wall reworked as a grid on an open steel frame.', href: '/standing-calendar', alt: 'A grid of small panels on a black steel frame' },
 ];
 

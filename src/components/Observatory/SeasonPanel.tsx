@@ -12,6 +12,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import ModelFrame from '@/components/Model/ModelFrame';
+import { useReducedMotion } from '@/components/Model/SceneKit';
 import { microseasons } from '@/data/microseasons';
 import { observatory, type PlaceKey } from '@/lib/observatory';
 import { ringPanels } from '@/lib/ring';
@@ -33,11 +34,12 @@ export default function SeasonPanel({ place, ko, drawing = false, style }: { pla
   const [layer, setLayer] = usePanelLayer();
   // The screen moves through the eight views of the place, as the screens in the hall do.
   const [step, setStep] = useState(0);
+  const still = useReducedMotion();
   useEffect(() => {
-    if (drawing || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (drawing || still) return;
     const id = window.setInterval(() => !document.hidden && setStep((n) => n + 1), 6000);
     return () => window.clearInterval(id);
-  }, [drawing]);
+  }, [drawing, still]);
   const ground = useMemo(() => strata(place), [place]);
   const ring = useMemo(() => ringPanels(place), [place]);
   const face = useMemo(() => {
