@@ -150,7 +150,7 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
           <BuildSequence />
         </Section>
 
-        <Section id="whole" n="03" title="Join seventy-two" lead="Seventy-two panels hung in a ring, one for each microseason of the year. Each can carry a projection of its own five days: the place as the satellite saw it, over the culture as a microscope would show it. Click a panel to step up to it.">
+        <Section id="whole" n="03" title="Join seventy-two" lead="Two ways to join seventy-two panels, one for each microseason. The standing calendar is one object you can walk round: a lit grid of culture over mud on an open steel stand. The ring hangs them in a circle, each carrying a projection of its own five days. Click a panel to step up to it.">
           <Whole panels={twin.panels} today={today} />
         </Section>
 

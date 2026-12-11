@@ -14,6 +14,7 @@ const navLinks: { href: string; label: string; highlight?: boolean }[] = [
   { href: '/observatory', label: 'Observatory' },
   { href: '/calendar', label: '72-season calendar' },
   { href: '/installation', label: 'Installation' },
+  { href: '/standing-calendar', label: 'Standing calendar' },
   { href: '/methodology', label: 'Methodology' },
   { href: '/about', label: 'About' },
 ];
@@ -27,7 +28,7 @@ const DARK_PLATE_ROUTES: string[] = [];
 /** Pages that open on a full-bleed cyanotype; exact match only. */
 const DARK_HERO_PAGES = ['/', '/about', '/observatory', '/las'];
 /** Season pages (/observatory/<season>) open on the same dark hall; the other sub-pages do not. */
-const isDarkHero = (p: string) => DARK_HERO_PAGES.includes(p) || (p.startsWith('/observatory/') && !['/observatory/v2', '/observatory/instrument'].includes(p));
+const isDarkHero = (p: string) => DARK_HERO_PAGES.includes(p) || (p.startsWith('/observatory/') && p !== '/observatory/instrument');
 
 export function Navigation() {
   const pathname = usePathname();
@@ -90,7 +91,7 @@ export function Navigation() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-1 xl:gap-3 whitespace-nowrap pl-8">
+            <div className="hidden xl:flex items-center gap-3 whitespace-nowrap pl-8">
               {navLinks.map((link) => {
                 const isActive = link.href === '/' ? pathname === '/' : pathname === link.href || pathname.startsWith(`${link.href}/`);
                 return (
@@ -151,7 +152,7 @@ export function Navigation() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden -mr-2.5 flex h-11 w-11 items-center justify-center"
+              className="xl:hidden -mr-2.5 flex h-11 w-11 items-center justify-center"
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileMenuOpen}
               aria-controls="site-menu"

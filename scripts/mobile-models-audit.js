@@ -19,7 +19,7 @@ const MODELS = [
   ['/installation', '#whole'],
   ['/', '#now'],
   ['/observatory', '#hall'],
-  ['/observatory/v2', '#model'],
+  ['/standing-calendar', '#model'],
 ];
 const env = (k, d) => Number(process.env[k] || d);
 
