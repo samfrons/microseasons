@@ -508,8 +508,9 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                     </h1>
                   </div>
                   <div className="flex flex-col gap-2 md:items-end" style={{ pointerEvents: 'auto' }}>
-                    <div role="group" aria-label="Show the year as" className={home ? 'hidden' : 'flex flex-wrap gap-1.5 md:justify-end'}>
-                      {([['rings', 'Three rings'], ['serpentine', 'Serpentine'], ['wheel', 'Year wheel']] as [View, string][]).map(([v, label]) => (
+                    <div role="group" aria-label="Show the year as" className="flex flex-wrap gap-1.5 md:justify-end">
+                      {/* The homepage offers the two ways the panels hang; the flat year wheel stays on the Observatory page. */}
+                      {([['rings', 'Three rings'], ['serpentine', 'Serpentine'], ...(home ? [] : [['wheel', 'Year wheel']])] as [View, string][]).map(([v, label]) => (
                     <button key={v} style={darkPill(view === v)} aria-pressed={view === v} onClick={() => choose(v)}>{label}</button>
                   ))}
                     </div>
