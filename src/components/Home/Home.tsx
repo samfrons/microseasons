@@ -2,7 +2,7 @@
 
 /**
  * The homepage as a preview of the Observatory: the current microseason
- * first, over the hall of panels it lights; then what the old calendar says
+ * first, in the same opening the Observatory has; then what the old calendar says
  * and what people recorded at one real place, kept apart; then the seasons
  * coming next; and only then the installation that brings them to life.
  * After the installation, briefly: why the project exists, who it is for,
@@ -12,21 +12,15 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { MotionConfig } from 'framer-motion';
-import ModelFrame from '@/components/Model/ModelFrame';
-import { PanelSlider } from '@/components/Observatory/PanelSlider';
+import { Instrument } from '@/components/Observatory/Instrument';
 import { SiteFooter } from '@/components/Commons/ui';
 import { comingUp, keepers, owned, together, why } from '@/data/audience';
 import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, LINE } from '@/lib/design';
 import { observatory } from '@/lib/observatory';
 import { koOn } from '@/lib/seasons';
 
-const loadHall = () => import('@/components/Observatory/Hall');
-const Hall = dynamic(() => import('@/components/Observatory/Hall'), { ssr: false });
 // The orbit-to-cell views carry their own data, so they are fetched only when the reader nears them.
 const Scales = dynamic(() => import('@/components/Observatory/Scales'), { ssr: false });
-// A panel's details, fetched only when one is clicked in the hall.
-const HeroPanelCard = dynamic(() => import('./HeroPanelCard'), { ssr: false });
-
 export interface HomeSeason {
   id: number;
   slug: string;
@@ -96,7 +90,6 @@ function YearRing({ seasons, ko, size = 220 }: { seasons: HomeSeason[]; ko: numb
 }
 
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', lineHeight: 1.6 };
-const darkPill: CSSProperties = { ...mono, fontSize: 10, border: '1px solid #fff', borderRadius: 999, background: 'rgba(0,0,0,0.55)', color: '#fff', cursor: 'pointer', whiteSpace: 'nowrap' };
 const Arrow = () => (
   <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
     <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.4" />
@@ -113,24 +106,12 @@ function Kind({ children, solid = false }: { children: React.ReactNode; solid?: 
 }
 
 export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
-  const [today, setToday] = useState(initialKo);
   const [ko, setKo] = useState(initialKo);
-  // A click on a panel walks up to it and opens its details beside it.
-  const [focus, setFocus] = useState(false);
-  useEffect(() => {
-    if (!focus) return;
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setFocus(false);
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
-  }, [focus]);
   // The page may have been built on another day: settle on the season that holds the reader's own date.
   useEffect(() => {
-    const k = koOn(new Date());
-    setToday(k);
-    setKo(k);
+    setKo(koOn(new Date()));
   }, []);
   const s = seasons[ko - 1];
-  const isToday = ko === today;
   const next = [1, 2, 3].map((d) => seasons[(ko - 1 + d) % 72]);
   const observatoryHref = `/observatory/${s.slug}`;
   const sectionTitle = 'text-[clamp(1.9rem,3.6vw,3.2rem)]';
@@ -140,132 +121,10 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
   return (
     <MotionConfig reducedMotion="user">
       <main className="obs overflow-x-clip" style={{ background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
-        {/* ── The current microseason, over the hall that lights it ── */}
-        <section id="now" aria-labelledby="season-name" className="relative flex min-h-[100svh] flex-col" style={{ background: '#0b0b0b', color: '#fff' }}>
-          {/* On a phone the hall gets the top of the screen and the words sit below it; from a tablet up the words lie over the hall. */}
-          <div className="relative h-[46svh] min-h-[280px] shrink-0 pt-16 md:absolute md:inset-0 md:h-auto md:min-h-0 md:pt-0">
-          <ModelFrame
-            preload={loadHall}
-            poster="/images/models/hall.jpg"
-            alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them"
-            style={{ position: 'absolute', inset: 0 }}
-          >
-            {(api) => (
-              <Hall
-                {...api}
-                place={observatory.places[place.key]}
-                ko={ko}
-                mode="all"
-                written={[]}
-                walking={focus}
-                layout="rings"
-                onPick={(id) => {
-                  setKo(id);
-                  setFocus(true);
-                }}
-              />
-            )}
-          </ModelFrame>
-          {focus && (
-            <button type="button" onClick={() => setFocus(false)} className="absolute bottom-4 left-4 z-10 min-h-[44px] px-4 md:bottom-6 md:left-6 lg:left-[364px] xl:left-[404px]" style={darkPill}>
-              Step back
-            </button>
-          )}
-          </div>
-          {focus && (
-            <>
-              {/* Below a wide screen: one card with two tabs. */}
-              <div
-                role="dialog"
-                aria-label={`Panel ${ko}: ${s.nameEn}`}
-                className="relative z-20 w-full md:absolute md:bottom-0 md:right-0 md:top-16 md:w-[400px] lg:hidden"
-                style={{ borderLeft: `1px solid ${LINE}`, boxShadow: '-12px 0 32px rgba(0,0,0,0.35)' }}
-              >
-                <HeroPanelCard s={s} place={place} onKo={setKo} onClose={() => setFocus(false)} href={observatoryHref} />
-              </div>
-              {/* On a wide screen: the season on the left of the panel, what it is made of on the right. */}
-              <div role="region" aria-label={`Panel ${ko}: ${s.nameEn}, this season`} className="absolute bottom-0 left-0 top-20 z-20 hidden w-[340px] lg:block xl:w-[380px]" style={{ borderRight: `1px solid ${LINE}`, boxShadow: '12px 0 32px rgba(0,0,0,0.35)' }}>
-                <HeroPanelCard only="season" s={s} place={place} onKo={setKo} onClose={() => setFocus(false)} href={observatoryHref} />
-              </div>
-              <div role="region" aria-label={`Panel ${ko}: what it is made of`} className="absolute bottom-0 right-0 top-20 z-20 hidden w-[380px] lg:block xl:w-[420px]" style={{ borderLeft: `1px solid ${LINE}`, boxShadow: '-12px 0 32px rgba(0,0,0,0.35)' }}>
-                <HeroPanelCard only="panel" s={s} place={place} onKo={setKo} onClose={() => setFocus(false)} href={observatoryHref} />
-              </div>
-            </>
-          )}
-          {/* Keeps the words readable over a lit panel. */}
-          <div
-            aria-hidden
-            className={`pointer-events-none absolute inset-0 hidden ${focus ? '' : 'md:block'}`}
-            style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.92) 78%)' }}
-          />
-
-          <div hidden={focus} className={`pointer-events-none relative mx-auto w-full max-w-[1400px] px-5 pb-8 pt-6 md:mt-auto md:px-10 md:pb-12 md:pt-28 lg:px-14 ${focus ? '!hidden' : ''}`}>
-            <div className="grid grid-cols-12 items-end gap-x-4 gap-y-8 lg:gap-x-8">
-              <div className="col-span-12 min-w-0 lg:col-span-8" aria-live="polite">
-                <p style={{ ...mono, margin: 0, color: '#d0d0d0' }}>
-                  Microseason {s.id} of 72 · Traditional Japanese calendar
-                </p>
-                <h1 id="season-name" className="text-[clamp(2.5rem,7vw,6.2rem)]" style={{ fontWeight: 400, letterSpacing: '-0.04em', lineHeight: 0.98, margin: '14px 0 0', maxWidth: '16ch' }}>
-                  {s.nameEn}
-                </h1>
-                <p style={{ ...mono, margin: '14px 0 0', color: '#b5b5b5' }}>
-                  {s.dates} <span lang="ja">· {s.nameJa}</span> · {s.term}
-                  {!isToday && <span style={{ color: ACID }}> · not today</span>}
-                </p>
-                <p className="text-[clamp(1.05rem,1.6vw,1.35rem)]" style={{ margin: '22px 0 0', maxWidth: '46ch', lineHeight: 1.45, color: '#ececec' }}>
-                  Japan’s traditional calendar divides the year into 72 short seasons, each lasting about five days. What’s changing where you are?
-                </p>
-                <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
-                  <Link
-                    href={observatoryHref}
-                    className="inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-white"
-                    style={{ ...mono, fontSize: 12, background: ACID, color: '#000' }}
-                  >
-                    Open the Observatory <Arrow />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setFocus(true)}
-                    className="inline-flex min-h-[48px] items-center whitespace-nowrap rounded-full px-6 transition-colors hover:bg-white hover:text-black"
-                    style={{ ...mono, fontSize: 12, border: '1px solid #fff', background: 'rgba(0,0,0,0.45)', color: '#fff', cursor: 'pointer' }}
-                  >
-                    Walk up to this panel
-                  </button>
-                  <Link href={`/calendar#${s.slug}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4" style={{ ...mono, color: '#fff' }}>
-                    Browse all 72 microseasons
-                  </Link>
-                </div>
-              </div>
-
-              <div className="pointer-events-auto col-span-12 min-w-0 lg:col-span-4">
-                <div className="flex items-center gap-2">
-                  <button type="button" style={darkPill} className="h-11 w-11 shrink-0" onClick={() => setKo((k) => ((k + 70) % 72) + 1)} aria-label="Previous microseason">
-                    ←
-                  </button>
-                  <div className="min-w-0 flex-1">
-                    <PanelSlider ko={ko} onKo={setKo} label="Microseason" compact />
-                  </div>
-                  <button type="button" style={darkPill} className="h-11 w-11 shrink-0" onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next microseason">
-                    →
-                  </button>
-                </div>
-                <div className="mt-1 flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                  <span style={{ ...mono, fontSize: 10, color: '#9a9a9a' }}>
-                    {isToday ? 'Drag to see another season' : `Today is microseason ${today}`}
-                  </span>
-                  {!isToday && (
-                    <button type="button" onClick={() => setKo(today)} className="min-h-[44px] px-4" style={{ ...darkPill, background: ACID, color: '#000', borderColor: ACID }}>
-                      Back to today
-                    </button>
-                  )}
-                </div>
-                <p className="hidden md:block" style={{ ...mono, fontSize: 10, color: '#8a8a8a', margin: '10px 0 0', lineHeight: 1.7 }}>
-                  A concept render of the installation: 72 panels, one for each microseason. Click one to walk up to it and read it; drag to look round.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* ── The same opening as the Observatory: the hall, the season's panel and the strip of the year ── */}
+        <div id="now">
+          <Instrument embedded ko={ko} onKo={setKo} home />
+        </div>
 
         {/* ── What this is: a calendar, an observatory, an installation ── */}
         <section aria-labelledby="what" className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">
@@ -515,7 +374,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
         {/* ── From orbit to a single cell: the Observatory's eight scales, zooming by themselves ── */}
         <div className="obs-dark">
           <WhenNear minHeight={900}>
-            <Scales placeKey={place.key} place={observatory.places[place.key]} ko={ko} />
+            <Scales placeKey={place.key} place={observatory.places[place.key]} ko={ko} tour />
           </WhenNear>
           <div className="mx-auto w-full max-w-[1400px] px-5 pb-16 md:px-10 lg:px-14">
             <Link href={`${observatoryHref}#scales`} className="inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4" style={{ ...mono, color: '#fff' }}>
