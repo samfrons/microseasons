@@ -98,6 +98,16 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
   const [sel, setSel] = useState<number | null>(null);
   const ring = useMemo(() => ringPanels(place), [place]);
   const [version, setVersion] = useState<Version>('fabric');
+  // A link can ask for one version by name, e.g. /installation?panel=touch#whole.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get('panel');
+    if (asked === 'ring' || asked === 'standing') setForm(asked);
+    else if (asked === 'monolith') setForm('standing');
+    else if (asked && VERSIONS.some((v) => v.key === asked)) {
+      setForm('table');
+      setVersion(asked as Version);
+    }
+  }, []);
   const now = version === 'fabric';
   const ground = useMemo(() => (CELLS[version] ? strata(place, ...CELLS[version]!) : strata(place)), [place, version]);
   const face = useMemo(() => {

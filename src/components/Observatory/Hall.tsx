@@ -16,9 +16,10 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { ALGAE_STYLES, HALL, MUD_STYLES, RING_RADII, hallExtent, hallLayoutFor, litLevels, panelRecipes, serpentinePath, type HallLayout, type HallPanel, type LitMode } from '@/lib/hall';
 import { succession } from '@/lib/succession';
-import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, type Place } from '@/lib/observatory';
+import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, observatory, type Place, type PlaceKey } from '@/lib/observatory';
+import { drawScreen, kindAt } from '@/lib/screenArt';
 import { microseasons } from '@/data/microseasons';
-import { FirstFrames, tuneRenderer } from '@/components/Model/SceneKit';
+import { FirstFrames, tuneRenderer, useReducedMotion } from '@/components/Model/SceneKit';
 import { probeTier } from '@/lib/three/materials';
 
 /**
@@ -371,13 +372,15 @@ interface SceneProps {
   /** How the 72 are hung. */
   layout: HallLayout;
   onPick: (id: number) => void;
+  /** Draw the hall in daylight on pale ground, without the dark room, its wall screens or the glow round the panels. */
+  day?: boolean;
   /** From ModelFrame: called once the first frames are drawn. */
   onReady?: () => void;
   /** From ModelFrame: false while the hall is off screen. */
   active?: boolean;
 }
 
-function Panels({ place, ko, mode, written, onPick, onTube }: SceneProps & { onTube?: (i: number, c: THREE.Color) => void }) {
+function Panels({ place, ko, mode, written, onPick, onTube, day }: SceneProps & { onTube?: (i: number, c: THREE.Color) => void }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const halo = useRef<THREE.InstancedMesh>(null);
   const pool = useRef<THREE.InstancedMesh>(null);
@@ -491,11 +494,11 @@ function Panels({ place, ko, mode, written, onPick, onTube }: SceneProps & { onT
         onPointerOver={() => (document.body.style.cursor = 'pointer')}
         onPointerOut={() => (document.body.style.cursor = '')}
       />
-      <instancedMesh ref={halo} args={[undefined, undefined, 72]} frustumCulled={false} raycast={() => null}>
+      <instancedMesh ref={halo} args={[undefined, undefined, 72]} visible={!day} frustumCulled={false} raycast={() => null}>
         <planeGeometry args={[HALL.panelW * 2.4, HALL.panelH * 1.9]} />
         <meshBasicMaterial map={glow} transparent blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} fog={false} />
       </instancedMesh>
-      <instancedMesh ref={pool} args={[undefined, undefined, 72]} frustumCulled={false} raycast={() => null}>
+      <instancedMesh ref={pool} args={[undefined, undefined, 72]} visible={!day} frustumCulled={false} raycast={() => null}>
         <planeGeometry args={[3.2, 3.2]} />
         <meshBasicMaterial map={glow} transparent blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
       </instancedMesh>
@@ -630,6 +633,116 @@ function Hardware({ place, coil }: { place: Place; coil: React.RefObject<THREE.I
       </instancedMesh>
       <instancedMesh ref={coil} args={[coilGeo, undefined, 72]} frustumCulled={false} raycast={none}>
         <meshBasicMaterial transparent opacity={0.82} fog={false} toneMapped={false} />
+      </instancedMesh>
+    </>
+  );
+}
+
+/** The small screen on each panel's glass, metres, and the sheet all 72 are drawn on. */
+const TAG = { w: 0.2, h: 0.125, x: HALL.panelW / 2 - 0.03 - 0.1, y: -0.07, cols: 9, rows: 8, px: 256, py: 160 };
+const TAG_VERT = /* glsl */ `
+attribute vec2 aCell;
+varying vec2 vUv;
+void main() {
+  vUv = (uv + aCell) / vec2(${TAG.cols}.0, ${TAG.rows}.0);
+  vec4 p = vec4(position, 1.0);
+  #ifdef USE_INSTANCING
+  p = instanceMatrix * p;
+  #endif
+  gl_Position = projectionMatrix * modelViewMatrix * p;
+}`;
+const TAG_FRAG = /* glsl */ `
+uniform sampler2D map;
+varying vec2 vUv;
+void main() {
+  gl_FragColor = vec4(texture2D(map, vUv).rgb * 0.9, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/**
+ * A small screen on every panel, low on the glass at hand height, on both
+ * faces so it reads from inside the ring and from outside. Each shows one of
+ * the eight views of the place, from the square seen from orbit to the inside
+ * of one cell, for its own microseason, and moves on to the next in turn.
+ * All 72 are drawn onto one sheet and each screen shows its own part.
+ */
+function Tags({ place }: { place: Place }) {
+  const face = useRef<THREE.InstancedMesh>(null);
+  const bezel = useRef<THREE.InstancedMesh>(null);
+  const key = useMemo(() => (Object.keys(observatory.places) as PlaceKey[]).find((k) => observatory.places[k] === place) ?? 'berlin', [place]);
+  const still = useReducedMotion();
+  const map = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = TAG.cols * TAG.px;
+    c.height = TAG.rows * TAG.py;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }, []);
+  useEffect(() => () => map.dispose(), [map]);
+  // Every few seconds each screen moves on to the next of the eight views, so
+  // the ring always shows all of them side by side and each panel shows each in turn.
+  useEffect(() => {
+    const g = (map.image as HTMLCanvasElement).getContext('2d') as CanvasRenderingContext2D;
+    let step = 0;
+    const paint = () => {
+      for (let i = 0; i < 72; i++) drawScreen(g, (i % TAG.cols) * TAG.px, Math.floor(i / TAG.cols) * TAG.py, TAG.px, TAG.py, kindAt(i, step), key, i);
+      map.needsUpdate = true;
+      step++;
+    };
+    paint();
+    if (still) return;
+    const id = window.setInterval(() => !document.hidden && paint(), 6000);
+    return () => window.clearInterval(id);
+  }, [map, key, still]);
+
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(TAG.w, TAG.h);
+    const cell = new Float32Array(144 * 2);
+    for (let i = 0; i < 72; i++)
+      for (let f = 0; f < 2; f++) {
+        cell[(i * 2 + f) * 2] = i % TAG.cols;
+        cell[(i * 2 + f) * 2 + 1] = TAG.rows - 1 - Math.floor(i / TAG.cols);
+      }
+    g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 2));
+    return g;
+  }, []);
+  useEffect(() => () => geo.dispose(), [geo]);
+  const uniforms = useMemo(() => ({ map: { value: map } }), [map]);
+
+  const lay = useCallback(() => {
+    const o = new THREE.Object3D();
+    const z = HALL.panelD / 2 + 0.014;
+    PANELS.forEach((p, i) => {
+      const sin = Math.sin(p.rotY);
+      const cos = Math.cos(p.rotY);
+      for (let f = 0; f < 2; f++) {
+        // The second screen is on the other face, turned round, so it too sits low on its reader's right.
+        const lx = f ? -TAG.x : TAG.x;
+        const lz = f ? -z : z;
+        o.position.set(p.x + lx * cos + lz * sin, HALL.eye + TAG.y, p.z - lx * sin + lz * cos);
+        o.rotation.set(0, p.rotY + (f ? Math.PI : 0), 0);
+        o.updateMatrix();
+        face.current?.setMatrixAt(i * 2 + f, o.matrix);
+        o.position.set(p.x + lx * cos + (lz * 0.9) * sin, HALL.eye + TAG.y, p.z - lx * sin + (lz * 0.9) * cos);
+        o.updateMatrix();
+        bezel.current?.setMatrixAt(i * 2 + f, o.matrix);
+      }
+    });
+    for (const r of [face, bezel]) if (r.current) r.current.instanceMatrix.needsUpdate = true;
+  }, []);
+  useRelay(lay);
+
+  const none = () => null;
+  return (
+    <>
+      <instancedMesh ref={bezel} args={[undefined, undefined, 144]} frustumCulled={false} raycast={none}>
+        <boxGeometry args={[TAG.w + 0.012, TAG.h + 0.012, 0.008]} />
+        <meshBasicMaterial color="#0b0b0b" />
+      </instancedMesh>
+      <instancedMesh ref={face} args={[geo, undefined, 144]} frustumCulled={false} raycast={none}>
+        <shaderMaterial vertexShader={TAG_VERT} fragmentShader={TAG_FRAG} uniforms={uniforms} toneMapped={false} />
       </instancedMesh>
     </>
   );
@@ -875,7 +988,7 @@ function Rigging() {
 }
 
 /** A plain concrete hall: floor, columns, beams. Not a named venue. */
-function Architecture({ level }: { level: number }) {
+function Architecture({ level, day }: { level: number; day?: boolean }) {
   const cols = useRef<THREE.InstancedMesh>(null);
   const beams = useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
@@ -901,17 +1014,17 @@ function Architecture({ level }: { level: number }) {
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
         <planeGeometry args={[90, 90]} />
-        <meshStandardMaterial color="#0d0d0d" roughness={0.42} metalness={0.25} />
+        <meshStandardMaterial color={day ? '#eceee8' : '#0d0d0d'} roughness={day ? 0.95 : 0.42} metalness={day ? 0 : 0.25} />
       </mesh>
-      <instancedMesh ref={cols} args={[undefined, undefined, 16]} raycast={() => null}>
+      <instancedMesh ref={cols} args={[undefined, undefined, 16]} visible={!day} raycast={() => null}>
         <boxGeometry args={[0.7, HALL.ceiling, 0.7]} />
         <meshStandardMaterial color="#141414" roughness={0.9} />
       </instancedMesh>
-      <instancedMesh ref={beams} args={[undefined, undefined, 5]} raycast={() => null}>
+      <instancedMesh ref={beams} args={[undefined, undefined, 5]} visible={!day} raycast={() => null}>
         <boxGeometry args={[60, 0.6, 0.5]} />
         <meshStandardMaterial color="#101010" roughness={0.9} />
       </instancedMesh>
-      <ambientLight intensity={0.22} />
+      <ambientLight intensity={day ? 1.5 : 0.22} />
       <pointLight position={[0, 2.2, 0]} color="#e9ecd8" intensity={3 + 16 * level} distance={34} decay={1.8} />
       {[0, 1, 2, 3].map((i) => (
         <pointLight key={i} position={[Math.sin((i + 0.5) * 1.5708) * 11.5, 1.4, -Math.cos((i + 0.5) * 1.5708) * 11.5]} color={ARC_LIGHT[i]} intensity={3 + 18 * level} distance={16} decay={1.8} />
@@ -929,7 +1042,7 @@ const VISITORS = Array.from({ length: 72 }, (_, i) => {
   const u = Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1);
   return { h: i % 9 === 4 ? 1.12 + u * 0.2 : 1.56 + u * 0.3, d: 0.8 + u * 0.3, side: (i % 2 ? 1 : -1) * (0.34 + u * 0.14) };
 });
-function Figures({ ko, walking }: { ko: number; walking: boolean }) {
+function Figures({ ko, walking, day }: { ko: number; walking: boolean; day?: boolean }) {
   const body = useRef<THREE.InstancedMesh>(null);
   const head = useRef<THREE.InstancedMesh>(null);
   const lay = useCallback(() => {
@@ -956,11 +1069,11 @@ function Figures({ ko, walking }: { ko: number; walking: boolean }) {
     <>
       <instancedMesh ref={body} args={[undefined, undefined, 72]} frustumCulled={false} raycast={() => null}>
         <capsuleGeometry args={[0.17, 1.12, 4, 10]} />
-        <meshBasicMaterial color="#020202" />
+        <meshBasicMaterial color={day ? '#7a7e76' : '#020202'} />
       </instancedMesh>
       <instancedMesh ref={head} args={[undefined, undefined, 72]} frustumCulled={false} raycast={() => null}>
         <sphereGeometry args={[0.105, 12, 10]} />
-        <meshBasicMaterial color="#020202" />
+        <meshBasicMaterial color={day ? '#7a7e76' : '#020202'} />
       </instancedMesh>
     </>
   );
@@ -1168,14 +1281,15 @@ export default function Hall(props: SceneProps) {
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       onCreated={({ gl, scene }) => {
         tuneRenderer(gl);
-        gl.setClearColor('#030303');
-        scene.fog = new THREE.FogExp2('#030303', 0.03);
+        gl.setClearColor(props.day ? '#eef0ea' : '#030303');
+        scene.fog = new THREE.FogExp2(props.day ? '#eef0ea' : '#030303', props.day ? 0.02 : 0.03);
       }}
       aria-label="A dark hall with 72 glass panels hung in a ring, each a cell of algae above patterned mud with its electrodes, and a wide screen behind showing the year as a satellite saw it."
     >
       <Mover layout={props.layout} />
-      <Architecture level={level} />
+      <Architecture level={level} day={props.day} />
       <Hardware place={props.place} coil={coil} />
+      <Tags place={props.place} />
       <Panels
         {...props}
         onTube={(i, c) => {
@@ -1185,10 +1299,10 @@ export default function Hall(props: SceneProps) {
           if (m.instanceColor) m.instanceColor.needsUpdate = true;
         }}
       />
-      <Screens place={props.place} ko={props.ko} />
+      {!props.day && <Screens place={props.place} ko={props.ko} />}
       <Rigging />
-      <Marks layout={props.layout} />
-      <Figures ko={props.ko} walking={props.walking} />
+      {!props.day && <Marks layout={props.layout} />}
+      <Figures ko={props.ko} walking={props.walking} day={props.day} />
       <Rig ko={props.ko} walking={props.walking} layout={props.layout} />
       {props.onReady && <FirstFrames onReady={props.onReady} />}
     </Canvas>
