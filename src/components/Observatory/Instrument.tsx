@@ -18,7 +18,6 @@ import { history, moment } from '@/lib/history';
 import { observatory } from '@/lib/observatory';
 import { describeRecipe, panelRecipes, type HallLayout, type LitMode } from '@/lib/hall';
 import ModelFrame from '@/components/Model/ModelFrame';
-import { SiteNav } from './SiteNav';
 import { succession } from '@/lib/succession';
 
 // ModelFrame shows a still while the hall loads, and fetches it early when the page is idle.
@@ -182,15 +181,9 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
 
   return (
     <div id={embedded ? 'hall' : undefined} className="obs lg:h-[100svh]" style={{ minHeight: '100svh', display: 'flex', flexDirection: 'column', background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
-      {embedded && (
-        <div className="obs-dark flex items-center justify-between px-4 md:px-5">
-          <Link href="/" className="obs-label inline-flex min-h-[44px] items-center">
-            Microseasons
-          </Link>
-          <SiteNav />
-        </div>
-      )}
-      <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '10px 16px', borderBottom: `1px solid ${LINE}` }}>
+      {/* Room for the site header, which is fixed over the top of every page. */}
+      <div aria-hidden className="h-16 shrink-0 lg:h-20" />
+      <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '10px 16px', borderTop: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
         {embedded ? (
           <h1 style={{ fontSize: 19, letterSpacing: '-0.02em', margin: 0, marginRight: 6, lineHeight: 1.1 }}>Microseasons Observatory</h1>
         ) : (
@@ -359,6 +352,11 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           <p style={{ margin: '0 0 6px', color: INK_2, lineHeight: 1.4 }}>
             {su.organism.note} {describeRecipe(recipes[ko - 1])}
           </p>
+          {embedded && (
+            <p style={{ margin: '0 0 8px' }}>
+              <a href="#instrument" style={{ ...pill(false), display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 14px', textDecoration: 'none' }}>Read this entry ↓</a>
+            </p>
+          )}
           {show('station') && <Row k="Temperature" v={m.temp !== null ? `${m.temp.toFixed(1)} °C` : undefined} kind={m.kind === 'projected' ? 'Projected' : 'Measured'} none={`none before ${h.from}`} />}
           {show('station') && m.anomaly !== null && <Row k="Against 1961–90" v={`${m.anomaly > 0 ? '+' : '−'}${Math.abs(m.anomaly).toFixed(1)} °C`} />}
           {place !== 'kyoto' && show('documents') && (

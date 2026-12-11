@@ -416,7 +416,7 @@ export default function ClassroomPage() {
               <PrimaryLink href="https://messai.io/collaborate" tone="bone">
                 Interested in piloting it? Get in touch
               </PrimaryLink>
-              <TextLink href="/twin">See the digital twin</TextLink>
+              <TextLink href="/schematics">See the digital twin</TextLink>
             </div>
           </div>
         </Container>

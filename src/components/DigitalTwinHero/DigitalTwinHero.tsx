@@ -55,7 +55,7 @@ export function DigitalTwinHero() {
         {/* Calls to action */}
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
-            href="/twin"
+            href="/schematics#drawings"
             className="inline-flex items-center px-5 py-3 text-xs uppercase transition-colors duration-200"
             style={{
               fontFamily: MONO_FONT,
