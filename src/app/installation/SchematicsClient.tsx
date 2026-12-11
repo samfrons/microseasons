@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * /schematics — how the object is built, and every drawing of it.
+ * /installation — how the object is built, and every drawing of it.
  *
  * First the build, to explore: one panel taken apart (interactive model with
  * a numbered parts list), put together step by step (each step a protocol
@@ -43,9 +43,11 @@ function LintLine({ result }: { result: LintResult }) {
 
 function Sheet({ drawing, title, blurb, lint, children }: { drawing: string; title: string; blurb: string; lint: LintResult; children: ReactNode }) {
   return (
-    <div aria-label={`${drawing} ${title}`} style={{ borderTop: '1px solid #d1d5db', paddingTop: 18, marginTop: 28 }}>
-      <p style={{ ...mono, color: INK, margin: 0 }}>{drawing}</p>
-      <h3 style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', fontWeight: 500, margin: '4px 0' }}>{title}</h3>
+    <div aria-label={`${title}, drawing ${drawing}`} style={{ borderTop: '1px solid #d1d5db', paddingTop: 18, marginTop: 28 }}>
+      <h3 style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', fontWeight: 500, margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 12px' }}>
+        {title}
+        <span style={{ ...mono, color: '#5c5c5c', fontWeight: 400 }}>Drawing {drawing}</span>
+      </h3>
       <p style={{ lineHeight: 1.55, color: '#374151', margin: '0 0 14px', maxWidth: 720 }}>{blurb}</p>
       {children}
       <LintLine result={lint} />
@@ -70,7 +72,7 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
     <div style={{ minHeight: '100vh', background: '#fff', color: INK }}>
       <header style={{ padding: '120px 24px 28px' }}>
         <div style={{ maxWidth: 1240, margin: '0 auto' }}>
-          <p style={{ ...mono, color: INK, margin: 0 }}>Microseasons | schematics | MS-CAL-001 to 004</p>
+          <p style={{ ...mono, color: INK, margin: 0 }}>Microseasons | installation | drawings MS-CAL-001 to 004</p>
           <h1 style={{ fontSize: 'clamp(2.4rem, 6vw, 5rem)', lineHeight: 0.98, letterSpacing: '-0.03em', fontWeight: 500, margin: '10px 0 16px', maxWidth: '14ch' }}>How a panel is built.</h1>
           <p style={{ maxWidth: 720, lineHeight: 1.55, margin: 0, color: '#374151' }}>
             Each of the seventy-two panels is a small living cell between two panes of glass: microbes on an electrode buried in mud, and algae in the water above it. This page takes one apart, puts it together in {STEPS.length} steps, and says what the whole
@@ -144,15 +146,15 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
             ))}
           </div>
 
-          <Sheet drawing={twin.title.drawing} title="Elevations, face A and face B" blurb="The object from both sides: thirty-six panels per face, the culture loop, the bus rails and the crossover through the plinth head. Click a panel to open its own sheet below." lint={lint.twin}>
+          <Sheet drawing={twin.title.drawing} title="Panel layout: both faces" blurb="The object from both sides: thirty-six panels per face, the culture loop, the bus rails and the crossover through the plinth head. Click a panel to open its own sheet below." lint={lint.twin}>
             <CalendarTwinSheet key={theme} spec={twin} initialState="today" theme={theme} onSelectPanel={setPanel} />
           </Sheet>
 
-          <Sheet drawing={arrayPid.title.drawing} title="Array P&ID: hydraulics and bus" blurb="Reservoir, pump and the seventy-two-panel loop, the return and drain, and the cells onto the bus, with the instrument loops and the interlocks." lint={lint.array}>
+          <Sheet drawing={arrayPid.title.drawing} title="System diagram: water and power" blurb="Reservoir, pump and the seventy-two-panel loop, the return and drain, and the cells onto the bus, with the instrument loops and the interlocks." lint={lint.array}>
             <PidSheet key={theme} spec={arrayPid} theme={theme} />
           </Sheet>
 
-          <Sheet drawing={panelSheet.title.drawing} title={`Panel P&ID: #${panel.n} ${panel.nameEn}`} blurb="One panel as a process: the anode chamber, the membrane, the culture window and cathode, the light and the day strip. Seventy-two of these exist; pick one." lint={lint.panel}>
+          <Sheet drawing={panelSheet.title.drawing} title={`One panel’s diagram: #${panel.n} ${panel.nameEn}`} blurb="One panel as a process: the anode chamber, the membrane, the culture window and cathode, the light and the day strip. Seventy-two of these exist; pick one." lint={lint.panel}>
             <div role="group" aria-label="Choose a panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 4, margin: '0 0 16px', maxHeight: 180, overflowY: 'auto', border: `1px solid ${INK}`, padding: 8 }}>
               {twin.panels.map((p) => {
                 const on = p.id === panel.id;
@@ -166,7 +168,7 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
             <PidSheet key={panelSheet.id + theme} spec={panelSheet} theme={theme} />
           </Sheet>
 
-          <Sheet drawing={venue.title.drawing} title="Venue plan and section" blurb="Footprint, viewing and service clearances on a venue floor, a section through the plinth, and the datasheet block, each row carrying the basis of its number." lint={lint.venue}>
+          <Sheet drawing={venue.title.drawing} title="Venue plan" blurb="Footprint, viewing and service clearances on a venue floor, a section through the plinth, and the datasheet block, each row carrying the basis of its number." lint={lint.venue}>
             <VenuePlanSheet key={theme} spec={venue} theme={theme} />
           </Sheet>
         </Section>

@@ -95,7 +95,10 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
       const b = m.endDate.month * 100 + m.endDate.day;
       return a <= b ? md >= a && md <= b : md >= a || md <= b;
     });
-    if (hit) setKo(hit.id);
+    // A link from the homepage or the calendar names a microseason: open on that one instead.
+    const asked = Number(new URLSearchParams(window.location.search).get('ko'));
+    if (Number.isInteger(asked) && asked >= 1 && asked <= 72) setKo(asked);
+    else if (hit) setKo(hit.id);
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) ?? '[]');
       if (Array.isArray(saved)) setNotes(saved);

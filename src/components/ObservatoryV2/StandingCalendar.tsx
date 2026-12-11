@@ -106,7 +106,7 @@ export function StandingCalendar() {
             ))}
           </dl>
           <p className="obs-label mt-6" style={{ color: 'var(--obs-3)' }}>
-            A design, not a record. The <Link href="/schematics#drawings" className="border-b">drawings</Link> still show a closed plinth of the same height.
+            A design, not a record. The <Link href="/installation#drawings" className="border-b">drawings</Link> still show a closed plinth of the same height.
           </p>
         </aside>
       </section>

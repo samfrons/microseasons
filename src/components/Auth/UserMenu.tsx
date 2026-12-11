@@ -7,7 +7,9 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useSupabase } from './AuthProvider';
 import { ACID, BLACK, INK, INK_2, LINE, SOFT, monoLabel } from '@/lib/design';
 
-export function UserMenu() {
+/** `dark`: the header is over a dark picture, so the button is drawn in white. */
+export function UserMenu({ dark = false }: { dark?: boolean } = {}) {
+  const ink = dark ? '#fff' : INK;
   const supabase = useSupabase();
   const { user, profile, openAuthModal, isLoading } = useAuthStore();
   const [isOpen, setIsOpen] = useState(false);
@@ -48,8 +50,8 @@ export function UserMenu() {
         className="min-h-[44px] px-4 py-1.5 whitespace-nowrap border transition-colors duration-200"
         style={{
           ...monoLabel,
-          color: INK,
-          borderColor: INK,
+          color: ink,
+          borderColor: ink,
           borderRadius: 999,
           backgroundColor: 'transparent',
         }}
@@ -59,7 +61,7 @@ export function UserMenu() {
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.backgroundColor = 'transparent';
-          e.currentTarget.style.color = INK;
+          e.currentTarget.style.color = ink;
         }}
       >
         Sign In

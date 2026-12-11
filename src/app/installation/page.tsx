@@ -1,5 +1,5 @@
 /**
- * /schematics: how the object is built, every drawing of it, the numbers the
+ * /installation (was /schematics): how the object is built, every drawing of it, the numbers the
  * drawings rest on and the design run through a year. The year analysis is
  * worked out here on the server and handed to the page.
  */
@@ -12,7 +12,7 @@ import type { TwinAnalysis } from '@/components/DigitalTwin/YearSection';
 import SchematicsClient from './SchematicsClient';
 
 export const metadata: Metadata = {
-  title: 'Schematics | Microseasons',
+  title: 'Installation | Microseasons',
   description:
     'How a panel is built and how seventy-two are joined: parts, build steps, the engineering drawings, the numbers behind them, and the design run through a year at four places.',
 };
