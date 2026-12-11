@@ -70,7 +70,7 @@ export default function CalendarPage() {
                     </div>
                     <div className="col-start-2 flex flex-wrap items-center gap-x-5 sm:col-start-auto sm:flex-col sm:items-end sm:gap-0">
                       <span style={{ ...mono, color: INK_2 }}>{dateRange(m)}</span>
-                      <Link href={`/observatory?ko=${m.id}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4" style={mono}>
+                      <Link href={`/observatory/${slugOf(m)}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4" style={mono}>
                         Open in the Observatory →
                       </Link>
                     </div>

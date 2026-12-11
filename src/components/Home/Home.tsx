@@ -119,7 +119,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
   const s = seasons[ko - 1];
   const isToday = ko === today;
   const next = [1, 2, 3].map((d) => seasons[(ko - 1 + d) % 72]);
-  const observatoryHref = `/observatory?ko=${ko}`;
+  const observatoryHref = `/observatory/${s.slug}`;
   const sectionTitle = 'text-[clamp(1.9rem,3.6vw,3.2rem)]';
   const titleStyle: CSSProperties = { fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.02, margin: '10px 0 0' };
   const dayOf = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });

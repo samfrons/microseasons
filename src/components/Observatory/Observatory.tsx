@@ -10,8 +10,9 @@
  */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
+import { slugOf } from '@/lib/seasons';
 import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, voltageBand, type PlaceKey } from '@/lib/observatory';
 import type { PlaceAnalysis } from '@/lib/analysis';
 import Analysis from './Analysis';
@@ -75,9 +76,9 @@ function Row({ k, v, unit }: { k: string; v: string; unit?: string }) {
   );
 }
 
-export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnalysis> }) {
+export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey, PlaceAnalysis>; initialKo?: number }) {
   const [place, setPlace] = useState<PlaceKey>('berlin');
-  const [ko, setKo] = useState(1);
+  const [ko, setKo] = useState(initialKo ?? 1);
   const [mode, setMode] = useState<Mode>('seen');
   const [notes, setNotes] = useState<Note[]>([]);
   const [groupFilter, setGroupFilter] = useState<Group | 'all'>('all');
@@ -93,10 +94,10 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
       const b = m.endDate.month * 100 + m.endDate.day;
       return a <= b ? md >= a && md <= b : md >= a || md <= b;
     });
-    // A link from the homepage or the calendar names a microseason: open on that one instead.
+    // A season page already names its season. An old link with ?ko= asks for one; otherwise open on today's.
     const asked = Number(new URLSearchParams(window.location.search).get('ko'));
     if (Number.isInteger(asked) && asked >= 1 && asked <= 72) setKo(asked);
-    else if (hit) setKo(hit.id);
+    else if (initialKo === undefined && hit) setKo(hit.id);
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) ?? '[]');
       if (Array.isArray(saved)) setNotes(saved);
@@ -104,6 +105,21 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
       /* a blocked or corrupt store just means no saved notes */
     }
   }, []);
+
+  // Keep the address bar on the season being read, without reloading or adding history entries.
+  const addressReady = useRef(false);
+  useEffect(() => {
+    if (!addressReady.current) {
+      addressReady.current = true;
+      return;
+    }
+    const q = new URLSearchParams(window.location.search);
+    q.delete('ko');
+    if (place === 'berlin') q.delete('place');
+    else q.set('place', place);
+    const qs = q.toString();
+    window.history.replaceState(window.history.state, '', `/observatory/${slugOf(microseasons[ko - 1])}${qs ? `?${qs}` : ''}${window.location.hash}`);
+  }, [ko, place]);
 
   const save = useCallback((next: Note[]) => {
     setNotes(next);
