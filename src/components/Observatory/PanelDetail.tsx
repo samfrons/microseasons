@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * "The panel" in the Observatory's details card: the assembled panel as the
- * installation page renders it, with its layers labelled, with what fills each layer in this microseason, why it is
+ * "The panel" in the Observatory's details card: the panel's layers, top to
+ * bottom, one open at a time, with what fills each layer in this microseason, why it is
  * drawn that way, and what it is made of. The oak base with its five
  * sediment channels opens from here too.
  */
@@ -21,26 +21,18 @@ const OakBase = dynamic(() => import('./OakBase'), { ssr: false, loading: () => 
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase' };
 type Kind = 'Measured' | 'Modelled' | 'Proposed' | 'Design rule';
 const chip = (k: Kind): CSSProperties => ({ ...mono, fontSize: 9, border: `1px solid ${INK}`, borderRadius: 999, padding: '1px 6px', marginLeft: 6, background: k === 'Measured' ? INK : '#fff', color: k === 'Measured' ? '#fff' : INK, whiteSpace: 'nowrap' });
+/** The frame round the strip. */
+const FRAME = '#1f2124';
 const Chip = ({ k }: { k: Kind }) => <span style={chip(k)}>{k}</span>;
 
 type Layer = 'culture' | 'cathode' | 'mud' | 'anode' | 'shell';
-/**
- * `point` is where the layer is in the picture of the assembled panel
- * (panel-built.jpg, 680 px square), `label` the height its label sits at.
- */
-const LAYERS: { key: Layer; label: string; parts: string[]; point: [number, number]; at: number }[] = [
-  { key: 'shell', label: 'Glass and frame', parts: ['frame', 'rear', 'front', 'film', 'spacer', 'lid'], point: [418, 196], at: 185 },
-  { key: 'cathode', label: 'Cathode', parts: ['cathode', 'cathode-lead'], point: [395, 232], at: 248 },
-  { key: 'culture', label: 'Water and algae', parts: ['culture', 'coil', 'leds'], point: [372, 340], at: 340 },
-  { key: 'mud', label: 'Mud', parts: ['mud'], point: [372, 455], at: 445 },
-  { key: 'anode', label: 'Anode', parts: ['anode', 'anode-lead', 'posts'], point: [345, 515], at: 520 },
+const LAYERS: { key: Layer; label: string; parts: string[] }[] = [
+  { key: 'shell', label: 'Glass and frame', parts: ['frame', 'rear', 'front', 'film', 'spacer', 'lid'] },
+  { key: 'cathode', label: 'Cathode', parts: ['cathode', 'cathode-lead'] },
+  { key: 'culture', label: 'Water and algae', parts: ['culture', 'coil', 'leds'] },
+  { key: 'mud', label: 'Mud', parts: ['mud'] },
+  { key: 'anode', label: 'Anode', parts: ['anode', 'anode-lead', 'posts'] },
 ];
-/** The part of the picture shown: the panel and its cables, in source pixels. */
-const CROP = { x: 215, y: 25, w: 255, h: 575, src: 680 } as const;
-const px = (x: number) => (x - CROP.x) / CROP.w;
-const py = (y: number) => (y - CROP.y) / CROP.h;
-/** Share of the figure's width the picture takes; the labels have the rest. */
-const PIC = 0.5;
 
 const ALGAE_WORDS: Record<PanelRecipe['algae'], string> = {
   frozen: 'locked under cracked ice',
@@ -76,58 +68,6 @@ function mudWhy(r: PanelRecipe, s: Span): string {
     case 'braided': return `The top of the soil held ${wet}% water: wet ground.`;
     default: return `The top of the soil was ${one(s.soilT)} °C and held ${wet}% water: neither frozen, dry nor waterlogged.`;
   }
-}
-
-function Picture({ on, pick }: { on: Layer; pick: (l: Layer) => void }) {
-  return (
-    <div style={{ position: 'relative', width: '100%', aspectRatio: `${CROP.w / PIC} / ${CROP.h}` }}>
-      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${PIC * 100}%`, overflow: 'hidden', borderRadius: 10, background: '#f1f2ee' }}>
-        <img
-          src="/images/models/panel-built.jpg"
-          alt="One panel assembled: green water and algae above, mud below, in a black frame hung on two cables"
-          loading="lazy"
-          decoding="async"
-          style={{ position: 'absolute', width: `${(CROP.src / CROP.w) * 100}%`, maxWidth: 'none', left: `${-(CROP.x / CROP.w) * 100}%`, top: `${-(CROP.y / CROP.h) * 100}%` }}
-        />
-      </div>
-      {/* Leader lines from each layer to its label. */}
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
-        {LAYERS.map((l) => (
-          <polyline
-            key={l.key}
-            points={`${px(l.point[0]) * PIC * 100},${py(l.point[1]) * 100} ${PIC * 100 + 3},${py(l.at) * 100} ${PIC * 100 + 7},${py(l.at) * 100}`}
-            fill="none"
-            stroke={on === l.key ? INK : INK_2}
-            strokeWidth={on === l.key ? 1.6 : 1}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-      </svg>
-      {LAYERS.map((l) => (
-        <span
-          key={l.key}
-          aria-hidden
-          style={{ position: 'absolute', left: `${px(l.point[0]) * PIC * 100}%`, top: `${py(l.point[1]) * 100}%`, width: 10, height: 10, margin: '-5px 0 0 -5px', borderRadius: 999, background: on === l.key ? ACID : '#fff', border: `1.5px solid ${INK}` }}
-        />
-      ))}
-      <ul style={{ position: 'absolute', left: `${PIC * 100 + 7}%`, right: 0, top: 0, bottom: 0, listStyle: 'none', margin: 0, padding: 0 }} aria-label="Layers of the panel">
-        {LAYERS.map((l) => {
-          const sel = on === l.key;
-          return (
-            <li key={l.key} style={{ position: 'absolute', left: 0, right: 0, top: `${py(l.at) * 100}%`, transform: 'translateY(-50%)' }}>
-              <button
-                onClick={() => pick(l.key)}
-                aria-pressed={sel}
-                style={{ display: 'flex', alignItems: 'center', width: '100%', minHeight: 44, padding: 0, border: 0, background: 'transparent', color: INK, cursor: 'pointer', textAlign: 'left' }}
-              >
-                <span style={{ ...mono, fontSize: 10.5, padding: '5px 8px', borderRadius: 999, border: `1px solid ${sel ? INK : LINE}`, background: sel ? ACID : '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{l.label}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
 }
 
 function PartsOf({ ids }: { ids: string[] }) {
@@ -169,21 +109,43 @@ export default function PanelDetail({
   onTakeApart: (partId?: string) => void;
   canTakeApart: boolean;
 }) {
-  const [on, setOn] = useState<Layer>('culture');
-  const [base, setBase] = useState(false);
-  const layer = LAYERS.find((l) => l.key === on)!;
+  const [on, setOn] = useState<Layer | null>('culture');
   const v = modelVoltage(span.soilT);
+  // The strip down the left draws this season's panel in section, one band per layer.
+  const water = `linear-gradient(${su.organism.bright}, ${su.organism.deep})`;
+  const strip: Record<Layer, CSSProperties> = {
+    shell: { background: 'linear-gradient(90deg, #d9dcd6, #f4f5f2 45%, #cfd3cc)' },
+    cathode: { background: `linear-gradient(transparent 38%, #222 38%, #222 62%, transparent 62%), ${su.organism.bright}` },
+    culture: { background: water },
+    mud: { background: `linear-gradient(${su.sediment.band} 0 6px, transparent 6px), ${su.sediment.earth}` },
+    anode: { background: `linear-gradient(transparent 30%, #1a1a1a 30%, #1a1a1a 70%, transparent 70%), ${su.sediment.earth}` },
+  };
   const vb = voltageBand(span.soilT);
 
   return (
     <div>
-      <Picture on={on} pick={setOn} />
-      <p style={{ ...mono, color: INK_2, margin: '8px 0 0', textTransform: 'none', letterSpacing: '.02em' }}>
-        One panel, {PANEL.w / 10} × {PANEL.h / 10} cm, concept render. Tap a layer.
-      </p>
-
-      <div style={{ marginTop: 14, paddingTop: 14, borderTop: `2px solid ${INK}` }} aria-live="polite">
-        {on === 'culture' && (
+      <p style={{ ...mono, color: INK_2, margin: 0 }}>The panel in section, top to bottom | {PANEL.w / 10} × {PANEL.h / 10} cm</p>
+      <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0 }} aria-label="Layers of the panel">
+        {LAYERS.map((l, i) => {
+          const open = on === l.key;
+          const summary: Record<Layer, string> = { shell: 'Glass, aluminium frame', cathode: 'Carbon felt on steel mesh', culture: su.organism.name, mud: su.sediment.name, anode: `about ${v.toFixed(2)} V` };
+          return (
+            <li key={l.key} style={{ display: 'grid', gridTemplateColumns: '30px minmax(0,1fr)', columnGap: 12 }}>
+              <span aria-hidden style={{ ...strip[l.key], borderLeft: `3px solid ${FRAME}`, borderRight: `3px solid ${FRAME}`, ...(i === 0 ? { borderTop: `3px solid ${FRAME}`, borderRadius: '4px 4px 0 0' } : {}), ...(i === LAYERS.length - 1 ? { borderBottom: `3px solid ${FRAME}`, borderRadius: '0 0 4px 4px' } : {}), outline: open ? `2px solid ${ACID}` : 'none', outlineOffset: -5 }} />
+              <div style={{ minWidth: 0, borderBottom: `1px solid ${LINE}` }}>
+              <button
+                onClick={() => setOn(open ? null : l.key)}
+                aria-expanded={open}
+                aria-controls={`layer-${l.key}`}
+                style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto 14px', gap: 10, alignItems: 'center', width: '100%', minHeight: 48, padding: '6px 2px', border: 0, background: 'transparent', color: INK, cursor: 'pointer', textAlign: 'left' }}
+              >
+                <span style={{ fontSize: 14.5 }}>{l.label}</span>
+                <span style={{ color: INK_2, fontSize: 12.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 150 }}>{summary[l.key]}</span>
+                <span aria-hidden style={{ ...mono, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}>▾</span>
+              </button>
+              {open && (
+                <div id={`layer-${l.key}`} style={{ padding: '2px 2px 14px' }}>
+        {l.key === 'culture' && (
           <>
             <p style={{ ...mono, margin: 0 }}>What would grow in it<Chip k="Proposed" /></p>
             <p style={{ margin: '6px 0 0', fontSize: 17, letterSpacing: '-0.01em', lineHeight: 1.25 }}>
@@ -198,13 +160,13 @@ export default function PanelDetail({
             <p style={{ margin: '6px 0 0', color: INK_2, lineHeight: 1.45, fontSize: 13 }}>Density follows how green the satellite saw the ground around {placeName} in these days.</p>
           </>
         )}
-        {on === 'cathode' && (
+        {l.key === 'cathode' && (
           <>
             <p style={{ ...mono, margin: 0 }}>The positive side of the cell</p>
             <p style={{ margin: '6px 0 0', lineHeight: 1.45 }}>{part('cathode').role} It hangs near the surface, where the {su.organism.name.toLowerCase()} make most oxygen in the light.</p>
           </>
         )}
-        {on === 'mud' && (
+        {l.key === 'mud' && (
           <>
             <p style={{ ...mono, margin: 0 }}>What the mud would look like<Chip k="Proposed" /></p>
             <p style={{ margin: '6px 0 0', fontSize: 17, letterSpacing: '-0.01em', lineHeight: 1.25 }}>{su.sediment.name}</p>
@@ -216,7 +178,7 @@ export default function PanelDetail({
             </p>
           </>
         )}
-        {on === 'anode' && (
+        {l.key === 'anode' && (
           <>
             <p style={{ ...mono, margin: 0 }}>The negative side of the cell</p>
             <p style={{ margin: '6px 0 0', lineHeight: 1.45 }}>{part('anode').role}</p>
@@ -226,7 +188,7 @@ export default function PanelDetail({
             </p>
           </>
         )}
-        {on === 'shell' && (
+        {l.key === 'shell' && (
           <>
             <p style={{ ...mono, margin: 0 }}>What holds it</p>
             <p style={{ margin: '6px 0 0', lineHeight: 1.45 }}>
@@ -237,36 +199,35 @@ export default function PanelDetail({
         {(
           <details style={{ marginTop: 10 }}>
             <summary style={{ ...mono, cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center' }}>Materials ▾</summary>
-            <PartsOf ids={layer.parts} />
+            <PartsOf ids={l.parts} />
             {canTakeApart && (
-              <button onClick={() => onTakeApart(layer.parts[0])} style={{ ...mono, marginTop: 10, minHeight: 44, padding: '0 14px', border: `1px solid ${INK}`, borderRadius: 999, background: '#fff', color: INK, cursor: 'pointer' }}>
+              <button onClick={() => onTakeApart(l.parts[0])} style={{ ...mono, marginTop: 10, minHeight: 44, padding: '0 14px', border: `1px solid ${INK}`, borderRadius: 999, background: '#fff', color: INK, cursor: 'pointer' }}>
                 Show it on the model
               </button>
             )}
           </details>
         )}
-      </div>
+                </div>
+              )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
 
       <section style={{ marginTop: 18, paddingTop: 14, borderTop: `2px solid ${INK}` }} aria-label="A version with an oak base">
         <p style={{ ...mono, margin: 0 }}>Another version: five grounds in one panel<Chip k="Proposed" /></p>
-        {base ? (
-          <div style={{ marginTop: 10 }}>
-            <OakBase place={place} placeName={placeName} />
-          </div>
-        ) : (
-          <>
-            <p style={{ margin: '6px 0 0', lineHeight: 1.5 }}>The mud bed becomes an oak cabinet cut into five channels that follow the contours of the ground around {placeName}, each holding a different sediment.</p>
-            <button onClick={() => setBase(true)} style={{ ...mono, marginTop: 10, minHeight: 44, padding: '0 14px', border: `1px solid ${INK}`, borderRadius: 999, background: '#fff', color: INK, cursor: 'pointer' }}>
-              Show the five channels
-            </button>
-          </>
-        )}
+        <div style={{ marginTop: 10 }}>
+          <OakBase place={place} placeName={placeName} />
+        </div>
       </section>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 18, paddingTop: 14, borderTop: `1px solid ${LINE}` }}>
-        <button onClick={() => onTakeApart()} disabled={!canTakeApart} style={{ ...mono, minHeight: 44, padding: '0 16px', border: `1px solid ${INK}`, borderRadius: 999, background: ACID, color: INK, cursor: canTakeApart ? 'pointer' : 'default', opacity: canTakeApart ? 1 : 0.4 }}>
-          Take this panel apart
-        </button>
+        {canTakeApart && (
+          <button onClick={() => onTakeApart()} style={{ ...mono, minHeight: 44, padding: '0 16px', border: `1px solid ${INK}`, borderRadius: 999, background: ACID, color: INK, cursor: 'pointer' }}>
+            Take this panel apart
+          </button>
+        )}
         <Link href="/installation#parts" style={{ ...mono, textDecoration: 'underline', textUnderlineOffset: 3, display: 'inline-flex', minHeight: 44, alignItems: 'center' }}>
           The full build →
         </Link>

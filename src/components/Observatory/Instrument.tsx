@@ -234,7 +234,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
             {observatory.places[k].name}
           </button>
         ))}
-        <span style={{ display: open && tab === 'time' ? 'inline-flex' : 'none', alignItems: 'center', gap: 4, marginLeft: 8 }}>
+        <span style={{ display: open ? 'inline-flex' : 'none', alignItems: 'center', gap: 4, marginLeft: 8 }}>
           <button style={pill(false)} onClick={() => setYear((y) => Math.max(Y0, y - 1))} aria-label="One year earlier">−</button>
           <label style={{ ...mono, display: 'inline-flex', alignItems: 'center', gap: 6, border: `1px solid ${INK}`, borderRadius: 999, padding: '3px 10px' }}>
             Year
@@ -245,7 +245,22 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         {embedded ? <a href="#thesis" style={pill(false)}>The long read ↓</a> : <Link href="/observatory" style={pill(false)}>The long read</Link>}
       </header>
 
-      <div className={`grid flex-1 grid-cols-1 lg:grid-rows-[minmax(0,1fr)] ${open ? (apart ? 'lg:grid-cols-[minmax(0,1fr)_minmax(380px,42%)]' : 'lg:grid-cols-[minmax(0,1fr)_380px]') : ''}`} style={{ minHeight: 0 }}>
+      <div className={`grid flex-1 grid-cols-1 lg:grid-rows-[minmax(0,1fr)] ${open ? (apart ? 'lg:grid-cols-[200px_minmax(0,1fr)_minmax(340px,40%)] xl:grid-cols-[220px_minmax(0,1fr)_minmax(380px,40%)]' : 'lg:grid-cols-[200px_minmax(0,1fr)_340px] xl:grid-cols-[220px_minmax(0,1fr)_380px]') : ''}`} style={{ minHeight: 0 }}>
+        {/* The records for this place: which reach the chosen year, and which to show. */}
+        <aside className="order-3 lg:order-none" hidden={!open} aria-label={`Records for ${observatory.places[place].name}`} style={{ display: open ? 'block' : 'none', padding: 14, minHeight: 0, overflow: 'auto', borderRight: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
+          <p style={{ ...mono, color: INK_2, margin: '0 0 8px' }}>Records for {observatory.places[place].name}</p>
+          {lanes.map((l) => {
+            const there = year >= l.from && year <= l.to;
+            return (
+              <button key={l.key} onClick={() => toggle(l.key)} aria-pressed={show(l.key)} style={{ display: 'flex', width: '100%', minHeight: 44, justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '6px 0', border: 0, borderBottom: `1px solid ${LINE}`, background: 'transparent', textAlign: 'left', cursor: 'pointer', color: there ? INK : INK_3, fontSize: 13.5 }}>
+                <span style={{ minWidth: 0 }}>{l.label}</span>
+                <span style={{ ...mono, fontSize: 9, border: `1px solid ${there ? INK : INK_3}`, borderRadius: 999, padding: '1px 6px', background: show(l.key) && there ? ACID : '#fff', whiteSpace: 'nowrap' }}>{!there ? `${l.from}–${l.to > 2030 ? l.to : String(l.to).slice(-2)}` : show(l.key) ? 'on' : 'off'}</span>
+              </button>
+            );
+          })}
+          <p style={{ ...mono, color: INK_2, textTransform: 'none', letterSpacing: '.02em', lineHeight: 1.6, marginTop: 12 }}>Grey rows hold nothing for {year}; the tag gives the years they cover. Change the year at the top, or under Through time.</p>
+        </aside>
+
         {/* stage */}
         <section className={`order-1 lg:order-none lg:min-h-0 ${open ? 'min-h-[62svh]' : 'min-h-[100svh]'}`} style={{ position: 'relative', background: '#0b0b0b', color: '#fff', overflow: 'hidden', borderBottom: `1px solid ${LINE}` }}>
           {view !== 'wheel' && !apart && (
@@ -617,18 +632,6 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           <p style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', lineHeight: 1.55, color: INK_2, marginTop: 10 }}>
             One sign is one sign. It says when {place === 'kyoto' ? 'cherry flowered' : 'blackthorn flowered'}, not how the other 71 seasons moved.
           </p>
-              <details style={{ marginTop: 14, borderTop: `1px solid ${LINE}` }}>
-                <summary style={{ ...mono, cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center' }}>Which records to show</summary>
-                {lanes.map((l) => {
-                  const there = year >= l.from && year <= l.to;
-                  return (
-                    <button key={l.key} onClick={() => toggle(l.key)} aria-pressed={show(l.key)} style={{ display: 'flex', width: '100%', minHeight: 40, justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '6px 0', border: 0, borderBottom: `1px solid ${LINE}`, background: 'transparent', textAlign: 'left', cursor: 'pointer', color: there ? INK : INK_3, fontSize: 13.5 }}>
-                      <span>{l.label}</span>
-                      <span style={{ ...mono, fontSize: 9, border: `1px solid ${there ? INK : INK_3}`, borderRadius: 999, padding: '1px 6px', background: show(l.key) && there ? ACID : '#fff' }}>{!there ? `${l.from}–${l.to > 2030 ? l.to : String(l.to).slice(-2)}` : show(l.key) ? 'on' : 'off'}</span>
-                    </button>
-                  );
-                })}
-              </details>
             </>
           )}
           </div>
