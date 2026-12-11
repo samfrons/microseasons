@@ -44,7 +44,7 @@ export function SchematicsTeaser() {
           {SHEETS.map((s) => (
             <Link
               key={s.drawing}
-              href="/schematics"
+              href="/installation"
               className="block p-5 transition-colors duration-200"
               style={{
                 border: '1px solid var(--color-border)',
@@ -67,7 +67,7 @@ export function SchematicsTeaser() {
         </div>
 
         <Link
-          href="/schematics"
+          href="/installation"
           className="mt-6 inline-flex items-center px-5 py-3 text-xs uppercase"
           style={{
             fontFamily: MONO_FONT,

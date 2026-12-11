@@ -67,7 +67,7 @@ export function Footer() {
               {[
                 { label: 'Home', href: '/' },
                 { label: 'Make Your Own', href: '/generate', highlight: true },
-                { label: 'Schematics', href: '/schematics' },
+                { label: 'Schematics', href: '/installation' },
               ].map((item) => (
                 <li key={item.label}>
                   <Link
