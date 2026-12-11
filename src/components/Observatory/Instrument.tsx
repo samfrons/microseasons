@@ -106,10 +106,12 @@ interface InstrumentProps {
   onPlace?: (place: DeepPlace) => void;
   /** Microseasons the visitor has written on, for lighting the hall by them. */
   written?: number[];
+  /** True on the homepage, where the essay and the entries are not below: the links to them, and the extra switches, are left out. */
+  home?: boolean;
 }
 
 
-export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, onPlace, written }: InstrumentProps = {}) {
+export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, onPlace, written, home = false }: InstrumentProps = {}) {
   const [placeOwn, setPlaceOwn] = useState<DeepPlace>('berlin');
   const place = placeIn && (PLACES as string[]).includes(placeIn) ? (placeIn as DeepPlace) : placeOwn;
   const setPlace = (k: DeepPlace) => {
@@ -242,7 +244,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           </label>
           <button style={pill(false)} onClick={() => setYear((y) => Math.min(y1, y + 1))} aria-label="One year later">+</button>
         </span>
-        {embedded ? <a href="#thesis" style={pill(false)}>The long read ↓</a> : <Link href="/observatory" style={pill(false)}>The long read</Link>}
+        {home ? null : embedded ? <a href="#thesis" style={pill(false)}>The long read ↓</a> : <Link href="/observatory" style={pill(false)}>The long read</Link>}
       </header>
 
       <div className={`grid flex-1 grid-cols-1 lg:grid-rows-[minmax(0,1fr)] ${open ? (apart ? 'lg:grid-cols-[200px_minmax(0,1fr)_minmax(340px,40%)] xl:grid-cols-[220px_minmax(0,1fr)_minmax(380px,40%)]' : 'lg:grid-cols-[200px_minmax(0,1fr)_340px] xl:grid-cols-[220px_minmax(0,1fr)_380px]') : ''}`} style={{ minHeight: 0 }}>
@@ -322,12 +324,12 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                     </h1>
                   </div>
                   <div className="flex flex-col gap-2 md:items-end" style={{ pointerEvents: 'auto' }}>
-                    <div role="group" aria-label="Show the year as" className="flex flex-wrap gap-1.5 md:justify-end">
+                    <div role="group" aria-label="Show the year as" className={home ? 'hidden' : 'flex flex-wrap gap-1.5 md:justify-end'}>
                       {([['rings', 'Three rings'], ['serpentine', 'Serpentine'], ['wheel', 'Year wheel']] as [View, string][]).map(([v, label]) => (
                     <button key={v} style={darkPill(view === v)} aria-pressed={view === v} onClick={() => choose(v)}>{label}</button>
                   ))}
                     </div>
-                    {view !== 'wheel' && (
+                    {view !== 'wheel' && !home && (
                       <div role="group" aria-label="Light the panels by" className="hidden flex-wrap gap-1.5 sm:flex md:justify-end">
                         {([['all', 'Every panel'], ['seen', 'What the satellite saw'], ...(written ? [['yours', 'What you wrote']] : [])] as [LitMode, string][]).map(([v, label]) => (
                     <button key={v} style={darkPill(lit === v)} aria-pressed={lit === v} onClick={() => setLit(v)}>{label}</button>
@@ -353,9 +355,9 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 16, pointerEvents: 'auto' }}>
                       <button style={darkPill(false)} onClick={() => setKo((k) => ((k + 70) % 72) + 1)} aria-label="Previous panel">←</button>
                       <button style={darkPill(false)} onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next panel">→</button>
-                      {view !== 'wheel' && <button style={darkPill(false)} onClick={() => setWalking((w) => !w)}>{walking ? 'Step back' : 'Walk up'}</button>}
+                      {view !== 'wheel' && !home && <button style={darkPill(false)} onClick={() => setWalking((w) => !w)}>{walking ? 'Step back' : 'Walk up'}</button>}
                       <button style={darkPill(true)} onClick={() => { setOpen(true); if (view !== 'wheel') setWalking(true); }}>Open this panel →</button>
-                      <a href="#thesis" style={{ ...darkPill(false), textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>The long read ↓</a>
+                      {!home && <a href="#thesis" style={{ ...darkPill(false), textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>The long read ↓</a>}
                     </div>
                     {view !== 'wheel' && (
                       <div style={{ marginTop: 14, pointerEvents: 'auto' }}>
@@ -547,7 +549,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
               </div>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 18 }}>
-                {embedded && (
+                {embedded && !home && (
                   <a href="#instrument" style={{ ...pill(true), display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 16px', textDecoration: 'none' }}>Read the full entry ↓</a>
                 )}
                 <button style={{ ...pill(false), minHeight: 44, padding: '0 16px' }} onClick={() => setTab('panel')}>See the panel</button>

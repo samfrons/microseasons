@@ -17,6 +17,8 @@ import { SCALES, TIERS, areas, daysToPlateau, elevationAt, startupVoltage, usabl
 const ACID = '#dfff3d';
 /** How long each view holds while the zoom plays, and how long the zoom between two views takes. */
 const DWELL_MS = 4200;
+/** How long each microseason's photographs stay up while the homepage moves through the year. */
+const TOUR_MS = 5000;
 const ZOOM_OUT_MS = 520;
 const ZOOM_IN_MS = 900;
 /** The ruler runs from the satellite square (about 10 km) down to a bacterium's world (about 10 µm). */
@@ -226,7 +228,7 @@ function useGL(canvas: React.RefObject<HTMLCanvasElement>, on: boolean, u: { mod
   }, [canvas, on]);
 }
 
-export default function Scales({ placeKey, place, ko: koIn, annotate }: { placeKey: PlaceKey; place: Place; ko: number; annotate?: (target: string) => React.ReactNode }) {
+export default function Scales({ placeKey, place, ko: koIn, annotate, tour = false }: { placeKey: PlaceKey; place: Place; ko: number; annotate?: (target: string) => React.ReactNode; /** On the homepage: open on a microseason with a full set of four photographs, and move on through the year until the reader takes over. */ tour?: boolean }) {
   // This section shows only microseasons every source covers here: the satellite saw the site in those days and someone shared a photograph.
   const complete = useMemo(
     () => place.spans.map((sp, i) => i + 1).filter((k) => lookFor(place.looks, place.spans[k - 1].from, place.spans[k - 1].to).inSpan && witnessedIn(placeKey, k).photos.length > 0),
@@ -236,7 +238,9 @@ export default function Scales({ placeKey, place, ko: koIn, annotate }: { placeK
   useEffect(() => setOwn(null), [koIn, placeKey]);
   // The page's microseason if it is complete, otherwise the nearest complete one round the year.
   const round = (a: number, b: number) => Math.min(Math.abs(a - b), 72 - Math.abs(a - b));
-  const ko = own ?? (complete.length ? complete.reduce((best, k) => (round(k, koIn) < round(best, koIn) ? k : best), complete[0]) : koIn);
+  const nearest = (among: number[]) => among.reduce((best, k) => (round(k, koIn) < round(best, koIn) ? k : best), among[0]);
+  const full = useMemo(() => complete.filter((k) => witnessedIn(placeKey, k).photos.length >= 4), [complete, placeKey]);
+  const ko = own ?? (tour && full.length ? nearest(full) : complete.length ? nearest(complete) : koIn);
   const step = (d: number) => complete.length && setOwn(complete[(complete.indexOf(ko) + d + complete.length) % complete.length]);
   const [scale, setScale] = useState<ScaleKey>('life');
   const [look, setLook] = useState(1);
@@ -254,6 +258,15 @@ export default function Scales({ placeKey, place, ko: koIn, annotate }: { placeK
   const [playing, setPlaying] = useState(false);
   const [touched, setTouched] = useState(false);
   const section = useRef<HTMLElement>(null);
+  // On the homepage the photographs move on through the year by themselves, while they are on screen and until the reader takes over.
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = section.current;
+    if (!tour || !el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [tour]);
   const timers = useRef<number[]>([]);
   const flat = useRef<HTMLCanvasElement>(null);
   const glc = useRef<HTMLCanvasElement>(null);
@@ -303,6 +316,12 @@ export default function Scales({ placeKey, place, ko: koIn, annotate }: { placeK
     }, DWELL_MS);
     return () => clearTimeout(t);
   }, [playing, scale, go]);
+  const touring = tour && inView && !touched && !playing && !reduced && scale === 'life' && complete.length > 1;
+  useEffect(() => {
+    if (!touring) return;
+    const t = window.setTimeout(() => setOwn(complete[(complete.indexOf(ko) + 1) % complete.length]), TOUR_MS);
+    return () => clearTimeout(t);
+  }, [touring, ko, complete]);
   const choose = (k: ScaleKey) => {
     setPlaying(false);
     setTouched(true);
@@ -564,11 +583,11 @@ export default function Scales({ placeKey, place, ko: koIn, annotate }: { placeK
       </h2>
 
       {complete.length > 0 && (
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <button type="button" className="obs-label inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border" style={{ borderColor: '#fff', color: '#fff' }} onClick={() => step(-1)} aria-label="Previous microseason with every source">
+        <div role="group" aria-label="Move through the year" className="mt-8 flex flex-wrap items-center gap-3 rounded-2xl p-3 md:p-4" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.18)' }}>
+          <button type="button" className="obs-label inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition-colors hover:!bg-white" style={{ borderColor: ACID, background: ACID, color: '#000', fontSize: 16 }} onClick={() => { setTouched(true); step(-1); }} aria-label="Previous microseason with every source">
             ←
           </button>
-          <button type="button" className="obs-label inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border" style={{ borderColor: '#fff', color: '#fff' }} onClick={() => step(1)} aria-label="Next microseason with every source">
+          <button type="button" className="obs-label inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition-colors hover:!bg-white" style={{ borderColor: ACID, background: ACID, color: '#000', fontSize: 16 }} onClick={() => { setTouched(true); step(1); }} aria-label="Next microseason with every source">
             →
           </button>
           <p className="m-0 text-[1.2rem] tracking-[-0.02em]" aria-live="polite">
@@ -577,8 +596,24 @@ export default function Scales({ placeKey, place, ko: koIn, annotate }: { placeK
             </span>
             {microseasons[ko - 1].nameEn}
           </p>
-          <p className="obs-label m-0 md:ml-auto" style={{ color: '#8a8a8a', textTransform: 'none' }}>
-            {complete.length} of 72 microseasons have a satellite look and a shared photograph here. Only those are shown{ko !== koIn && own === null ? `; ${koIn} is not one, so this is the nearest` : ''}.
+          <input
+            type="range"
+            min={0}
+            max={complete.length - 1}
+            step={1}
+            value={Math.max(0, complete.indexOf(ko))}
+            onChange={(e) => {
+              setTouched(true);
+              setOwn(complete[+e.target.value]);
+            }}
+            aria-label="Move through the year"
+            aria-valuetext={`Microseason ${ko}, ${microseasons[ko - 1].nameEn}`}
+            className="min-h-[44px] w-full min-w-0 basis-full md:basis-auto md:w-[220px] lg:w-[300px]"
+            style={{ accentColor: ACID }}
+          />
+          <p className="obs-label m-0 basis-full" style={{ color: '#8a8a8a', textTransform: 'none' }}>
+            {touring ? 'Moving through the year; drag or use the arrows to choose. ' : ''}
+            {complete.length} of 72 microseasons have a satellite look and a shared photograph here. Only those are shown{!tour && ko !== koIn && own === null ? `; ${koIn} is not one, so this is the nearest` : ''}.
           </p>
         </div>
       )}
