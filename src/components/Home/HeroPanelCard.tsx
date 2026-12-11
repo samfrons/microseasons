@@ -24,15 +24,19 @@ export default function HeroPanelCard({
   onKo,
   onClose,
   href,
+  only,
 }: {
   s: HomeSeason;
   place: { key: 'berlin'; name: string; radiusKm: number };
   onKo: (k: number) => void;
   onClose: () => void;
   href: string;
+  /** On a wide screen the card splits in two, one each side of the panel: this one shows only the season, or only the panel. */
+  only?: 'season' | 'panel';
 }) {
   const ko = s.id;
-  const [tab, setTab] = useState<'season' | 'panel'>('season');
+  const [own, setTab] = useState<'season' | 'panel'>('season');
+  const tab = only ?? own;
   const p = observatory.places[place.key];
   const recipes = useMemo(() => panelRecipes(p), [p]);
   const local = berlinSeasons[ko - 1];
@@ -48,17 +52,18 @@ export default function HeroPanelCard({
         <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
           <div style={{ minWidth: 0, flex: 1 }}>
             <p style={{ ...mono, color: INK_2, margin: 0 }}>
-              Panel {ko} of 72 · {s.dates}
+              {only === 'panel' ? `Panel ${ko} of 72 · concept, nothing built` : `Panel ${ko} of 72 · ${s.dates}`}
             </p>
-            <h2 style={{ fontSize: 22, fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.15, margin: '6px 0 0' }}>{s.nameEn}</h2>
+            <h2 style={{ fontSize: 22, fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.15, margin: '6px 0 0' }}>{only === 'panel' ? 'What the panel is made of' : s.nameEn}</h2>
           </div>
           <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-            <button style={round} aria-label="Previous panel" onClick={() => onKo(((ko + 70) % 72) + 1)}>←</button>
-            <button style={round} aria-label="Next panel" onClick={() => onKo((ko % 72) + 1)}>→</button>
-            <button style={round} aria-label="Close the details" onClick={onClose}>×</button>
+            {only !== 'panel' && <button style={round} aria-label="Previous panel" onClick={() => onKo(((ko + 70) % 72) + 1)}>←</button>}
+            {only !== 'panel' && <button style={round} aria-label="Next panel" onClick={() => onKo((ko % 72) + 1)}>→</button>}
+            {only !== 'season' && <button style={round} aria-label="Close the details" onClick={onClose}>×</button>}
           </div>
         </div>
-        <div role="tablist" aria-label="About this panel" style={{ display: 'flex', marginTop: 12 }}>
+        {only && <div style={{ height: 14 }} />}
+        <div hidden={!!only} role="tablist" aria-label="About this panel" style={{ display: only ? 'none' : 'flex', marginTop: 12 }}>
           {([['season', 'This season'], ['panel', 'The panel']] as const).map(([k, label]) => (
             <button
               key={k}
@@ -87,7 +92,7 @@ export default function HeroPanelCard({
             )}
             <p style={{ ...mono, color: INK_2, margin: '18px 0 0', paddingTop: 14, borderTop: `1px solid ${LINE}` }}>The Japanese calendar says</p>
             <p style={{ margin: '6px 0 0', lineHeight: 1.5 }}>{s.description}</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 18 }}>
+            <div style={{ display: only ? 'none' : 'flex', flexWrap: 'wrap', gap: 10, marginTop: 18 }}>
               <button onClick={() => setTab('panel')} style={{ ...mono, minHeight: 44, padding: '0 16px', border: `1px solid ${INK}`, borderRadius: 999, background: '#fff', color: INK, cursor: 'pointer' }}>
                 What the panel is made of
               </button>
@@ -96,12 +101,12 @@ export default function HeroPanelCard({
         ) : (
           <PanelDetail su={succession[ko - 1]} recipe={recipes[ko - 1]} span={p.spans[ko - 1]} place={place.key} placeName={p.name} canTakeApart={false} onTakeApart={() => {}} />
         )}
-        <Link
+        {only !== 'panel' && <Link
           href={href}
           style={{ ...mono, fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, marginTop: 20, borderRadius: 999, background: ACID, color: INK, textDecoration: 'none', border: `1px solid ${INK}` }}
         >
           Open this panel in the Observatory →
-        </Link>
+        </Link>}
       </div>
     </div>
   );
