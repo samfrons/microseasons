@@ -18,7 +18,8 @@ import { areas } from '@/lib/scales';
 import { RING_VIEWS, pictureFiles, ringPanels, type RingView } from '@/lib/ring';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { MONO_FONT } from '@/lib/twin/blueprint';
-import { ANODE_COVER, ELECTRODE_M2, MUD_L, OPEN_QUESTIONS, PANEL, PARTS, PHASES, STEPS, WATER_L, allTools, buildTime, orderFor, panelMassKg, part, partsAt, stepOf } from '@/lib/twin/fabrication';
+import { Basis, PartCard } from './PartCard';
+import { ANODE_COVER, ELECTRODE_M2, MUD_L, OPEN_QUESTIONS, PANEL, PARTS, PHASES, STEPS, WATER_L, allTools, buildTime, orderFor, panelMassKg, part, partsAt } from '@/lib/twin/fabrication';
 
 // The same chunks, fetched early by ModelFrame when the page is idle.
 const loadPanel = () => import('./PanelModel');
@@ -58,17 +59,6 @@ export function span(minutes: number): string {
   if (minutes < 90) return `${minutes} min`;
   if (minutes < 36 * 60) return `${+(minutes / 60).toFixed(1)} h`;
   return `${Math.round(minutes / 1440)} days`;
-}
-
-const BASIS: Record<string, string> = { design: 'Design value', literature: 'From the literature', vendor: 'From a catalogue', assumed: 'Assumed, untested', measured: 'Measured' };
-
-function Basis({ b }: { b: string }) {
-  const weak = b === 'assumed';
-  return (
-    <span style={{ ...mono, fontSize: 10, padding: '2px 7px', border: `1px ${weak ? 'dashed' : 'solid'} ${INK}`, whiteSpace: 'nowrap' }} title={BASIS[b]}>
-      {BASIS[b]}
-    </span>
-  );
 }
 
 function Btn({ on, children, ...rest }: { on?: boolean; children: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -362,26 +352,7 @@ export function Explorer() {
       </div>
 
       <div className="col-span-12 min-w-0 lg:col-span-5">
-        {chosen && (
-          <div style={{ border: `1px solid ${INK}`, padding: 16, marginBottom: 16 }}>
-            <p style={{ ...mono, color: INK, margin: 0 }}>
-              Item {chosen.n} | {chosen.qty} per panel | {chosen.qty * PANELS} for {PANELS}
-            </p>
-            <p style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', margin: '6px 0 4px' }}>{chosen.name}</p>
-            <p style={{ margin: '0 0 8px', lineHeight: 1.5 }}>{chosen.role}</p>
-            <p style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', margin: 0, lineHeight: 1.6 }}>
-              {chosen.material}
-              <br />
-              {chosen.spec}
-            </p>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
-              <Basis b={chosen.basis} />
-              <a href="#build" style={{ ...mono, color: INK, textDecoration: 'underline' }} onClick={() => window.dispatchEvent(new CustomEvent('ms-build-step', { detail: stepOf(chosen.id) }))}>
-                Goes on in step {stepOf(chosen.id) + 1}
-              </a>
-            </div>
-          </div>
-        )}
+        {chosen && <PartCard chosen={chosen} />}
         <ol style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: `1px solid ${INK}` }} aria-label="Parts list">
           {PARTS.map((p) => {
             const on = sel === p.id;
