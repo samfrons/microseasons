@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { UserMenu } from '@/components/Auth';
 import { useAuthStore } from '@/store/useAuthStore';
-import { ACID, BLACK, INK, INK_2, LINE, monoLabel } from '@/lib/design';
+import { ACID, BLACK, INK, INK_2, LINE, monoLabel, navLabel } from '@/lib/design';
 import { REPO_URL } from '@/data/status';
 import { GitHubMark } from './GitHubMark';
 
@@ -114,8 +114,8 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
                       onClick={onClose}
                       className="flex min-h-[48px] items-center whitespace-nowrap border-b transition-colors duration-300"
                       style={{
-                        ...monoLabel,
-                        fontSize: 12,
+                        ...navLabel,
+                        fontSize: 14,
                         color: INK,
                         borderColor: LINE,
                       }}
@@ -145,7 +145,7 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
             <a
               href={REPO_URL}
               className="mt-4 flex min-h-[48px] items-center gap-3 whitespace-nowrap"
-              style={{ ...monoLabel, fontSize: 12, color: INK }}
+              style={{ ...navLabel, color: INK }}
             >
               <GitHubMark />
               Code and data on GitHub
@@ -164,7 +164,7 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
                 }}
                 className="min-h-[44px] w-full border py-3"
                 style={{
-                  ...monoLabel,
+                  ...navLabel,
                   color: INK,
                   borderColor: INK,
                   borderRadius: 999,

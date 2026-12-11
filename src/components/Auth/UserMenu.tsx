@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSupabase } from './AuthProvider';
-import { ACID, BLACK, INK, INK_2, LINE, SOFT, monoLabel } from '@/lib/design';
+import { ACID, BLACK, INK, INK_2, LINE, SOFT, monoLabel, navLabel } from '@/lib/design';
 
 /** `dark`: the header is over a dark picture, so the button is drawn in white. */
 export function UserMenu({ dark = false }: { dark?: boolean } = {}) {
@@ -49,7 +49,7 @@ export function UserMenu({ dark = false }: { dark?: boolean } = {}) {
         onClick={() => openAuthModal('login')}
         className="min-h-[44px] px-4 py-1.5 whitespace-nowrap border transition-colors duration-200"
         style={{
-          ...monoLabel,
+          ...navLabel,
           color: ink,
           borderColor: ink,
           borderRadius: 999,
