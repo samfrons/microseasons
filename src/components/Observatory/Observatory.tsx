@@ -198,6 +198,7 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
             ['#scales', 'Scales'],
             ['#sources', 'Sources'],
             ['/observatory/las', 'LAS application'],
+            ['/observatory/v2', 'Standing calendar'],
           ] as [string, string][]
         ).map(([href, label]) => (
           <a key={href} href={href} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline-offset-4 hover:underline">
