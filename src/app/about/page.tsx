@@ -81,7 +81,7 @@ const ledger = [
       ],
       [
         'Beyond the pilot',
-        'School programmes starting in Leipzig, a European research proposal, and residencies inside working science and media art.',
+        'Standing school programmes, a European research proposal, and residencies inside working science and media art.',
         '/observatory',
       ],
     ],

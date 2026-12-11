@@ -2,7 +2,8 @@
  * Why Microseasons exists, who it is for, who owns it and what comes next,
  * in a few plain sentences. The homepage shows the short form; About shows
  * the same people at more length. No funder or host is named here: the
- * application built on this lives at /las.
+ * application built on this lives at /las, and so do the named partners and
+ * places of the plan (they are aims, not agreements, so they stay off these pages).
  */
 
 export const why =
@@ -44,7 +45,7 @@ export const owned = {
 /** What comes next, in order. Aims, not agreements. */
 export const comingUp: [when: string, what: string][] = [
   ['2027–28', 'A first classroom pilot: a few schools build cells from their own mud and send the first measured readings.'],
-  ['Then', 'Microbial electrochemistry as a standing school programme, starting in Leipzig.'],
+  ['Then', 'Mud cells taught in schools as a standing programme, not a one-off project.'],
   ['Then', 'A European research proposal to carry the almanac to more places.'],
   ['Then', 'Residencies inside working science and media art.'],
 ];
