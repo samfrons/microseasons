@@ -173,7 +173,7 @@ export default function PanelDetail({
             <p style={{ margin: '6px 0 0', lineHeight: 1.45 }}>{part('anode').role}</p>
             <p style={{ ...mono, margin: '12px 0 0' }}>What it might give in these days<Chip k="Modelled" /></p>
             <p style={{ margin: '4px 0 0', lineHeight: 1.45 }}>
-              About {v.toFixed(2)} V under load, somewhere between {vb.p05.toFixed(2)} and {vb.p95.toFixed(2)} V, with the soil at {one(span.soilT)} °C. Nothing is built, so nothing has been read; <Link href="/methodology" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>how this is worked out</Link>.
+              About {v.toFixed(2)} V under load, somewhere between {vb.p05.toFixed(2)} and {vb.p95.toFixed(2)} V, with the soil at {one(span.soilT)} °C. No panel is built yet, so nothing has been read; <Link href="/methodology" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>how this is worked out</Link>.
             </p>
           </>
         )}

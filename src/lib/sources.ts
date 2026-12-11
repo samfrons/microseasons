@@ -91,6 +91,9 @@ export interface DatumNote {
 }
 
 /** A note needs a known target, a known stance and something said. */
+/** Where a visitor's notes are kept in their own browser. The homepage and the Observatory share it. */
+export const NOTES_STORE = 'ms-observatory-v1';
+
 export function validNote(n: DatumNote): boolean {
   return DATA.some((d) => d.id === n.target) && n.stance in STANCES && n.text.trim().length > 0 && n.text.length <= 280;
 }

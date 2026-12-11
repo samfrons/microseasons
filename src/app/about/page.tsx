@@ -59,6 +59,8 @@ const ledger = [
     state: 'Live',
     color: 'var(--cyan)',
     items: [
+      ['The Observatory', 'Four places, 72 microseasons each: satellites, a weather model, soil maps and people’s sightings side by side, every item labelled by kind.', '/observatory'],
+      ['The Berlin calendar', 'All 72 microseasons named again for Tempelhofer Feld, each resting on that year’s records. A first draft, written by one person.', '/calendar'],
       ['Open source', 'The site, data scripts, models, drawings and lessons, in one public repository on GitHub.', 'https://github.com/samfrons/microseasons'],
       ['Digital twin and drawing set', 'The full 72-panel calendar as an engineering twin: elevations, P&ID sheets, a parameters table.', '/installation#drawings'],
       ['Classroom blueprint', 'Kit, reading record, term plan, lessons and safety, on one page.', '/classroom'],
@@ -79,7 +81,7 @@ const ledger = [
         '#with',
       ],
       ['The first measured jars', 'A few jars of mud at Berlin sites, read through the year, with the calibration and every failure published.', '/observatory#entry'],
-      ['Classroom pilot, 2027–28', 'A few schools build cells from their own mud and send the first measured readings.', 'https://messai.io/collaborate'],
+      ['Classroom pilot, 2027–28', 'A few schools build cells from their own mud and send the first measured readings.', '/classroom#pilot'],
       ['Open blueprint, version 1', 'Revised with the teachers who used it, then published for anyone to build.', '/classroom'],
       [
         'A season-writing tool on an open model',

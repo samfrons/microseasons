@@ -12,7 +12,7 @@ This applies to every page, nav, and component, new or changed. Not done until i
 - Use `svh`/`dvh` rather than `vh` for full-height sections; respect `env(safe-area-inset-*)` on fixed bars.
 
 **Navigation**
-- The main nav shows its full link row only where every label fits on one line (`lg`, 1024 px, with five links); below that, the hamburger and `MobileMenu`. When adding a link, recheck 1024 px and move the breakpoint up if it no longer fits.
+- The main nav shows its full link row only where every label fits on one line (`xl`, 1280 px, with six links); below that, the hamburger and `MobileMenu`. When adding a link, recheck 1280 px and move the breakpoint up if it no longer fits.
 - Labels never wrap (`whitespace-nowrap`). Tap targets are at least 44 × 44 px.
 - Menus: `aria-expanded`/`aria-controls` on the toggle, Escape closes, the page behind doesn't scroll, every control works (no dead buttons).
 - Page-local headers (e.g. the Observatory) wrap or stack on small screens rather than clip.

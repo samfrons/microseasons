@@ -47,6 +47,8 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
     } catch {
       /* fine */
     }
+    // The wheel above names microseasons in the same reading.
+    window.dispatchEvent(new Event('ms-calendar-reading'));
   };
   const berlin = reading === 'berlin';
 
