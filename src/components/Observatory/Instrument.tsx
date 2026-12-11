@@ -21,10 +21,16 @@ import ModelFrame from '@/components/Model/ModelFrame';
 import { describeSuccession, succession } from '@/lib/succession';
 import { PICTURE_ROOT } from '@/lib/place';
 import { pictureFiles, ringPanels } from '@/lib/ring';
+import { PARTS, part } from '@/lib/twin/fabrication';
+import { PartCard } from '@/components/Schematics/PartCard';
 
 // ModelFrame shows a still while the hall loads, and fetches it early when the page is idle.
 const loadHall = () => import('./Hall');
 const Hall = dynamic(() => import('./Hall'), { ssr: false });
+// The same panel model the schematics page uses, for taking one panel apart in place.
+const loadPanel = () => import('@/components/Schematics/PanelModel');
+const PanelModel = dynamic(() => import('@/components/Schematics/PanelModel'), { ssr: false });
+const ALL_PARTS = PARTS.map((p) => p.id);
 
 // Marl has no long record of a seasonal sign, so the instrument does not offer it.
 const PLACES: DeepPlace[] = ['berlin', 'leipzig', 'kyoto'];
@@ -174,6 +180,13 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   const [layout, setLayout] = useState<HallLayout>('rings');
   const [lit, setLit] = useState<LitMode>('all');
   const [walking, setWalking] = useState(false);
+  // The stage can show one panel pulled apart in place of the hall.
+  const [apart, setApart] = useState(false);
+  const [explode, setExplode] = useState(0.55);
+  const [cut, setCut] = useState(false);
+  const [balloons, setBalloons] = useState(true);
+  const [sel, setSel] = useState<string | null>(null);
+  const chosen = sel ? part(sel) : null;
   // On the observatory's opening the hall stands alone; the records, the details and the timeline open when a panel is clicked.
   const [open, setOpen] = useState(!embedded);
   const choose = (v: View) => {
@@ -272,7 +285,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         {embedded ? <a href="#thesis" style={pill(false)}>The long read ↓</a> : <Link href="/observatory" style={pill(false)}>The long read</Link>}
       </header>
 
-      <div className={`grid flex-1 grid-cols-1 lg:grid-rows-[minmax(0,1fr)] ${open ? 'lg:grid-cols-[210px_minmax(0,1fr)_300px]' : ''}`} style={{ minHeight: 0 }}>
+      <div className={`grid flex-1 grid-cols-1 lg:grid-rows-[minmax(0,1fr)] ${open ? (apart ? 'lg:grid-cols-[210px_minmax(0,1fr)_minmax(380px,42%)]' : 'lg:grid-cols-[210px_minmax(0,1fr)_300px]') : ''}`} style={{ minHeight: 0 }}>
         {/* layers */}
         <aside className="order-3 lg:order-none" hidden={!open} style={{ padding: 14, minHeight: 0, overflow: 'auto', borderRight: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
           <p style={{ ...mono, color: INK_2, margin: '0 0 8px' }}>Records for {observatory.places[place].name}</p>
@@ -290,7 +303,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
 
         {/* stage */}
         <section className={`order-1 lg:order-none lg:min-h-0 ${open ? 'min-h-[62svh]' : 'min-h-[100svh]'}`} style={{ position: 'relative', background: '#0b0b0b', color: '#fff', overflow: 'hidden', borderBottom: `1px solid ${LINE}` }}>
-          {view !== 'wheel' && (
+          {view !== 'wheel' && !apart && (
             <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them" style={{ position: 'absolute', inset: 0 }}>
               {(api) => (
                 <Hall
@@ -310,6 +323,29 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                 />
               )}
             </ModelFrame>
+          )}
+          {apart && view !== 'wheel' && (
+            <div style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'flex', flexDirection: 'column', gap: 8, padding: 10 }}>
+              {/* The model is drawn for a pale ground, so it keeps a light stage inside the dark section. */}
+              <div style={{ position: 'relative', flex: '1 1 0', minHeight: 0, borderRadius: 14, overflow: 'hidden', background: 'radial-gradient(120% 90% at 50% 35%, #ffffff 0%, #f1f2ee 70%, #e6e8e2 100%)' }}>
+                <ModelFrame preload={loadPanel} poster="/images/models/panel-apart.jpg" alt="One panel pulled apart into its parts" style={{ position: 'absolute', inset: 0 }}>
+                  {(api) => <PanelModel {...api} present={ALL_PARTS} explode={explode} cut={cut} selected={sel} onSelect={setSel} balloons={balloons} />}
+                </ModelFrame>
+                <button style={{ ...darkPill(false), position: 'absolute', left: 10, top: 10, minHeight: 36 }} onClick={() => setApart(false)}>← Back to the hall</button>
+                <div style={{ position: 'absolute', left: 10, right: 10, bottom: 10, display: 'flex', justifyContent: 'flex-end', pointerEvents: 'none' }}>
+                  <span style={{ ...mono, fontSize: 9.5, color: INK, background: 'rgba(255,255,255,0.85)', borderRadius: 999, padding: '4px 9px', textAlign: 'right' }}>Panel {ko} taken apart | design model, not built</span>
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                <label style={{ ...mono, display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 220px', minWidth: 0, minHeight: 44, color: '#fff' }}>
+                  Assembled
+                  <input type="range" min={0} max={1} step={0.01} value={explode} onChange={(e) => setExplode(+e.target.value)} aria-label="Pull the panel apart" style={{ flex: 1, minWidth: 0, width: '100%', minHeight: 44, accentColor: ACID }} />
+                  Apart
+                </label>
+                <button style={{ ...darkPill(cut), minHeight: 36 }} aria-pressed={cut} onClick={() => setCut((c) => !c)}>Cut in half</button>
+                <button style={{ ...darkPill(balloons), minHeight: 36 }} aria-pressed={balloons} onClick={() => setBalloons((b) => !b)}>Numbers</button>
+              </div>
+            </div>
           )}
           {cover && (
             <>
@@ -380,7 +416,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
               </div>
             </>
           )}
-          {!cover && (
+          {!cover && !apart && (
             <>
           <div style={{ position: 'absolute', left: 14, right: 14, top: 12, zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'flex-start', justifyContent: 'space-between', pointerEvents: 'none' }}>
             <div role="group" aria-label="Show the year as" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, pointerEvents: 'auto' }}>
@@ -407,6 +443,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                 <button style={darkPill(false)} onClick={() => setKo((k) => ((k + 70) % 72) + 1)} aria-label="Previous panel">←</button>
                 <button style={darkPill(false)} onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next panel">→</button>
                 <button style={darkPill(false)} onClick={() => setWalking((w) => !w)}>{walking ? 'Step back' : 'Walk up'}</button>
+                {open && <button style={darkPill(false)} onClick={() => setApart(true)}>Take apart</button>}
               </span>
               {open ? (
                 <span className="hidden md:block" style={{ ...mono, color: '#9a9a9a', textAlign: 'right' }}>
@@ -474,7 +511,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         {/* readout */}
         <aside className="order-2 lg:order-none" hidden={!open} style={{ padding: 14, minHeight: 0, borderLeft: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, fontSize: 13.5, overflow: 'auto' }}>
           {embedded && (
-            <button style={{ ...pill(false), float: 'right', minHeight: 32, marginLeft: 8 }} onClick={() => { setOpen(false); setWalking(false); }}>
+            <button style={{ ...pill(false), float: 'right', minHeight: 32, marginLeft: 8 }} onClick={() => { setOpen(false); setWalking(false); setApart(false); }}>
               Close ×
             </button>
           )}
@@ -486,6 +523,30 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
             <button style={pill(false)} onClick={() => setKo((k) => ((k + 70) % 72) + 1)}>Earlier</button>
             <button style={pill(false)} onClick={() => setKo((k) => (k % 72) + 1)}>Later</button>
           </div>
+          {apart ? (
+            <div style={{ marginTop: 10 }}>
+              {chosen ? (
+                <PartCard chosen={chosen} stepHref="/schematics#build" />
+              ) : (
+                <p style={{ ...mono, color: INK_2, margin: '0 0 12px', textTransform: 'none', letterSpacing: '.02em' }}>Click a part or a number on the model.</p>
+              )}
+              <ol style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: `1px solid ${INK}` }} aria-label="Parts list">
+                {PARTS.map((p) => {
+                  const on = sel === p.id;
+                  return (
+                    <li key={p.id}>
+                      <button onClick={() => setSel(on ? null : p.id)} aria-pressed={on} style={{ display: 'grid', gridTemplateColumns: '26px minmax(0,1fr) auto', gap: 8, width: '100%', minHeight: 36, textAlign: 'left', padding: '5px 6px', border: 0, borderBottom: `1px solid ${LINE}`, background: on ? ACID : 'transparent', color: INK, cursor: 'pointer', alignItems: 'baseline', fontSize: 13 }}>
+                        <span style={mono}>{String(p.n).padStart(2, '0')}</span>
+                        <span style={{ overflowWrap: 'anywhere' }}>{p.name}</span>
+                        <span style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', fontSize: 9.5, color: on ? INK : INK_2, textAlign: 'right', maxWidth: 120, overflowWrap: 'anywhere' }}>{p.material}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          ) : (
+          <>
           {/* The hanging panel for these days: what would grow in it and what mud sits under it. */}
           <div style={{ display: 'flex', gap: 12, alignItems: 'stretch', margin: '10px 0 12px', paddingBottom: 12, borderBottom: `1px solid ${LINE}` }}>
             <div aria-hidden style={{ flex: '0 0 54px', height: 84, borderRadius: 4, border: `2px solid ${INK}`, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
@@ -580,6 +641,8 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           <p style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', lineHeight: 1.55, color: INK_2, marginTop: 10 }}>
             One sign is one sign. It says when {place === 'kyoto' ? 'cherry flowered' : 'blackthorn flowered'}, not how the other 71 seasons moved.
           </p>
+          </>
+          )}
         </aside>
       </div>
 
