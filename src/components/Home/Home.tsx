@@ -24,6 +24,8 @@ const loadHall = () => import('@/components/Observatory/Hall');
 const Hall = dynamic(() => import('@/components/Observatory/Hall'), { ssr: false });
 // The orbit-to-cell views carry their own data, so they are fetched only when the reader nears them.
 const Scales = dynamic(() => import('@/components/Observatory/Scales'), { ssr: false });
+// A panel's details, fetched only when one is clicked in the hall.
+const HeroPanelCard = dynamic(() => import('./HeroPanelCard'), { ssr: false });
 
 export interface HomeSeason {
   id: number;
@@ -113,6 +115,14 @@ function Kind({ children, solid = false }: { children: React.ReactNode; solid?: 
 export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
   const [today, setToday] = useState(initialKo);
   const [ko, setKo] = useState(initialKo);
+  // A click on a panel walks up to it and opens its details beside it.
+  const [focus, setFocus] = useState(false);
+  useEffect(() => {
+    if (!focus) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setFocus(false);
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [focus]);
   // The page may have been built on another day: settle on the season that holds the reader's own date.
   useEffect(() => {
     const k = koOn(new Date());
@@ -140,17 +150,46 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
             alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them"
             style={{ position: 'absolute', inset: 0 }}
           >
-            {(api) => <Hall {...api} place={observatory.places[place.key]} ko={ko} mode="all" written={[]} walking={false} layout="rings" onPick={setKo} />}
+            {(api) => (
+              <Hall
+                {...api}
+                place={observatory.places[place.key]}
+                ko={ko}
+                mode="all"
+                written={[]}
+                walking={focus}
+                layout="rings"
+                onPick={(id) => {
+                  setKo(id);
+                  setFocus(true);
+                }}
+              />
+            )}
           </ModelFrame>
+          {focus && (
+            <button type="button" onClick={() => setFocus(false)} className="absolute bottom-4 left-4 z-10 min-h-[44px] px-4 md:bottom-6 md:left-6" style={darkPill}>
+              Step back
+            </button>
+          )}
           </div>
+          {focus && (
+            <div
+              role="dialog"
+              aria-label={`Panel ${ko}: ${s.nameEn}`}
+              className="relative z-20 w-full md:absolute md:bottom-0 md:right-0 md:top-16 md:w-[400px] lg:top-20 lg:w-[420px]"
+              style={{ borderLeft: `1px solid ${LINE}`, boxShadow: '-12px 0 32px rgba(0,0,0,0.35)' }}
+            >
+              <HeroPanelCard s={s} place={place} onKo={setKo} onClose={() => setFocus(false)} href={observatoryHref} />
+            </div>
+          )}
           {/* Keeps the words readable over a lit panel. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 hidden md:block"
+            className={`pointer-events-none absolute inset-0 hidden ${focus ? '' : 'md:block'}`}
             style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.92) 78%)' }}
           />
 
-          <div className="pointer-events-none relative mx-auto w-full max-w-[1400px] px-5 pb-8 pt-6 md:mt-auto md:px-10 md:pb-12 md:pt-28 lg:px-14">
+          <div hidden={focus} className={`pointer-events-none relative mx-auto w-full max-w-[1400px] px-5 pb-8 pt-6 md:mt-auto md:px-10 md:pb-12 md:pt-28 lg:px-14 ${focus ? '!hidden' : ''}`}>
             <div className="grid grid-cols-12 items-end gap-x-4 gap-y-8 lg:gap-x-8">
               <div className="col-span-12 min-w-0 lg:col-span-8" aria-live="polite">
                 <p style={{ ...mono, margin: 0, color: '#d0d0d0' }}>
@@ -203,7 +242,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                   )}
                 </div>
                 <p className="hidden md:block" style={{ ...mono, fontSize: 10, color: '#8a8a8a', margin: '10px 0 0', lineHeight: 1.7 }}>
-                  A concept render of the installation: 72 panels, one for each microseason. Click one to read its season; drag to look round.
+                  A concept render of the installation: 72 panels, one for each microseason. Click one to walk up to it and read it; drag to look round.
                 </p>
               </div>
             </div>
