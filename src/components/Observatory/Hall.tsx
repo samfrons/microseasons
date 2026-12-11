@@ -16,9 +16,10 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { ALGAE_STYLES, HALL, MUD_STYLES, RING_RADII, hallExtent, hallLayoutFor, litLevels, panelRecipes, serpentinePath, type HallLayout, type HallPanel, type LitMode } from '@/lib/hall';
 import { succession } from '@/lib/succession';
-import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, type Place } from '@/lib/observatory';
+import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, observatory, type Place, type PlaceKey } from '@/lib/observatory';
+import { drawScreen, kindAt } from '@/lib/screenArt';
 import { microseasons } from '@/data/microseasons';
-import { FirstFrames, tuneRenderer } from '@/components/Model/SceneKit';
+import { FirstFrames, tuneRenderer, useReducedMotion } from '@/components/Model/SceneKit';
 import { probeTier } from '@/lib/three/materials';
 
 /**
@@ -635,6 +636,116 @@ function Hardware({ place, coil }: { place: Place; coil: React.RefObject<THREE.I
   );
 }
 
+/** The small screen on each panel's glass, metres, and the sheet all 72 are drawn on. */
+const TAG = { w: 0.2, h: 0.125, x: HALL.panelW / 2 - 0.03 - 0.1, y: -0.07, cols: 9, rows: 8, px: 256, py: 160 };
+const TAG_VERT = /* glsl */ `
+attribute vec2 aCell;
+varying vec2 vUv;
+void main() {
+  vUv = (uv + aCell) / vec2(${TAG.cols}.0, ${TAG.rows}.0);
+  vec4 p = vec4(position, 1.0);
+  #ifdef USE_INSTANCING
+  p = instanceMatrix * p;
+  #endif
+  gl_Position = projectionMatrix * modelViewMatrix * p;
+}`;
+const TAG_FRAG = /* glsl */ `
+uniform sampler2D map;
+varying vec2 vUv;
+void main() {
+  gl_FragColor = vec4(texture2D(map, vUv).rgb * 0.9, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/**
+ * A small screen on every panel, low on the glass at hand height, on both
+ * faces so it reads from inside the ring and from outside. Each shows one of
+ * the eight views of the place, from the square seen from orbit to the inside
+ * of one cell, for its own microseason, and moves on to the next in turn.
+ * All 72 are drawn onto one sheet and each screen shows its own part.
+ */
+function Tags({ place }: { place: Place }) {
+  const face = useRef<THREE.InstancedMesh>(null);
+  const bezel = useRef<THREE.InstancedMesh>(null);
+  const key = useMemo(() => (Object.keys(observatory.places) as PlaceKey[]).find((k) => observatory.places[k] === place) ?? 'berlin', [place]);
+  const still = useReducedMotion();
+  const map = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = TAG.cols * TAG.px;
+    c.height = TAG.rows * TAG.py;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }, []);
+  useEffect(() => () => map.dispose(), [map]);
+  // Every few seconds each screen moves on to the next of the eight views, so
+  // the ring always shows all of them side by side and each panel shows each in turn.
+  useEffect(() => {
+    const g = (map.image as HTMLCanvasElement).getContext('2d') as CanvasRenderingContext2D;
+    let step = 0;
+    const paint = () => {
+      for (let i = 0; i < 72; i++) drawScreen(g, (i % TAG.cols) * TAG.px, Math.floor(i / TAG.cols) * TAG.py, TAG.px, TAG.py, kindAt(i, step), key, i);
+      map.needsUpdate = true;
+      step++;
+    };
+    paint();
+    if (still) return;
+    const id = window.setInterval(() => !document.hidden && paint(), 6000);
+    return () => window.clearInterval(id);
+  }, [map, key, still]);
+
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(TAG.w, TAG.h);
+    const cell = new Float32Array(144 * 2);
+    for (let i = 0; i < 72; i++)
+      for (let f = 0; f < 2; f++) {
+        cell[(i * 2 + f) * 2] = i % TAG.cols;
+        cell[(i * 2 + f) * 2 + 1] = TAG.rows - 1 - Math.floor(i / TAG.cols);
+      }
+    g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 2));
+    return g;
+  }, []);
+  useEffect(() => () => geo.dispose(), [geo]);
+  const uniforms = useMemo(() => ({ map: { value: map } }), [map]);
+
+  const lay = useCallback(() => {
+    const o = new THREE.Object3D();
+    const z = HALL.panelD / 2 + 0.014;
+    PANELS.forEach((p, i) => {
+      const sin = Math.sin(p.rotY);
+      const cos = Math.cos(p.rotY);
+      for (let f = 0; f < 2; f++) {
+        // The second screen is on the other face, turned round, so it too sits low on its reader's right.
+        const lx = f ? -TAG.x : TAG.x;
+        const lz = f ? -z : z;
+        o.position.set(p.x + lx * cos + lz * sin, HALL.eye + TAG.y, p.z - lx * sin + lz * cos);
+        o.rotation.set(0, p.rotY + (f ? Math.PI : 0), 0);
+        o.updateMatrix();
+        face.current?.setMatrixAt(i * 2 + f, o.matrix);
+        o.position.set(p.x + lx * cos + (lz * 0.9) * sin, HALL.eye + TAG.y, p.z - lx * sin + (lz * 0.9) * cos);
+        o.updateMatrix();
+        bezel.current?.setMatrixAt(i * 2 + f, o.matrix);
+      }
+    });
+    for (const r of [face, bezel]) if (r.current) r.current.instanceMatrix.needsUpdate = true;
+  }, []);
+  useRelay(lay);
+
+  const none = () => null;
+  return (
+    <>
+      <instancedMesh ref={bezel} args={[undefined, undefined, 144]} frustumCulled={false} raycast={none}>
+        <boxGeometry args={[TAG.w + 0.012, TAG.h + 0.012, 0.008]} />
+        <meshBasicMaterial color="#0b0b0b" />
+      </instancedMesh>
+      <instancedMesh ref={face} args={[geo, undefined, 144]} frustumCulled={false} raycast={none}>
+        <shaderMaterial vertexShader={TAG_VERT} fragmentShader={TAG_FRAG} uniforms={uniforms} toneMapped={false} />
+      </instancedMesh>
+    </>
+  );
+}
+
 const SCREEN = { w: 21, h: 4.4, y: 5.0, z: 11.6, px: 2100, py: 440 };
 
 /**
@@ -1176,6 +1287,7 @@ export default function Hall(props: SceneProps) {
       <Mover layout={props.layout} />
       <Architecture level={level} />
       <Hardware place={props.place} coil={coil} />
+      <Tags place={props.place} />
       <Panels
         {...props}
         onTube={(i, c) => {

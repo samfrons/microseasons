@@ -10,11 +10,11 @@
  * The terrain is measured (see strata.ts). The object is a proposal: nothing
  * is built and no sediment has been tested.
  */
-import { Canvas, type ThreeEvent } from '@react-three/fiber';
+import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { FirstFrames, Studio, useOwned } from '@/components/Model/SceneKit';
+import { FirstFrames, Studio, tuneRenderer, useOwned } from '@/components/Model/SceneKit';
 import { makeMaterial, probeTier, type Tier } from '@/lib/three/materials';
 import { BASE, SEDIMENTS, type Strata } from '@/lib/strata';
 
@@ -37,6 +37,8 @@ export interface ScreenText {
   title: string;
   rows: [string, string][];
   foot: string;
+  /** Draw the screen instead of setting the text: a 640 by 400 sheet. */
+  draw?: (g: CanvasRenderingContext2D, w: number, h: number) => void;
 }
 
 export interface StrataModelProps {
@@ -206,6 +208,11 @@ function Screen({ tier, text }: { tier: Tier; text: ScreenText }) {
   useEffect(() => {
     const g = canvas.getContext('2d');
     if (!g) return;
+    if (text.draw) {
+      text.draw(g, 640, 400);
+      tex.needsUpdate = true;
+      return;
+    }
     const mono = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, 640, 400);
@@ -264,6 +271,22 @@ function Hang({ tier, top }: { tier: Tier; top: number }) {
   );
 }
 
+/**
+ * In a tall, narrow frame the view widens so the whole panel still fits
+ * across it, instead of the sides being cut off.
+ */
+function Fit() {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    const c = camera as THREE.PerspectiveCamera;
+    const aspect = size.width / Math.max(1, size.height);
+    const half = Math.tan((13.5 * Math.PI) / 180);
+    c.fov = aspect >= 0.8 ? 27 : Math.min(60, (2 * Math.atan((half * 0.8) / aspect) * 180) / Math.PI);
+    c.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
+  return null;
+}
+
 export default function StrataModel(props: StrataModelProps) {
   const tier = useMemo(() => probeTier(), []);
   const mid = (CLEAR + P.h / 2) * S;
@@ -275,7 +298,9 @@ export default function StrataModel(props: StrataModelProps) {
       dpr={tier === 'high' ? [1, 2] : 1}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onPointerMissed={() => props.onSelect(null)}
+      onCreated={({ gl }) => tuneRenderer(gl)}
     >
+      <Fit />
       <Studio tier={tier} floorY={0} reach={6} />
       {props.onReady && <FirstFrames onReady={props.onReady} />}
       <group scale={S} position={[0, mid, 0]}>

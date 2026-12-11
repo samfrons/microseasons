@@ -238,6 +238,12 @@ export default function Scales({ placeKey, place, ko: koIn, annotate }: { placeK
   const round = (a: number, b: number) => Math.min(Math.abs(a - b), 72 - Math.abs(a - b));
   const ko = own ?? (complete.length ? complete.reduce((best, k) => (round(k, koIn) < round(best, koIn) ? k : best), complete[0]) : koIn);
   const step = (d: number) => complete.length && setOwn(complete[(complete.indexOf(ko) + d + complete.length) % complete.length]);
+  /** The complete microseason nearest to where the pointer is on the year strip. */
+  const pickAt = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const at = Math.min(72, Math.max(1, Math.floor(((e.clientX - r.left) / r.width) * 72) + 1));
+    if (complete.length) setOwn(complete.reduce((best, k) => (Math.abs(k - at) < Math.abs(best - at) ? k : best), complete[0]));
+  };
   const [scale, setScale] = useState<ScaleKey>('life');
   const [look, setLook] = useState(1);
   const [overlay, setOverlay] = useState(false);
@@ -564,6 +570,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate }: { placeK
       </h2>
 
       {complete.length > 0 && (
+        <>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <button type="button" className="obs-label inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border" style={{ borderColor: '#fff', color: '#fff' }} onClick={() => step(-1)} aria-label="Previous microseason with every source">
             ←
@@ -581,6 +588,50 @@ export default function Scales({ placeKey, place, ko: koIn, annotate }: { placeK
             {complete.length} of 72 microseasons have a satellite look and a shared photograph here. Only those are shown{ko !== koIn && own === null ? `; ${koIn} is not one, so this is the nearest` : ''}.
           </p>
         </div>
+        {/* The year as a strip of 72: the microseasons with every source are lit and can be picked or dragged across. */}
+        <div className="mt-5">
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label="Microseason, among those with every source"
+            aria-valuemin={1}
+            aria-valuemax={72}
+            aria-valuenow={ko}
+            aria-valuetext={`Microseason ${ko} of 72, ${microseasons[ko - 1].nameEn}`}
+            className="flex items-end gap-px rounded-lg px-1.5 py-1"
+            style={{ height: 44, cursor: 'ew-resize', touchAction: 'none', background: 'rgba(255,255,255,0.06)' }}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              pickAt(e);
+            }}
+            onPointerMove={(e) => e.buttons === 1 && pickAt(e)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft') step(-1);
+              else if (e.key === 'ArrowRight') step(1);
+              else return;
+              e.preventDefault();
+            }}
+          >
+            {place.spans.slice(0, 72).map((sp, i) => {
+              const has = complete.includes(i + 1);
+              const on = i + 1 === ko;
+              return <span key={sp.id} title={has ? `${i + 1}. ${microseasons[i].nameEn}` : undefined} style={{ flex: 1, height: on ? '100%' : has ? '60%' : '18%', background: on ? ACID : has ? '#fff' : '#4a4a55', borderRadius: 2, transition: 'height .2s ease' }} />;
+            })}
+          </div>
+          <div className="relative mx-1.5 mt-1 h-4">
+            {microseasons.map((m, i) =>
+              i === 0 || m.startDate.month !== microseasons[i - 1].startDate.month ? (
+                <span key={m.id} className={`obs-label absolute ${m.startDate.month % 3 === 2 ? '' : 'hidden md:block'}`} style={{ left: `${(i / 72) * 100}%`, color: '#8a8a8a', fontSize: 9 }}>
+                  {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m.startDate.month - 1]}
+                </span>
+              ) : null,
+            )}
+          </div>
+          <p className="obs-label m-0 mt-1" style={{ color: '#8a8a8a', textTransform: 'none' }}>
+            Drag across the year, or use the arrows. Tall marks are the microseasons with a satellite look and a shared photograph; the short ones have a gap and are skipped.
+          </p>
+        </div>
+        </>
       )}
 
       <div className="mt-10 grid grid-cols-12 gap-x-6 gap-y-8">

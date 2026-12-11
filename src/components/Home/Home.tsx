@@ -27,6 +27,8 @@ const Hall = dynamic(() => import('@/components/Observatory/Hall'), { ssr: false
 const Scales = dynamic(() => import('@/components/Observatory/Scales'), { ssr: false });
 // A panel's details, fetched only when one is clicked in the hall.
 const HeroPanelCard = dynamic(() => import('./HeroPanelCard'), { ssr: false });
+// The single panel that takes the hall's place once one is opened.
+const SeasonPanel = dynamic(() => import('@/components/Observatory/SeasonPanel'), { ssr: false });
 
 export interface HomeSeason {
   id: number;
@@ -113,11 +115,38 @@ function Kind({ children, solid = false }: { children: React.ReactNode; solid?: 
   );
 }
 
+/** Every version of the panel that has a model, oldest idea last. Each still is the model's own first frame. */
+const PANEL_VERSIONS: { img: string; name: string; note: string; href: string; alt: string }[] = [
+  { img: 'table-touch', name: 'Oak base, small screen', note: 'Algae over five sediments in oak, with a screen that names the season. The one a clicked panel opens as.', href: '/installation?panel=touch#whole', alt: 'A hanging glass panel of green algae over a dark oak base of sediment channels, with a small screen on the glass' },
+  { img: 'table', name: 'Oak base, fabric screen', note: 'The same panel with a hung cloth for projection in place of the screen. The current design.', href: '/installation?panel=fabric#whole', alt: 'The same panel with a small fabric screen hung in front of the glass' },
+  { img: 'panel-built', name: 'The plain hanging panel', note: 'Algae above one band of mud, behind glass: the cell every other version is built on.', href: '/installation#parts', alt: 'A tall glass panel of pale green algae over a band of mud, hung from two wires' },
+  { img: 'panel-apart', name: 'Taken apart', note: 'All of its parts pulled apart in order, each with its material.', href: '/installation#parts', alt: 'The hanging panel pulled apart into glass, frame, electrodes and mud' },
+  { img: 'table-below', name: 'Glass above, oak below', note: 'A separate oak section strapped under the glass panel.', href: '/installation?panel=below#whole', alt: 'A glass panel of algae with a square oak contour section hung beneath it' },
+  { img: 'table-beside', name: 'Glass beside oak', note: 'The oak section as tall as the glass, hung next to it.', href: '/installation?panel=beside#whole', alt: 'A glass panel of algae with a larger oak contour section hung beside it' },
+  { img: 'table-upright', name: 'Upright oak panel', note: 'The ground around the site cut into oak, on its own as one large panel.', href: '/installation?panel=upright#whole', alt: 'A large square oak panel cut into contour channels of different sediments' },
+  { img: 'table-flat', name: 'Contour table', note: 'The first version: the same ground laid flat as a table under water and glass.', href: '/installation?panel=flat#whole', alt: 'A low oak table whose top is cut into contour channels' },
+  { img: 'ring', name: 'Seventy-two in a ring', note: 'Each panel carrying a satellite picture over a microscope view of its five days.', href: '/installation?panel=ring#whole', alt: 'Glass panels hung in a ring in a dark room' },
+  { img: 'hall', name: 'The hall', note: 'Three rings you can walk between, lit by season. The view at the top of this page.', href: '/observatory', alt: 'A dark hall with 72 lit panels hung in rings' },
+  { img: 'monolith', name: 'Standing wall', note: 'An earlier form: 72 smaller cells in one freestanding wall, 36 to a face.', href: '/installation?panel=monolith#whole', alt: 'A freestanding wall of 36 small green panels on a stand' },
+  { img: 'standing-grid', name: 'Standing calendar', note: 'The wall reworked as a grid on an open steel frame.', href: '/observatory/v2', alt: 'A grid of small panels on a black steel frame' },
+];
+
+/** Where each part of the project is written out in full. */
+const IN_FULL: [string, string, string][] = [
+  ['The Observatory', 'Every microseason at Berlin, Leipzig and Kyoto: satellite, weather, soil, sightings, and what nobody saw.', '/observatory'],
+  ['The 72-season calendar', 'All 72 Japanese microseasons with their dates, and a Berlin draft beside them.', '/calendar'],
+  ['The installation', 'Parts, build steps, every version of the panel, the drawings and the numbers.', '/installation'],
+  ['Methodology', 'Where each figure comes from, how the models work and what they cannot say.', '/methodology'],
+  ['Classroom', 'Lessons, the kit, the reading record and how a school could pilot it.', '/classroom'],
+  ['About', 'Who is behind it, where the project stands and what comes next.', '/about'],
+];
+
 export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
   const [today, setToday] = useState(initialKo);
   const [ko, setKo] = useState(initialKo);
-  // A click on a panel walks up to it and opens its details beside it.
+  // A click on a panel opens it: the panel on its own in the middle, its details beside it.
   const [focus, setFocus] = useState(false);
+  const [drawing, setDrawing] = useState(false);
   useEffect(() => {
     if (!focus) return;
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setFocus(false);
@@ -143,35 +172,60 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
       <main className="obs overflow-x-clip" style={{ background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
         {/* ── The current microseason, over the hall that lights it ── */}
         <section id="now" aria-labelledby="season-name" className="relative flex min-h-[100svh] flex-col" style={{ background: '#0b0b0b', color: '#fff' }}>
-          {/* On a phone the hall gets the top of the screen and the words sit below it; from a tablet up the words lie over the hall. */}
-          <div className="relative h-[46svh] min-h-[280px] shrink-0 pt-16 md:absolute md:inset-0 md:h-auto md:min-h-0 md:pt-0">
-          <ModelFrame
-            preload={loadHall}
-            poster="/images/models/hall.jpg"
-            alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them"
-            style={{ position: 'absolute', inset: 0 }}
+          {/* On a phone the hall gets the top of the screen and the words sit below it; from a tablet up the words lie over the hall.
+              Once a panel is opened, that one panel takes the hall's place in a narrower frame between its details. */}
+          <div
+            className={`relative shrink-0 ${
+              focus
+                ? 'h-[62svh] min-h-[360px] md:absolute md:bottom-0 md:left-0 md:right-[400px] md:top-16 md:h-auto md:min-h-0 xl:left-[380px] xl:right-[420px] xl:top-20'
+                : 'h-[46svh] min-h-[280px] pt-16 md:absolute md:inset-0 md:h-auto md:min-h-0 md:pt-0'
+            }`}
           >
-            {(api) => (
-              <Hall
-                {...api}
-                place={observatory.places[place.key]}
-                ko={ko}
-                mode="all"
-                written={[]}
-                walking={focus}
-                layout="rings"
-                onPick={(id) => {
-                  setKo(id);
-                  setFocus(true);
-                }}
-              />
+            {focus ? (
+              <div className="absolute inset-x-0 bottom-0 top-16 md:top-0">
+                <SeasonPanel place={place.key} ko={ko} drawing={drawing} style={{ position: 'absolute', inset: 0 }} />
+              </div>
+            ) : (
+              <ModelFrame
+                preload={loadHall}
+                poster="/images/models/hall.jpg"
+                alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them"
+                style={{ position: 'absolute', inset: 0 }}
+              >
+                {(api) => (
+                  <Hall
+                    {...api}
+                    place={observatory.places[place.key]}
+                    ko={ko}
+                    mode="all"
+                    written={[]}
+                    walking={false}
+                    layout="rings"
+                    onPick={(id) => {
+                      setKo(id);
+                      setFocus(true);
+                    }}
+                  />
+                )}
+              </ModelFrame>
             )}
-          </ModelFrame>
-          {focus && (
-            <button type="button" onClick={() => setFocus(false)} className="absolute bottom-4 left-4 z-10 min-h-[44px] px-4 md:bottom-6 md:left-6 lg:left-[364px] xl:left-[404px]" style={darkPill}>
-              Step back
-            </button>
-          )}
+            {focus && (
+              <>
+                <button type="button" onClick={() => setFocus(false)} className="absolute left-4 top-20 z-10 min-h-[44px] px-4 md:top-4" style={darkPill}>
+                  ← Back<span className="hidden sm:inline">&nbsp;to the hall</span>
+                </button>
+                <div className="absolute inset-x-4 bottom-3 z-10">
+                  <PanelSlider ko={ko} onKo={setKo} label="Panel" compact />
+                </div>
+                <div role="group" aria-label="Show the panel as" className="absolute right-4 top-20 z-10 flex gap-1.5 md:top-4">
+                  {([['Model', false], ['Drawing', true]] as [string, boolean][]).map(([label, d]) => (
+                    <button key={label} type="button" aria-pressed={drawing === d} onClick={() => setDrawing(d)} className="min-h-[44px] whitespace-nowrap px-3 sm:px-4" style={drawing === d ? { ...darkPill, background: ACID, color: INK, borderColor: INK } : darkPill}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
           {focus && (
             <>
@@ -179,16 +233,16 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
               <div
                 role="dialog"
                 aria-label={`Panel ${ko}: ${s.nameEn}`}
-                className="relative z-20 w-full md:absolute md:bottom-0 md:right-0 md:top-16 md:w-[400px] lg:hidden"
-                style={{ borderLeft: `1px solid ${LINE}`, boxShadow: '-12px 0 32px rgba(0,0,0,0.35)' }}
+                className="relative z-20 w-full md:absolute md:bottom-0 md:right-0 md:top-16 md:w-[400px] xl:hidden"
+                style={{ borderLeft: `1px solid ${LINE}` }}
               >
                 <HeroPanelCard s={s} place={place} onKo={setKo} onClose={() => setFocus(false)} href={observatoryHref} />
               </div>
               {/* On a wide screen: the season on the left of the panel, what it is made of on the right. */}
-              <div role="region" aria-label={`Panel ${ko}: ${s.nameEn}, this season`} className="absolute bottom-0 left-0 top-20 z-20 hidden w-[340px] lg:block xl:w-[380px]" style={{ borderRight: `1px solid ${LINE}`, boxShadow: '12px 0 32px rgba(0,0,0,0.35)' }}>
+              <div role="region" aria-label={`Panel ${ko}: ${s.nameEn}, this season`} className="absolute bottom-0 left-0 top-20 z-20 hidden w-[380px] xl:block" style={{ borderRight: `1px solid ${LINE}` }}>
                 <HeroPanelCard only="season" s={s} place={place} onKo={setKo} onClose={() => setFocus(false)} href={observatoryHref} />
               </div>
-              <div role="region" aria-label={`Panel ${ko}: what it is made of`} className="absolute bottom-0 right-0 top-20 z-20 hidden w-[380px] lg:block xl:w-[420px]" style={{ borderLeft: `1px solid ${LINE}`, boxShadow: '-12px 0 32px rgba(0,0,0,0.35)' }}>
+              <div role="region" aria-label={`Panel ${ko}: what it is made of`} className="absolute bottom-0 right-0 top-20 z-20 hidden w-[420px] xl:block" style={{ borderLeft: `1px solid ${LINE}` }}>
                 <HeroPanelCard only="panel" s={s} place={place} onKo={setKo} onClose={() => setFocus(false)} href={observatoryHref} />
               </div>
             </>
@@ -216,53 +270,48 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 <p className="text-[clamp(1.05rem,1.6vw,1.35rem)]" style={{ margin: '22px 0 0', maxWidth: '46ch', lineHeight: 1.45, color: '#ececec' }}>
                   Japan’s traditional calendar divides the year into 72 short seasons of about five days. This open observatory reads each one at real places, from satellites, weather models and what people saw. What’s changing where you are?
                 </p>
-                <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
-                  <Link
-                    href={observatoryHref}
-                    className="inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-white"
-                    style={{ ...mono, fontSize: 12, background: ACID, color: '#000' }}
-                  >
-                    Open the Observatory <Arrow />
-                  </Link>
+                <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-x-3 gap-y-3">
+                  <button type="button" style={darkPill} className="h-12 w-12 shrink-0" onClick={() => setKo((k) => ((k + 70) % 72) + 1)} aria-label="Previous microseason">
+                    ←
+                  </button>
+                  <button type="button" style={darkPill} className="h-12 w-12 shrink-0" onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next microseason">
+                    →
+                  </button>
                   <button
                     type="button"
                     onClick={() => setFocus(true)}
-                    className="inline-flex min-h-[48px] items-center whitespace-nowrap rounded-full px-6 transition-colors hover:bg-white hover:text-black"
-                    style={{ ...mono, fontSize: 12, border: '1px solid #fff', background: 'rgba(0,0,0,0.45)', color: '#fff', cursor: 'pointer' }}
+                    className="inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-white"
+                    style={{ ...mono, fontSize: 12, background: ACID, color: '#000', border: 0, cursor: 'pointer' }}
                   >
-                    Walk up to this panel
+                    Open this panel <Arrow />
                   </button>
-                  <Link href={`/calendar#${s.slug}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4" style={{ ...mono, color: '#fff' }}>
-                    Browse all 72 microseasons
+                  <Link
+                    href={observatoryHref}
+                    className="inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-white hover:text-black"
+                    style={{ ...mono, fontSize: 12, border: '1px solid #fff', background: 'rgba(0,0,0,0.45)', color: '#fff' }}
+                  >
+                    Open the Observatory
                   </Link>
-                </div>
-              </div>
-
-              <div className="pointer-events-auto col-span-12 min-w-0 lg:col-span-4">
-                <div className="flex items-center gap-2">
-                  <button type="button" style={darkPill} className="h-11 w-11 shrink-0" onClick={() => setKo((k) => ((k + 70) % 72) + 1)} aria-label="Previous microseason">
-                    ←
-                  </button>
-                  <div className="min-w-0 flex-1">
-                    <PanelSlider ko={ko} onKo={setKo} label="Microseason" compact />
-                  </div>
-                  <button type="button" style={darkPill} className="h-11 w-11 shrink-0" onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next microseason">
-                    →
-                  </button>
-                </div>
-                <div className="mt-1 flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                  <span style={{ ...mono, fontSize: 10, color: '#9a9a9a' }}>
-                    {isToday ? 'Drag to see another season' : `Today is microseason ${today}`}
-                  </span>
                   {!isToday && (
-                    <button type="button" onClick={() => setKo(today)} className="min-h-[44px] px-4" style={{ ...darkPill, background: ACID, color: '#000', borderColor: ACID }}>
+                    <button type="button" onClick={() => setKo(today)} className="min-h-[48px] whitespace-nowrap px-5" style={darkPill}>
                       Back to today
                     </button>
                   )}
                 </div>
+                {/* The year as one strip: drag it to move through the 72 seasons. */}
+                <div className="pointer-events-auto mt-5 max-w-[760px]">
+                  <PanelSlider ko={ko} onKo={setKo} label="Microseason" />
+                </div>
+              </div>
+
+              <div className="pointer-events-auto col-span-12 min-w-0 lg:col-span-4">
+                <p style={{ ...mono, fontSize: 10, color: '#b5b5b5', margin: 0 }}>{isToday ? 'Today’s microseason. Drag the strip to see another.' : `Today is microseason ${today}.`}</p>
                 <p className="hidden md:block" style={{ ...mono, fontSize: 10, color: '#8a8a8a', margin: '10px 0 0', lineHeight: 1.7 }}>
-                  A concept render of the installation: 72 panels, one for each microseason. Click one to walk up to it and read it; drag to look round.
+                  A concept render of the installation: 72 panels, one for each microseason. Click one to open it and read it; drag to look round. Nothing here is built.
                 </p>
+                <Link href={`/calendar#${s.slug}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4" style={{ ...mono, color: '#fff' }}>
+                  Browse all 72 microseasons
+                </Link>
               </div>
             </div>
           </div>
@@ -378,6 +427,44 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 See how it works <Arrow />
               </Link>
             </div>
+          </div>
+
+          {/* Every version of the panel drawn so far, each a still of its model; the models themselves are on the installation page. */}
+          <div className="mx-auto w-full max-w-[1400px] px-5 pb-16 md:px-10 md:pb-24 lg:px-14">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2" style={{ borderTop: `1px solid ${INK}`, paddingTop: 16 }}>
+              <div className="min-w-0">
+                <p style={{ ...mono, color: INK_2, margin: 0 }}>The panel, version by version</p>
+                <h3 className="text-[clamp(1.4rem,2.2vw,1.9rem)]" style={{ fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.15, margin: '8px 0 0', maxWidth: '30ch' }}>
+                  {PANEL_VERSIONS.length} ways we have drawn it, from one panel to a hall of 72.
+                </h3>
+              </div>
+              <p className="m-0" style={{ ...mono, fontSize: 10, color: INK_2 }}>
+                Scroll sideways · each opens as a model you can turn
+              </p>
+            </div>
+            <ul className="mt-6 flex snap-x gap-4 overflow-x-auto pb-3" style={{ listStyle: 'none', margin: '24px 0 0', padding: '0 0 12px' }} aria-label="Versions of the panel">
+              {PANEL_VERSIONS.map((v) => (
+                <li key={v.img} className="w-[240px] shrink-0 snap-start md:w-[280px]">
+                  <Link href={v.href} className="group block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/images/models/${v.img}.jpg`}
+                      alt={v.alt}
+                      width={560}
+                      height={560}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-square h-auto w-full rounded-2xl object-cover"
+                      style={{ background: '#fff', border: `1px solid ${LINE}` }}
+                    />
+                    <p style={{ margin: '12px 0 0', fontSize: 17, letterSpacing: '-0.01em', lineHeight: 1.25 }} className="underline-offset-4 group-hover:underline">
+                      {v.name}
+                    </p>
+                    <p style={{ margin: '4px 0 0', color: INK_2, lineHeight: 1.45, fontSize: 14 }}>{v.note}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -540,6 +627,31 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
             </Link>
           </div>
         </div>
+
+        {/* ── Everything in full: where each part of the project is written out ── */}
+        <section aria-labelledby="in-full" className="mx-auto w-full max-w-[1400px] px-5 pt-16 md:px-10 md:pt-24 lg:px-14">
+          <p style={{ ...mono, color: INK_2, margin: 0 }}>The detail</p>
+          <h2 id="in-full" className={sectionTitle} style={{ ...titleStyle, maxWidth: '22ch' }}>
+            This page is the short version. Everything is written out in full.
+          </h2>
+          <ul className="mt-10 grid gap-x-8 md:grid-cols-2" style={{ listStyle: 'none', padding: 0, borderTop: `1px solid ${INK}` }}>
+            {IN_FULL.map(([title, what, href]) => (
+              <li key={href} style={{ borderBottom: `1px solid ${LINE}` }}>
+                <Link href={href === '/observatory' ? observatoryHref : href} className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-5">
+                  <span className="min-w-0">
+                    <span className="block text-[clamp(1.2rem,1.8vw,1.5rem)] underline-offset-4 group-hover:underline" style={{ letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+                      {title}
+                    </span>
+                    <span className="mt-1 block" style={{ color: INK_2, lineHeight: 1.5 }}>
+                      {what}
+                    </span>
+                  </span>
+                  <Arrow />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {/* ── The seasons coming next ── */}
         <section aria-labelledby="coming" className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">

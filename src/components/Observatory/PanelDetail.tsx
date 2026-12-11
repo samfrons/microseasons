@@ -8,7 +8,8 @@
  */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useState, type CSSProperties } from 'react';
+import { type CSSProperties } from 'react';
+import { usePanelLayer } from './panelLayer';
 import { ACID, FONT_MONO, INK, INK_2, LINE } from '@/lib/design';
 import type { PanelRecipe } from '@/lib/hall';
 import type { Succession } from '@/lib/succession';
@@ -21,8 +22,6 @@ const OakBase = dynamic(() => import('./OakBase'), { ssr: false, loading: () => 
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase' };
 type Kind = 'Measured' | 'Modelled' | 'Proposed' | 'Design rule';
 const chip = (k: Kind): CSSProperties => ({ ...mono, fontSize: 9, border: `1px solid ${INK}`, borderRadius: 999, padding: '1px 6px', marginLeft: 6, background: k === 'Measured' ? INK : '#fff', color: k === 'Measured' ? '#fff' : INK, whiteSpace: 'nowrap' });
-/** The frame round the strip. */
-const FRAME = '#1f2124';
 const Chip = ({ k }: { k: Kind }) => <span style={chip(k)}>{k}</span>;
 
 type Layer = 'culture' | 'cathode' | 'mud' | 'anode' | 'shell';
@@ -109,29 +108,19 @@ export default function PanelDetail({
   onTakeApart: (partId?: string) => void;
   canTakeApart: boolean;
 }) {
-  const [on, setOn] = useState<Layer | null>('culture');
+  const [on, setOn] = usePanelLayer();
   const v = modelVoltage(span.soilT);
-  // The strip down the left draws this season's panel in section, one band per layer.
-  const water = `linear-gradient(${su.organism.bright}, ${su.organism.deep})`;
-  const strip: Record<Layer, CSSProperties> = {
-    shell: { background: 'linear-gradient(90deg, #d9dcd6, #f4f5f2 45%, #cfd3cc)' },
-    cathode: { background: `linear-gradient(transparent 38%, #222 38%, #222 62%, transparent 62%), ${su.organism.bright}` },
-    culture: { background: water },
-    mud: { background: `linear-gradient(${su.sediment.band} 0 6px, transparent 6px), ${su.sediment.earth}` },
-    anode: { background: `linear-gradient(transparent 30%, #1a1a1a 30%, #1a1a1a 70%, transparent 70%), ${su.sediment.earth}` },
-  };
   const vb = voltageBand(span.soilT);
 
   return (
     <div>
-      <p style={{ ...mono, color: INK_2, margin: 0 }}>The panel in section, top to bottom | {PANEL.w / 10} × {PANEL.h / 10} cm</p>
+      <p style={{ ...mono, color: INK_2, margin: 0 }}>The panel, top to bottom | {PANEL.w / 10} × {PANEL.h / 10} cm</p>
       <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0 }} aria-label="Layers of the panel">
         {LAYERS.map((l, i) => {
           const open = on === l.key;
           const summary: Record<Layer, string> = { shell: 'Glass, aluminium frame', cathode: 'Carbon felt on steel mesh', culture: su.organism.name, mud: su.sediment.name, anode: `about ${v.toFixed(2)} V` };
           return (
-            <li key={l.key} style={{ display: 'grid', gridTemplateColumns: '30px minmax(0,1fr)', columnGap: 12 }}>
-              <span aria-hidden style={{ ...strip[l.key], borderLeft: `3px solid ${FRAME}`, borderRight: `3px solid ${FRAME}`, ...(i === 0 ? { borderTop: `3px solid ${FRAME}`, borderRadius: '4px 4px 0 0' } : {}), ...(i === LAYERS.length - 1 ? { borderBottom: `3px solid ${FRAME}`, borderRadius: '0 0 4px 4px' } : {}), outline: open ? `2px solid ${ACID}` : 'none', outlineOffset: -5 }} />
+            <li key={l.key}>
               <div style={{ minWidth: 0, borderBottom: `1px solid ${LINE}` }}>
               <button
                 onClick={() => setOn(open ? null : l.key)}
