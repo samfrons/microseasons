@@ -32,3 +32,13 @@ npm run test:responsive        # fails on sideways scroll or page errors at ever
 npm run test:mobile-models     # every 3D model drawn on a throttled iPhone within 8 s of opening
 ```
 In a cloud session, prefix with `CHROMIUM_PATH=/opt/pw-browsers/chromium`. Look at screenshots of the nav at 375, 1024 and 1280 px when it changes.
+
+## Writing to the owner: plain language, no AI or tooling jargon
+
+Asked for by the owner on 2026-12-11. Applies to every message, summary, commit message and pull request description.
+
+- Say what happened, what it means, and what comes next, in ordinary words and full sentences.
+- Leave out the vocabulary of AI tools and test tooling: "harness", "locator", "context", "tokens", "prompt", "agent", "subagent", "tool call", "hallucinate", "egress", "flaky", and the like. If the thing matters, describe it: "my test script left pages open and slowed the browser down", not "a harness problem".
+- Don't use labels invented during the work ("stand-in", "the classifier", "the walk") as if the owner already knew them. Name the real thing: "weather from NASA's coarser model", not "the stand-in".
+- A technical term is fine when the owner has to act on it or will see it on screen (a file name, a command, a page address). Explain it in a few words the first time.
+- Progress notes are one short plain sentence. No running commentary on debugging.

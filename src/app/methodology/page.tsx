@@ -147,6 +147,8 @@ export default function MethodologyPage() {
   });
   const gallery = calendarAnalysis('berlin', 'gallery');
   const checks = designChecks();
+  const marl = observatory.places.marl;
+  const noProjections = placeKeys.filter((k) => history[k].future.models === 0).map((k) => observatory.places[k].name);
   const anodeMid = { q10: 1.6, optC: 30, maxC: 47 };
   const cold = warmingFactor(4, anodeMid);
   const cardinalCold = temperatureFactor(4, { minC: 0, optC: 33, maxC: 47 });
@@ -327,7 +329,8 @@ where it is under 0.06 °C per day (midsummer, midwinter) no answer is given`}</
           <p>
             Projections are seven climate models of the CMIP6 HighResMIP set. Each is shifted so that its 1991 to 2020 mean for a span
             equals the station&apos;s, then smoothed over eleven years; the page shows the lowest, middle and highest of the seven. They are
-            climate, not a forecast of any year. The mine site has none yet: the projection service did not answer on the day it was built.
+            climate, not a forecast of any year.
+            {noProjections.length > 0 && ` ${noProjections.join(' and ')} ${noProjections.length === 1 ? 'has' : 'have'} none yet: the projection service did not answer on the day the place was built.`}
           </p>
           <p>
             A satellite look counts only if the product&apos;s own reliability flag is good or marginal; cloud, snow and fill are shown as
@@ -535,9 +538,18 @@ T = outdoor mean of the span + 0 to 5 °C          in an unheated hall`}</Formul
             measures gas, water or soil.
           </p>
           <p>
-            Two of the site&apos;s layers differ from the cities&apos;. Its 2025 weather comes from a coarser model (see{' '}
-            <a href="#places" className="link-u">Places</a>), because the usual one had reached its daily request limit; rerunning the
-            fetch script replaces it. And the soil map returns nothing for the point: it leaves industrial ground blank.
+            {marl.model ? (
+              <>
+                Two of the site&apos;s layers differ from the cities&apos;. Its 2025 weather comes from a coarser model (see{' '}
+                <a href="#places" className="link-u">Places</a>), because the usual one had reached its daily request limit; rerunning the
+                fetch script replaces it. And the soil map returns nothing for the point: it leaves industrial ground blank.
+              </>
+            ) : (
+              <>
+                One of the site&apos;s layers differs from the cities&apos;: the soil map returns nothing for the point, because it leaves
+                industrial ground blank. Its weather and station record are built exactly as theirs are.
+              </>
+            )}
           </p>
         </Prose>
       </Section>
