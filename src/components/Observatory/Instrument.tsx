@@ -172,6 +172,8 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   const [layout, setLayout] = useState<HallLayout>('rings');
   const [lit, setLit] = useState<LitMode>('all');
   const [walking, setWalking] = useState(false);
+  // On the observatory's opening the hall stands alone; the records, the details and the timeline open when a panel is clicked.
+  const [open, setOpen] = useState(!embedded);
   const choose = (v: View) => {
     setView(v);
     if (v !== 'wheel') setLayout(v);
@@ -252,7 +254,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
             {observatory.places[k].name}
           </button>
         ))}
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginLeft: 8 }}>
+        <span style={{ display: open ? 'inline-flex' : 'none', alignItems: 'center', gap: 4, marginLeft: 8 }}>
           <button style={pill(false)} onClick={() => setYear((y) => Math.max(Y0, y - 1))} aria-label="One year earlier">−</button>
           <label style={{ ...mono, display: 'inline-flex', alignItems: 'center', gap: 6, border: `1px solid ${INK}`, borderRadius: 999, padding: '3px 10px' }}>
             Year
@@ -263,9 +265,9 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         {embedded ? <a href="#thesis" style={pill(false)}>The long read ↓</a> : <Link href="/observatory" style={pill(false)}>The long read</Link>}
       </header>
 
-      <div className="grid flex-1 grid-cols-1 lg:grid-cols-[210px_minmax(0,1fr)_300px] lg:grid-rows-[minmax(0,1fr)]" style={{ minHeight: 0 }}>
+      <div className={`grid flex-1 grid-cols-1 lg:grid-rows-[minmax(0,1fr)] ${open ? 'lg:grid-cols-[210px_minmax(0,1fr)_300px]' : ''}`} style={{ minHeight: 0 }}>
         {/* layers */}
-        <aside className="order-3 lg:order-none" style={{ padding: 14, minHeight: 0, overflow: 'auto', borderRight: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
+        <aside className="order-3 lg:order-none" hidden={!open} style={{ padding: 14, minHeight: 0, overflow: 'auto', borderRight: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
           <p style={{ ...mono, color: INK_2, margin: '0 0 8px' }}>Records for {observatory.places[place].name}</p>
           {lanes.map((l) => {
             const there = year >= l.from && year <= l.to;
@@ -280,7 +282,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         </aside>
 
         {/* stage */}
-        <section className="order-1 min-h-[62svh] lg:order-none lg:min-h-0" style={{ position: 'relative', background: '#0b0b0b', color: '#fff', overflow: 'hidden', borderBottom: `1px solid ${LINE}` }}>
+        <section className={`order-1 lg:order-none lg:min-h-0 ${open ? 'min-h-[62svh]' : 'min-h-[78svh]'}`} style={{ position: 'relative', background: '#0b0b0b', color: '#fff', overflow: 'hidden', borderBottom: `1px solid ${LINE}` }}>
           {view !== 'wheel' && (
             <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them" style={{ position: 'absolute', inset: 0 }}>
               {(api) => (
@@ -296,6 +298,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                     // A click walks up to the panel; its details fill the column beside the hall.
                     setKo(id);
                     setWalking(true);
+                    setOpen(true);
                   }}
                 />
               )}
@@ -316,7 +319,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
             )}
           </div>
           {view !== 'wheel' && (
-            <div style={{ position: 'absolute', left: 14, right: 14, bottom: 58, zIndex: 2 }}>
+            <div className={open ? 'bottom-[58px]' : 'bottom-[112px] md:bottom-[58px]'} style={{ position: 'absolute', left: 14, right: 14, zIndex: 2 }}>
               <PanelSlider ko={ko} onKo={setKo} />
             </div>
           )}
@@ -327,9 +330,16 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                 <button style={darkPill(false)} onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next panel">→</button>
                 <button style={darkPill(false)} onClick={() => setWalking((w) => !w)}>{walking ? 'Step back' : 'Walk up'}</button>
               </span>
-              <span className="hidden md:block" style={{ ...mono, color: '#9a9a9a', textAlign: 'right' }}>
-                Click a panel to walk up | drag to look round | concept render, nothing here is built
-              </span>
+              {open ? (
+                <span className="hidden md:block" style={{ ...mono, color: '#9a9a9a', textAlign: 'right' }}>
+                  Click a panel to walk up | drag to look round | concept render, nothing here is built
+                </span>
+              ) : (
+                <span style={{ ...mono, color: '#d0d0d0', textAlign: 'right', pointerEvents: 'auto', display: 'inline-flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'flex-end' }}>
+                  <span aria-live="polite">Panel {ko} | {ms.nameEn}</span>
+                  <button style={darkPill(false)} onClick={() => setOpen(true)}>Open its details</button>
+                </span>
+              )}
             </div>
           )}
           {view === 'wheel' && (
@@ -382,7 +392,12 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         </section>
 
         {/* readout */}
-        <aside className="order-2 lg:order-none" style={{ padding: 14, minHeight: 0, borderLeft: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, fontSize: 13.5, overflow: 'auto' }}>
+        <aside className="order-2 lg:order-none" hidden={!open} style={{ padding: 14, minHeight: 0, borderLeft: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, fontSize: 13.5, overflow: 'auto' }}>
+          {embedded && (
+            <button style={{ ...pill(false), float: 'right', minHeight: 32, marginLeft: 8 }} onClick={() => { setOpen(false); setWalking(false); }}>
+              Close ×
+            </button>
+          )}
           <p style={{ ...mono, color: INK_2, margin: 0 }}>
             Season {ko} of 72 | {ms.startDate.day}.{ms.startDate.month}. to {ms.endDate.day}.{ms.endDate.month}.
           </p>
@@ -456,7 +471,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
       </div>
 
       {/* evidence */}
-      <footer style={{ padding: '10px 16px 12px' }}>
+      <footer hidden={!open} style={{ padding: '10px 16px 12px' }}>
         <p style={{ ...mono, color: INK_2, margin: '0 0 6px' }}>What exists, by year | drag to choose | the scale opens up at 1500 and again at 1900</p>
         <div className="grid grid-cols-[120px_1fr] md:grid-cols-[190px_1fr]" style={{ columnGap: 8 }}>
           <div>
