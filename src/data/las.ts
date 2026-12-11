@@ -41,6 +41,42 @@ export const call = {
 } as const;
 
 /**
+ * The RFP in short, for readers who have not opened it: who is asking, on
+ * which track, through which host, and what it says will not fit. Paraphrased
+ * from Mozilla's 2027/2028 Fellowship RFP and call page (read 11 Dec 2026);
+ * quotes are marked as quotes.
+ */
+export const rfp = {
+  url: 'https://assets.mofoprod.net/network/documents/PUBLIC_2027_2028_Fellowship_RFP-3.pdf',
+  lead:
+    'Mozilla Foundation will fund ten Fellows for 2027–28, each for 12 months from 1 June 2027. It looks for builders working on technology that is “too early, too unexpected, or too ambitious for anyone else to fund”, and asks of every project who it serves and who controls it.',
+  parts: [
+    {
+      label: 'The programme',
+      title: 'Mozilla Fellowships 2027–28',
+      body: 'Ten Fellows across two tracks, up to $125,000 each. Fellows join a cohort and a network of over 200 past Fellows. The Letter of Intent is the main review; a few applicants are invited to a full application.',
+    },
+    {
+      label: 'The track',
+      title: 'Track I, Embedded Fellow',
+      body: 'A mid-career Fellow takes on a challenge a civil-society host has already named. The Letter of Intent proposes a project; it is refined with the host in the first weeks. The host gives mentorship and a community. Mozilla gives $75,000 stipend and $25,000 for the project.',
+    },
+    {
+      label: 'The host',
+      title: 'LAS Art Foundation, Berlin',
+      body: 'A Berlin foundation that commissions and presents work where art, science and technology meet. Its challenge for this call is an experimental planetary observatory, quoted below clause by clause.',
+    },
+  ],
+  notFit: [
+    'Work that makes an extractive system run more smoothly without asking who it serves',
+    'Work designed about a community rather than with it',
+    'A technology looking for a problem',
+    'An idea with no path to a working prototype within the 12 months',
+    'Wanting the funding without taking part in the cohort',
+  ],
+} as const;
+
+/**
  * The brief, clause by clause: what the call asks for (its own words), what
  * the prototype does today, and what the fellowship year adds.
  */
@@ -282,7 +318,6 @@ export const milestones: Milestone[] = [
       'Review rules published',
       'Shown at MozFest',
     ],
-    marks: [{ day: '2027-10-15', label: 'MozFest' }],
   },
   {
     q: 'Q3',
@@ -341,11 +376,11 @@ export const answers: Answer[] = [
     section: 'Section 3',
     question: 'Project summary',
     limit: 200,
-    draft: `Satellites, sensors and models decide what counts as observed on Earth. Soil life, small species and local knowledge rarely appear. Microseasons is a planetary observatory organised by time, not by map. Its unit is one of the 72 microseasons of the old Japanese almanac: about five days in one place, each named for something a person can notice.
+    draft: `Satellites, sensors and models decide what counts as observed on Earth. Soil life, small species and local knowledge rarely appear. Microseasons is a planetary observatory organised by time, not by map. Its unit is one of the 72 microseasons of the old Japanese almanac: about five days, each named for something a person can notice. Each place rewrites the borrowed names.
 
-Every entry keeps four layers apart: from above (satellites and models, with their gaps stated), from below (mud cells, jars of local soil whose bacteria make a small voltage), from here (the season a class or neighbourhood names), and not seen. Each item is labelled as data, interpretation, local knowledge or speculation, and anyone can dispute it.
+Every entry is built to keep four layers apart: from above (satellites and models, with their gaps stated), from below (mud cells, jars of local soil whose bacteria make a small voltage), from here (the season a class or neighbourhood names), and not seen. Each item is labelled as data, interpretation, local knowledge or speculation, and anyone can dispute it.
 
-A working prototype on real open data for Berlin, Leipzig and Kyoto already shows the gap: NASA's vegetation product saw the Berlin field in 20 of 72 microseasons. It reads each place at three scales and across decades of the same five days.
+Layer one already runs on open data for Berlin, Leipzig and Kyoto: NASA's vegetation product saw the Berlin field in 20 of 72 microseasons. The prototype reads each place at three scales and across decades of the same five days.
 
 The fellowship is one full turn of the 72 with LAS: the first complete almanac for one place, a hall of living panels people walk through, and open drawings, data and models any school or museum can run itself.`,
   },
@@ -371,7 +406,7 @@ The fellowship is one full turn of the 72 with LAS: the first complete almanac f
     question: 'Traction to date',
     limit: 50,
     draft:
-      'MESSAI: 19,415 papers and 214,682 traced measurements live; nine open packages. Microseasons: a working observatory on real open data for three cities, a full drawing set and a classroom guide. Scientists engaged through a research visit and shared review pages. Nothing built or measured yet.',
+      'MESSAI: 19,415 papers and 214,682 traced measurements live; nine open packages. Microseasons: a working observatory on real open data for three cities, a full drawing set and a classroom guide. Scientists engaged through a research visit and shared review pages. No mud cell or panel is built yet.',
   },
   {
     id: 'impact',
@@ -392,7 +427,7 @@ Ownership moves. A place's almanac, and the open models that read it, sit with t
     question: 'Disruption',
     limit: 50,
     draft:
-      'The assumption that the best view of the Earth is the highest one. Environmental dashboards show every number with the same confidence and hide what they missed. Microseasons sets the satellite beside the soil and the neighbour, labels each, and shows the gaps.',
+      'Makers of environmental dashboards, and the agencies that buy them. Their maps show every number with the same confidence and hide what they missed. Microseasons sets the satellite beside the soil and the neighbour, labels each, and makes publishing the gaps the norm.',
   },
   {
     id: 'milestones',

@@ -62,7 +62,7 @@ export function PrimaryLink({ href, children, tone = 'ink' }: { href: string; ch
       <Arrow className="transition-transform duration-500 group-hover:translate-x-1" />
     </>
   );
-  return href.startsWith('http') ? (
+  return /^(https?:|mailto:)/.test(href) ? (
     <a href={href} className={cls}>
       {inner}
     </a>
@@ -81,7 +81,7 @@ export function TextLink({ href, children, className = '' }: { href: string; chi
       <Arrow className="transition-transform duration-500 group-hover:translate-x-1" />
     </>
   );
-  return href.startsWith('http') ? (
+  return /^(https?:|mailto:)/.test(href) ? (
     <a href={href} className={cls}>
       {inner}
     </a>
@@ -153,34 +153,19 @@ export function SiteFooter() {
           </nav>
           <div className="col-span-6 md:col-span-2">
             <p className="label mb-5" style={{ color: 'var(--ink-3)' }}>
-              The open record
+              Classroom
             </p>
             <ul className="space-y-2.5 text-[15px]">
-              <li>
-                <a href="https://messai.io" className="hover:text-[color:var(--ink-2)] transition-colors">
-                  MESSAI
-                </a>
-              </li>
-              <li>
-                <a href="https://messai.io/learn/lessons" className="hover:text-[color:var(--ink-2)] transition-colors">
-                  Open lessons
-                </a>
-              </li>
-              <li>
-                <a href="https://messai.io/collaborate" className="hover:text-[color:var(--ink-2)] transition-colors">
-                  Pilot it with your class
-                </a>
-              </li>
-              <li>
-                <a href={REPO_URL} className="hover:text-[color:var(--ink-2)] transition-colors">
-                  Code and data on GitHub
-                </a>
-              </li>
-              <li>
-                <Link href="/methodology#sources" className="hover:text-[color:var(--ink-2)] transition-colors">
-                  Raw data and sources
-                </Link>
-              </li>
+              {[
+                ['/classroom#lessons', 'Lessons'],
+                ['/classroom#pilot', 'Pilot it with your class'],
+              ].map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className="hover:text-[color:var(--ink-2)] transition-colors">
+                    {label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
           <div className="col-span-12 md:col-span-2">
@@ -191,6 +176,12 @@ export function SiteFooter() {
               <span style={{ color: 'var(--ink)' }}>{status.working.label}:</span> the Observatory and the Berlin calendar.{' '}
               <span style={{ color: 'var(--ink)' }}>{status.design.label}:</span> the installation and the mud cells.
             </p>
+            <a
+              href="https://github.com/samfrons/microseasons"
+              className="mt-5 inline-flex items-center min-h-[44px] text-[15px] link-u whitespace-nowrap"
+            >
+              Open source on GitHub
+            </a>
           </div>
         </div>
 

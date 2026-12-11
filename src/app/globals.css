@@ -547,3 +547,6 @@ html {
 /* From orbit to a cell: the bar that fills while one view holds during the zoom. */
 @keyframes scales-dwell { from { width: 0; } to { width: 100%; } }
 .scales-dwell { animation: scales-dwell linear forwards; }
+
+/* The Observatory's "Display" menu: no browser triangle beside its button. */
+.obs-display summary::-webkit-details-marker { display: none; }

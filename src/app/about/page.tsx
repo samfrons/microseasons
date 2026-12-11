@@ -3,7 +3,7 @@
  * homepage until the homepage became a preview of the Observatory.)
  * Microseasons as an open almanac of living ground. A class names its
  * own microseasons, reads living mud cells once per season and shares every
- * reading in an open scientific record (MESSAI). Illustrated with Anna
+ * reading in an open scientific record. Illustrated with Anna
  * Atkins's cyanotypes (public domain, The Met): sunlight and time drawing
  * living things, which is the idea of the calendar. The page says what is
  * built, what is only drawn, and what is next.
@@ -39,13 +39,13 @@ const moves = [
   {
     n: 'iii.',
     word: 'Share',
-    body: 'Readings go into an open record with MESSAI, beside the published research, so another school or a scientist can set your ground beside theirs.',
+    body: 'Readings go into an open record kept with this project, each with its conditions, so another school or a scientist can set your ground beside theirs.',
   },
 ];
 
 const principles = [
   ['Written by the people who live there.', 'No central list of seasons. Each class writes its own, in its own words, and owns them.'],
-  ['An open record, not a dashboard.', 'Readings join MESSAI’s open record of microbial electrochemistry, each with the conditions that make it comparable.'],
+  ['An open record, not a dashboard.', 'Readings join an open record, each with the conditions that make it comparable, published with the code and drawings.'],
   ['A blueprint anyone can build.', 'Parts list, drawings, lessons and the reading record, published together so a school can start without us.'],
   ['Honest about every number.', 'Each value is marked as design, literature, assumed or measured. Today nothing here is measured; the pilot changes that.'],
   [
@@ -59,10 +59,7 @@ const ledger = [
     state: 'Live',
     color: 'var(--cyan)',
     items: [
-      ['The Observatory', 'Four places, 72 microseasons each: satellites, a weather model, soil maps and people’s sightings side by side, every item labelled by kind.', '/observatory'],
-      ['The Berlin calendar', 'All 72 microseasons named again for Tempelhofer Feld, each resting on that year’s records. A first draft, written by one person.', '/calendar'],
-      ['Code and data', 'Everything above, with the scripts that fetch the data, in a public repository anyone can copy.', 'https://github.com/samfrons/microseasons'],
-      ['MESSAI open record', '19,415 papers and 214,682 extracted measurements, each traced to its source (Nov 2026).', 'https://messai.io'],
+      ['Open source', 'The site, data scripts, models, drawings and lessons, in one public repository on GitHub.', 'https://github.com/samfrons/microseasons'],
       ['Digital twin and drawing set', 'The full 72-panel calendar as an engineering twin: elevations, P&ID sheets, a parameters table.', '/installation#drawings'],
       ['Classroom blueprint', 'Kit, reading record, term plan, lessons and safety, on one page.', '/classroom'],
     ],
@@ -162,7 +159,7 @@ export default function AboutPage() {
                     every cell once each season.
                   </p>
                   <p>
-                    The readings go into an open scientific record with MESSAI, so a school in one valley can set its ground beside a
+                    The readings go into an open scientific record, so a school in one valley can set its ground beside a
                     school in another, and researchers get measurements from places no lab would study. Nothing has been built in a
                     classroom yet. The first pilot is planned for 2027–28.
                   </p>
@@ -475,10 +472,10 @@ export default function AboutPage() {
           </p>
           <h2 className="display text-[clamp(3rem,8vw,8.5rem)] max-w-[12ch]">Build the first calendar with us.</h2>
           <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <PrimaryLink href="https://messai.io/collaborate" tone="bone">
+            <PrimaryLink href="/classroom#pilot" tone="bone">
               Pilot it with your class
             </PrimaryLink>
-            <TextLink href="https://messai.io/learn/lessons">Start with the free lessons</TextLink>
+            <TextLink href="/classroom#lessons">Start with the free lessons</TextLink>
           </div>
           <a href={plates.ptilota.metUrl} className="label link-u inline-block mt-16" style={{ color: 'var(--bone-2)' }}>
             Pl. 6 — Ptilota plumosa, Anna Atkins, cyanotype, ca. 1853

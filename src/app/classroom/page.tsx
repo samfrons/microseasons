@@ -1,7 +1,8 @@
 /**
  * /classroom — the classroom edition of the calendar: a class builds mud cells
  * from its own ground, names its own microseasons and reads the cells once per
- * microseason, sending the readings to an open record. Every sentence and
+ * microseason, sharing the readings in an open record. The lessons are written
+ * out in full here; the pilot contact is an email to the project. Every sentence and
  * number lives in src/data/classroom.ts (tested there); this file only lays it
  * out, in the almanac design shared with the home page.
  */
@@ -24,6 +25,9 @@ import {
   termPlan,
 } from '@/data/classroom';
 import { plates } from '@/data/plates';
+
+const CONTACT = 'contact@microseasons.xyz';
+const PILOT_MAIL = `mailto:${CONTACT}?subject=${encodeURIComponent('Microseasons classroom pilot')}`;
 
 export const metadata: Metadata = {
   title: 'Classroom edition | Microseasons',
@@ -89,7 +93,7 @@ export default function ClassroomPage() {
                 microseasons, reads every cell once per season, and shares what it measured with the scientists who study these systems.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-                <PrimaryLink href="https://messai.io/collaborate">Pilot it with your class</PrimaryLink>
+                <PrimaryLink href="#pilot">Pilot it with your class</PrimaryLink>
                 <TextLink href="#kit">Jump to the kit</TextLink>
               </div>
             </div>
@@ -256,7 +260,7 @@ export default function ClassroomPage() {
                   <SectionHead
                     kicker="Each reading"
                     title="Eight facts that make a reading comparable."
-                    intro="The same short record every time. It mirrors what MESSAI asks of published research: a number on its own cannot be compared, a number with its conditions can."
+                    intro="The same short record every time. It follows what good published research reports: a number on its own cannot be compared, a number with its conditions can."
                   />
                 </Reveal>
               </div>
@@ -297,27 +301,114 @@ export default function ClassroomPage() {
           <Reveal>
             <SectionHead
               kicker="Lessons"
-              title="Taught with MESSAI’s open lessons."
-              intro="Free lessons at messai.io, each with a model to explore, a prediction to make and a short quiz."
+              title="Four lessons, written out in full."
+              intro="Each has a goal, a materials list, timed steps, a prediction to make before measuring and a short quiz with answers. Open one to teach from it."
             />
           </Reveal>
           <ul className="border-t" style={{ borderColor: 'var(--ink)' }}>
-            {classroomLessons.map((l) => (
-              <li key={l.title} className="border-b" style={{ borderColor: 'var(--rule)' }}>
-                <a href={l.href} className="group grid grid-cols-12 gap-x-6 gap-y-2 py-8 items-baseline">
-                  <span className="col-span-12 md:col-span-5 serif text-[clamp(1.5rem,2.2vw,2rem)] leading-tight transition-colors duration-300 group-hover:text-[color:var(--ink-2)]">
-                    {l.title}
-                  </span>
-                  <span className="col-span-6 md:col-span-2 label" style={{ color: 'var(--ink-3)' }}>
-                    Ages {l.ages}
-                  </span>
-                  <span className="col-span-6 md:col-span-1 label" style={{ color: 'var(--ink-3)' }}>
-                    {l.minutes} min
-                  </span>
-                  <span className="col-span-12 md:col-span-4 text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-                    {l.use}
-                  </span>
-                </a>
+            {classroomLessons.map((l, n) => (
+              <li key={l.slug} id={l.slug} className="border-b scroll-mt-24" style={{ borderColor: 'var(--rule)' }}>
+                <details className="group/lesson">
+                  <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden grid grid-cols-12 gap-x-4 lg:gap-x-6 gap-y-2 py-8 items-baseline min-h-[44px]">
+                    <span className="col-span-12 md:col-span-5 serif text-[clamp(1.5rem,2.2vw,2rem)] leading-tight transition-colors duration-300 group-hover/lesson:text-[color:var(--ink-2)]">
+                      <span className="mono text-[13px] mr-3 align-middle" style={{ color: 'var(--cyan)' }}>
+                        {n + 1}
+                      </span>
+                      {l.title}
+                    </span>
+                    <span className="col-span-6 md:col-span-2 label" style={{ color: 'var(--ink-3)' }}>
+                      Ages {l.ages}
+                    </span>
+                    <span className="col-span-6 md:col-span-1 label" style={{ color: 'var(--ink-3)' }}>
+                      {l.minutes} min
+                    </span>
+                    <span className="col-span-12 md:col-span-4 text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                      {l.use}
+                      <span className="block label mt-3 whitespace-nowrap" style={{ color: 'var(--cyan)' }}>
+                        <span className="group-open/lesson:hidden">Open the lesson +</span>
+                        <span className="hidden group-open/lesson:inline">Close the lesson −</span>
+                      </span>
+                    </span>
+                  </summary>
+                  <div className="grid grid-cols-12 gap-x-4 lg:gap-x-6 gap-y-10 pb-14">
+                    <div className="col-span-12 md:col-span-5 min-w-0 space-y-10">
+                      <div>
+                        <p className="label mb-3" style={{ color: 'var(--ink-3)' }}>
+                          Goal
+                        </p>
+                        <p className="lead text-[clamp(1.15rem,1.6vw,1.35rem)]">{l.goal}</p>
+                      </div>
+                      <div>
+                        <p className="label mb-3" style={{ color: 'var(--ink-3)' }}>
+                          You need
+                        </p>
+                        <ul className="space-y-2 text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                          {l.materials.map((m) => (
+                            <li key={m} className="pl-4 relative before:content-['–'] before:absolute before:left-0">
+                              {m}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="index-card px-6 py-6">
+                        <p className="label mb-3" style={{ color: 'var(--signal)' }}>
+                          Predict first
+                        </p>
+                        <p className="serif text-[18px] leading-snug">{l.prediction.ask}</p>
+                        <details className="mt-4">
+                          <summary className="label cursor-pointer min-h-[44px] inline-flex items-center" style={{ color: 'var(--cyan)' }}>
+                            What usually happens
+                          </summary>
+                          <p className="mt-2 text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                            {l.prediction.answer}
+                          </p>
+                        </details>
+                      </div>
+                    </div>
+                    <div className="col-span-12 md:col-span-7 min-w-0 space-y-10">
+                      <div>
+                        <p className="label mb-3" style={{ color: 'var(--ink-3)' }}>
+                          Steps
+                        </p>
+                        <ol className="space-y-4">
+                          {l.steps.map((st, i) => (
+                            <li key={i} className="grid grid-cols-[1.8rem_1fr] gap-x-3 text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                              <span className="mono text-[12px] pt-1" style={{ color: 'var(--ink-3)' }}>
+                                {i + 1}
+                              </span>
+                              <span>{st}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                      <div>
+                        <p className="label mb-3" style={{ color: 'var(--ink-3)' }}>
+                          Quiz
+                        </p>
+                        <ol className="border-t" style={{ borderColor: 'var(--rule)' }}>
+                          {l.quiz.map((item, i) => (
+                            <li key={item.q} className="border-b py-4" style={{ borderColor: 'var(--rule)' }}>
+                              <p className="serif text-[18px] leading-snug">
+                                <span className="mono text-[12px] mr-3" style={{ color: 'var(--ink-3)' }}>
+                                  {i + 1}
+                                </span>
+                                {item.q}
+                              </p>
+                              <details className="mt-1">
+                                <summary className="label cursor-pointer min-h-[44px] inline-flex items-center" style={{ color: 'var(--cyan)' }}>
+                                  Answer
+                                </summary>
+                                <p className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                                  {item.a}
+                                </p>
+                              </details>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+                  </div>
+                </details>
               </li>
             ))}
           </ul>
@@ -399,23 +490,31 @@ export default function ClassroomPage() {
       </section>
 
       {/* FULL CALENDAR */}
-      <section id="full" className="ms-dark py-28 lg:py-36">
+      <section id="pilot" className="ms-dark py-28 lg:py-36 scroll-mt-20">
         <Container>
           <div className="grid grid-cols-12 gap-6 items-end">
             <div className="col-span-12 lg:col-span-8">
               <p className="label mb-8" style={{ color: 'var(--bone-2)' }}>
-                Part of the 72-panel calendar
+                Pilot it with your class · 2027–28
               </p>
-              <h2 className="display text-[clamp(2.6rem,5.6vw,5.4rem)]">Classroom readings would be its first measured values.</h2>
+              <h2 className="display text-[clamp(2.6rem,5.6vw,5.4rem)]">Classroom readings would be the calendar&rsquo;s first measured values.</h2>
               <p className="mt-8 max-w-[56ch] text-[16px] leading-relaxed" style={{ color: '#d4d4d4' }}>
+                A few schools will build cells from their own mud, teach the four lessons above, and send in a reading every microseason.
+                We help with the kit and the record, and revise this blueprint with the teachers who used it. To take part, email us with
+                your school, your students&rsquo; ages and roughly where your ground is.
+              </p>
+              <p className="mt-5 max-w-[56ch] text-[16px] leading-relaxed" style={{ color: '#d4d4d4' }}>
                 The classroom panels use the same spec as the full calendar&rsquo;s digital twin, where every number is marked as design,
                 literature, vendor, assumed or measured.
               </p>
             </div>
             <div className="col-span-12 lg:col-span-4 flex flex-col gap-5 lg:items-end">
-              <PrimaryLink href="https://messai.io/collaborate" tone="bone">
+              <PrimaryLink href={PILOT_MAIL} tone="bone">
                 Interested in piloting it? Get in touch
               </PrimaryLink>
+              <a href={PILOT_MAIL} className="label normal-case tracking-normal link-u [overflow-wrap:anywhere]" style={{ color: 'var(--bone-2)' }}>
+                {CONTACT}
+              </a>
               <TextLink href="/installation">See the digital twin</TextLink>
             </div>
           </div>
