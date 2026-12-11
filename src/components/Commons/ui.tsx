@@ -5,6 +5,7 @@
 import Link from 'next/link';
 import { microseasons } from '@/data/microseasons';
 import { plateCredit, plates } from '@/data/plates';
+import { REPO_URL, status } from '@/data/status';
 
 export function Container({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-[1400px] px-5 md:px-10 lg:px-14 ${className}`}>{children}</div>;
@@ -172,7 +173,8 @@ export function SiteFooter() {
               Status
             </p>
             <p className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-              Concept. Classroom pilot 2027–28. Nothing measured yet.
+              <span style={{ color: 'var(--ink)' }}>{status.working.label}:</span> the Observatory and the Berlin calendar.{' '}
+              <span style={{ color: 'var(--ink)' }}>{status.design.label}:</span> the installation and the mud cells.
             </p>
             <a
               href="https://github.com/samfrons/microseasons"

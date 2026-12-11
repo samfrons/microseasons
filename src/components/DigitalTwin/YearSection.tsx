@@ -229,7 +229,7 @@ export function YearSection({ analysis, theme = 'blueprint' }: { analysis: TwinA
       </div>
 
       <div>
-        <h3 id="checks" style={{ ...eyebrow(), marginBottom: 10 }}>Design checks · the sheet&apos;s own figures, tested</h3>
+        <h3 id="checks" className="scroll-mt-24" style={{ ...eyebrow(), marginBottom: 10 }}>Design checks · the sheet&apos;s own figures, tested</h3>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 1, background: B.border, border: `1px solid ${B.border}` }}>
           {analysis.checks.map((c) => (
             <li key={c.id} style={{ background: B.plateBottom, padding: '14px 16px', display: 'grid', gap: 6 }}>

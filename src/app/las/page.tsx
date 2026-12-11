@@ -14,6 +14,8 @@ import { lookFor, observatory, placeKeys, type PlaceKey } from '@/lib/observator
 import { fine, fineLooks, fineSummary, soil, witnessed } from '@/lib/place';
 import { history, seasonShift, BASE, RECENT } from '@/lib/history';
 import sourcesFile from '@/data/observatory/sources.json';
+import { REPO_URL } from '@/data/status';
+import { StatusStrip } from '@/components/Commons/StatusStrip';
 
 export const metadata: Metadata = {
   title: 'Microseasons × LAS | Mozilla Fellowship application',
@@ -29,6 +31,16 @@ const dayLabel = (iso: string, year = false) => {
   return `${d} ${MONTHS[m - 1]}${year ? ` ${y}` : ''}`;
 };
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+
+/** The reviewer's path: each stop is a working part of the site, not a description of one. */
+const guide = [
+  { title: 'One season, four answers', shows: 'For the season we are in: what the satellite, the weather model and people each reported, and what nobody measured.', href: '/observatory#thesis', where: 'Observatory' },
+  { title: 'The four columns', shows: 'From above, from below, from here, not seen. Every item labelled by kind; the Berlin name for the season beside the Japanese one.', href: '/observatory#entry', where: 'Observatory' },
+  { title: 'How a note is reviewed', shows: 'Three example notes moving from unreviewed to peer-checked to ratified by the people who keep the place.', href: '/observatory#review', where: 'Observatory' },
+  { title: 'Who may change what', shows: 'The proposed rules: instrument data untouchable by hand, notes added and never erased, names ratified in the open.', href: '/methodology#review', where: 'Methodology' },
+  { title: 'The design, checked before building', shows: 'The installation’s own figures tested against published cells, with the ones that fail marked as failing.', href: '/installation#checks', where: 'Installation' },
+  { title: 'The code and the data', shows: 'Every script, data file and drawing, open to copy.', href: REPO_URL, where: 'GitHub' },
+];
 
 /** Per place and per microseason: did each satellite get a usable look? */
 function sight(key: PlaceKey) {
@@ -308,6 +320,7 @@ export default function LasPage() {
             ← Microseasons Observatory
           </Link>
           <nav className="obs-label hidden gap-8 whitespace-nowrap lg:flex" aria-label="On this page">
+            <a href="#guide">Two minutes</a>
             <a href="#concept">Concept</a>
             <a href="#rfp">The call</a>
             <a href="#serves">Who it serves</a>
@@ -345,7 +358,7 @@ export default function LasPage() {
             <p className="mt-6 max-w-[34ch] text-[clamp(1.2rem,2vw,1.7rem)] leading-[1.25]">{title}</p>
             <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
               {[
-                ['72', 'living panels, a ring 16 m across'],
+                ['72', 'panels designed for a ring 16 m across'],
                 [`${count('berlin', 'modis')}/72`, 'microseasons a satellite saw in Berlin'],
                 [records('berlin').toLocaleString('en-US'), 'things people noticed there'],
                 [String(sources), 'cited open sources'],
@@ -392,6 +405,29 @@ export default function LasPage() {
         <p className="obs-label relative z-10 px-5 pb-6 md:px-10" style={{ color: '#7a7a7a', textTransform: 'none' }}>
           The hall as the observatory renders it: Berlin, 4 Feb 2025 – 3 Feb 2026. Concept render; nothing is built yet.
         </p>
+      </section>
+
+      {/* ── For a reviewer with two minutes: where each claim can be seen working ── */}
+      <section id="guide" className="scroll-mt-20 px-5 pt-24 md:px-10">
+        <Kicker>If you have two minutes | six stops on the live site</Kicker>
+        <h2 className="obs-title mt-4 max-w-[22ch] text-[clamp(2rem,4.4vw,4rem)]">What works today, and what is only drawn.</h2>
+        <StatusStrip className="mt-8 max-w-[1100px]" />
+        <ol className="mt-10 border-t" style={{ borderColor: 'var(--obs-ink)' }}>
+          {guide.map((g, i) => (
+            <li key={g.href} className="border-b" style={{ borderColor: 'var(--obs-line)' }}>
+              <a href={g.href} className="group grid grid-cols-12 items-baseline gap-x-4 gap-y-1 py-5 lg:gap-x-6">
+                <span className="obs-label col-span-12 md:col-span-1" style={{ color: 'var(--obs-2)' }}>
+                  0{i + 1}
+                </span>
+                <span className="obs-title col-span-12 min-w-0 text-[1.35rem] group-hover:underline md:col-span-4">{g.title}</span>
+                <span className="col-span-12 min-w-0 leading-[1.5] md:col-span-5" style={{ color: 'var(--obs-2)' }}>
+                  {g.shows}
+                </span>
+                <span className="obs-label col-span-12 min-w-0 [overflow-wrap:anywhere] md:col-span-2 md:text-right">{g.where} →</span>
+              </a>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* ── Thesis ── */}
@@ -700,9 +736,15 @@ export default function LasPage() {
               </p>
               <p className="obs-title col-span-12 text-[1.5rem] md:col-span-4">{q.asks}</p>
               <p className="col-span-12 leading-[1.5] md:col-span-5">{q.answer}</p>
-              <p className="col-span-12 md:col-span-2 md:text-right">
-                <span className="obs-chip obs-label max-w-full" style={{ whiteSpace: 'normal' }}>{q.where}</span>
-              </p>
+              <ul className="col-span-12 flex flex-wrap gap-x-4 md:col-span-2 md:flex-col md:items-end">
+                {q.links.map((l) => (
+                  <li key={l.href + l.label}>
+                    <a href={l.href} className="obs-label inline-flex min-h-[44px] items-center underline underline-offset-4 md:text-right">
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
