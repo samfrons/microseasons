@@ -208,7 +208,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
         </section>
 
         {/* ── What this is: a calendar, an observatory, an installation ── */}
-        <section aria-labelledby="what" className="mx-auto w-full max-w-[1400px] px-5 pt-16 md:px-10 md:pt-24 lg:px-14">
+        <section aria-labelledby="what" className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">
           <p style={{ ...mono, color: INK_2, margin: 0 }}>What Microseasons is</p>
           <h2 id="what" className={sectionTitle} style={{ ...titleStyle, maxWidth: '24ch' }}>
             An old way of dividing the year, used to watch how places are changing now.
@@ -243,7 +243,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 title: 'An installation',
                 body: 'A room of 72 living panels of algae and mud, one for each microseason, that brings the calendar indoors. Designed, not yet built.',
                 href: '#installation',
-                cta: 'More below',
+                cta: 'How it works',
                 pic: (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src="/images/models/ring.jpg" alt="Panels of algae over mud hung in a ring in a dark room" loading="lazy" decoding="async" className="h-full w-full object-cover" />
@@ -265,6 +265,43 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
               </li>
             ))}
           </ol>
+        </section>
+
+        {/* ── The installation: part of saying what the project is, so it comes straight after ── */}
+        <section id="installation" aria-labelledby="installation-title" className="scroll-mt-20" style={{ background: '#f4f4f2', borderTop: `1px solid ${LINE}` }}>
+          <div className="mx-auto grid w-full max-w-[1400px] grid-cols-12 items-center gap-x-4 gap-y-8 px-5 py-16 md:px-10 md:py-24 lg:gap-x-8 lg:px-14">
+            <div className="col-span-12 min-w-0 md:col-span-5">
+              <img
+                src="/images/models/panel-built.jpg"
+                alt="One panel of the installation: a tall glass frame of green algae over a band of brown mud, hung from two wires"
+                width={680}
+                height={681}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full rounded-2xl"
+                style={{ maxWidth: 520 }}
+              />
+            </div>
+            <div className="col-span-12 min-w-0 md:col-span-7 lg:col-span-6 lg:col-start-7">
+              <p style={{ ...mono, color: INK_2, margin: 0 }}>The installation</p>
+              <h2 id="installation-title" className="text-[clamp(1.9rem,3.6vw,3.2rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.02, margin: '10px 0 0', maxWidth: '18ch' }}>
+                The installation has 72 living algae panels, one for each microseason.
+              </h2>
+              <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '44ch' }}>
+                The panel for the current microseason lights up.
+              </p>
+              <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '50ch' }}>
+                Each panel holds green algae above a layer of mud, behind glass. It is a design so far: nothing has been built.
+              </p>
+              <Link
+                href="/installation"
+                className="mt-7 inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-black hover:text-white"
+                style={{ ...mono, fontSize: 12, border: `1px solid ${INK}` }}
+              >
+                See how it works <Arrow />
+              </Link>
+            </div>
+          </div>
         </section>
 
         {/* ── This microseason, from the calendar and from one real place, kept apart ── */}
@@ -404,43 +441,6 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
               </li>
             ))}
           </ol>
-        </section>
-
-        {/* ── The installation, once the seasons make sense ── */}
-        <section id="installation" aria-labelledby="installation-title" className="scroll-mt-20" style={{ background: '#f4f4f2', borderTop: `1px solid ${LINE}` }}>
-          <div className="mx-auto grid w-full max-w-[1400px] grid-cols-12 items-center gap-x-4 gap-y-8 px-5 py-16 md:px-10 md:py-24 lg:gap-x-8 lg:px-14">
-            <div className="col-span-12 min-w-0 md:col-span-5">
-              <img
-                src="/images/models/panel-built.jpg"
-                alt="One panel of the installation: a tall glass frame of green algae over a band of brown mud, hung from two wires"
-                width={680}
-                height={681}
-                loading="lazy"
-                decoding="async"
-                className="h-auto w-full rounded-2xl"
-                style={{ maxWidth: 520 }}
-              />
-            </div>
-            <div className="col-span-12 min-w-0 md:col-span-7 lg:col-span-6 lg:col-start-7">
-              <p style={{ ...mono, color: INK_2, margin: 0 }}>The installation</p>
-              <h2 id="installation-title" className="text-[clamp(1.9rem,3.6vw,3.2rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.02, margin: '10px 0 0', maxWidth: '18ch' }}>
-                The installation has 72 living algae panels, one for each microseason.
-              </h2>
-              <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '44ch' }}>
-                The panel for the current microseason lights up.
-              </p>
-              <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '50ch' }}>
-                Each panel holds green algae above a layer of mud, behind glass. It is a design so far: nothing has been built.
-              </p>
-              <Link
-                href="/installation"
-                className="mt-7 inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-black hover:text-white"
-                style={{ ...mono, fontSize: 12, border: `1px solid ${INK}` }}
-              >
-                See how it works <Arrow />
-              </Link>
-            </div>
-          </div>
         </section>
 
         <div className="ms">
