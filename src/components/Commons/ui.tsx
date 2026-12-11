@@ -138,6 +138,7 @@ export function SiteFooter() {
                 ['/observatory', 'Observatory'],
                 ['/calendar', '72-season calendar'],
                 ['/installation', 'Installation'],
+                ['/standing-calendar', 'Standing calendar'],
                 ['/methodology', 'Methodology'],
                 ['/about', 'About'],
                 ['/classroom', 'Classroom blueprint'],
@@ -177,7 +178,7 @@ export function SiteFooter() {
               <span style={{ color: 'var(--ink)' }}>{status.design.label}:</span> the installation and the mud cells.
             </p>
             <a
-              href="https://github.com/samfrons/microseasons"
+              href={REPO_URL}
               className="mt-5 inline-flex items-center min-h-[44px] text-[15px] link-u whitespace-nowrap"
             >
               Open source on GitHub

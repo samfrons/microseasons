@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Observatory v2: the calendar as one freestanding object. Everything this
+ * The standing calendar (/standing-calendar): the calendar as one freestanding object. Everything this
  * page needs lives in this folder, so it does not move when the observatory
  * or the schematics pages do.
  */
@@ -10,7 +10,8 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import ModelFrame from '@/components/Model/ModelFrame';
 import { microseasons } from '@/data/microseasons';
-import { MONOLITH, buildCalendarTwin, panelForDate } from '@/lib/twin/build-calendar';
+import { buildCalendarTwin, panelForDate } from '@/lib/twin/build-calendar';
+import { standingFacts } from './standingFacts';
 
 const loadGrid = () => import('./StandingGrid');
 const StandingGrid = dynamic(() => import('./StandingGrid'), { ssr: false });
@@ -25,25 +26,19 @@ export function StandingCalendar() {
   const shown = twin.panels[(sel ?? today.n) - 1];
   const step = (d: number) => setSel((((sel ?? today.n) - 1 + d + twin.panels.length) % twin.panels.length) + 1);
 
-  const facts: [string, string][] = [
-    ['Panels', `${twin.panels.length}: ${MONOLITH.cols * MONOLITH.rows} on each of two faces, ${MONOLITH.cols} across and ${MONOLITH.rows} up, each ${MONOLITH.mm.w} × ${MONOLITH.mm.h} mm and landscape. Read from the top left like a page.`],
-    ['A panel', 'A black anodised frame and a glass front; the green culture above, a band of mud below. Its colour is the tint drawn for its microseason, a design choice and not a measured pigment.'],
-    ['Light', 'Warm light from the cavity between the two faces shows in the gaps. The panel for today has its own edge light on.'],
-    ['Culture', 'One glass tube per face runs in the grooves under each row and round the row ends, from a vessel on the stand and back.'],
-    ['Stand', `An open frame of black steel box section, ${MONOLITH.plinth.hMm} mm high on ${MONOLITH.plinth.dMm} mm feet. The culture vessel and the pump sit on its shelf, in view.`],
-  ];
+  const facts = standingFacts(twin.panels.length);
 
   return (
     <div className="obs">
       <header className="flex flex-col items-start gap-3 px-5 pt-20 lg:pt-24 md:flex-row md:items-center md:justify-between md:gap-8 md:px-10">
-        <Link href="/observatory" className="obs-label shrink-0">
-          ← Microseasons Observatory
+        <Link href="/installation" className="obs-label shrink-0 inline-flex min-h-[44px] items-center">
+          ← Installation
         </Link>
       </header>
 
       <section className="px-5 pb-10 pt-16 md:px-10 md:pt-24">
         <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
-          Observatory v2 | concept model | nothing here is built
+          Installation | concept model | nothing here is built
         </p>
         <h1 className="obs-title mt-4 max-w-[14ch] text-[clamp(2.6rem,8vw,7rem)]">The standing calendar</h1>
         <p className="mt-6 max-w-[52ch] text-[clamp(1.05rem,1.5vw,1.3rem)] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
@@ -106,7 +101,11 @@ export function StandingCalendar() {
             ))}
           </dl>
           <p className="obs-label mt-6" style={{ color: 'var(--obs-3)' }}>
-            A design, not a record. The <Link href="/installation#drawings" className="border-b">drawings</Link> still show a closed plinth of the same height.
+            A design, not a record. The <Link href="/installation#drawings" className="border-b">drawings</Link> still show a closed plinth of the same height. See it{' '}
+            <Link href="/installation#whole" className="border-b">
+              beside the ring and the oak-base panel
+            </Link>
+            .
           </p>
         </aside>
       </section>

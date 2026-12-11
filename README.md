@@ -53,11 +53,14 @@ Microseasons puts near knowledge on the same page as the far kind, labels each i
     <td width="50%"><img src="docs/screenshots/classroom.jpg" alt="The classroom page with the first lesson, 'A battery powered by mud', opened"><br><sub><b>Classroom</b>: the kit, the reading record, a term plan and four full lessons.</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/screenshots/standing-calendar.jpg" alt="The standing calendar: 72 panels of culture over mud in a lit grid on an open steel stand, with today's panel and its facts beside it"><br><sub><b>Standing calendar</b>: the whole year as one object on an open steel stand.</sub></td>
     <td width="50%"><img src="docs/screenshots/methodology.jpg" alt="The methodology page: where every number comes from, and how far to trust it"><br><sub><b>Methodology</b>: which numbers are measured, which are modelled, and why.</sub></td>
-    <td width="50%">
+  </tr>
+  <tr>
+    <td colspan="2">
       <p align="center">
-        <img src="docs/screenshots/phone-home.jpg" alt="The home page on a phone" width="45%">
-        <img src="docs/screenshots/phone-classroom.jpg" alt="The classroom lessons on a phone" width="45%">
+        <img src="docs/screenshots/phone-home.jpg" alt="The home page on a phone" width="24%">
+        <img src="docs/screenshots/phone-classroom.jpg" alt="The classroom lessons on a phone" width="24%">
       </p>
       <sub><b>On a phone</b>: every page works from 320 px wide.</sub>
     </td>
@@ -70,7 +73,7 @@ Microseasons puts near knowledge on the same page as the far kind, labels each i
 | `/` | The microseason we are in now, what the project is, who it is for, and one real field through a year |
 | `/observatory` | One place and one microseason at a time: satellite, weather model, soil map and citizen records side by side, with what none of them saw. Each microseason has its own address |
 | `/observatory/instrument` | A single screen from the year 801 to 2044: which records exist for a place, a year and a microseason |
-| `/observatory/v2` | A concept model of the standing calendar |
+| `/standing-calendar` | The standing calendar: the whole year as one object on an open steel stand, as a 3D model you can turn |
 | `/calendar` | All 72 microseasons, with today's marked |
 | `/installation` | How one panel is built, how seventy-two are joined, every drawing, and the design run through a year at four places |
 | `/classroom` | The classroom blueprint: kit, reading record, term plan, four full lessons, safety, and how to join the pilot |

@@ -20,7 +20,7 @@ import { Instrument } from './Instrument';
 
 import { Annotate } from './Annotate';
 import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
-import { GROUPS, STANCES, datum, validNote, type Group, type Source, type Stance } from '@/lib/sources';
+import { GROUPS, NOTES_STORE, STANCES, datum, validNote, type Group, type Source, type Stance } from '@/lib/sources';
 import sourcesFile from '@/data/observatory/sources.json';
 import { berlinSeasons, type LocalSeason } from '@/data/berlin';
 import { REPO_URL, status } from '@/data/status';
@@ -49,7 +49,7 @@ interface Note {
 /** The kind of knowledge a note is about. */
 const groupOf = (n: Note): Group => (n.kind === 'datum' ? datum(n.target ?? '')?.group ?? 'measured' : n.kind === 'verdict' ? 'interpretation' : n.kind === 'name' ? 'local' : 'speculation');
 
-const STORE = 'ms-observatory-v1';
+const STORE = NOTES_STORE;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const day = (iso: string, year = false) => {
   const [y, m, d] = iso.split('-').map(Number);
@@ -268,7 +268,7 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
             ['#scales', 'Scales'],
             ['#sources', 'Sources'],
             ['/las', 'LAS application'],
-            ['/observatory/v2', 'Standing calendar'],
+            ['/standing-calendar', 'Standing calendar'],
           ] as [string, string][]
         ).map(([href, label]) => (
           <a key={href} href={href} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline-offset-4 hover:underline">

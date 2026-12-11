@@ -1,5 +1,5 @@
 /**
- * Home: a preview of the Observatory. Visitors land on the current
+ * Home: opens exactly as the Observatory does. Visitors land on the current
  * microseason, read it in a sentence, and see where to go next. The
  * installation is introduced after that, once they know what it brings to
  * life. Everything the page shows for the 72 seasons is gathered here on the

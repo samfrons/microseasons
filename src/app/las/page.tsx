@@ -403,7 +403,7 @@ export default function LasPage() {
           </div>
         </div>
         <p className="obs-label relative z-10 px-5 pb-6 md:px-10" style={{ color: '#7a7a7a', textTransform: 'none' }}>
-          The hall as the observatory renders it: Berlin, 4 Feb 2025 – 3 Feb 2026. Concept render; nothing is built yet.
+          The hall as the observatory renders it: Berlin, 4 Feb 2025 – 3 Feb 2026. Concept render; the installation is not built yet.
         </p>
       </section>
 
@@ -690,7 +690,7 @@ export default function LasPage() {
             <p className="mt-5 leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
               72 hanging panels of algae and mud, 55 by 86 cm, in a ring 16 m across. Each panel is one microseason. The hall can be lit by what the
               satellite saw, or by what visitors wrote; an unread season stays dark. The light is a mains backlight; the cells are measured, not used
-              for power. Nothing is built yet: the drawing set is on <Link href="/installation" className="underline">microseasons.xyz/installation</Link>.
+              for power. The installation is not built yet: the drawing set is on <Link href="/installation" className="underline">microseasons.xyz/installation</Link>.
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
               <Link href="/observatory#hall" className="obs-btn obs-label">

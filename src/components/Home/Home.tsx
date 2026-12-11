@@ -2,7 +2,7 @@
 
 /**
  * The homepage as a preview of the Observatory: the current microseason
- * first, over the hall of panels it lights; then what the old calendar says
+ * first, in the same opening the Observatory has; then what the old calendar says
  * and what people recorded at one real place, kept apart; then the seasons
  * coming next; and only then the installation that brings them to life.
  * After the installation, briefly: why the project exists, who it is for,
@@ -12,8 +12,9 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { MotionConfig } from 'framer-motion';
-import ModelFrame from '@/components/Model/ModelFrame';
-import { PanelSlider } from '@/components/Observatory/PanelSlider';
+import { Instrument } from '@/components/Observatory/Instrument';
+import { Annotate } from '@/components/Observatory/Annotate';
+import { NOTES_STORE, validNote, type Stance } from '@/lib/sources';
 import { SiteFooter } from '@/components/Commons/ui';
 import { StatusStrip } from '@/components/Commons/StatusStrip';
 import { comingUp, keepers, owned, together, why } from '@/data/audience';
@@ -21,8 +22,6 @@ import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, LINE } from '@/lib/design';
 import { observatory } from '@/lib/observatory';
 import { koOn } from '@/lib/seasons';
 
-const loadHall = () => import('@/components/Observatory/Hall');
-const Hall = dynamic(() => import('@/components/Observatory/Hall'), { ssr: false });
 // The orbit-to-cell views carry their own data, so they are fetched only when the reader nears them.
 const Scales = dynamic(() => import('@/components/Observatory/Scales'), { ssr: false });
 // A panel's details, fetched only when one is clicked in the hall.
@@ -99,7 +98,6 @@ function YearRing({ seasons, ko, size = 220 }: { seasons: HomeSeason[]; ko: numb
 }
 
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', lineHeight: 1.6 };
-const darkPill: CSSProperties = { ...mono, fontSize: 10, border: '1px solid #fff', borderRadius: 999, background: 'rgba(0,0,0,0.55)', color: '#fff', cursor: 'pointer', whiteSpace: 'nowrap' };
 const Arrow = () => (
   <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
     <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.4" />
@@ -142,7 +140,6 @@ const IN_FULL: [string, string, string][] = [
 ];
 
 export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
-  const [today, setToday] = useState(initialKo);
   const [ko, setKo] = useState(initialKo);
   // A click on a panel opens it: the panel on its own in the middle, its details beside it.
   const [focus, setFocus] = useState(false);
@@ -155,12 +152,36 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
   }, [focus]);
   // The page may have been built on another day: settle on the season that holds the reader's own date.
   useEffect(() => {
-    const k = koOn(new Date());
-    setToday(k);
-    setKo(k);
+    setKo(koOn(new Date()));
   }, []);
+  // Notes a reader writes on the views below. They stay in the reader's own browser, in the same place the Observatory keeps them, so a note written here shows there too.
+  const [notes, setNotes] = useState<{ place: string; target?: string; [k: string]: unknown }[]>([]);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(NOTES_STORE) ?? '[]');
+      if (Array.isArray(saved)) setNotes(saved);
+    } catch {
+      /* a blocked or corrupt store just means no saved notes */
+    }
+  }, []);
+  const annotate = (target: string) => (
+    <Annotate
+      target={target}
+      dark
+      count={notes.filter((n) => n.target === target && n.place === place.key).length}
+      onSave={(stance: Stance, text: string) => {
+        if (!validNote({ target, stance, text })) return;
+        const next = [...notes, { place: place.key, ko, kind: 'datum', value: text.trim(), at: new Date().toISOString(), target, stance }];
+        setNotes(next);
+        try {
+          localStorage.setItem(NOTES_STORE, JSON.stringify(next));
+        } catch {
+          /* private mode: keep it for this visit only */
+        }
+      }}
+    />
+  );
   const s = seasons[ko - 1];
-  const isToday = ko === today;
   const next = [1, 2, 3].map((d) => seasons[(ko - 1 + d) % 72]);
   const observatoryHref = `/observatory/${s.slug}`;
   const sectionTitle = 'text-[clamp(1.9rem,3.6vw,3.2rem)]';
@@ -417,7 +438,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 The panel for the current microseason lights up.
               </p>
               <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '50ch' }}>
-                Each panel holds green algae above a layer of mud, behind glass. It is a design so far: nothing has been built.
+                Each panel holds green algae above a layer of mud, behind glass. It is a design so far: no panel has been built.
               </p>
               <Link
                 href="/installation"
@@ -465,6 +486,47 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        {/* ── The standing calendar: the year as one object you can walk round ── */}
+        <section aria-labelledby="standing-title" className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">
+          <div className="grid grid-cols-12 items-center gap-x-4 gap-y-8 lg:gap-x-8">
+            <div className="col-span-12 min-w-0 md:col-span-7 md:order-2">
+              <Link href="/standing-calendar" className="block overflow-hidden rounded-2xl" style={{ background: '#f1f2ee' }} aria-label="Open the standing calendar model">
+                <img
+                  src="/images/models/standing-grid.jpg"
+                  alt="The standing calendar: seventy-two small panels of green culture over mud in a lit grid, on an open black steel stand"
+                  width={680}
+                  height={681}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full transition-transform duration-700 hover:scale-[1.02]"
+                />
+              </Link>
+            </div>
+            <div className="col-span-12 min-w-0 md:col-span-5 md:order-1">
+              <p style={{ ...mono, color: INK_2, margin: 0 }}>The standing calendar</p>
+              <h2 id="standing-title" className="text-[clamp(1.9rem,3.6vw,3.2rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.02, margin: '10px 0 0', maxWidth: '16ch' }}>
+                The whole year as one object you can walk round.
+              </h2>
+              <p style={{ margin: '18px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '46ch' }}>
+                Seventy-two small panels of living culture over mud, thirty-six on each face, in a lit grid on an open steel stand. The vessel and pump that
+                feed them sit on the stand&rsquo;s shelf, in view. Turn the model, and click any panel to read its five days.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link
+                  href="/standing-calendar"
+                  className="inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-black hover:text-white"
+                  style={{ ...mono, fontSize: 12, border: `1px solid ${INK}` }}
+                >
+                  Open the model <Arrow />
+                </Link>
+                <Link href="/installation#whole" className="inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4" style={mono}>
+                  Compare it with the ring <Arrow />
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -619,7 +681,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
         {/* ── From orbit to a single cell: the Observatory's eight scales, zooming by themselves ── */}
         <div className="obs-dark">
           <WhenNear minHeight={900}>
-            <Scales placeKey={place.key} place={observatory.places[place.key]} ko={ko} />
+            <Scales placeKey={place.key} place={observatory.places[place.key]} ko={ko} tour annotate={annotate} />
           </WhenNear>
           <div className="mx-auto w-full max-w-[1400px] px-5 pb-16 md:px-10 lg:px-14">
             <Link href={`${observatoryHref}#scales`} className="inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4" style={{ ...mono, color: '#fff' }}>
