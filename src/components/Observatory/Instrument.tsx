@@ -9,7 +9,7 @@
  * Reconstructed, Inferred or Projected. Where no record reaches, it says so.
  */
 import Link from 'next/link';
-import { useCallback, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, INK_3, LINE, SOFT } from '@/lib/design';
 import { CEU, CHERRY, asSeasons, blackthorn, ceuAt, dateOfDoy, monthOfKo, signFor, type DeepPlace, type Lane } from '@/lib/deeptime';
@@ -78,6 +78,16 @@ export function Instrument() {
   const [year, setYear] = useState(1812);
   const [ko, setKo] = useState(14);
   const [off, setOff] = useState<Set<Lane['key']>>(new Set());
+  // A panel in the hall links here with its place, year and microseason.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const pl = q.get('place');
+    const k = Number(q.get('ko'));
+    const y = Number(q.get('year'));
+    if (pl && (PLACES as string[]).includes(pl)) setPlace(pl as DeepPlace);
+    if (Number.isInteger(k) && k >= 1 && k <= 72) setKo(k);
+    if (q.get('year') && Number.isInteger(y) && y >= 801 && y <= 2044) setYear(y);
+  }, []);
   const h = history[place];
   const y1 = Math.max(...PLACES.map((k) => Math.max(history[k].to, history[k].future.to)));
   const ax = useMemo(() => axis(y1), [y1]);

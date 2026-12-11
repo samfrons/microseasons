@@ -16,7 +16,9 @@ import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V
 import type { PlaceAnalysis } from '@/lib/analysis';
 import Analysis from './Analysis';
 import { SiteNav } from './SiteNav';
-import { describeRecipe, panelRecipes, type LitMode } from '@/lib/hall';
+import { describeRecipe, panelRecipes, type HallLayout, type LitMode } from '@/lib/hall';
+import { describeSuccession, succession } from '@/lib/succession';
+import { useRouter } from 'next/navigation';
 
 import { Annotate } from './Annotate';
 import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
@@ -92,6 +94,8 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
   const [draftWatch, setDraftWatch] = useState('');
   const [lit, setLit] = useState<LitMode>('all');
   const [walking, setWalking] = useState(false);
+  const [layout, setLayout] = useState<HallLayout>('rings');
+  const router = useRouter();
 
   // Open on the microseason that holds today's month and day.
   useEffect(() => {
@@ -142,6 +146,8 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
   );
 
   const p = observatory.places[place];
+  /** A panel's own page: the instrument, opened on this place and these days. Marl has no long record there yet, so its panels open the entry below. */
+  const panelHref = (id: number) => (place === 'marl' ? '#instrument' : `/observatory/instrument?place=${place}&ko=${id}&year=${observatory.cycle.from.slice(0, 4)}`);
   const span = p.spans[ko - 1];
   const ms = microseasons[ko - 1];
   const look = useMemo(() => lookFor(p.looks, span.from, span.to), [p, span]);
@@ -205,9 +211,14 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
               mode={lit}
               written={written}
               walking={walking}
+              layout={layout}
               onPick={(id) => {
-                setKo(id);
-                setWalking(true);
+                // The first click walks up to a panel; a click on the panel you are standing at opens its page.
+                if (walking && id === ko) router.push(panelHref(id));
+                else {
+                  setKo(id);
+                  setWalking(true);
+                }
               }}
             />
           )}
@@ -238,6 +249,25 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
               </h1>
               <p className="mt-3 max-w-[30ch] text-[clamp(1rem,1.4vw,1.25rem)]" style={{ color: '#d0d0d0' }}>A year you can walk between.</p>
             </div>
+            <div className="flex flex-col gap-2 md:items-end">
+            <div className="pointer-events-auto flex flex-wrap gap-2 md:justify-end" role="group" aria-label="Hang the panels as">
+              {(
+                [
+                  ['rings', 'Three rings'],
+                  ['serpentine', 'Serpentine'],
+                ] as [HallLayout, string][]
+              ).map(([m, label]) => (
+                <button
+                  key={m}
+                  className="obs-label rounded-full border px-3.5 py-1.5 transition-colors"
+                  style={{ borderColor: '#fff', background: layout === m ? 'var(--obs-acid)' : 'transparent', color: layout === m ? '#000' : '#fff' }}
+                  aria-pressed={layout === m}
+                  onClick={() => setLayout(m)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             <div className="pointer-events-auto flex flex-wrap gap-2 md:justify-end" role="group" aria-label="Light the panels by">
               {(
                 [
@@ -257,6 +287,7 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
                 </button>
               ))}
             </div>
+            </div>
           </div>
           <div className="grid grid-cols-12 items-end gap-6">
             <div className="col-span-12 md:col-span-7" aria-live="polite">
@@ -275,7 +306,7 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
                     ? written.includes(ko)
                       ? 'Lit: you wrote on this one.'
                       : 'Dark until someone here writes on it.'
-                    : describeRecipe(recipes[ko - 1])}
+                    : `${describeSuccession(succession[ko - 1])} ${describeRecipe(recipes[ko - 1])}`}
               </p>
               <div className="pointer-events-auto mt-5 flex flex-wrap gap-2">
                 <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => step(-1)} aria-label="Previous panel">
@@ -287,19 +318,22 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
                 <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => setWalking((w) => !w)}>
                   {walking ? 'Step back' : 'Walk up'}
                 </button>
+                <Link className="obs-label rounded-full border px-3.5 py-1.5" style={{ borderColor: 'var(--obs-acid)', background: 'var(--obs-acid)', color: '#000' }} href={panelHref(ko)}>
+                  Open this panel →
+                </Link>
                 <a className="obs-label rounded-full border border-white px-3.5 py-1.5" href="#instrument">
                   Read this entry ↓
                 </a>
               </div>
             </div>
             <p className="obs-label col-span-12 md:col-span-5 md:text-right" style={{ color: '#8a8a8a' }}>
-              Click a panel to walk up. Drag to look round.
+              Click a panel to walk up; click it again to open its page. Drag to look round.
               <br />
               The light is a mains backlight. The algae and mud are alive; the light is not theirs.
               <br />
-              Each panel is drawn from that microseason&apos;s modelled weather; its colour is a design choice, not a measured pigment.
+              Each panel&apos;s texture is drawn from that microseason&apos;s modelled weather. Its colours follow the organisms proposed to lead those days: a design proposal, not a measured succession.
               <br />
-              72 panels, 55 by 86 cm, in a ring 16 m across. Nothing here is built.
+              72 panels, 55 by 86 cm, in 24 solar terms of three: {layout === 'rings' ? 'three rings, 18 m across' : 'one walk of four lanes, 12 by 12 m'}. 72 visitors for scale. Nothing here is built.
             </p>
           </div>
         </div>
