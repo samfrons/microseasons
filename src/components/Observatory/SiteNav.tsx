@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * The observatory's own header links. Ten links do not fit beside the
- * wordmark below about 1000 px, so there they fold into a full-screen menu:
+ * The observatory's own header links. Thirteen links do not fit beside the
+ * wordmark below about 1280 px, so there they fold into a full-screen menu:
  * one button that says whether it is open, Escape to close, the page behind
  * held still, and focus returned to the button afterwards.
  */
@@ -19,7 +19,10 @@ const LINKS: [href: string, label: string][] = [
   ['/observatory/instrument', 'Instrument'],
   ['/methodology', 'Method'],
   ['/classroom', 'Classroom'],
+  ['/schematics', 'Schematics'],
   ['/twin', 'Drawings'],
+  ['/observatory/las', 'LAS'],
+  ['/observatory/v2', 'Calendar'],
 ];
 
 function Item({ href, label, className, onClick }: { href: string; label: string; className: string; onClick?: () => void }) {
@@ -58,7 +61,7 @@ export function SiteNav() {
 
   return (
     <>
-      <nav className="obs-label -mr-2 hidden gap-3 whitespace-nowrap lg:flex xl:gap-5" aria-label="Site">
+      <nav className="obs-label -mr-2 hidden gap-2 whitespace-nowrap xl:flex 2xl:gap-4" aria-label="Site">
         {LINKS.map(([href, label]) => (
           <Item key={href} href={href} label={label} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2" />
         ))}
@@ -66,7 +69,7 @@ export function SiteNav() {
       <button
         ref={toggle}
         type="button"
-        className="obs-label -mr-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 lg:hidden"
+        className="obs-label -mr-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 xl:hidden"
         aria-expanded={open}
         aria-controls="obs-menu"
         onClick={() => setOpen(true)}
@@ -79,7 +82,7 @@ export function SiteNav() {
           role="dialog"
           aria-modal="true"
           aria-label="Site menu"
-          className="obs-dark fixed inset-0 z-50 overflow-y-auto overscroll-contain lg:hidden"
+          className="obs-dark fixed inset-0 z-50 overflow-y-auto overscroll-contain xl:hidden"
           style={{
             paddingTop: 'env(safe-area-inset-top)',
             paddingBottom: 'env(safe-area-inset-bottom)',
