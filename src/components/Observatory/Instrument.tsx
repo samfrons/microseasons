@@ -372,7 +372,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                     <br />
                     Each panel&apos;s texture is drawn from that microseason&apos;s modelled weather. Its colours follow the organisms proposed to lead those days: a design proposal, not a measured succession.
                     <br />
-                    72 panels, 55 by 86 cm, in 24 solar terms of three. 72 visitors for scale. Nothing here is built.
+                    72 panels, 55 by 86 cm, in 24 solar terms of three. 72 visitors for scale. The installation is not built yet.
                   </p>
                 </div>
               </div>
@@ -412,7 +412,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                 <button style={darkPill(false)} onClick={() => setWalking((w) => !w)}>{walking ? 'Step back' : 'Walk up'}</button>
               </span>
               {open ? (
-                <span className="hidden xl:block" style={{ ...mono, color: '#8a8a8a', textAlign: 'right' }}>Concept render | nothing here is built</span>
+                <span className="hidden xl:block" style={{ ...mono, color: '#8a8a8a', textAlign: 'right' }}>Concept render | installation not built yet</span>
               ) : (
                 <span style={{ ...mono, color: '#d0d0d0', textAlign: 'right', pointerEvents: 'auto', display: 'inline-flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'flex-end' }}>
                   <span aria-live="polite">Panel {ko} | {ms.nameEn}</span>

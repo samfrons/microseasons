@@ -171,27 +171,43 @@ export const layers = [
   },
 ] as const;
 
-/** The hard questions LAS's call names, and what the observatory answers with. */
+/**
+ * The hard questions LAS's call names, what the observatory answers with, and
+ * where on the live site a reviewer can see each answer working.
+ */
 export const lasQuestions = [
   {
     asks: 'How to represent absence and uncertainty',
-    answer: 'A "Not seen" layer in every entry, a stated range on every number, and a dark panel in the hall for a season nobody read.',
-    where: 'Entries, the hall',
+    answer: 'A "Not seen" column in every entry, a count of the microseasons each satellite missed, a 5 to 95% range on every modelled number, and a dark panel in the hall for a season nobody read.',
+    links: [
+      { label: 'Not seen, live', href: '/observatory#entry' },
+      { label: 'What satellites missed', href: '#evidence' },
+      { label: 'How the ranges are made', href: '/methodology#ranges' },
+    ],
   },
   {
     asks: 'How to tell data from interpretation, situated knowledge and speculation',
-    answer: 'Four labels on every item. MESSAI already labels every value as measured, literature, design or assumed.',
-    where: 'Every chip, every note',
+    answer: 'A label on every item and every note: measured, model, witnessed, interpretation, local knowledge or speculation. The four columns are never mixed. MESSAI already labels every value as measured, literature, design or assumed.',
+    links: [
+      { label: 'The labels, live', href: '/observatory#thesis' },
+      { label: 'Every source and its kind', href: '/methodology#sources' },
+    ],
   },
   {
     asks: 'How contributions are reviewed',
-    answer: 'Anyone can annotate or dispute any datum, by kind. Changes keep their history. Review rules written with LAS and published.',
-    where: 'Notes, sources',
+    answer: 'Notes are signed and added, never edited away. Each moves from unreviewed to peer-checked, and a name or proposal can be ratified by the people who keep the place. A measurement is never put to a vote, and a note never changes the number it is about.',
+    links: [
+      { label: 'Three example notes', href: '/observatory#review' },
+      { label: 'Who may change what', href: '/methodology#review' },
+    ],
   },
   {
     asks: 'How the space is governed and sustained',
-    answer: 'Each place owns its almanac and can run it on its own machines: the data, code, drawings and models are all open. A written plan, agreed in the year, names who holds it afterwards.',
-    where: 'Blueprint, Q4',
+    answer: 'Each place owns its almanac and can run it on its own machines: the data, code, drawings and models are all open, and any park or watershed can copy it. Local keepers check notes and run the naming; a written plan, agreed in the year, names who holds it afterwards.',
+    links: [
+      { label: 'The proposed rules', href: '/methodology#review' },
+      { label: 'Code and data', href: 'https://github.com/samfrons/microseasons' },
+    ],
   },
 ] as const;
 
@@ -287,7 +303,7 @@ export const milestones: Milestone[] = [
     items: [
       'Scope agreed with LAS',
       'Labels and review rules, version 1',
-      'First twelve mud cells in one Berlin place',
+      'First twelve mud cells at Berlin sites, read into “From below”, with calibration and every failure logged in the open',
       'Entries begin: one per microseason, from above, from below, from here',
     ],
   },

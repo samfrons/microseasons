@@ -16,6 +16,7 @@ import { Instrument } from '@/components/Observatory/Instrument';
 import { Annotate } from '@/components/Observatory/Annotate';
 import { NOTES_STORE, validNote, type Stance } from '@/lib/sources';
 import { SiteFooter } from '@/components/Commons/ui';
+import { StatusStrip } from '@/components/Commons/StatusStrip';
 import { comingUp, keepers, owned, together, why } from '@/data/audience';
 import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, LINE } from '@/lib/design';
 import { observatory } from '@/lib/observatory';
@@ -161,11 +162,17 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
           <h2 id="what" className={sectionTitle} style={{ ...titleStyle, maxWidth: '24ch' }}>
             An old way of dividing the year, used to watch how places are changing now.
           </h2>
+          <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '60ch' }}>
+            The 72-season calendar sets the pace. The Observatory is the open tool at the centre: for each season it sets what satellites and
+            models report beside what people noticed, and marks what nobody saw. The installation is one way those readings could be shown in a room.
+          </p>
+          <StatusStrip className="mt-8 max-w-[960px]" />
           <ol className="mt-10 grid gap-5 md:grid-cols-3 lg:gap-8">
             {[
               {
                 n: '1',
                 title: 'A calendar',
+                state: 'Live',
                 body: 'Japan’s 72 microseasons, each about five days and named for something you can notice: frogs singing, first frost, bears going to their dens.',
                 href: '/calendar',
                 cta: 'The 72-season calendar',
@@ -178,6 +185,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
               {
                 n: '2',
                 title: 'An observatory',
+                state: 'Live · open source',
                 body: `For each microseason, what satellites, weather records and people saw at real places (${place.name}, Leipzig, Kyoto), with every figure labelled as measured, witnessed or modelled.`,
                 href: observatoryHref,
                 cta: 'Open the Observatory',
@@ -189,6 +197,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
               {
                 n: '3',
                 title: 'An installation',
+                state: 'Design study, not built',
                 body: 'A room of 72 living panels of algae and mud, one for each microseason, that brings the calendar indoors. Designed, not yet built.',
                 href: '#installation',
                 cta: 'How it works',
@@ -202,7 +211,15 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 <div className="relative aspect-[4/3] overflow-hidden rounded-2xl" style={{ background: x.n === '1' ? '#f4f4f2' : '#0b0b0b' }}>
                   {x.pic}
                 </div>
-                <p style={{ ...mono, color: INK_2, margin: '18px 0 0' }}>{x.n}</p>
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1" style={{ ...mono, color: INK_2, margin: '18px 0 0' }}>
+                  {x.n}
+                  <span
+                    className="whitespace-nowrap rounded-full"
+                    style={{ padding: '1px 8px', color: '#000', background: x.n === '3' ? 'transparent' : ACID, border: x.n === '3' ? `1px dashed ${INK}` : `1px solid ${ACID}` }}
+                  >
+                    {x.state}
+                  </span>
+                </p>
                 <h3 className="text-[clamp(1.4rem,2.2vw,1.9rem)]" style={{ fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.1, margin: '4px 0 0' }}>
                   {x.title}
                 </h3>
@@ -239,7 +256,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 The panel for the current microseason lights up.
               </p>
               <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '50ch' }}>
-                Each panel holds green algae above a layer of mud, behind glass. It is a design so far: nothing has been built.
+                Each panel holds green algae above a layer of mud, behind glass. It is a design so far: no panel has been built.
               </p>
               <Link
                 href="/installation"
@@ -294,7 +311,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 ))}
               </ol>
               <p style={{ ...mono, fontSize: 10, color: INK_2, margin: '14px 0 0', textTransform: 'none', letterSpacing: '0.02em' }}>
-                Aims, not agreements. Nothing has been built or measured yet.
+                Aims, not agreements. The installation and the mud cells are not built, so nothing has been measured by the project yet.
               </p>
               <Link href="/about" className="mt-2 inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4" style={mono}>
                 Where the project stands <Arrow />

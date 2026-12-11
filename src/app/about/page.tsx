@@ -9,6 +9,7 @@
  * built, what is only drawn, and what is next.
  */
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { CoreStrip } from '@/components/Commons/CoreStrip';
 import { MudCell, mudCellParts } from '@/components/Commons/MudCell';
 import { Plate } from '@/components/Commons/Plate';
@@ -58,6 +59,8 @@ const ledger = [
     state: 'Live',
     color: 'var(--cyan)',
     items: [
+      ['The Observatory', 'Four places, 72 microseasons each: satellites, a weather model, soil maps and people’s sightings side by side, every item labelled by kind.', '/observatory'],
+      ['The Berlin calendar', 'All 72 microseasons named again for Tempelhofer Feld, each resting on that year’s records. A first draft, written by one person.', '/calendar'],
       ['Open source', 'The site, data scripts, models, drawings and lessons, in one public repository on GitHub.', 'https://github.com/samfrons/microseasons'],
       ['Digital twin and drawing set', 'The full 72-panel calendar as an engineering twin: elevations, P&ID sheets, a parameters table.', '/installation#drawings'],
       ['Classroom blueprint', 'Kit, reading record, term plan, lessons and safety, on one page.', '/classroom'],
@@ -72,6 +75,12 @@ const ledger = [
     state: 'Next',
     color: 'var(--signal)',
     items: [
+      [
+        'Written with Berlin, not about it',
+        'The naming, the notes and the rules for checking them, worked out with the people who use and look after Tempelhofer Feld, field ecologists, naturalists and workshop visitors.',
+        '#with',
+      ],
+      ['The first measured jars', 'A few jars of mud at Berlin sites, read through the year, with the calibration and every failure published.', '/observatory#entry'],
       ['Classroom pilot, 2027–28', 'A few schools build cells from their own mud and send the first measured readings.', '/classroom#pilot'],
       ['Open blueprint, version 1', 'Revised with the teachers who used it, then published for anyone to build.', '/classroom'],
       [
@@ -108,7 +117,7 @@ export default function AboutPage() {
               <a href={plates.himanthalia.metUrl} className="link-u">
                 Pl. 1 — Himanthalia lorea, Anna Atkins, cyanotype, ca. 1853
               </a>
-              <span>About Microseasons · concept · classroom pilot 2027–28 · nothing measured yet</span>
+              <span>About Microseasons · observatory working · installation designed, not built · classroom pilot 2027–28</span>
             </div>
           </Container>
           <Container className="mt-auto pb-12 lg:pb-16">
@@ -384,6 +393,34 @@ export default function AboutPage() {
                 Atkins printed every plate by hand and issued the book privately, in parts, over ten years. It was the first book illustrated with photographs.
               </p>
             </Reveal>
+          </div>
+        </Container>
+      </section>
+
+      {/* WITH, NOT ABOUT */}
+      <section id="with" className="pb-28 lg:pb-40 scroll-mt-24">
+        <Container>
+          <Reveal>
+            <SectionHead
+              kicker="With, not about"
+              title="A calendar written with a place, not about it."
+              intro="The Berlin calendar on this site was drafted by one person from records other people shared online. That is a starting point, not the almanac."
+            />
+          </Reveal>
+          <div className="grid md:grid-cols-2 gap-x-10 gap-y-6 text-[16px] leading-[1.75] max-w-[1000px]" style={{ color: 'var(--ink-2)' }}>
+            <p>
+              The next year is for writing the rest with the people the records come from: those who use and look after Tempelhofer Feld,
+              urban ecologists, the naturalists who post their sightings, and visitors to public workshops. Together they decide how a season
+              is named, how a note is checked, and who may change what.
+            </p>
+            <p>
+              Their names sit beside the draft, never silently over it, and the rules they agree are published for any other place to copy. The
+              proposed starting rules are on the{' '}
+              <Link href="/methodology#review" className="link-u">
+                methodology page
+              </Link>
+              .
+            </p>
           </div>
         </Container>
       </section>
