@@ -61,7 +61,7 @@ export function PrimaryLink({ href, children, tone = 'ink' }: { href: string; ch
       <Arrow className="transition-transform duration-500 group-hover:translate-x-1" />
     </>
   );
-  return href.startsWith('http') ? (
+  return /^(https?:|mailto:)/.test(href) ? (
     <a href={href} className={cls}>
       {inner}
     </a>
@@ -80,7 +80,7 @@ export function TextLink({ href, children, className = '' }: { href: string; chi
       <Arrow className="transition-transform duration-500 group-hover:translate-x-1" />
     </>
   );
-  return href.startsWith('http') ? (
+  return /^(https?:|mailto:)/.test(href) ? (
     <a href={href} className={cls}>
       {inner}
     </a>
@@ -157,7 +157,7 @@ export function SiteFooter() {
             <ul className="space-y-2.5 text-[15px]">
               {[
                 ['/classroom#lessons', 'Lessons'],
-                ['/classroom#full', 'Pilot it with your class'],
+                ['/classroom#pilot', 'Pilot it with your class'],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="hover:text-[color:var(--ink-2)] transition-colors">
@@ -174,6 +174,12 @@ export function SiteFooter() {
             <p className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
               Concept. Classroom pilot 2027–28. Nothing measured yet.
             </p>
+            <a
+              href="https://github.com/samfrons/microseasons"
+              className="mt-5 inline-flex items-center min-h-[44px] text-[15px] link-u whitespace-nowrap"
+            >
+              Open source on GitHub
+            </a>
           </div>
         </div>
 

@@ -802,7 +802,7 @@ export default function LasPage() {
           <div className="obs-label flex gap-6">
             <Link href="/observatory">Observatory</Link>
             <Link href="/observatory#sources">Sources</Link>
-            <a href="https://messai.io">MESSAI</a>
+            <a href="https://github.com/samfrons/microseasons">Code on GitHub</a>
           </div>
         </div>
       </footer>
