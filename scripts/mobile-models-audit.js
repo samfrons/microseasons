@@ -14,9 +14,10 @@ const { chromium, devices } = require('@playwright/test');
 
 const base = process.argv[2] || 'http://localhost:3100';
 const MODELS = [
-  ['/schematics', '#parts'],
-  ['/schematics', '#build'],
-  ['/schematics', '#whole'],
+  ['/installation', '#parts'],
+  ['/installation', '#build'],
+  ['/installation', '#whole'],
+  ['/', '#now'],
   ['/observatory', '#hall'],
   ['/observatory/v2', '#model'],
 ];

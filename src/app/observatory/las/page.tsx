@@ -507,13 +507,13 @@ export default function LasPage() {
             <p className="mt-5 leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
               72 hanging panels of algae and mud, 55 by 86 cm, in a ring 16 m across. Each panel is one microseason. The hall can be lit by what the
               satellite saw, or by what visitors wrote; an unread season stays dark. The light is a mains backlight; the cells are measured, not used
-              for power. Nothing is built yet: the drawing set is on <Link href="/schematics" className="underline">microseasons.xyz/schematics</Link>.
+              for power. Nothing is built yet: the drawing set is on <Link href="/installation" className="underline">microseasons.xyz/installation</Link>.
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
               <Link href="/observatory#hall" className="obs-btn obs-label">
                 Walk the hall →
               </Link>
-              <Link href="/schematics" className="obs-btn obs-label">
+              <Link href="/installation" className="obs-btn obs-label">
                 How a panel is built →
               </Link>
               <Link href="/classroom" className="obs-btn obs-label">
