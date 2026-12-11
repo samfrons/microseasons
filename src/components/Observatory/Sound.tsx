@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PlaceKey } from '@/lib/observatory';
 import type { Witnessed } from '@/lib/place';
 import { NOISE_STUDIES, THF_FLIGHTS, THF_LAST_FLIGHT, THF_RECORD_SPAN, THF_SKYLARKS } from '@/data/tempelhofRecord';
-import { AIRPORTS, AIR_TRAFFIC_YEAR, FLAME, HEAT, bandLabel, fieldListening, flying, inWindow, listeningShare, mapped, noise, noisePicture, noiseYears, quietestBand, shareOver, type NoisePlace, type SoundKey } from '@/lib/noise';
+import { AIRPORTS, AIR_TRAFFIC_YEAR, FLAME, HEAT, bandLabel, fieldListening, flying, inWindow, listeningShare, mapped, noise, rumbleGain, SKYLARK_SONG, noisePicture, noiseYears, quietestBand, shareOver, type NoisePlace, type SoundKey } from '@/lib/noise';
 
 const ACID = '#dfff3d';
 export type HearingMode = 'bands' | 'listening';
@@ -72,7 +72,7 @@ export function soundCaption(view: SoundKey, year: number, placeName: string, fl
   return `The field itself, 3 km across, under the same noise map of ${year}. The motorway and the railway ring run along its south-west edge, and their noise thins out across the grass. Switch to listening area to see what that leaves of the distance a song carries. The outline is the park's boundary from the city's register of green spaces.${method}`;
 }
 
-export function SoundStage(props: { placeKey: PlaceKey; view: SoundKey; year: number; mode: HearingMode; backdrop: { src: string; km: number } | null; pixelM: number; hover: { u: number; v: number } | null; label: string }) {
+export function SoundStage(props: { placeKey: PlaceKey; view: SoundKey; year: number; mode: HearingMode; backdrop: { src: string; km: number } | null; pixelM: number; hover: { u: number; v: number } | null; label: string; /** Told the band of all traffic noise under the pointer, or null when there is none. */ onBand?: (band: number | null) => void }) {
   if (props.view === 'record') return <RecordChart hover={props.hover} label={props.label} />;
   return <MapStage {...props} view={props.view} />;
 }
@@ -199,7 +199,7 @@ function RecordChart({ hover, label }: { hover: { u: number; v: number } | null;
   );
 }
 
-function MapStage({ placeKey, view, year, mode, backdrop, pixelM, hover, label }: { placeKey: PlaceKey; view: MapKey; year: number; mode: HearingMode; /** A true-colour picture of the 11 km square to lay under the field view. */ backdrop: { src: string; km: number } | null; pixelM: number; hover: { u: number; v: number } | null; label: string }) {
+function MapStage({ placeKey, view, year, mode, backdrop, pixelM, hover, label, onBand }: { placeKey: PlaceKey; view: MapKey; onBand?: (band: number | null) => void; year: number; mode: HearingMode; /** A true-colour picture of the 11 km square to lay under the field view. */ backdrop: { src: string; km: number } | null; pixelM: number; hover: { u: number; v: number } | null; label: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const place = noise[placeKey] as NoisePlace;
   const win = place.windows[WINDOW[view]];
@@ -316,6 +316,7 @@ function MapStage({ placeKey, view, year, mode, backdrop, pixelM, hover, label }
 
   // What is under the pointer.
   let readout: string[] = [];
+  let under: number | null = null;
   if (hover && ready) {
     const { n, data } = ready.main;
     const i = Math.min(n - 1, Math.floor(hover.u * n));
@@ -325,14 +326,22 @@ function MapStage({ placeKey, view, year, mode, backdrop, pixelM, hover, label }
     const from = km < 0.1 ? 'At the site' : `${km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`} from the site`;
     if (view === 'air') {
       const all = ready.behind ? ready.behind.data[j * n + i] : 1;
+      under = all || null;
       readout = all === 0 ? ['Outside the city: not mapped'] : [band >= 3 ? `Aircraft: ${bandLabel(band, rec.airFloor).toLowerCase()}` : 'Aircraft: 55 dB or less', `All traffic: ${bandLabel(all, rec.allFloor).toLowerCase()}`, from];
     } else if (view === 'traffic' || mode === 'bands') {
+      under = band || null;
       readout = [bandLabel(band, rec.allFloor), from];
     } else {
+      under = band || null;
       const left = listeningShare(band - quiet);
       readout = [bandLabel(band, rec.allFloor), band <= quiet ? 'Quietest band on the field' : `A song carries over ${left >= 0.1 ? Math.round(left * 100) : (left * 100).toFixed(1)}% of the area`, from];
     }
   }
+
+  useEffect(() => {
+    onBand?.(under);
+  }, [under, onBand]);
+  useEffect(() => () => onBand?.(null), [onBand]);
 
   const ports = view === 'air' ? (AIRPORTS[placeKey] ?? []) : [];
 
@@ -382,7 +391,7 @@ function MapStage({ placeKey, view, year, mode, backdrop, pixelM, hover, label }
 const rgb = (c: [number, number, number]) => `rgb(${c[0]},${c[1]},${c[2]})`;
 const pct = (v: number) => (v > 0 && v < 0.005 ? 'under 1%' : `${Math.round(v * 100)}%`);
 
-export function SoundPanel({ placeKey, view, year, setYear, mode, setMode, seen, ko }: { placeKey: PlaceKey; view: SoundKey; year: number; setYear: (y: number) => void; mode: HearingMode; setMode: (m: HearingMode) => void; seen: Witnessed; ko: number }) {
+export function SoundPanel({ placeKey, view, year, setYear, mode, setMode, seen, ko, band: under }: { placeKey: PlaceKey; view: SoundKey; year: number; setYear: (y: number) => void; mode: HearingMode; setMode: (m: HearingMode) => void; seen: Witnessed; ko: number; /** The band of all traffic noise under the pointer on the picture, if any. */ band: number | null }) {
   const place = noise[placeKey] as NoisePlace;
   const years = useMemo(() => noiseYears(placeKey), [placeKey]);
   const rec = place.years[String(year)];
@@ -495,6 +504,8 @@ export function SoundPanel({ placeKey, view, year, setYear, mode, setMode, seen,
         </p>
       )}
 
+      <Listen band={under ?? rec.siteBand} pointed={under !== null} floor={rec.allFloor} />
+
       {year < 2022 && view !== 'air' && (
         <p className="obs-label m-0" style={{ color: '#fff', textTransform: 'none' }}>
           THE {year} MAP USES AN OLDER METHOD AND RESOLVES DOWN TO 50 dB; 2022 STOPS AT 55. DO NOT READ A CHANGE BETWEEN THEM AS A CHANGE ON THE GROUND.
@@ -551,6 +562,158 @@ function RecordPanel() {
       </div>
       <p className="m-0" style={{ color: '#8a8a8a' }}>
         The larks nested here while aircraft flew: an airfield is mown grass that nobody walks on. No aircraft noise over 55 dB reaches the field in any of the city&apos;s maps since. What reaches it now is the motorway, and people; from April to the end of July part of the field is closed off for the nests. Hollow bars were read from scanned pages; 2002 has no trusted figure; no larks were counted in 2006 to 2009, 2013, 2023 or 2024.
+      </p>
+    </div>
+  );
+}
+
+type Player = { ctx: AudioContext; rumble: GainNode; stop: () => void };
+
+/**
+ * Something to hear: the skylark recorded on this field, with a generated
+ * traffic rumble under it that rises 5 dB for each band of the map. Nothing
+ * plays until the button is pressed.
+ */
+function Listen({ band, pointed, floor }: { band: number; pointed: boolean; floor: number }) {
+  const [state, setState] = useState<'off' | 'loading' | 'on' | 'failed'>('off');
+  const player = useRef<Player | null>(null);
+  const steps = Math.max(0, band - (floor === 55 ? 2 : 1));
+
+  const stop = () => {
+    player.current?.stop();
+    player.current = null;
+    setState((s) => (s === 'failed' ? s : 'off'));
+  };
+  useEffect(() => () => player.current?.stop(), []);
+  // The rumble follows the ground under the pointer.
+  useEffect(() => {
+    const p = player.current;
+    if (p) p.rumble.gain.setTargetAtTime(rumbleGain(steps), p.ctx.currentTime, 0.12);
+  }, [steps, state]);
+  // A hidden tab should not keep singing.
+  useEffect(() => {
+    const hide = () => {
+      const p = player.current;
+      if (!p) return;
+      if (document.hidden) void p.ctx.suspend();
+      else void p.ctx.resume();
+    };
+    document.addEventListener('visibilitychange', hide);
+    return () => document.removeEventListener('visibilitychange', hide);
+  }, []);
+
+  const start = async () => {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return setState('failed');
+    setState('loading');
+    try {
+      const ctx = new AC();
+      // Created inside the press, so that phones allow it to sound.
+      void ctx.resume();
+      const file = await fetch(SKYLARK_SONG.src);
+      if (!file.ok) throw new Error('no recording');
+      const bytes = await file.arrayBuffer();
+      const song = await new Promise<AudioBuffer>((ok, no) => ctx.decodeAudioData(bytes, ok, no));
+      const out = ctx.createDynamicsCompressor();
+      out.threshold.value = -18;
+      out.ratio.value = 8;
+      const master = ctx.createGain();
+      master.gain.value = 0;
+      master.gain.setTargetAtTime(0.5, ctx.currentTime, 0.25);
+      out.connect(master).connect(ctx.destination);
+
+      // The recording, with the field's own low rumble filtered away so that only the song is left.
+      const src = ctx.createBufferSource();
+      src.buffer = song;
+      src.loop = true;
+      const hp1 = ctx.createBiquadFilter();
+      hp1.type = 'highpass';
+      hp1.frequency.value = 2200;
+      const hp2 = ctx.createBiquadFilter();
+      hp2.type = 'highpass';
+      hp2.frequency.value = 2200;
+      const songGain = ctx.createGain();
+      songGain.gain.value = 10;
+      src.connect(hp1).connect(hp2).connect(songGain).connect(out);
+
+      // Generated: noise shaped like distant traffic, strongest low down.
+      const len = ctx.sampleRate * 4;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04;
+        d[i] = last * 4.5;
+      }
+      const hum = ctx.createBufferSource();
+      hum.buffer = buf;
+      hum.loop = true;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1100;
+      const rumble = ctx.createGain();
+      rumble.gain.value = rumbleGain(steps);
+      hum.connect(lp).connect(rumble).connect(out);
+
+      src.start();
+      hum.start();
+      player.current?.stop();
+      player.current = {
+        ctx,
+        rumble,
+        stop: () => {
+          try {
+            src.stop();
+            hum.stop();
+          } catch {
+            /* already stopped */
+          }
+          void ctx.close();
+        },
+      };
+      setState('on');
+    } catch {
+      player.current = null;
+      setState('failed');
+    }
+  };
+
+  const on = state === 'on';
+  return (
+    <div className="border-t pt-4" style={{ borderColor: '#2e2e2e' }}>
+      <p className="obs-label mb-2" style={{ color: '#8a8a8a' }}>
+        Listen: a skylark over the traffic
+      </p>
+      <button
+        type="button"
+        className="obs-label rounded-full border px-4 py-1.5"
+        style={{ borderColor: '#fff', background: on ? ACID : 'transparent', color: on ? '#000' : '#fff' }}
+        aria-pressed={on}
+        disabled={state === 'loading'}
+        onClick={() => (on ? stop() : void start())}
+      >
+        {on ? 'Stop the sound' : state === 'loading' ? 'Loading' : 'Play the skylark'}
+      </button>
+      {state === 'failed' && (
+        <p className="obs-label mt-3" role="status" style={{ color: '#fff', textTransform: 'none' }}>
+          The sound could not be played in this browser.
+        </p>
+      )}
+      {on && (
+        <p className="obs-label mt-3" role="status" style={{ color: '#fff', textTransform: 'none' }}>
+          {pointed ? 'UNDER THE POINTER' : 'AT THE SITE'}: {bandLabel(band, floor).toUpperCase()} | RUMBLE {steps === 0 ? 'AT ITS QUIETEST' : `${steps * 5} dB UP`}
+        </p>
+      )}
+      <p className="mt-3" style={{ color: '#8a8a8a' }}>
+        The song is real: a skylark recorded on this field on {SKYLARK_SONG.on} by{' '}
+        <a href={SKYLARK_SONG.page} target="_blank" rel="noreferrer" className="underline underline-offset-4" style={{ color: '#c9c9c9' }}>
+          {SKYLARK_SONG.by}
+        </a>{' '}
+        (
+        <a href={SKYLARK_SONG.licenceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4" style={{ color: '#c9c9c9' }}>
+          {SKYLARK_SONG.licence}
+        </a>
+        ), with the wind and traffic in it filtered out. The rumble is generated, not recorded: it gets 5 dB louder for each band of the map as you move over the picture. Traffic is low and the song is high, so your ear may still find the song where the map&apos;s single number says it is buried.
       </p>
     </div>
   );

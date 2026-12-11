@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { AIRPORTS, SOUND_VIEWS, bandLabel, fieldListening, flying, hasNoise, inWindow, isSound, listeningShare, noise, noisePicture, noiseYears, quietestBand, shareOver } from '@/lib/noise';
+import { AIRPORTS, SOUND_VIEWS, bandLabel, fieldListening, flying, hasNoise, inWindow, isSound, listeningShare, noise, noisePicture, noiseYears, quietestBand, rumbleGain, shareOver, RUMBLE_BASE, SKYLARK_SONG } from '@/lib/noise';
 import { placeKeys } from '@/lib/observatory';
 import { TIERS } from '@/lib/scales';
 
@@ -97,5 +97,22 @@ describe('the sound views', () => {
     expect([2007, 2012, 2017, 2022].map((y) => flying(thf, y))).toEqual([true, false, false, false]);
     expect([2007, 2012, 2017, 2022].map((y) => flying(txl, y))).toEqual([true, true, true, false]);
     expect([2007, 2012, 2017, 2022].map((y) => flying(ber, y))).toEqual([true, true, true, true]);
+  });
+});
+
+describe('the sound to listen to', () => {
+  it('has the recording on disk, with its credit and licence', () => {
+    expect(fs.existsSync(path.join(process.cwd(), 'public', SKYLARK_SONG.src))).toBe(true);
+    expect(SKYLARK_SONG.by.length).toBeGreaterThan(3);
+    expect(SKYLARK_SONG.licenceUrl).toMatch(/^https:\/\/creativecommons\.org\//);
+    expect(SKYLARK_SONG.page).toMatch(/^https:\/\/www\.inaturalist\.org\/observations\/\d+$/);
+  });
+  it('raises the rumble by a true 5 dB for each band, within limits', () => {
+    expect(rumbleGain(0)).toBe(RUMBLE_BASE);
+    expect(20 * Math.log10(rumbleGain(1) / rumbleGain(0))).toBeCloseTo(5, 6);
+    expect(20 * Math.log10(rumbleGain(4) / rumbleGain(0))).toBeCloseTo(20, 6);
+    expect(rumbleGain(-2)).toBe(RUMBLE_BASE);
+    expect(rumbleGain(9)).toBe(rumbleGain(6));
+    expect(rumbleGain(6)).toBeLessThan(1.5);
   });
 });

@@ -246,6 +246,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
   const sounds = hasNoise(placeKey);
   const [noiseYear, setNoiseYear] = useState(2022);
   const [hearing, setHearing] = useState<HearingMode>('bands');
+  const [soundBand, setSoundBand] = useState<number | null>(null);
   useEffect(() => {
     if (!sounds) setScale((s) => (isSound(s) ? 'life' : s));
   }, [sounds]);
@@ -672,7 +673,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
             <div className="absolute inset-0" style={{ ...zoom, transformOrigin: '50% 50%', willChange: 'transform, opacity' }}>
             <canvas ref={flat} className="obs-label absolute inset-0 h-full w-full" style={{ display: isGL || sound ? 'none' : 'block', imageRendering: 'auto' }} role="img" aria-label={caption} />
             <canvas ref={glc} className="absolute inset-0 h-full w-full" style={{ display: isGL ? 'block' : 'none' }} role="img" aria-label={caption} />
-            {sound && <SoundStage placeKey={placeKey} view={sound} year={noiseYear} mode={hearing} backdrop={{ src: PICTURE_ROOT + pic.wide, km: s2.wideKm }} pixelM={area.pixelM} hover={hover} label={caption} />}
+            {sound && <SoundStage placeKey={placeKey} view={sound} year={noiseYear} mode={hearing} backdrop={{ src: PICTURE_ROOT + pic.wide, km: s2.wideKm }} pixelM={area.pixelM} hover={hover} label={caption} onBand={setSoundBand} />}
             {photo && (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -765,7 +766,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
         <div className="col-span-12 flex flex-col gap-6 md:col-span-3">
           <p style={{ color: '#c9c9c9' }}>{caption}</p>
 
-          {sound && <SoundPanel placeKey={placeKey} view={sound} year={noiseYear} setYear={setNoiseYear} mode={hearing} setMode={setHearing} seen={seen} ko={ko} />}
+          {sound && <SoundPanel placeKey={placeKey} view={sound} year={noiseYear} setYear={setNoiseYear} mode={hearing} setMode={setHearing} seen={seen} ko={ko} band={soundBand} />}
 
           {scale === 'satellite' && (
             <div className="flex flex-wrap gap-2">

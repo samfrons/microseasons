@@ -157,3 +157,25 @@ export const AIR_TRAFFIC_YEAR: Record<number, string> = {
   2017: 'Tegel in 2015, Schönefeld in 2010',
   2022: 'BER in 2021, a year thinned by the pandemic',
 };
+
+/** A skylark singing on the field itself, recorded there and shared for reuse with credit. */
+export const SKYLARK_SONG = {
+  src: '/audio/observatory/skylark-tempelhofer-feld-2022-03-27.mp3',
+  by: 'Donald Davesne',
+  on: '27 March 2022',
+  licence: 'CC BY 4.0',
+  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  page: 'https://www.inaturalist.org/observations/110035950',
+  seconds: 10,
+} as const;
+
+/**
+ * How loud the generated traffic rumble plays against the song, as a gain,
+ * when the ground is `steps` bands of 5 dB louder than the quietest the map
+ * tells apart. Each band is a true 5 dB step; where the scale starts is a
+ * choice, since a speaker's volume is not a sound level.
+ */
+export const RUMBLE_BASE = 0.045;
+export function rumbleGain(steps: number): number {
+  return RUMBLE_BASE * Math.pow(10, (5 * Math.max(0, Math.min(6, steps))) / 20);
+}
