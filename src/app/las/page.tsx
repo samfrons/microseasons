@@ -9,7 +9,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { microseasons } from '@/data/microseasons';
-import { answers, application, bets, brief, call, judged, lasQuestions, layers, milestones, nextDoors, outputs, ownership, serves, words } from '@/data/las';
+import { answers, application, bets, brief, call, rfp, judged, lasQuestions, layers, milestones, nextDoors, outputs, ownership, serves, words } from '@/data/las';
 import { lookFor, observatory, placeKeys, type PlaceKey } from '@/lib/observatory';
 import { fine, fineLooks, fineSummary, soil, witnessed } from '@/lib/place';
 import { history, seasonShift, BASE, RECENT } from '@/lib/history';
@@ -309,7 +309,7 @@ export default function LasPage() {
           </Link>
           <nav className="obs-label hidden gap-8 whitespace-nowrap lg:flex" aria-label="On this page">
             <a href="#concept">Concept</a>
-            <a href="#call">The call</a>
+            <a href="#rfp">The call</a>
             <a href="#serves">Who it serves</a>
             <a href="#evidence">Evidence</a>
             <a href="#year">Year</a>
@@ -411,6 +411,55 @@ export default function LasPage() {
             <p style={{ color: 'var(--obs-ink)' }}>The year of the fellowship is one full turn of the 72. The output is the first complete almanac.</p>
           </div>
         </div>
+      </section>
+
+      {/* ── The RFP in short: who is asking, on which track, through which host ── */}
+      <section id="rfp" className="scroll-mt-20 px-5 pb-24 md:px-10">
+        <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          <Kicker>The RFP | {call.source}</Kicker>
+        </div>
+        <div className="mt-8 grid grid-cols-12 gap-x-4 gap-y-6 lg:gap-x-6">
+          <h2 className="obs-title col-span-12 text-[clamp(2rem,4vw,3.6rem)] md:col-span-5">What Mozilla is asking for.</h2>
+          <p className="col-span-12 min-w-0 text-[clamp(1.05rem,1.4vw,1.3rem)] leading-[1.5] md:col-span-6 md:col-start-7">{rfp.lead}</p>
+        </div>
+        <div className="mt-10 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {rfp.parts.map((part) => (
+            <article key={part.label} className="obs-card flex min-w-0 flex-col">
+              <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                {part.label}
+              </p>
+              <h3 className="obs-title mt-3 text-[1.7rem]">{part.title}</h3>
+              <p className="mt-4 leading-snug">{part.body}</p>
+            </article>
+          ))}
+        </div>
+        <div className="mt-10 grid grid-cols-12 gap-x-4 gap-y-4 lg:gap-x-6">
+          <p className="obs-label col-span-12 md:col-span-5" style={{ color: 'var(--obs-2)' }}>
+            What the RFP says will not fit
+          </p>
+          <ul className="col-span-12 min-w-0 border-t md:col-span-7" style={{ borderColor: 'var(--obs-ink)' }}>
+            {rfp.notFit.map((n) => (
+              <li key={n} className="border-b py-3 leading-[1.5]" style={{ borderColor: 'var(--obs-line)' }}>
+                {n}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          Paraphrased from{' '}
+          <a href={rfp.url} className="underline underline-offset-4">
+            the full RFP
+          </a>{' '}
+          and{' '}
+          <a href={call.url} className="underline underline-offset-4">
+            the call page
+          </a>
+          . How Mozilla decides, and the dates, are{' '}
+          <a href="#judged" className="underline underline-offset-4">
+            further down
+          </a>
+          .
+        </p>
       </section>
 
       {/* ── The call, and the brief clause by clause ── */}
