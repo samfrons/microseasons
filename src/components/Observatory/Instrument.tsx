@@ -266,7 +266,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         {/* stage */}
         <section className={`order-1 lg:order-none lg:min-h-0 ${open ? 'min-h-[62svh]' : 'min-h-[100svh]'}`} style={{ position: 'relative', background: '#0b0b0b', color: '#fff', overflow: 'hidden', borderBottom: `1px solid ${LINE}` }}>
           {view !== 'wheel' && !apart && (
-            <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them" style={{ position: 'absolute', inset: 0 }}>
+            <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" posterPortrait="/images/models/hall-portrait.jpg" alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them" style={{ position: 'absolute', inset: 0 }}>
               {(api) => (
                 <Hall
                   {...api}

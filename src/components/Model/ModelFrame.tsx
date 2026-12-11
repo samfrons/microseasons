@@ -77,7 +77,11 @@ function whenIdle(fn: () => void): () => void {
 
 const note: CSSProperties = { position: 'absolute', left: 10, bottom: 10, font: '500 10px var(--font-plex-mono), ui-monospace, monospace', letterSpacing: '.1em', textTransform: 'uppercase', background: '#fff', color: '#111827', padding: '3px 7px', border: '1px solid #111827', borderRadius: 999 };
 
-export default function ModelFrame({ poster, alt, style, className, preload, children }: { poster: string; alt: string; style?: CSSProperties; className?: string; preload?: () => Promise<unknown>; children: (api: ModelApi) => ReactNode }) {
+/**
+ * `posterPortrait`, when given, is the still for upright screens (phones), where
+ * the model frames itself differently; so the still and the model match there too.
+ */
+export default function ModelFrame({ poster, posterPortrait, alt, style, className, preload, children }: { poster: string; posterPortrait?: string; alt: string; style?: CSSProperties; className?: string; preload?: () => Promise<unknown>; children: (api: ModelApi) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [active, setActive] = useState(false);
@@ -113,8 +117,11 @@ export default function ModelFrame({ poster, alt, style, className, preload, chi
           <Boundary onError={() => setFailed('error')}>{children({ onReady: () => setReady(true), active })}</Boundary>
         </div>
       )}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={poster} alt={alt} decoding="async" aria-hidden={ready} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: ready && !failed ? 0 : 1, transition: 'opacity .5s ease', pointerEvents: 'none' }} />
+      <picture>
+        {posterPortrait && <source media="(orientation: portrait)" srcSet={posterPortrait} />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={poster} alt={alt} decoding="async" aria-hidden={ready} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: ready && !failed ? 0 : 1, transition: 'opacity .5s ease', pointerEvents: 'none' }} />
+      </picture>
       {failed && <span style={note}>{failed === 'webgl' ? 'Still picture | this browser has no WebGL' : 'Still picture | the 3D model could not start'}</span>}
     </div>
   );
