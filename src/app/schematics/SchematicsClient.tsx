@@ -1,0 +1,188 @@
+'use client';
+
+/**
+ * /schematics — how the object is built, and every drawing of it.
+ *
+ * First the build, to explore: one panel taken apart (interactive model with
+ * a numbered parts list), put together step by step (each step a protocol
+ * with its own acceptance check), what the whole object takes, and what is
+ * still unsettled. Then the four drawing sheets: MS-CAL-001 (elevations),
+ * MS-CAL-004 (venue plan), MS-CAL-002 (array P&ID) and MS-CAL-003-nn (one
+ * P&ID per panel). The sheets are declarative specs, linted before they are
+ * drawn; each prints its lint result under itself.
+ *
+ * White paper, black ink, one acid accent for whatever is live: the `classic` theme of
+ * the sheets, carried through the whole page. The blueprint plate is one
+ * chip away on every sheet.
+ */
+import Link from 'next/link';
+import { useMemo, useState, type ReactNode } from 'react';
+import { CalendarTwinSheet, ParametersTable, PidSheet, VenuePlanSheet } from '@/components/DigitalTwin';
+import { YearSection, type TwinAnalysis } from '@/components/DigitalTwin/YearSection';
+import { PALETTES, type TwinTheme } from '@/lib/twin/blueprint';
+import { ACID, BuildSequence, Explorer, Whole, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
+import { microseasons } from '@/data/microseasons';
+import { buildCalendarTwin, panelForDate } from '@/lib/twin/build-calendar';
+import { PARTS, STEPS, buildTime } from '@/lib/twin/fabrication';
+import { formatLint, lintCalendarTwin, lintPid, lintVenuePlan, type LintResult } from '@/lib/twin/lint';
+import { arrayPid, buildPanelPid, buildVenuePlan } from '@/lib/twin/sheets';
+import type { CalendarPanel } from '@/lib/twin/spec';
+
+const DOC_URL = 'https://github.com/samfrons/microseasons/blob/main/docs/DIGITAL_TWIN.md';
+const MUTED = '#6b7280';
+
+function LintLine({ result }: { result: LintResult }) {
+  const bad = result.problems.length > 0;
+  return (
+    <div style={{ ...mono, fontSize: 10, color: bad ? INK : MUTED, marginTop: 10 }}>
+      Lint | {result.ok ? 'OK' : 'errors'} | {result.errors.length} errors | {result.warnings.length} warnings
+      {bad && <pre style={{ whiteSpace: 'pre-wrap', margin: '6px 0 0', color: INK, textTransform: 'none', letterSpacing: 0 }}>{formatLint(result)}</pre>}
+    </div>
+  );
+}
+
+function Sheet({ drawing, title, blurb, lint, children }: { drawing: string; title: string; blurb: string; lint: LintResult; children: ReactNode }) {
+  return (
+    <div aria-label={`${drawing} ${title}`} style={{ borderTop: '1px solid #d1d5db', paddingTop: 18, marginTop: 28 }}>
+      <p style={{ ...mono, color: INK, margin: 0 }}>{drawing}</p>
+      <h3 style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', fontWeight: 500, margin: '4px 0' }}>{title}</h3>
+      <p style={{ lineHeight: 1.55, color: '#374151', margin: '0 0 14px', maxWidth: 720 }}>{blurb}</p>
+      {children}
+      <LintLine result={lint} />
+    </div>
+  );
+}
+
+export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis }) {
+  // Paper or the dark plate, for every drawing and table from section 06 down.
+  const [theme, setTheme] = useState<TwinTheme>('classic');
+  const dark = theme === 'blueprint';
+  const plate = PALETTES[theme];
+  const twin = useMemo(() => buildCalendarTwin(microseasons, { today: new Date() }), []);
+  const today = useMemo(() => panelForDate(twin.panels, new Date())?.panel ?? twin.panels[0], [twin]);
+  const venue = useMemo(() => buildVenuePlan(twin), [twin]);
+  const [panel, setPanel] = useState<CalendarPanel>(today);
+  const panelSheet = useMemo(() => buildPanelPid(panel), [panel]);
+  const lint = useMemo(() => ({ twin: lintCalendarTwin(twin), venue: lintVenuePlan(venue), array: lintPid(arrayPid), panel: lintPid(panelSheet) }), [twin, venue, panelSheet]);
+  const t = buildTime();
+
+  return (
+    <div style={{ minHeight: '100vh', background: '#fff', color: INK }}>
+      <header style={{ padding: '120px 24px 28px' }}>
+        <div style={{ maxWidth: 1240, margin: '0 auto' }}>
+          <p style={{ ...mono, color: INK, margin: 0 }}>Microseasons | schematics | MS-CAL-001 to 004</p>
+          <h1 style={{ fontSize: 'clamp(2.4rem, 6vw, 5rem)', lineHeight: 0.98, letterSpacing: '-0.03em', fontWeight: 500, margin: '10px 0 16px', maxWidth: '14ch' }}>How a panel is built.</h1>
+          <p style={{ maxWidth: 720, lineHeight: 1.55, margin: 0, color: '#374151' }}>
+            Each of the seventy-two panels is a small living cell between two panes of glass: microbes on an electrode buried in mud, and algae in the water above it. This page takes one apart, puts it together in {STEPS.length} steps, and says what the whole
+            object would take to make.
+          </p>
+          <p style={{ ...mono, margin: '16px 0 0', padding: '8px 10px', border: `1px dashed ${INK}`, display: 'inline-block' }}>A design, not a record | nothing has been cut or measured | every time is an estimate</p>
+          <nav aria-label="On this page" style={{ display: 'flex', flexWrap: 'wrap', gap: '0 22px', marginTop: 10, ...mono }}>
+            {[
+              ['#parts', `01 Take it apart | ${PARTS.length} parts`],
+              ['#build', `02 Put it together | ${STEPS.length} steps, ${span(t.hands)}`],
+              ['#whole', '03 Join seventy-two'],
+              ['#needs', '04 What it takes'],
+              ['#open', '05 Before anything is cut'],
+              ['#drawings', '06 The drawings'],
+              ['#parameters', '07 The numbers'],
+              ['#through-a-year', '08 Through a year'],
+            ].map(([href, label]) => (
+              <a key={href} href={href} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: INK, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <main style={{ maxWidth: 1240, margin: '0 auto', padding: '24px 24px 96px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 72 }}>
+        <Section id="parts" n="01" title="Take it apart" lead="Pull the slider to separate the layers, cut the panel in half to see inside, and click any part or number. From the outside in: the glass coil, the outer pane, the frame, the mud with the anode in it and the green water with the cathode near its surface, the inner pane, and the film that catches a projection.">
+          <Explorer />
+        </Section>
+
+        <Section id="build" n="02" title="Put it together" lead="The same panel, in the order it would be made. Parts arriving in a step are highlighted. Every step lists what it needs, what to do, and the check that says it is done, with how far that check can be trusted.">
+          <BuildSequence />
+        </Section>
+
+        <Section id="whole" n="03" title="Join seventy-two" lead="Seventy-two panels hung in a ring, one for each microseason of the year. Each can carry a projection of its own five days: the place as the satellite saw it, over the culture as a microscope would show it. Click a panel to step up to it.">
+          <Whole panels={twin.panels} today={today} />
+        </Section>
+
+        <Section id="needs" n="04" title="What it takes" lead="One panel, then seventy-two of them: time, parts, tools, and the rooms and people the work assumes.">
+          <Requirements />
+        </Section>
+
+        <Section id="open" n="05" title="Before anything is cut" lead="Working out the build showed what nobody has yet decided or checked: how heavy a panel is, what the glass must be, how little power it gives. These are open, not solved.">
+          <OpenQuestions />
+        </Section>
+
+        <Section
+          id="drawings"
+          n="06"
+          title="The drawings"
+          lead={
+            <>
+              Nothing here is hand-drawn. Each sheet is a spec (equipment, instrument tags, lines and states as data) that is checked against ISA-5.1 and the geometry of the object before it is rendered. The chips under a sheet light a state or
+              switch to the blueprint plate; the arrow downloads the drawing as shown.{' '}
+              <a href={DOC_URL} target="_blank" rel="noreferrer" style={{ color: INK, textDecoration: 'underline' }}>
+                How the sheets work
+              </a>{' '}
+              |{' '}
+              <a href="#parameters" style={{ color: INK, textDecoration: 'underline' }}>
+                The numbers behind them
+              </a>
+            </>
+          }
+        >
+          <div role="group" aria-label="Show the drawings on" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 4 }}>
+            <span style={{ ...mono, color: INK }}>Show the drawings on</span>
+            {([['classic', 'Paper'], ['blueprint', 'Dark plate']] as [TwinTheme, string][]).map(([t, label]) => (
+              <button key={t} type="button" aria-pressed={theme === t} onClick={() => setTheme(t)} style={{ ...mono, minHeight: 44, padding: '0 16px', borderRadius: 999, border: `1px solid ${INK}`, background: theme === t ? ACID : '#fff', color: INK, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <Sheet drawing={twin.title.drawing} title="Elevations, face A and face B" blurb="The object from both sides: thirty-six panels per face, the culture loop, the bus rails and the crossover through the plinth head. Click a panel to open its own sheet below." lint={lint.twin}>
+            <CalendarTwinSheet key={theme} spec={twin} initialState="today" theme={theme} onSelectPanel={setPanel} />
+          </Sheet>
+
+          <Sheet drawing={arrayPid.title.drawing} title="Array P&ID: hydraulics and bus" blurb="Reservoir, pump and the seventy-two-panel loop, the return and drain, and the cells onto the bus, with the instrument loops and the interlocks." lint={lint.array}>
+            <PidSheet key={theme} spec={arrayPid} theme={theme} />
+          </Sheet>
+
+          <Sheet drawing={panelSheet.title.drawing} title={`Panel P&ID: #${panel.n} ${panel.nameEn}`} blurb="One panel as a process: the anode chamber, the membrane, the culture window and cathode, the light and the day strip. Seventy-two of these exist; pick one." lint={lint.panel}>
+            <div role="group" aria-label="Choose a panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 4, margin: '0 0 16px', maxHeight: 180, overflowY: 'auto', border: `1px solid ${INK}`, padding: 8 }}>
+              {twin.panels.map((p) => {
+                const on = p.id === panel.id;
+                return (
+                  <button key={p.id} type="button" aria-pressed={on} onClick={() => setPanel(p)} title={`${p.tag} · ${p.nameEn} · ${p.solarTerm}`} style={{ ...mono, fontSize: 10, textAlign: 'left', padding: '5px 7px', cursor: 'pointer', background: on ? ACID : 'transparent', color: INK, border: `1px solid ${on ? INK : '#d1d5db'}`, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    #{String(p.n).padStart(2, '0')} {p.nameEn}
+                  </button>
+                );
+              })}
+            </div>
+            <PidSheet key={panelSheet.id + theme} spec={panelSheet} theme={theme} />
+          </Sheet>
+
+          <Sheet drawing={venue.title.drawing} title="Venue plan and section" blurb="Footprint, viewing and service clearances on a venue floor, a section through the plinth, and the datasheet block, each row carrying the basis of its number." lint={lint.venue}>
+            <VenuePlanSheet key={theme} spec={venue} theme={theme} />
+          </Sheet>
+        </Section>
+
+        <Section id="parameters" n="07" title="The numbers" lead="Every figure the drawings rest on, with where it comes from. Nothing has been measured: each row says whether its number is a design choice, taken from published work, or an estimate.">
+          <div style={{ background: dark ? plate.plateBottom : 'transparent', padding: dark ? 16 : 0, borderRadius: dark ? 14 : 0 }}>
+            <ParametersTable sections={twin.parameters} theme={theme} caption="parameters · installation design basis · MS-CAL-001 / 004" />
+          </div>
+        </Section>
+
+        <Section id="through-a-year" n="08" title="Through a year" lead="The design run through a year at four places, with every uncertain figure given its range, and its claims checked against published cells.">
+          <div style={{ background: dark ? plate.plateBottom : 'transparent', color: plate.ink, padding: dark ? 16 : 0, borderRadius: dark ? 14 : 0 }}>
+            <YearSection analysis={analysis} theme={theme} />
+          </div>
+        </Section>
+      </main>
+    </div>
+  );
+}

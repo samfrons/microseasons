@@ -166,7 +166,7 @@ export default function MethodologyPage() {
             <h1 className="col-span-12 lg:col-span-10 display text-[clamp(2.8rem,7vw,7.4rem)]">Where every number comes from, and how far to trust it.</h1>
             <div className="col-span-12 md:col-span-7 lg:col-span-6">
               <p className="lead text-[clamp(1.3rem,2vw,1.7rem)]" style={{ color: 'var(--ink-2)' }}>
-                The <Link href="/observatory" className="link-u">observatory</Link> and the <Link href="/twin" className="link-u">digital twin</Link> show
+                The <Link href="/observatory" className="link-u">observatory</Link> and the <Link href="/schematics" className="link-u">digital twin</Link> show
                 measurements, models and design figures side by side. This page says which is which, how each is worked out, and what
                 would change the answer.
               </p>

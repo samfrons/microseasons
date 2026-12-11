@@ -14,7 +14,7 @@ const { chromium } = require('@playwright/test');
 const base = process.argv[2] || 'http://localhost:3100';
 const pages = process.argv[3]
   ? process.argv[3].split(',')
-  : ['/', '/observatory', '/observatory/v2', '/classroom', '/twin', '/schematics', '/led-twin', '/generate'];
+  : ['/', '/observatory', '/observatory/v2', '/classroom', '/schematics', '/methodology', '/generate', '/observatory/instrument', '/observatory/las'];
 const widths = [320, 375, 768, 1024, 1280, 1440];
 
 (async () => {

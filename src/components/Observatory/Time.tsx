@@ -145,7 +145,7 @@ export default function Time({ placeKey, place, ko, setKo, annotate }: { placeKe
   ];
 
   return (
-    <section id="time" className="scroll-mt-6 px-5 pb-24 md:px-10">
+    <section id="time" className="scroll-mt-20 px-5 pb-24 md:px-10">
       <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
         <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
           Microseason {ko} | {span.from.slice(5)} to {span.to.slice(5)} | {place.name} | {first} to {last}

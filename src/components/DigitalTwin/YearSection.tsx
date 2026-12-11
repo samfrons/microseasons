@@ -10,11 +10,14 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { BandChart, SEASON_TICKS } from '@/components/Analysis/charts';
-import { PLATE_CHART } from '@/components/Analysis/theme';
+import { OBS_CHART, PLATE_CHART } from '@/components/Analysis/theme';
 import { microseasons } from '@/data/microseasons';
 import type { CalendarYear, DesignCheck, Venue } from '@/lib/bio/models';
 import { CALENDAR_DESIGN, CALENDAR_PRIORS, RECORD_POWER_DENSITY } from '@/lib/bio/priors';
-import { BLUEPRINT as B, MONO_FONT } from '@/lib/twin/blueprint';
+import { MONO_FONT, PALETTES, type Palette, type TwinTheme } from '@/lib/twin/blueprint';
+
+// The palette in use. YearSection sets it before anything below it draws, so the section follows the page's paper or dark plate.
+let B: Palette = PALETTES.blueprint;
 
 export interface TwinAnalysis {
   places: { key: string; name: string; site: string; mine: boolean; station: string; stationKm: number; thinnestYears: number; years: Record<Venue, CalendarYear> }[];
@@ -23,8 +26,8 @@ export interface TwinAnalysis {
 }
 
 const mono: React.CSSProperties = { fontFamily: MONO_FONT, letterSpacing: '.08em' };
-const eyebrow: React.CSSProperties = { ...mono, fontSize: '.625rem', textTransform: 'uppercase', letterSpacing: '.18em', color: B.muted, margin: 0 };
-const body: React.CSSProperties = { fontSize: '.85rem', lineHeight: 1.55, color: B.ink, margin: 0, maxWidth: 760 };
+const eyebrow = (): React.CSSProperties => ({ ...mono, fontSize: '.625rem', textTransform: 'uppercase', letterSpacing: '.18em', color: B.muted, margin: 0 });
+const body = (): React.CSSProperties => ({ fontSize: '.85rem', lineHeight: 1.55, color: B.ink, margin: 0, maxWidth: 760 });
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const koLabel = (i: number) => `Kō ${i + 1} | ${microseasons[i].startDate.day} ${MONTHS[microseasons[i].startDate.month - 1]}`;
 const VENUES: [Venue, string, string][] = [
@@ -111,13 +114,15 @@ function PowerRuler({ model }: { model: { p05: number; p50: number; p95: number 
   );
 }
 
-const VERDICT: Record<DesignCheck['verdict'], { mark: string; ink: string }> = {
+const VERDICT = (): Record<DesignCheck['verdict'], { mark: string; ink: string }> => ({
   holds: { mark: '✓', ink: B.hi },
   fails: { mark: '!', ink: B.live },
   open: { mark: '?', ink: B.muted },
-};
+});
 
-export function YearSection({ analysis }: { analysis: TwinAnalysis }) {
+export function YearSection({ analysis, theme = 'blueprint' }: { analysis: TwinAnalysis; theme?: TwinTheme }) {
+  B = PALETTES[theme] ?? PALETTES.blueprint;
+  const chart = theme === 'classic' ? OBS_CHART : PLATE_CHART;
   const [place, setPlace] = useState(analysis.places[0].key);
   const [venue, setVenue] = useState<Venue>('gallery');
   const p = analysis.places.find((x) => x.key === place) ?? analysis.places[0];
@@ -129,11 +134,11 @@ export function YearSection({ analysis }: { analysis: TwinAnalysis }) {
   return (
     <section aria-labelledby="year" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20 }}>
       <div>
-        <p style={eyebrow}>the design through a year · model · not measured</p>
+        <p style={eyebrow()}>the design through a year · model · not measured</p>
         <h2 id="year" style={{ ...mono, fontSize: '1.15rem', fontWeight: 600, color: B.hi, margin: '6px 0 8px' }}>
           What the array would give, microseason by microseason
         </h2>
-        <p style={body}>
+        <p style={body()}>
           The parameters above are single figures. Here the uncertain ones are ranges read from published cells and cultures, the design is
           run {y.n.toLocaleString('en')} times with a fresh draw from every range, and the answer is given as the band nine runs in ten fall
           in. Pick a place and the kind of room it stands in.{' '}
@@ -146,7 +151,7 @@ export function YearSection({ analysis }: { analysis: TwinAnalysis }) {
       <div style={{ display: 'grid', gap: 12 }}>
         <Toggle label="Place" options={analysis.places.map((x) => [x.key, x.mine ? `${x.name} · mine site` : x.name])} value={place} onChange={setPlace} />
         <Toggle label="Room" options={VENUES.map(([k, t]) => [k, t])} value={venue} onChange={setVenue} />
-        <p style={{ ...body, color: B.muted }} aria-live="polite">
+        <p style={{ ...body(), color: B.muted }} aria-live="polite">
           {VENUES.find((v) => v[0] === venue)?.[2]}
           {venue === 'hall' &&
             ` Outdoor means: ${p.station} station, ${p.stationKm} km from the site, ${analysis.span[0]} to ${analysis.span[1]}${p.thinnestYears < 20 ? `; some microseasons rest on as few as ${p.thinnestYears} years of record` : ''}.`}
@@ -164,7 +169,7 @@ export function YearSection({ analysis }: { analysis: TwinAnalysis }) {
           ] as [string, string, string][]
         ).map(([k, v, note]) => (
           <div key={k} style={{ background: B.plateBottom, padding: '14px 16px' }}>
-            <dt style={eyebrow}>{k}</dt>
+            <dt style={eyebrow()}>{k}</dt>
             <dd style={{ ...mono, fontSize: '1.3rem', color: B.hi, margin: '8px 0 6px', fontVariantNumeric: 'tabular-nums' }}>{v}</dd>
             <dd style={{ fontSize: '.8rem', lineHeight: 1.5, color: B.ink, margin: 0 }}>{note}</dd>
           </div>
@@ -172,14 +177,14 @@ export function YearSection({ analysis }: { analysis: TwinAnalysis }) {
       </dl>
 
       <div>
-        <h3 style={{ ...eyebrow, marginBottom: 10 }}>Array power, the sheet&apos;s figure and the published record</h3>
+        <h3 style={{ ...eyebrow(), marginBottom: 10 }}>Array power, the sheet&apos;s figure and the published record</h3>
         <PowerRuler model={y.power} />
       </div>
 
       <div>
-        <h3 style={{ ...eyebrow, marginBottom: 10 }}>Array power through the 72 microseasons · {p.name} · {VENUES.find((v) => v[0] === venue)?.[1]}</h3>
+        <h3 style={{ ...eyebrow(), marginBottom: 10 }}>Array power through the 72 microseasons · {p.name} · {VENUES.find((v) => v[0] === venue)?.[1]}</h3>
         <BandChart
-          theme={PLATE_CHART}
+          theme={chart}
           unit="W"
           points={y.kos.map((k, i) => ({ label: koLabel(i), lo: k.power?.p05 ?? null, mid: k.power?.p50 ?? null, hi: k.power?.p95 ?? null }))}
           ticks={SEASON_TICKS}
@@ -188,9 +193,9 @@ export function YearSection({ analysis }: { analysis: TwinAnalysis }) {
       </div>
 
       <div>
-        <h3 style={{ ...eyebrow, marginBottom: 10 }}>Algal growth as a share of its best · temperature only</h3>
+        <h3 style={{ ...eyebrow(), marginBottom: 10 }}>Algal growth as a share of its best · temperature only</h3>
         <BandChart
-          theme={PLATE_CHART}
+          theme={chart}
           unit="share of best growth"
           yMax={1}
           height={180}
@@ -201,7 +206,7 @@ export function YearSection({ analysis }: { analysis: TwinAnalysis }) {
       </div>
 
       <div>
-        <h3 style={{ ...eyebrow, marginBottom: 10 }}>Which unknown moves the answer · measure in this order</h3>
+        <h3 style={{ ...eyebrow(), marginBottom: 10 }}>Which unknown moves the answer · measure in this order</h3>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
           {drivers.map((d) => {
             const prior = CALENDAR_PRIORS.find((x) => x.id === d.id);
@@ -218,18 +223,18 @@ export function YearSection({ analysis }: { analysis: TwinAnalysis }) {
             );
           })}
         </ul>
-        <p style={{ ...body, color: B.muted, marginTop: 10 }}>
+        <p style={{ ...body(), color: B.muted, marginTop: 10 }}>
           How closely the yearly mean power follows each uncertain figure across the runs. A minus means more of it gives less power.
         </p>
       </div>
 
       <div>
-        <h3 id="checks" style={{ ...eyebrow, marginBottom: 10 }}>Design checks · the sheet&apos;s own figures, tested</h3>
+        <h3 id="checks" style={{ ...eyebrow(), marginBottom: 10 }}>Design checks · the sheet&apos;s own figures, tested</h3>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 1, background: B.border, border: `1px solid ${B.border}` }}>
           {analysis.checks.map((c) => (
             <li key={c.id} style={{ background: B.plateBottom, padding: '14px 16px', display: 'grid', gap: 6 }}>
-              <span style={{ ...mono, fontSize: '.7rem', textTransform: 'uppercase', color: VERDICT[c.verdict].ink }}>
-                <span aria-hidden>{VERDICT[c.verdict].mark} </span>
+              <span style={{ ...mono, fontSize: '.7rem', textTransform: 'uppercase', color: VERDICT()[c.verdict].ink }}>
+                <span aria-hidden>{VERDICT()[c.verdict].mark} </span>
                 {c.label}
               </span>
               <span style={{ fontSize: '.85rem', color: B.hi }}>{c.claim}</span>

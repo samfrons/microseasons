@@ -44,7 +44,7 @@ export default function Analysis({ place, ko, setKo, data }: { place: Place; ko:
   const off = c.jensen.yearly === null ? null : (c.jensen.yearly - 1) * 100;
 
   return (
-    <section id="analysis" className="scroll-mt-6 px-5 pb-24 md:px-10">
+    <section id="analysis" className="scroll-mt-20 px-5 pb-24 md:px-10">
       <div className="flex flex-wrap items-end justify-between gap-6 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
         <h2 className="obs-title text-[clamp(2rem,4.4vw,4rem)]">
           The cell&apos;s year
