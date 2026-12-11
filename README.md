@@ -1,3 +1,5 @@
+<p align="center"><img src="src/app/icon.svg" alt="" width="72" height="72"></p>
+
 <h1 align="center">Microseasons</h1>
 
 <p align="center"><em>An open almanac of living ground, written by the places that keep it.</em></p>
