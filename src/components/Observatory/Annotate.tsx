@@ -20,7 +20,7 @@ export function Annotate({ target, count, dark = false, onSave }: { target: stri
   const pill = (on: boolean) => ({ borderColor: ink, background: on ? 'var(--obs-acid)' : 'transparent', color: on ? '#000' : ink });
   return (
     <div className="mt-4">
-      <button className="obs-label rounded-full border px-3 py-1.5" style={pill(false)} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+      <button className="obs-label inline-flex min-h-[44px] items-center rounded-full border px-4" style={pill(false)} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
         {open ? 'Close' : 'Annotate'}
         {count > 0 && <sup className="ml-1">{count}</sup>}
       </button>

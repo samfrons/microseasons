@@ -13,6 +13,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Instrument } from '@/components/Observatory/Instrument';
+import { Annotate } from '@/components/Observatory/Annotate';
+import { NOTES_STORE, validNote, type Stance } from '@/lib/sources';
 import { SiteFooter } from '@/components/Commons/ui';
 import { comingUp, keepers, owned, together, why } from '@/data/audience';
 import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, LINE } from '@/lib/design';
@@ -111,6 +113,33 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
   useEffect(() => {
     setKo(koOn(new Date()));
   }, []);
+  // Notes a reader writes on the views below. They stay in the reader's own browser, in the same place the Observatory keeps them, so a note written here shows there too.
+  const [notes, setNotes] = useState<{ place: string; target?: string; [k: string]: unknown }[]>([]);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(NOTES_STORE) ?? '[]');
+      if (Array.isArray(saved)) setNotes(saved);
+    } catch {
+      /* a blocked or corrupt store just means no saved notes */
+    }
+  }, []);
+  const annotate = (target: string) => (
+    <Annotate
+      target={target}
+      dark
+      count={notes.filter((n) => n.target === target && n.place === place.key).length}
+      onSave={(stance: Stance, text: string) => {
+        if (!validNote({ target, stance, text })) return;
+        const next = [...notes, { place: place.key, ko, kind: 'datum', value: text.trim(), at: new Date().toISOString(), target, stance }];
+        setNotes(next);
+        try {
+          localStorage.setItem(NOTES_STORE, JSON.stringify(next));
+        } catch {
+          /* private mode: keep it for this visit only */
+        }
+      }}
+    />
+  );
   const s = seasons[ko - 1];
   const next = [1, 2, 3].map((d) => seasons[(ko - 1 + d) % 72]);
   const observatoryHref = `/observatory/${s.slug}`;
@@ -374,7 +403,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
         {/* ── From orbit to a single cell: the Observatory's eight scales, zooming by themselves ── */}
         <div className="obs-dark">
           <WhenNear minHeight={900}>
-            <Scales placeKey={place.key} place={observatory.places[place.key]} ko={ko} tour />
+            <Scales placeKey={place.key} place={observatory.places[place.key]} ko={ko} tour annotate={annotate} />
           </WhenNear>
           <div className="mx-auto w-full max-w-[1400px] px-5 pb-16 md:px-10 lg:px-14">
             <Link href={`${observatoryHref}#scales`} className="inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4" style={{ ...mono, color: '#fff' }}>
