@@ -136,9 +136,7 @@ export function SiteFooter() {
               {[
                 ['/observatory', 'Observatory'],
                 ['/classroom', 'Classroom blueprint'],
-                ['/twin', 'Digital twin'],
-                ['/schematics', 'Drawing set'],
-                ['/led-twin', 'LED twin'],
+                ['/schematics', 'Schematics'],
                 ['/methodology', 'Methodology'],
                 ['/generate', 'Make your own'],
               ].map(([href, label]) => (

@@ -187,8 +187,27 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
       {/* ── The opening: the hall, the records beside it and the long timeline, on one screen ── */}
       <Instrument embedded ko={ko} onKo={setKo} place={place} onPlace={setPlace} written={written} />
 
+      {/* ── The long read, and the way round it ── */}
+      <nav aria-label="On this page" className="obs-label flex flex-wrap gap-x-6 border-b px-5 md:px-10" style={{ borderColor: 'var(--obs-ink)' }}>
+        {(
+          [
+            ['#hall', 'Hall'],
+            ['#instrument', 'Entries'],
+            ['#analysis', 'Cell'],
+            ['#time', 'Time'],
+            ['#scales', 'Scales'],
+            ['#sources', 'Sources'],
+            ['/observatory/las', 'LAS application'],
+          ] as [string, string][]
+        ).map(([href, label]) => (
+          <a key={href} href={href} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline-offset-4 hover:underline">
+            {label}
+          </a>
+        ))}
+      </nav>
+
       {/* ── Thesis ── */}
-      <section id="thesis" className="scroll-mt-6 px-5 py-24 md:px-10 md:py-36">
+      <section id="thesis" className="scroll-mt-20 px-5 py-24 md:px-10 md:py-36">
         <p className="obs-title max-w-[20ch] text-[clamp(2.2rem,5.6vw,5.4rem)]">Who gets to say what season it is?</p>
         <div className="mt-14 grid grid-cols-12 gap-6">
           <p className="col-span-12 text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
@@ -200,7 +219,7 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
       </section>
 
       {/* ── Instrument ── */}
-      <section id="instrument" className="scroll-mt-6 px-5 pb-24 md:px-10" onKeyDown={onKey}>
+      <section id="instrument" className="scroll-mt-20 px-5 pb-24 md:px-10" onKeyDown={onKey}>
         <div className="flex flex-wrap items-end justify-between gap-6 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
           <h2 className="obs-title text-[clamp(2rem,4.4vw,4rem)]">
             {p.name}

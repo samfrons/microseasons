@@ -52,7 +52,7 @@ const ledger = [
     color: 'var(--cyan)',
     items: [
       ['MESSAI open record', '19,415 papers and 214,682 extracted measurements, each traced to its source (Nov 2026).', 'https://messai.io'],
-      ['Digital twin and drawing set', 'The full 72-panel calendar as an engineering twin: elevations, P&ID sheets, a parameters table.', '/twin'],
+      ['Digital twin and drawing set', 'The full 72-panel calendar as an engineering twin: elevations, P&ID sheets, a parameters table.', '/schematics#drawings'],
       ['Classroom blueprint', 'Kit, reading record, term plan, lessons and safety, on one page.', '/classroom'],
     ],
   },
@@ -105,7 +105,7 @@ export default function Home() {
                 <PrimaryLink href="/classroom" tone="bone">
                   Read the classroom blueprint
                 </PrimaryLink>
-                <TextLink href="/twin">See the full calendar, drawn</TextLink>
+                <TextLink href="/schematics#drawings">See the full calendar, drawn</TextLink>
               </div>
             </div>
           </Container>

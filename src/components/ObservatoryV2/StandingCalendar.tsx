@@ -35,16 +35,10 @@ export function StandingCalendar() {
 
   return (
     <div className="obs">
-      <header className="flex flex-col items-start gap-3 px-5 pt-6 md:flex-row md:items-center md:justify-between md:gap-8 md:px-10">
-        <Link href="/" className="obs-label shrink-0">
-          Microseasons
+      <header className="flex flex-col items-start gap-3 px-5 pt-20 lg:pt-24 md:flex-row md:items-center md:justify-between md:gap-8 md:px-10">
+        <Link href="/observatory" className="obs-label shrink-0">
+          ← Microseasons Observatory
         </Link>
-        <nav className="obs-label flex flex-wrap gap-x-5 gap-y-2 md:justify-end md:gap-x-8" aria-label="Site">
-          <Link href="/observatory">Observatory</Link>
-          <Link href="/schematics">Schematics</Link>
-          <Link href="/classroom">Classroom</Link>
-          <Link href="/twin">Drawings</Link>
-        </nav>
       </header>
 
       <section className="px-5 pb-10 pt-16 md:px-10 md:pt-24">
@@ -112,7 +106,7 @@ export function StandingCalendar() {
             ))}
           </dl>
           <p className="obs-label mt-6" style={{ color: 'var(--obs-3)' }}>
-            A design, not a record. The <Link href="/twin" className="border-b">drawings</Link> still show a closed plinth of the same height.
+            A design, not a record. The <Link href="/schematics#drawings" className="border-b">drawings</Link> still show a closed plinth of the same height.
           </p>
         </aside>
       </section>
