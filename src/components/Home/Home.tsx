@@ -307,6 +307,47 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
           </div>
         </section>
 
+        {/* ── The standing calendar: the year as one object you can walk round ── */}
+        <section aria-labelledby="standing-title" className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">
+          <div className="grid grid-cols-12 items-center gap-x-4 gap-y-8 lg:gap-x-8">
+            <div className="col-span-12 min-w-0 md:col-span-7 md:order-2">
+              <Link href="/standing-calendar" className="block overflow-hidden rounded-2xl" style={{ background: '#f1f2ee' }} aria-label="Open the standing calendar model">
+                <img
+                  src="/images/models/standing-grid.jpg"
+                  alt="The standing calendar: seventy-two small panels of green culture over mud in a lit grid, on an open black steel stand"
+                  width={680}
+                  height={681}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full transition-transform duration-700 hover:scale-[1.02]"
+                />
+              </Link>
+            </div>
+            <div className="col-span-12 min-w-0 md:col-span-5 md:order-1">
+              <p style={{ ...mono, color: INK_2, margin: 0 }}>The standing calendar</p>
+              <h2 id="standing-title" className="text-[clamp(1.9rem,3.6vw,3.2rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.02, margin: '10px 0 0', maxWidth: '16ch' }}>
+                The whole year as one object you can walk round.
+              </h2>
+              <p style={{ margin: '18px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '46ch' }}>
+                Seventy-two small panels of living culture over mud, thirty-six on each face, in a lit grid on an open steel stand. The vessel and pump that
+                feed them sit on the stand&rsquo;s shelf, in view. Turn the model, and click any panel to read its five days.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link
+                  href="/standing-calendar"
+                  className="inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-black hover:text-white"
+                  style={{ ...mono, fontSize: 12, border: `1px solid ${INK}` }}
+                >
+                  Open the model <Arrow />
+                </Link>
+                <Link href="/installation#whole" className="inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4" style={mono}>
+                  Compare it with the ring <Arrow />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ── Why it exists, who it is for, who owns it, what comes next ── */}
         <section aria-labelledby="for-whom" className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">
           <p style={{ ...mono, color: INK_2, margin: 0 }}>Why, and for whom</p>

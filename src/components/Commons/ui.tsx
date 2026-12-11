@@ -137,6 +137,7 @@ export function SiteFooter() {
                 ['/observatory', 'Observatory'],
                 ['/calendar', '72-season calendar'],
                 ['/installation', 'Installation'],
+                ['/standing-calendar', 'Standing calendar'],
                 ['/methodology', 'Methodology'],
                 ['/about', 'About'],
                 ['/classroom', 'Classroom blueprint'],

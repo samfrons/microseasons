@@ -11,6 +11,8 @@ const nextConfig = {
       { source: '/schematics', destination: '/installation', permanent: true },
       // The fellowship application has its own address, off the Observatory.
       { source: '/observatory/las', destination: '/las', permanent: true },
+      // The standing calendar left the Observatory for its own address.
+      { source: '/observatory/v2', destination: '/standing-calendar', permanent: true },
     ];
   },
 }

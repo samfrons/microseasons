@@ -215,7 +215,7 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
             ['#scales', 'Scales'],
             ['#sources', 'Sources'],
             ['/las', 'LAS application'],
-            ['/observatory/v2', 'Standing calendar'],
+            ['/standing-calendar', 'Standing calendar'],
           ] as [string, string][]
         ).map(([href, label]) => (
           <a key={href} href={href} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline-offset-4 hover:underline">

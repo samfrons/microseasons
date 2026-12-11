@@ -47,7 +47,7 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm lg:hidden"
+        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm xl:hidden"
         onClick={onClose}
       />
 
@@ -61,7 +61,7 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"
-        className="obs-skin fixed top-0 right-0 bottom-0 z-50 w-[280px] max-w-full overflow-y-auto overscroll-contain lg:hidden"
+        className="obs-skin fixed top-0 right-0 bottom-0 z-50 w-[280px] max-w-full overflow-y-auto overscroll-contain xl:hidden"
         style={{ backgroundColor: '#fff', borderLeft: `1px solid ${LINE}` }}
       >
         <div

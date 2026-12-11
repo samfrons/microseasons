@@ -19,14 +19,15 @@ import { RING_VIEWS, pictureFiles, ringPanels, type RingView } from '@/lib/ring'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { MONO_FONT } from '@/lib/twin/blueprint';
 import { Basis, PartCard } from './PartCard';
+import { standingFacts } from '@/components/ObservatoryV2/standingFacts';
 import { ANODE_COVER, ELECTRODE_M2, MUD_L, OPEN_QUESTIONS, PANEL, PARTS, PHASES, STEPS, WATER_L, allTools, buildTime, orderFor, panelMassKg, part, partsAt } from '@/lib/twin/fabrication';
 
 // The same chunks, fetched early by ModelFrame when the page is idle.
 const loadPanel = () => import('./PanelModel');
-const loadMonolith = () => import('./MonolithModel');
+const loadStanding = () => import('@/components/ObservatoryV2/StandingGrid');
 const loadRing = () => import('./RingModel');
 const PanelModel = dynamic(() => import('./PanelModel'), { ssr: false });
-const MonolithModel = dynamic(() => import('./MonolithModel'), { ssr: false });
+const StandingGrid = dynamic(() => import('@/components/ObservatoryV2/StandingGrid'), { ssr: false });
 const RingModel = dynamic(() => import('./RingModel'), { ssr: false });
 const StrataModel = dynamic(() => import('./StrataModel'), { ssr: false });
 // Earlier versions of the contour idea, kept so they can be compared.
@@ -90,7 +91,7 @@ const dayMonth = (iso: string) => `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.`;
 const chip = (kind: 'Measured' | 'Illustration'): CSSProperties => ({ ...mono, fontSize: 9, padding: '2px 7px', borderRadius: 999, border: `1px solid ${INK}`, background: kind === 'Measured' ? INK : '#fff', color: kind === 'Measured' ? '#fff' : INK, marginLeft: 8, verticalAlign: 'middle' });
 
 export function Whole({ panels, today }: { panels: CalendarPanel[]; today: CalendarPanel }) {
-  const [form, setForm] = useState<'ring' | 'monolith' | 'table'>('ring');
+  const [form, setForm] = useState<'standing' | 'ring' | 'table'>('standing');
   const [band, setBand] = useState<number | null>(null);
   const [view, setView] = useState<RingView>('both');
   const [place, setPlace] = useState<PlaceKey>('berlin');
@@ -139,8 +140,8 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               }
             </ModelFrame>
           ) : (
-            <ModelFrame key="monolith" preload={loadMonolith} poster="/images/models/monolith.jpg" alt="Seventy-two panels in an oak frame on a plinth, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
-              {(api) => <MonolithModel {...api} panels={panels} today={today.n} selected={sel} onSelect={setSel} />}
+            <ModelFrame key="standing" preload={loadStanding} poster="/images/models/standing-grid.jpg" alt="Seventy-two black-framed landscape panels, green culture over mud, in a dark oak frame on an open black steel stand, joined by a glass tube" style={{ position: 'absolute', inset: 0 }}>
+              {(api) => <StandingGrid {...api} panels={panels} today={today.n} selected={sel} onSelect={setSel} />}
             </ModelFrame>
           )}
           <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999 }}>
@@ -166,7 +167,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
           )}
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 8 }}>
-          {form !== 'monolith' && (
+          {form !== 'standing' && (
             <>
               <span style={{ ...mono, color: MUTED }}>Place</span>
               {PLACES.map((k) => (
@@ -177,7 +178,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
             </>
           )}
           <span style={{ flex: 1 }} />
-          {([['ring', 'Ring'], ['monolith', 'Cabinet, as drawn'], ['table', 'Panel with oak base']] as const).map(([k, label]) => (
+          {([['standing', 'Standing calendar'], ['ring', 'Ring'], ['table', 'Panel with oak base']] as const).map(([k, label]) => (
             <Btn key={k} on={form === k} onClick={() => { setForm(k); setSel(null); setBand(null); }}>
               {label}
             </Btn>
@@ -290,13 +291,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
           </dl>
         ) : (
           <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
-            {[
-              ['Panels', `${panels.length}: ${MONOLITH.cols * MONOLITH.rows} on each of two faces, ${MONOLITH.cols} across and ${MONOLITH.rows} up, read from the top left like a page.`],
-              ['Frame', `Oak, ${MONOLITH.frame.sectionMm} mm sections, ${MONOLITH.frame.gapMm} mm between panels. A ${MONOLITH.cavityMm} mm cavity between the faces takes the wiring.`],
-              ['Culture', 'One glass tube runs in the grooves under each row and round the row ends, up one face and on to the other. Whether one loop can feed seventy-two panels in turn is an open question below.'],
-              ['Current', 'Every panel is wired in parallel onto copper bus rods on the posts, as on sheet MS-CAL-002: the voltage stays that of one cell, about half a volt, and the currents add.'],
-              ['Plinth', `${MONOLITH.plinth.wMm} × ${MONOLITH.plinth.dMm} × ${MONOLITH.plinth.hMm} mm: culture vessel, pump, drip tray, power supply.`],
-            ].map(([k, v]) => (
+            {standingFacts(panels.length).map(([k, v]) => (
               <div key={k} style={{ display: 'contents' }}>
                 <dt style={{ ...mono, paddingTop: 3 }}>{k}</dt>
                 <dd style={{ margin: 0, color: '#374151' }}>{v}</dd>
@@ -306,10 +301,10 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
         )}
         <p style={{ ...mono, color: MUTED, fontSize: 10, marginTop: 14, textTransform: 'none', letterSpacing: '.02em', lineHeight: 1.6 }}>
           {form === 'ring'
-            ? 'Two forms of the object exist in this prototype. The ring is the one shown in the observatory; the parts and steps above, and the drawing sheets below, still describe the cabinet. They have not been reconciled.'
+            ? 'Two forms of the object exist in this prototype: the standing calendar and the ring, which is the one shown in the observatory. The drawing sheets below still show the standing calendar on a closed plinth; the two have not been reconciled.'
             : form === 'table'
               ? 'A variation, not a decision. The terrain is measured; the choice of sediments, the channel sizes, the seals and the electrodes are not designed yet. Oak that stays wet swells and rots, so the channels would need a lining; pockets of the same band that do not touch would each need their own anode. The projection shows real satellite figures for the panel of today and no electrical reading.'
-              : 'Illustration. The tints are a drawn gradient through the year, not measured cultures.'}
+              : 'A design, not a record. The tints are a drawn gradient through the year, not measured cultures. The drawing sheets below still show a closed plinth of the same height in place of the open stand.'}
         </p>
       </div>
     </div>
