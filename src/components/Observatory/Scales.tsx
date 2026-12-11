@@ -17,8 +17,6 @@ import { SCALES, TIERS, areas, daysToPlateau, elevationAt, startupVoltage, usabl
 const ACID = '#dfff3d';
 /** How long each view holds while the zoom plays, and how long the zoom between two views takes. */
 const DWELL_MS = 4200;
-/** How long each microseason's photographs stay up while the homepage moves through the year. */
-const TOUR_MS = 5000;
 const ZOOM_OUT_MS = 520;
 const ZOOM_IN_MS = 900;
 /** The ruler runs from the satellite square (about 10 km) down to a bacterium's world (about 10 µm). */
@@ -228,7 +226,7 @@ function useGL(canvas: React.RefObject<HTMLCanvasElement>, on: boolean, u: { mod
   }, [canvas, on]);
 }
 
-export default function Scales({ placeKey, place, ko: koIn, annotate, tour = false }: { placeKey: PlaceKey; place: Place; ko: number; annotate?: (target: string) => React.ReactNode; /** On the homepage: open on a microseason with a full set of four photographs, and move on through the year until the reader takes over. */ tour?: boolean }) {
+export default function Scales({ placeKey, place, ko: koIn, annotate, tour = false }: { placeKey: PlaceKey; place: Place; ko: number; annotate?: (target: string) => React.ReactNode; /** On the homepage: open on a microseason with a full set of four photographs, and zoom through the eight views by itself, moving on a microseason each time round, until the reader takes over. */ tour?: boolean }) {
   // This section shows only microseasons every source covers here: the satellite saw the site in those days and someone shared a photograph.
   const complete = useMemo(
     () => place.spans.map((sp, i) => i + 1).filter((k) => lookFor(place.looks, place.spans[k - 1].from, place.spans[k - 1].to).inSpan && witnessedIn(placeKey, k).photos.length > 0),
@@ -258,15 +256,6 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
   const [playing, setPlaying] = useState(false);
   const [touched, setTouched] = useState(false);
   const section = useRef<HTMLElement>(null);
-  // On the homepage the photographs move on through the year by themselves, while they are on screen and until the reader takes over.
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = section.current;
-    if (!tour || !el) return;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [tour]);
   const timers = useRef<number[]>([]);
   const flat = useRef<HTMLCanvasElement>(null);
   const glc = useRef<HTMLCanvasElement>(null);
@@ -307,21 +296,27 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
     [reduced],
   );
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  // The section opens on who was seen and stays there; the zoom through the eight views plays only when asked for.
+  // The section opens on who was seen. On the Observatory it stays there until the zoom is asked for.
+  // On the homepage the zoom plays by itself while the section is on screen, unless the reader has taken over or asked for less motion.
+  useEffect(() => {
+    const el = section.current;
+    if (!tour || !el || reduced || touched) return;
+    const io = new IntersectionObserver(([e]) => setPlaying(e.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [tour, reduced, touched]);
+  const touring = tour && playing && !touched;
   useEffect(() => {
     if (!playing) return;
     const t = window.setTimeout(() => {
       const i = SCALES.findIndex((x) => x.key === scale);
-      go(SCALES[(i + 1) % SCALES.length].key);
+      const next = SCALES[(i + 1) % SCALES.length].key;
+      go(next);
+      // Each time the homepage's zoom comes back round to the photographs, it shows the next microseason's.
+      if (touring && next === 'life' && complete.length > 1) window.setTimeout(() => setOwn(complete[(complete.indexOf(ko) + 1) % complete.length]), ZOOM_OUT_MS);
     }, DWELL_MS);
     return () => clearTimeout(t);
-  }, [playing, scale, go]);
-  const touring = tour && inView && !touched && !playing && !reduced && scale === 'life' && complete.length > 1;
-  useEffect(() => {
-    if (!touring) return;
-    const t = window.setTimeout(() => setOwn(complete[(complete.indexOf(ko) + 1) % complete.length]), TOUR_MS);
-    return () => clearTimeout(t);
-  }, [touring, ko, complete]);
+  }, [playing, scale, go, touring, complete, ko]);
   const choose = (k: ScaleKey) => {
     setPlaying(false);
     setTouched(true);
@@ -612,7 +607,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
             style={{ accentColor: ACID }}
           />
           <p className="obs-label m-0 basis-full" style={{ color: '#8a8a8a', textTransform: 'none' }}>
-            {touring ? 'Moving through the year; drag or use the arrows to choose. ' : ''}
+            {touring ? 'Zooming from orbit to a cell, one microseason after another; use the arrows or the slider to choose. ' : ''}
             {complete.length} of 72 microseasons have a satellite look and a shared photograph here. Only those are shown{!tour && ko !== koIn && own === null ? `; ${koIn} is not one, so this is the nearest` : ''}.
           </p>
         </div>
@@ -936,7 +931,10 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
               </div>
             </div>
           )}
-          {annotate?.(`scale.${scale}`)}
+          {annotate && (
+            // Writing a note stops the zoom, so the view being written about stays put.
+            <div onClickCapture={() => { setPlaying(false); setTouched(true); }}>{annotate(`scale.${scale}`)}</div>
+          )}
         </div>
       </div>
     </section>
