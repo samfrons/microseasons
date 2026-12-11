@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * "The panel" in the Observatory's details card: one panel drawn in section,
- * layer by layer, with what fills each layer in this microseason, why it is
+ * "The panel" in the Observatory's details card: the assembled panel as the
+ * installation page renders it, with its layers labelled, with what fills each layer in this microseason, why it is
  * drawn that way, and what it is made of. The oak base with its five
  * sediment channels opens from here too.
  */
@@ -13,7 +13,7 @@ import { ACID, FONT_MONO, INK, INK_2, LINE } from '@/lib/design';
 import type { PanelRecipe } from '@/lib/hall';
 import type { Succession } from '@/lib/succession';
 import { modelVoltage, voltageBand, type Span } from '@/lib/observatory';
-import { CAVITY, MUD_H, PANEL, PARTS, WATER_H, part, type Part } from '@/lib/twin/fabrication';
+import { CAVITY, PANEL, PARTS, part, type Part } from '@/lib/twin/fabrication';
 import type { PlaceKey } from '@/lib/strata';
 
 const OakBase = dynamic(() => import('./OakBase'), { ssr: false, loading: () => <p style={{ margin: 0, color: INK_2 }}>Loading the ground…</p> });
@@ -24,14 +24,23 @@ const chip = (k: Kind): CSSProperties => ({ ...mono, fontSize: 9, border: `1px s
 const Chip = ({ k }: { k: Kind }) => <span style={chip(k)}>{k}</span>;
 
 type Layer = 'culture' | 'cathode' | 'mud' | 'anode' | 'shell';
-/** `at` is where the label sits, mm from the panel's centre, as on the drawings. */
-const LAYERS: { key: Layer; label: string; parts: string[]; at: number }[] = [
-  { key: 'shell', label: 'Glass and frame', parts: ['frame', 'rear', 'front', 'film', 'spacer', 'lid'], at: 405 },
-  { key: 'cathode', label: 'Cathode', parts: ['cathode', 'cathode-lead'], at: 296 },
-  { key: 'culture', label: 'Water and algae', parts: ['culture', 'coil', 'leds'], at: 60 },
-  { key: 'mud', label: 'Mud', parts: ['mud'], at: -195 },
-  { key: 'anode', label: 'Anode', parts: ['anode', 'anode-lead', 'posts'], at: -320 },
+/**
+ * `point` is where the layer is in the picture of the assembled panel
+ * (panel-built.jpg, 680 px square), `label` the height its label sits at.
+ */
+const LAYERS: { key: Layer; label: string; parts: string[]; point: [number, number]; at: number }[] = [
+  { key: 'shell', label: 'Glass and frame', parts: ['frame', 'rear', 'front', 'film', 'spacer', 'lid'], point: [418, 196], at: 185 },
+  { key: 'cathode', label: 'Cathode', parts: ['cathode', 'cathode-lead'], point: [395, 232], at: 248 },
+  { key: 'culture', label: 'Water and algae', parts: ['culture', 'coil', 'leds'], point: [372, 340], at: 340 },
+  { key: 'mud', label: 'Mud', parts: ['mud'], point: [372, 455], at: 445 },
+  { key: 'anode', label: 'Anode', parts: ['anode', 'anode-lead', 'posts'], point: [345, 515], at: 520 },
 ];
+/** The part of the picture shown: the panel and its cables, in source pixels. */
+const CROP = { x: 215, y: 25, w: 255, h: 575, src: 680 } as const;
+const px = (x: number) => (x - CROP.x) / CROP.w;
+const py = (y: number) => (y - CROP.y) / CROP.h;
+/** Share of the figure's width the picture takes; the labels have the rest. */
+const PIC = 0.5;
 
 const ALGAE_WORDS: Record<PanelRecipe['algae'], string> = {
   frozen: 'locked under cracked ice',
@@ -69,77 +78,55 @@ function mudWhy(r: PanelRecipe, s: Span): string {
   }
 }
 
-/** The panel's front, mm, with the origin at its centre as on the drawings; y grows downwards here. */
-const W = PANEL.w;
-const H = PANEL.h;
-const Y = (y: number) => H / 2 - y;
-const MUD_TOP = CAVITY.bottom + MUD_H;
-const WATER_TOP = MUD_TOP + WATER_H;
-const CX = (W - CAVITY.w) / 2;
-
-const PAD = 20;
-const VB_H = H + 2 * PAD;
-
-function Section({ su, r, on, pick }: { su: Succession; r: PanelRecipe; on: Layer; pick: (l: Layer) => void }) {
-  // The mud line leans with the warming or cooling of the days and roughens after rain, as in the hall.
-  const line = Array.from({ length: 25 }, (_, i) => {
-    const x = CX + (CAVITY.w * i) / 24;
-    const y = Y(MUD_TOP) - r.tilt * 28 * ((x - W / 2) / (W / 2)) + Math.sin(i * 1.7) * r.rough * 9;
-    return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
-  }).join('');
-  const dim = (_l: Layer): CSSProperties => ({ cursor: 'pointer' });
-  // The chosen layer is outlined, the rest left as they are.
-  const box: Record<Exclude<Layer, 'shell'>, [number, number]> = {
-    culture: [WATER_TOP, MUD_TOP],
-    cathode: [WATER_TOP - 40, WATER_TOP - 100],
-    mud: [MUD_TOP + 20, CAVITY.bottom],
-    anode: [-245, -355],
-  };
+function Picture({ on, pick }: { on: Layer; pick: (l: Layer) => void }) {
   return (
-    <svg viewBox={`${-PAD} ${-PAD} ${W + 2 * PAD} ${VB_H}`} style={{ display: 'block', width: '100%', height: 'auto' }} role="img" aria-label={`Panel in section: ${su.organism.name} in the water above, ${su.sediment.name.toLowerCase()} below`}>
-      <defs>
-        <linearGradient id="pd-culture" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={su.organism.bright} stopOpacity={0.55 + 0.45 * r.density} />
-          <stop offset="1" stopColor={su.organism.deep} />
-        </linearGradient>
-        <pattern id="pd-mud" width="18" height="18" patternUnits="userSpaceOnUse">
-          <rect width="18" height="18" fill={su.sediment.earth} />
-          <circle cx="4" cy="5" r="1.6" fill="#000" opacity=".25" />
-          <circle cx="13" cy="12" r="1.2" fill="#fff" opacity=".12" />
-        </pattern>
-      </defs>
-      <rect x={0} y={0} width={W} height={H} rx={8} fill="#0d0d0d" />
-      <g style={dim('culture')} onClick={() => pick('culture')}>
-        <rect x={CX} y={Y(WATER_TOP)} width={CAVITY.w} height={Y(MUD_TOP) - Y(WATER_TOP) + 30} fill="url(#pd-culture)" />
-      </g>
-      <g style={dim('mud')} onClick={() => pick('mud')}>
-        <path d={`${line}L${CX + CAVITY.w} ${Y(CAVITY.bottom)}L${CX} ${Y(CAVITY.bottom)}Z`} fill="url(#pd-mud)" />
-        <path d={line} fill="none" stroke={su.sediment.band} strokeOpacity={0.4 + 0.6 * su.sediment.strength} strokeWidth={18} transform="translate(0 12)" />
-      </g>
-      <g style={dim('cathode')} onClick={() => pick('cathode')}>
-        <rect x={40} y={Y(WATER_TOP - 40)} width={470} height={60} fill="#222" stroke="#8a8f94" strokeWidth={3} />
-        <path d={`M40 ${Y(WATER_TOP - 70)}h470`} stroke="#8a8f94" strokeWidth={2} strokeDasharray="6 6" />
-      </g>
-      <g style={dim('anode')} onClick={() => pick('anode')}>
-        <rect x={40} y={Y(-245)} width={470} height={110} fill="#1a1a1a" stroke="#555" strokeWidth={3} />
-      </g>
-      {/* Headspace, lid and terminal posts */}
-      <rect x={CX} y={Y(416)} width={CAVITY.w} height={Y(WATER_TOP) - Y(416)} fill="#1c1d1f" pointerEvents="none" />
-      <rect x={-6} y={-PAD} width={14} height={36} fill="#c8a44f" pointerEvents="none" />
-      <rect x={W - 8} y={-PAD} width={14} height={36} fill="#c8a44f" pointerEvents="none" />
-      <rect x={7} y={7} width={W - 14} height={H - 14} rx={4} fill="none" stroke={on === 'shell' ? ACID : '#3a3d40'} strokeWidth={14} style={{ cursor: 'pointer' }} onClick={() => pick('shell')} />
-      {on !== 'shell' && (() => {
-        const [top, bottom] = box[on];
-        const l = LAYERS.find((x) => x.key === on)!;
-        const x = on === 'cathode' || on === 'anode' ? 34 : CX + 4;
-        return (
-          <g pointerEvents="none">
-            <rect x={x} y={Y(top)} width={W - 2 * x} height={Y(bottom) - Y(top)} fill="none" stroke={ACID} strokeWidth={8} />
-            <circle cx={W - 30} cy={Y(l.at)} r={12} fill={ACID} stroke={INK} strokeWidth={3} />
-          </g>
-        );
-      })()}
-    </svg>
+    <div style={{ position: 'relative', width: '100%', aspectRatio: `${CROP.w / PIC} / ${CROP.h}` }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${PIC * 100}%`, overflow: 'hidden', borderRadius: 10, background: '#f1f2ee' }}>
+        <img
+          src="/images/models/panel-built.jpg"
+          alt="One panel assembled: green water and algae above, mud below, in a black frame hung on two cables"
+          loading="lazy"
+          decoding="async"
+          style={{ position: 'absolute', width: `${(CROP.src / CROP.w) * 100}%`, maxWidth: 'none', left: `${-(CROP.x / CROP.w) * 100}%`, top: `${-(CROP.y / CROP.h) * 100}%` }}
+        />
+      </div>
+      {/* Leader lines from each layer to its label. */}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+        {LAYERS.map((l) => (
+          <polyline
+            key={l.key}
+            points={`${px(l.point[0]) * PIC * 100},${py(l.point[1]) * 100} ${PIC * 100 + 3},${py(l.at) * 100} ${PIC * 100 + 7},${py(l.at) * 100}`}
+            fill="none"
+            stroke={on === l.key ? INK : INK_2}
+            strokeWidth={on === l.key ? 1.6 : 1}
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+      {LAYERS.map((l) => (
+        <span
+          key={l.key}
+          aria-hidden
+          style={{ position: 'absolute', left: `${px(l.point[0]) * PIC * 100}%`, top: `${py(l.point[1]) * 100}%`, width: 10, height: 10, margin: '-5px 0 0 -5px', borderRadius: 999, background: on === l.key ? ACID : '#fff', border: `1.5px solid ${INK}` }}
+        />
+      ))}
+      <ul style={{ position: 'absolute', left: `${PIC * 100 + 7}%`, right: 0, top: 0, bottom: 0, listStyle: 'none', margin: 0, padding: 0 }} aria-label="Layers of the panel">
+        {LAYERS.map((l) => {
+          const sel = on === l.key;
+          return (
+            <li key={l.key} style={{ position: 'absolute', left: 0, right: 0, top: `${py(l.at) * 100}%`, transform: 'translateY(-50%)' }}>
+              <button
+                onClick={() => pick(l.key)}
+                aria-pressed={sel}
+                style={{ display: 'flex', alignItems: 'center', width: '100%', minHeight: 44, padding: 0, border: 0, background: 'transparent', color: INK, cursor: 'pointer', textAlign: 'left' }}
+              >
+                <span style={{ ...mono, fontSize: 10.5, padding: '5px 8px', borderRadius: 999, border: `1px solid ${sel ? INK : LINE}`, background: sel ? ACID : '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{l.label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -190,28 +177,9 @@ export default function PanelDetail({
 
   return (
     <div>
-      <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'minmax(0,46%) minmax(0,1fr)', alignItems: 'stretch' }}>
-        <Section su={su} r={recipe} on={on} pick={setOn} />
-        <ul style={{ position: 'relative', listStyle: 'none', margin: 0, padding: 0 }} aria-label="Layers of the panel">
-          {LAYERS.map((l) => {
-            const sel = on === l.key;
-            return (
-              <li key={l.key} style={{ position: 'absolute', left: 0, right: 0, top: `${((Y(l.at) + PAD) / VB_H) * 100}%`, transform: 'translateY(-50%)' }}>
-                <button
-                  onClick={() => setOn(l.key)}
-                  aria-pressed={sel}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', minHeight: 44, padding: 0, border: 0, background: 'transparent', color: INK, cursor: 'pointer', textAlign: 'left' }}
-                >
-                  <span aria-hidden style={{ flex: '0 0 14px', height: 1, background: sel ? INK : INK_2 }} />
-                  <span style={{ ...mono, fontSize: 10.5, padding: '5px 8px', borderRadius: 999, border: `1px solid ${sel ? INK : LINE}`, background: sel ? ACID : '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{l.label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      <Picture on={on} pick={setOn} />
       <p style={{ ...mono, color: INK_2, margin: '8px 0 0', textTransform: 'none', letterSpacing: '.02em' }}>
-        In section, {PANEL.w / 10} × {PANEL.h / 10} cm. Tap a layer.
+        One panel, {PANEL.w / 10} × {PANEL.h / 10} cm, concept render. Tap a layer.
       </p>
 
       <div style={{ marginTop: 14, paddingTop: 14, borderTop: `2px solid ${INK}` }} aria-live="polite">
