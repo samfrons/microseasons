@@ -27,6 +27,7 @@ import { PanelSlider } from './PanelSlider';
 import PanelDetail from './PanelDetail';
 import { berlinSeasons } from '@/data/berlin';
 import { dateRange } from '@/lib/seasons';
+import { CLOSED, detailSegments, type PanelDetail as OpenDetail } from '@/lib/panelAddress';
 
 // ModelFrame shows a still while the hall loads, and fetches it early when the page is idle.
 const loadHall = () => import('./Hall');
@@ -110,10 +111,14 @@ interface InstrumentProps {
   written?: number[];
   /** True on the homepage, where the essay and the entries are not below: the links to them, and the extra switches, are left out. */
   home?: boolean;
+  /** What the address asks to have open: a panel and how it is shown. A new object re-applies it (Back, Forward). */
+  detail?: OpenDetail;
+  /** Told whenever what is open changes, so the page can keep the address on it. */
+  onDetail?: (d: OpenDetail) => void;
 }
 
 
-export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, onPlace, written, home = false }: InstrumentProps = {}) {
+export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, onPlace, written, home = false, detail: asked, onDetail }: InstrumentProps = {}) {
   const [placeOwn, setPlaceOwn] = useState<DeepPlace>('berlin');
   const place = placeIn && (PLACES as string[]).includes(placeIn) ? (placeIn as DeepPlace) : placeOwn;
   const setPlace = (k: DeepPlace) => {
@@ -132,21 +137,21 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   const [view, setView] = useState<View>('rings');
   const [layout, setLayout] = useState<HallLayout>('rings');
   const [lit, setLit] = useState<LitMode>('all');
-  const [walking, setWalking] = useState(false);
+  const [walking, setWalking] = useState(!!asked?.open);
   // The stage can show one panel pulled apart in place of the hall.
-  const [apart, setApart] = useState(false);
+  const [apart, setApart] = useState(asked?.open ? asked.show === 'apart' : false);
   const [explode, setExplode] = useState(0.55);
   const [cut, setCut] = useState(false);
   const [balloons, setBalloons] = useState(true);
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(asked?.open ? asked.part : null);
   const chosen = sel ? part(sel) : null;
   // On the observatory's opening the hall stands alone; the records, the details and the timeline open when a panel is clicked.
-  const [open, setOpen] = useState(!embedded);
+  const [open, setOpen] = useState(asked ? asked.open || !embedded : !embedded);
   // What the details card shows. The season comes first; the panel and the long record are a click away.
-  const [tab, setTab] = useState<'season' | 'time'>('season');
+  const [tab, setTab] = useState<'season' | 'time'>(asked?.open ? asked.tab : 'season');
   // An opened panel is shown on its own; the visitor can ask to see it where it hangs instead.
-  const [inHall, setInHall] = useState(false);
-  const [drawing, setDrawing] = useState(false);
+  const [inHall, setInHall] = useState(asked?.open ? asked.show === 'hall' : false);
+  const [drawing, setDrawing] = useState(asked?.open ? asked.show === 'drawing' : false);
   const panelRef = useRef<HTMLElement>(null);
   // A new tab or a new panel starts at the top of the card, not wherever the last one was scrolled to.
   const asideRef = useRef<HTMLElement>(null);
@@ -170,7 +175,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
     return () => window.removeEventListener('keydown', esc);
   }, [open, embedded, closePanel]);
   // Opening a panel first walks the camera up to it in the hall; only once it has arrived does the panel on its own take over.
-  const [arrived, setArrived] = useState(false);
+  const [arrived, setArrived] = useState(!!asked?.open);
   const wantSolo = open && embedded && view !== 'wheel' && !apart && !inHall;
   useEffect(() => {
     if (!open) return setArrived(false);
@@ -180,6 +185,32 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
     return () => window.clearTimeout(id);
   }, [open, wantSolo, arrived]);
   const solo = wantSolo && arrived;
+
+  // Tell the page what is open, so the address follows each click.
+  const shown: OpenDetail = useMemo(
+    () => (open && embedded ? { open: true, show: apart ? 'apart' : inHall ? 'hall' : drawing ? 'drawing' : 'own', part: apart ? sel : null, tab } : CLOSED),
+    [open, embedded, apart, inHall, drawing, sel, tab]
+  );
+  const shownKey = detailSegments(shown).join('/');
+  useEffect(() => {
+    onDetail?.(shown);
+    // shownKey stands for shown; onDetail is a state setter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownKey]);
+  // Open what the address asks for when Back or Forward changes it. On first load the states above already hold it.
+  const firstAsk = useRef(asked);
+  useEffect(() => {
+    if (!asked || asked === firstAsk.current) return;
+    if (!asked.open) return closePanel();
+    setOpen(true);
+    setWalking(true);
+    setArrived(true);
+    setApart(asked.show === 'apart');
+    setInHall(asked.show === 'hall');
+    setDrawing(asked.show === 'drawing');
+    setSel(asked.part);
+    setTab(asked.tab);
+  }, [asked, closePanel]);
   const choose = (v: View) => {
     setView(v);
     if (v !== 'wheel') setLayout(v);

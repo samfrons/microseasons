@@ -17,6 +17,7 @@ import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V
 import type { PlaceAnalysis } from '@/lib/analysis';
 import Analysis from './Analysis';
 import { Instrument } from './Instrument';
+import { CLOSED, detailSegments, parseDetail, type PanelDetail } from '@/lib/panelAddress';
 
 import { Annotate } from './Annotate';
 import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
@@ -126,9 +127,12 @@ function Row({ k, v, unit }: { k: string; v: string; unit?: string }) {
   );
 }
 
-export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey, PlaceAnalysis>; initialKo?: number }) {
+export function Observatory({ analysis, initialKo, initialDetail }: { analysis: Record<PlaceKey, PlaceAnalysis>; initialKo?: number; initialDetail?: PanelDetail }) {
   const [place, setPlace] = useState<PlaceKey>('berlin');
   const [ko, setKo] = useState(initialKo ?? 1);
+  // What is open on the hall: told by the instrument as it changes, and sent back to it when Back or Forward moves the address.
+  const [detail, setDetail] = useState<PanelDetail>(initialDetail ?? CLOSED);
+  const [detailAsked, setDetailAsked] = useState<PanelDetail>(initialDetail ?? CLOSED);
   const [mode, setMode] = useState<Mode>('seen');
   const [notes, setNotes] = useState<Note[]>([]);
   const [groupFilter, setGroupFilter] = useState<Group | 'all'>('all');
@@ -156,7 +160,9 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
     }
   }, []);
 
-  // Keep the address bar on the season being read, without reloading or adding history entries.
+  // Keep the address bar on the season being read and on what is open. Moving between seasons
+  // rewrites the address in place; opening, closing or changing what is open adds a step to the
+  // history, so Back steps out the way the visitor came in.
   const addressReady = useRef(false);
   useEffect(() => {
     if (!addressReady.current) {
@@ -168,8 +174,31 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
     if (place === 'berlin') q.delete('place');
     else q.set('place', place);
     const qs = q.toString();
-    window.history.replaceState(window.history.state, '', `/observatory/${slugOf(microseasons[ko - 1])}${qs ? `?${qs}` : ''}${window.location.hash}`);
-  }, [ko, place]);
+    const path = ['/observatory', slugOf(microseasons[ko - 1]), ...detailSegments(detail)].join('/');
+    const next = `${path}${qs ? `?${qs}` : ''}`;
+    if (next === `${window.location.pathname}${window.location.search}`) return;
+    // Picking out another part of a panel taken apart rewrites the address too, rather than adding a step for each part.
+    const view = (d: PanelDetail) => detailSegments({ ...d, part: null }).join('/');
+    const sameDetail = view(parseDetail(window.location.pathname.split('/').slice(3)) ?? CLOSED) === view(detail);
+    if (sameDetail) window.history.replaceState(window.history.state, '', `${next}${window.location.hash}`);
+    else window.history.pushState(window.history.state, '', next);
+  }, [ko, place, detail]);
+
+  // Back and Forward: read the season and what is open from the address.
+  useEffect(() => {
+    const pop = () => {
+      const [, , slug, ...rest] = window.location.pathname.split('/');
+      const m = microseasons.find((x) => slugOf(x) === slug);
+      if (m) setKo(m.id);
+      const d = parseDetail(rest);
+      if (d) {
+        setDetail(d);
+        setDetailAsked({ ...d });
+      }
+    };
+    window.addEventListener('popstate', pop);
+    return () => window.removeEventListener('popstate', pop);
+  }, []);
 
   const save = useCallback((next: Note[]) => {
     setNotes(next);
@@ -253,7 +282,7 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
   return (
     <div className="obs">
       {/* ── The opening: the hall, the records beside it and the long timeline, on one screen ── */}
-      <Instrument embedded ko={ko} onKo={setKo} place={place} onPlace={setPlace} written={written} />
+      <Instrument embedded ko={ko} onKo={setKo} place={place} onPlace={setPlace} written={written} detail={detailAsked} onDetail={setDetail} />
 
       {/* ── The long read, and the way round it ── */}
       <nav aria-label="On this page" className="obs-label flex flex-wrap gap-x-6 border-b px-5 md:px-10" style={{ borderColor: 'var(--obs-ink)' }}>
