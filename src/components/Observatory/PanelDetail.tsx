@@ -87,7 +87,14 @@ function Section({ su, r, on, pick }: { su: Succession; r: PanelRecipe; on: Laye
     const y = Y(MUD_TOP) - r.tilt * 28 * ((x - W / 2) / (W / 2)) + Math.sin(i * 1.7) * r.rough * 9;
     return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
   }).join('');
-  const dim = (l: Layer) => ({ opacity: on === l || on === 'shell' ? 1 : 0.45, transition: 'opacity .2s', cursor: 'pointer' });
+  const dim = (_l: Layer): CSSProperties => ({ cursor: 'pointer' });
+  // The chosen layer is outlined, the rest left as they are.
+  const box: Record<Exclude<Layer, 'shell'>, [number, number]> = {
+    culture: [WATER_TOP, MUD_TOP],
+    cathode: [WATER_TOP - 40, WATER_TOP - 100],
+    mud: [MUD_TOP + 20, CAVITY.bottom],
+    anode: [-245, -355],
+  };
   return (
     <svg viewBox={`${-PAD} ${-PAD} ${W + 2 * PAD} ${VB_H}`} style={{ display: 'block', width: '100%', height: 'auto' }} role="img" aria-label={`Panel in section: ${su.organism.name} in the water above, ${su.sediment.name.toLowerCase()} below`}>
       <defs>
@@ -122,8 +129,15 @@ function Section({ su, r, on, pick }: { su: Succession; r: PanelRecipe; on: Laye
       <rect x={W - 8} y={-PAD} width={14} height={36} fill="#c8a44f" pointerEvents="none" />
       <rect x={7} y={7} width={W - 14} height={H - 14} rx={4} fill="none" stroke={on === 'shell' ? ACID : '#3a3d40'} strokeWidth={14} style={{ cursor: 'pointer' }} onClick={() => pick('shell')} />
       {on !== 'shell' && (() => {
+        const [top, bottom] = box[on];
         const l = LAYERS.find((x) => x.key === on)!;
-        return <circle cx={W - 30} cy={Y(l.at)} r={12} fill={ACID} stroke={INK} strokeWidth={3} pointerEvents="none" />;
+        const x = on === 'cathode' || on === 'anode' ? 34 : CX + 4;
+        return (
+          <g pointerEvents="none">
+            <rect x={x} y={Y(top)} width={W - 2 * x} height={Y(bottom) - Y(top)} fill="none" stroke={ACID} strokeWidth={8} />
+            <circle cx={W - 30} cy={Y(l.at)} r={12} fill={ACID} stroke={INK} strokeWidth={3} />
+          </g>
+        );
       })()}
     </svg>
   );

@@ -12,7 +12,13 @@ import { BASE, SEDIMENTS, bandLitres, strata, type PlaceKey } from '@/lib/strata
 import { areas } from '@/lib/scales';
 
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase' };
-const OAK = '#3b2a1c';
+const OAK = '#2a1d13';
+/**
+ * Colours for the flat map only, lowest ground first: apart in hue as well as
+ * lightness so the five channels can be told apart. The 3D models keep the
+ * sediments' own, closer colours.
+ */
+const MAP = ['#3c5566', '#62702f', '#7a3f22', '#c08a45', '#ecdfb4'];
 const chip = (filled: boolean): CSSProperties => ({ ...mono, fontSize: 9, border: `1px solid ${INK}`, borderRadius: 999, padding: '1px 6px', marginLeft: 6, background: filled ? INK : '#fff', color: filled ? '#fff' : INK, whiteSpace: 'nowrap' });
 
 export default function OakBase({ place, placeName }: { place: PlaceKey; placeName: string }) {
@@ -52,9 +58,10 @@ export default function OakBase({ place, placeName }: { place: PlaceKey; placeNa
       <div style={{ borderRadius: 10, overflow: 'hidden', background: OAK, padding: 8 }}>
         <svg viewBox={`0 0 ${g.n} ${g.rows}`} style={{ display: 'block', width: '100%', height: 'auto' }} role="img" aria-label={`The ground around ${placeName} cut into ${SEDIMENTS.length} channels, lowest ground in river silt, highest in sand`}>
           {SEDIMENTS.map((sd, b) => (
-            <path key={sd.name} d={fills[b]} fill={sd.colour} stroke={sd.colour} strokeWidth={0.04} style={{ cursor: 'pointer' }} onClick={() => setBand(band === b ? null : b)} />
+            <path key={sd.name} d={fills[b]} fill={MAP[b]} stroke={MAP[b]} strokeWidth={0.04} style={{ cursor: 'pointer' }} onClick={() => setBand(band === b ? null : b)} />
           ))}
           <path d={walls} fill="none" stroke={OAK} strokeWidth={0.45} strokeLinecap="square" pointerEvents="none" />
+          {band !== null && <path d={edge[band]} fill="none" stroke={INK} strokeWidth={0.6} strokeLinecap="square" pointerEvents="none" />}
           {band !== null && <path d={edge[band]} fill="none" stroke={ACID} strokeWidth={0.3} strokeLinecap="square" pointerEvents="none" />}
         </svg>
       </div>
@@ -71,7 +78,7 @@ export default function OakBase({ place, placeName }: { place: PlaceKey; placeNa
                 aria-pressed={on}
                 style={{ display: 'grid', gridTemplateColumns: '18px minmax(0,1fr) auto', gap: 10, alignItems: 'center', width: '100%', minHeight: 44, padding: '4px 6px', border: 0, borderBottom: `1px solid ${LINE}`, background: on ? ACID : 'transparent', color: INK, cursor: 'pointer', textAlign: 'left', fontSize: 13 }}
               >
-                <span aria-hidden style={{ width: 18, height: 18, borderRadius: 3, background: sd.colour, border: `1px solid ${INK}` }} />
+                <span aria-hidden style={{ width: 18, height: 18, borderRadius: 3, background: MAP[b], border: `1px solid ${INK}` }} />
                 <span>{sd.name}</span>
                 <span style={{ ...mono, textTransform: 'none', letterSpacing: '.02em', color: on ? INK : INK_2, whiteSpace: 'nowrap' }}>
                   {Math.round(g.range[b][0])}–{Math.round(g.range[b][1])} m

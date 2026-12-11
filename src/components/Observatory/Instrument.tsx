@@ -140,6 +140,11 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   const [open, setOpen] = useState(!embedded);
   // What the details card shows. The season comes first; the panel and the long record are a click away.
   const [tab, setTab] = useState<'season' | 'panel' | 'time'>('season');
+  // A new tab or a new panel starts at the top of the card, not wherever the last one was scrolled to.
+  const asideRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (asideRef.current) asideRef.current.scrollTop = 0;
+  }, [tab, ko]);
   const takeApart = () => {
     setApart(true);
     setTab('panel');
@@ -451,7 +456,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         </section>
 
         {/* details: one card, three tabs, the season first */}
-        <aside className="order-2 lg:order-none" hidden={!open} aria-label={`Panel ${ko}: ${ms.nameEn}`} style={{ minHeight: 0, borderLeft: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflow: 'auto', display: open ? 'flex' : 'none', flexDirection: 'column' }}>
+        <aside ref={asideRef} className="order-2 lg:order-none" hidden={!open} aria-label={`Panel ${ko}: ${ms.nameEn}`} style={{ minHeight: 0, borderLeft: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflow: 'auto', display: open ? 'flex' : 'none', flexDirection: 'column' }}>
           <div style={{ padding: '14px 16px 0', position: 'sticky', top: 0, background: '#fff', zIndex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
               <div style={{ minWidth: 0 }}>
