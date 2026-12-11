@@ -137,8 +137,9 @@ export function SiteFooter() {
                 ['/observatory', 'Observatory'],
                 ['/calendar', '72-season calendar'],
                 ['/installation', 'Installation'],
-                ['/classroom', 'Classroom blueprint'],
                 ['/methodology', 'Methodology'],
+                ['/about', 'About'],
+                ['/classroom', 'Classroom blueprint'],
                 ['/generate', 'Make your own'],
               ].map(([href, label]) => (
                 <li key={href}>
