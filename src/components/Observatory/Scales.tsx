@@ -9,7 +9,8 @@
  * modelled or drawn.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RELIABILITY, modelVoltage, V_PLATEAU, type Place, type PlaceKey } from '@/lib/observatory';
+import { microseasons } from '@/data/microseasons';
+import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, type Place, type PlaceKey } from '@/lib/observatory';
 import { PICTURE_ROOT, SOIL_PROPS, fine, soil, soilSpread, witnessedIn, type SoilProp } from '@/lib/place';
 import { SCALES, TIERS, areas, daysToPlateau, elevationAt, startupVoltage, usableShare, type ScaleKey } from '@/lib/scales';
 
@@ -225,8 +226,19 @@ function useGL(canvas: React.RefObject<HTMLCanvasElement>, on: boolean, u: { mod
   }, [canvas, on]);
 }
 
-export default function Scales({ placeKey, place, ko, annotate }: { placeKey: PlaceKey; place: Place; ko: number; annotate?: (target: string) => React.ReactNode }) {
-  const [scale, setScale] = useState<ScaleKey>('satellite');
+export default function Scales({ placeKey, place, ko: koIn, annotate }: { placeKey: PlaceKey; place: Place; ko: number; annotate?: (target: string) => React.ReactNode }) {
+  // This section shows only microseasons every source covers here: the satellite saw the site in those days and someone shared a photograph.
+  const complete = useMemo(
+    () => place.spans.map((sp, i) => i + 1).filter((k) => lookFor(place.looks, place.spans[k - 1].from, place.spans[k - 1].to).inSpan && witnessedIn(placeKey, k).photos.length > 0),
+    [place, placeKey],
+  );
+  const [own, setOwn] = useState<number | null>(null);
+  useEffect(() => setOwn(null), [koIn, placeKey]);
+  // The page's microseason if it is complete, otherwise the nearest complete one round the year.
+  const round = (a: number, b: number) => Math.min(Math.abs(a - b), 72 - Math.abs(a - b));
+  const ko = own ?? (complete.length ? complete.reduce((best, k) => (round(k, koIn) < round(best, koIn) ? k : best), complete[0]) : koIn);
+  const step = (d: number) => complete.length && setOwn(complete[(complete.indexOf(ko) + d + complete.length) % complete.length]);
+  const [scale, setScale] = useState<ScaleKey>('life');
   const [look, setLook] = useState(1);
   const [overlay, setOverlay] = useState(false);
   const [slice, setSlice] = useState(0.35);
@@ -282,14 +294,7 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
     [reduced],
   );
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  // Start the zoom the first time the section is well in view, unless the visitor has already chosen a view or asked for less motion.
-  useEffect(() => {
-    const el = section.current;
-    if (!el || reduced || touched) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setPlaying(true), { threshold: 0.35 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [reduced, touched]);
+  // The section opens on who was seen and stays there; the zoom through the eight views plays only when asked for.
   useEffect(() => {
     if (!playing) return;
     const t = window.setTimeout(() => {
@@ -557,6 +562,26 @@ export default function Scales({ placeKey, place, ko, annotate }: { placeKey: Pl
       <h2 className="obs-title mt-4 max-w-[16ch] text-[clamp(2.2rem,5vw,4.6rem)]">
         From orbit to a single cell.<sup className="count">{SCALES.length}</sup>
       </h2>
+
+      {complete.length > 0 && (
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <button type="button" className="obs-label inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border" style={{ borderColor: '#fff', color: '#fff' }} onClick={() => step(-1)} aria-label="Previous microseason with every source">
+            ←
+          </button>
+          <button type="button" className="obs-label inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border" style={{ borderColor: '#fff', color: '#fff' }} onClick={() => step(1)} aria-label="Next microseason with every source">
+            →
+          </button>
+          <p className="m-0 text-[1.2rem] tracking-[-0.02em]" aria-live="polite">
+            <span className="obs-label mr-3" style={{ color: ACID }}>
+              {String(ko).padStart(2, '0')} / 72
+            </span>
+            {microseasons[ko - 1].nameEn}
+          </p>
+          <p className="obs-label m-0 md:ml-auto" style={{ color: '#8a8a8a', textTransform: 'none' }}>
+            {complete.length} of 72 microseasons have a satellite look and a shared photograph here. Only those are shown{ko !== koIn && own === null ? `; ${koIn} is not one, so this is the nearest` : ''}.
+          </p>
+        </div>
+      )}
 
       <div className="mt-10 grid grid-cols-12 gap-x-6 gap-y-8">
         <div className="col-span-12 md:col-span-3" role="tablist" aria-label="Scale">

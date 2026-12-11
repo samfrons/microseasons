@@ -168,20 +168,30 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
             )}
           </ModelFrame>
           {focus && (
-            <button type="button" onClick={() => setFocus(false)} className="absolute bottom-4 left-4 z-10 min-h-[44px] px-4 md:bottom-6 md:left-6" style={darkPill}>
+            <button type="button" onClick={() => setFocus(false)} className="absolute bottom-4 left-4 z-10 min-h-[44px] px-4 md:bottom-6 md:left-6 lg:left-[364px] xl:left-[404px]" style={darkPill}>
               Step back
             </button>
           )}
           </div>
           {focus && (
-            <div
-              role="dialog"
-              aria-label={`Panel ${ko}: ${s.nameEn}`}
-              className="relative z-20 w-full md:absolute md:bottom-0 md:right-0 md:top-16 md:w-[400px] lg:top-20 lg:w-[420px]"
-              style={{ borderLeft: `1px solid ${LINE}`, boxShadow: '-12px 0 32px rgba(0,0,0,0.35)' }}
-            >
-              <HeroPanelCard s={s} place={place} onKo={setKo} onClose={() => setFocus(false)} href={observatoryHref} />
-            </div>
+            <>
+              {/* Below a wide screen: one card with two tabs. */}
+              <div
+                role="dialog"
+                aria-label={`Panel ${ko}: ${s.nameEn}`}
+                className="relative z-20 w-full md:absolute md:bottom-0 md:right-0 md:top-16 md:w-[400px] lg:hidden"
+                style={{ borderLeft: `1px solid ${LINE}`, boxShadow: '-12px 0 32px rgba(0,0,0,0.35)' }}
+              >
+                <HeroPanelCard s={s} place={place} onKo={setKo} onClose={() => setFocus(false)} href={observatoryHref} />
+              </div>
+              {/* On a wide screen: the season on the left of the panel, what it is made of on the right. */}
+              <div role="region" aria-label={`Panel ${ko}: ${s.nameEn}, this season`} className="absolute bottom-0 left-0 top-20 z-20 hidden w-[340px] lg:block xl:w-[380px]" style={{ borderRight: `1px solid ${LINE}`, boxShadow: '12px 0 32px rgba(0,0,0,0.35)' }}>
+                <HeroPanelCard only="season" s={s} place={place} onKo={setKo} onClose={() => setFocus(false)} href={observatoryHref} />
+              </div>
+              <div role="region" aria-label={`Panel ${ko}: what it is made of`} className="absolute bottom-0 right-0 top-20 z-20 hidden w-[380px] lg:block xl:w-[420px]" style={{ borderLeft: `1px solid ${LINE}`, boxShadow: '-12px 0 32px rgba(0,0,0,0.35)' }}>
+                <HeroPanelCard only="panel" s={s} place={place} onKo={setKo} onClose={() => setFocus(false)} href={observatoryHref} />
+              </div>
+            </>
           )}
           {/* Keeps the words readable over a lit panel. */}
           <div
@@ -214,6 +224,14 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                   >
                     Open the Observatory <Arrow />
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => setFocus(true)}
+                    className="inline-flex min-h-[48px] items-center whitespace-nowrap rounded-full px-6 transition-colors hover:bg-white hover:text-black"
+                    style={{ ...mono, fontSize: 12, border: '1px solid #fff', background: 'rgba(0,0,0,0.45)', color: '#fff', cursor: 'pointer' }}
+                  >
+                    Walk up to this panel
+                  </button>
                   <Link href={`/calendar#${s.slug}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4" style={{ ...mono, color: '#fff' }}>
                     Browse all 72 microseasons
                   </Link>
