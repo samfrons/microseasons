@@ -24,6 +24,7 @@ import { pictureFiles, ringPanels } from '@/lib/ring';
 import { PARTS, part } from '@/lib/twin/fabrication';
 import { PartCard } from '@/components/Schematics/PartCard';
 import { PanelSlider } from './PanelSlider';
+import PanelDetail from './PanelDetail';
 import { berlinSeasons } from '@/data/berlin';
 import { dateRange } from '@/lib/seasons';
 
@@ -450,7 +451,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         </section>
 
         {/* details: one card, three tabs, the season first */}
-        <aside className="order-2 lg:order-none" hidden={!open} aria-label={`Panel ${ko}: ${ms.nameEn}`} style={{ minHeight: 0, borderLeft: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
+        <aside className="order-2 lg:order-none" hidden={!open} aria-label={`Panel ${ko}: ${ms.nameEn}`} style={{ minHeight: 0, borderLeft: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflow: 'auto', display: open ? 'flex' : 'none', flexDirection: 'column' }}>
           <div style={{ padding: '14px 16px 0', position: 'sticky', top: 0, background: '#fff', zIndex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
               <div style={{ minWidth: 0 }}>
@@ -558,47 +559,18 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
               </ol>
             </div>
           ) : (
-            <>
-              <div style={{ display: 'flex', gap: 14, alignItems: 'stretch' }}>
-                <div aria-hidden style={{ flex: '0 0 64px', height: 100, borderRadius: 6, border: `2px solid ${INK}`, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ flex: 62, background: `radial-gradient(circle at 40% 30%, ${su.organism.bright}, ${su.organism.deep})` }} />
-                  <div style={{ flex: 5, background: su.sediment.band }} />
-                  <div style={{ flex: 33, background: su.sediment.earth }} />
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <p style={{ ...mono, color: INK_2, margin: 0 }}>
-                    What would grow in it<span style={chip('Inferred')}>Proposed</span>
-                  </p>
-                  <p style={{ margin: '6px 0 0', fontSize: 17, letterSpacing: '-0.01em', lineHeight: 1.25 }}>
-                    {su.organism.name} <i style={{ color: INK_2 }}>{su.organism.latin}</i>
-                  </p>
-                  <p style={{ margin: '4px 0 0', color: INK_2, lineHeight: 1.35 }}>over {su.sediment.name.toLowerCase()}, banded by {su.sediment.bandName}</p>
-                </div>
-              </div>
-              <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.5 }}>{su.organism.note}</p>
-              <button style={{ ...pill(true), minHeight: 44, padding: '0 16px', marginTop: 16 }} onClick={takeApart} disabled={view === 'wheel'}>
-                Take this panel apart
-              </button>
-              <details style={{ marginTop: 16, borderTop: `1px solid ${LINE}` }}>
-                <summary style={{ ...mono, cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center' }}>How it is built</summary>
-                <dl style={{ margin: '4px 0 8px', display: 'grid', gap: 8, color: INK_2, lineHeight: 1.45 }}>
-                  {(
-                    [
-                      ['Panel', 'Two panes of glass about 7 cm apart, 55 by 86 cm: mud at the bottom with the anode buried in it, water and algae above with the cathode near the surface.'],
-                      ['Coil', 'A glass coil on the outer face carries the culture across the light three times before it goes on to the next panel.'],
-                      ['Light', 'Backlight and projection run from the mains. A cell like this gives microwatts to a few milliwatts.'],
-                      ['Texture', describeRecipe(recipes[ko - 1])],
-                    ] as [string, string][]
-                  ).map(([k, v]) => (
-                    <div key={k}>
-                      <dt style={{ ...mono, color: INK }}>{k}</dt>
-                      <dd style={{ margin: '2px 0 0' }}>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <Link href="/installation#parts" style={{ ...mono, textDecoration: 'underline', textUnderlineOffset: 3, display: 'inline-flex', minHeight: 44, alignItems: 'center' }}>The full build on the installation page →</Link>
-              </details>
-            </>
+            <PanelDetail
+              su={su}
+              recipe={recipes[ko - 1]}
+              span={observatory.places[place].spans[ko - 1]}
+              place={place}
+              placeName={observatory.places[place].name}
+              canTakeApart={view !== 'wheel'}
+              onTakeApart={(id) => {
+                setSel(id ?? null);
+                takeApart();
+              }}
+            />
           ))}
 
           {tab === 'time' && (
