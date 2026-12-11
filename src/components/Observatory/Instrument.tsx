@@ -45,9 +45,9 @@ const Y0 = 801;
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase' };
 /** The same button on the dark stage. */
-const darkPill = (on: boolean): CSSProperties => ({ ...mono, border: '1px solid #fff', borderRadius: 999, padding: '7px 12px', background: on ? ACID : 'rgba(0,0,0,0.55)', color: on ? INK : '#fff', cursor: 'pointer', whiteSpace: 'nowrap' });
+const darkPill = (on: boolean): CSSProperties => ({ ...mono, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, minWidth: 44, border: '1px solid #fff', borderRadius: 999, padding: '7px 12px', transition: 'background .25s, color .25s', background: on ? ACID : 'rgba(0,0,0,0.55)', color: on ? INK : '#fff', cursor: 'pointer', whiteSpace: 'nowrap' });
 type View = HallLayout | 'wheel';
-const pill = (on: boolean): CSSProperties => ({ ...mono, border: `1px solid ${INK}`, borderRadius: 999, padding: '5px 11px', background: on ? ACID : '#fff', color: INK, cursor: 'pointer' });
+const pill = (on: boolean): CSSProperties => ({ ...mono, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, minWidth: 44, border: `1px solid ${INK}`, borderRadius: 999, padding: '5px 11px', transition: 'background .25s, color .25s', background: on ? ACID : '#fff', color: INK, cursor: 'pointer' });
 type Kind = 'Measured' | 'Witnessed' | 'Reconstructed' | 'Inferred' | 'Projected';
 const chip = (k: Kind): CSSProperties => ({ ...mono, fontSize: 9, border: `1px solid ${INK}`, borderRadius: 999, padding: '1px 6px', marginLeft: 6, background: k === 'Measured' || k === 'Witnessed' ? INK : '#fff', color: k === 'Measured' || k === 'Witnessed' ? '#fff' : INK, whiteSpace: 'nowrap' });
 
@@ -156,7 +156,11 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   }, [tab, ko]);
   const takeApart = () => setApart(true);
   // One way out of an opened panel, back to the hall as it was: the Back button, the cross, or the Escape key.
+  const rootRef = useRef<HTMLDivElement>(null);
   const closePanel = useCallback(() => {
+    // On a phone the details lie below the stage: come back up to it rather than be left where the page collapses.
+    const el = rootRef.current;
+    if (el && el.getBoundingClientRect().top < -4) el.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     setOpen(false);
     setWalking(false);
     setApart(false);
@@ -166,7 +170,13 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   }, []);
   useEffect(() => {
     if (!open || !embedded) return;
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && closePanel();
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      // Escape first closes the Display menu if it is open, and only then the panel.
+      const menu = rootRef.current?.querySelector('details.obs-display[open]');
+      if (menu) menu.removeAttribute('open');
+      else closePanel();
+    };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, [open, embedded, closePanel]);
@@ -181,6 +191,19 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
     return () => window.clearTimeout(id);
   }, [open, wantSolo, arrived]);
   const solo = wantSolo && arrived;
+  // The columns' contents are loaded the first time a panel is opened, and kept, so they can slide away and back.
+  const [everOpen, setEverOpen] = useState(!embedded);
+  useEffect(() => {
+    if (open) setEverOpen(true);
+  }, [open]);
+  // A click anywhere else closes the Display menu.
+  useEffect(() => {
+    const away = (e: PointerEvent) => {
+      rootRef.current?.querySelectorAll('details.obs-display[open]').forEach((d) => !d.contains(e.target as Node) && d.removeAttribute('open'));
+    };
+    window.addEventListener('pointerdown', away);
+    return () => window.removeEventListener('pointerdown', away);
+  }, []);
   // Once reached, the single panel stays loaded while its details are open, so going to another view and back does not load it again.
   const panelUp = open && embedded && view !== 'wheel' && arrived;
   // The hall stays loaded under whatever lies over it, but stops drawing.
@@ -303,17 +326,20 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   );
 
   return (
-    <div id={embedded ? 'hall' : undefined} className="obs lg:h-[100svh]" style={{ minHeight: '100svh', display: 'flex', flexDirection: 'column', background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
+    <div ref={rootRef} id={embedded ? 'hall' : undefined} className="obs lg:h-[100svh]" style={{ minHeight: '100svh', display: 'flex', flexDirection: 'column', background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
       {/* Room for the site header, which is fixed over the top of every page. */}
-      {!cover && <div aria-hidden className="h-16 shrink-0 lg:h-20" style={{ background: embedded ? '#0b0b0b' : undefined }} />}
-      <header hidden={cover} style={{ display: cover ? 'none' : 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '10px 16px', borderTop: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
+      <div aria-hidden className={`shrink-0 transition-[height] duration-500 motion-reduce:transition-none ${cover ? 'h-0' : 'h-16 lg:h-20'}`} style={{ background: embedded ? '#0b0b0b' : undefined }} />
+      {/* The header, the columns and the timeline slide open when a panel is opened and away when it is closed, so the hall is never jolted. */}
+      <div className="grid shrink-0 transition-[grid-template-rows] duration-500 motion-reduce:transition-none" style={{ gridTemplateRows: cover ? '0fr' : '1fr' }} aria-hidden={cover} {...(cover ? ({ inert: '' } as object) : {})}>
+      <header style={{ minHeight: 0, overflow: 'hidden', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '10px 16px', borderTop: cover ? 0 : `1px solid ${LINE}`, borderBottom: cover ? 0 : `1px solid ${LINE}`, paddingBlock: cover ? 0 : 10, transition: 'padding .5s' }}>
         {embedded ? (
-          <h1 style={{ fontSize: 19, letterSpacing: '-0.02em', margin: 0, marginRight: 6, lineHeight: 1.1 }}>Microseasons Observatory</h1>
+          /* On a phone the site's own bar already carries the name; the room goes to the place and year instead. */
+          <h1 className="sr-only sm:not-sr-only" style={{ fontSize: 19, letterSpacing: '-0.02em', margin: 0, marginRight: 6, lineHeight: 1.1 }}>Microseasons Observatory</h1>
         ) : (
           <Link href="/observatory" style={{ ...mono, marginRight: 6 }}>Microseasons Observatory</Link>
         )}
         <span className="hidden sm:inline" style={{ ...mono, color: INK_2 }}>{embedded ? 'A year you can walk between' : 'Instrument'}</span>
-        <span style={{ flex: 1 }} />
+        <span className="hidden sm:block" style={{ flex: 1 }} />
         {PLACES.map((k) => (
           <button key={k} style={pill(place === k)} aria-pressed={place === k} onClick={() => setPlace(k)}>
             {observatory.places[k].name}
@@ -329,11 +355,15 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         </span>
         {home ? null : embedded ? <a href="#thesis" style={pill(false)}>The long read ↓</a> : <Link href="/observatory" style={pill(false)}>The long read</Link>}
       </header>
+      </div>
 
       {/* Side by side on a wide screen. With one panel on the stage the stage is narrow and the columns take the room; it widens again for the hall. */}
       <div className="grid flex-1 grid-cols-1 lg:flex lg:flex-row" style={{ minHeight: 0 }}>
         {/* Left of the panel: the season it stands for, and the same days through the centuries. */}
-        <aside ref={asideRef} className={`order-2 min-w-0 lg:order-none lg:shrink-0 lg:grow-0 lg:basis-[300px] xl:basis-[340px] xl:transition-[flex-grow] xl:duration-500 motion-reduce:transition-none ${narrow ? 'xl:grow' : ''}`} hidden={!open} aria-label={`Panel ${ko}: ${ms.nameEn}`} style={{ minHeight: 0, borderRight: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflow: 'auto', display: open ? 'flex' : 'none', flexDirection: 'column' }}>
+        <aside ref={asideRef} className={`order-2 min-w-0 lg:order-none lg:block lg:shrink-0 lg:overflow-x-hidden lg:transition-[flex-basis,flex-grow,opacity] lg:duration-500 motion-reduce:transition-none ${open ? `block lg:basis-[300px] xl:basis-[340px] ${narrow ? 'xl:grow' : 'lg:grow-0'}` : 'hidden lg:grow-0 lg:basis-0 lg:opacity-0'}`} aria-hidden={!open} {...(open ? {} : ({ inert: '' } as object))} aria-label={`Panel ${ko}: ${ms.nameEn}`} style={{ minHeight: 0, borderRight: open ? `1px solid ${LINE}` : 0, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflowY: 'auto' }}>
+          {/* Held at its full width while the column slides, so the words do not re-wrap on the way. */}
+          <div className="lg:min-w-[300px] xl:min-w-[340px]">
+          {everOpen && (<>
           <div style={{ padding: '14px 16px 0', position: 'sticky', top: 0, background: '#fff', zIndex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
               <div style={{ minWidth: 0 }}>
@@ -456,7 +486,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                 {home && (
                   <Link href={`/observatory?place=${place}&ko=${ko}`} style={{ ...pill(true), display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 16px', textDecoration: 'none' }}>Open this panel in the Observatory →</Link>
                 )}
-                <button className="lg:hidden" style={{ ...pill(false), minHeight: 44, padding: '0 16px' }} onClick={() => panelRef.current?.scrollIntoView({ block: 'start' })}>What the panel is made of ↓</button>
+                <button className="lg:hidden" style={{ ...pill(false), minHeight: 44, padding: '0 16px' }} onClick={() => panelRef.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })}>What the panel is made of ↓</button>
                 <button style={{ ...pill(false), minHeight: 44, padding: '0 16px' }} onClick={() => setTab('time')}>These days through time</button>
               </div>
             </>
@@ -518,13 +548,17 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
             </>
           )}
           </div>
+          </>)}
+          </div>
         </aside>
 
         {/* stage */}
-        <section className={`order-1 min-w-0 lg:order-none lg:min-h-0 lg:grow lg:basis-0 xl:transition-[flex-grow] xl:duration-500 motion-reduce:transition-none ${open ? `min-h-[62svh] xl:basis-[560px] ${narrow ? 'xl:grow-0' : ''}` : 'min-h-[100svh]'}`} style={{ position: 'relative', background: '#0b0b0b', color: '#fff', overflow: 'hidden', borderBottom: `1px solid ${LINE}` }}>
+        <section className={`order-1 min-w-0 lg:order-none lg:min-h-0 lg:grow lg:basis-0 transition-[min-height,flex-basis,flex-grow] duration-500 motion-reduce:transition-none ${open ? `min-h-[62svh] ${narrow ? 'xl:grow-0 xl:basis-[560px]' : ''}` : 'min-h-[100svh]'}`} style={{ position: 'relative', background: '#0b0b0b', color: '#fff', overflow: 'hidden', borderBottom: `1px solid ${LINE}` }}>
           <style>{'@keyframes ms-fade{from{opacity:0}to{opacity:1}}.ms-fade{animation:ms-fade .5s ease both}@media(prefers-reduced-motion:reduce){.ms-fade{animation:none}}'}</style>
           {/* The hall is always underneath. The single panel, its drawing and the panel taken apart fade in over it and out again, so no change of view cuts. */}
+          <AnimatePresence initial={false}>
           {view !== 'wheel' && (
+            <motion.div key="hall" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.45 }} style={{ position: 'absolute', inset: 0 }}>
             <ModelFrame preload={loadHall} paused={hallCovered} poster="/images/models/hall.jpg" posterPortrait="/images/models/hall-portrait.jpg" alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them" style={{ position: 'absolute', inset: 0 }}>
               {(api) => (
                 <Hall
@@ -544,7 +578,9 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                 />
               )}
             </ModelFrame>
+            </motion.div>
           )}
+          </AnimatePresence>
           <AnimatePresence>
             {panelUp && (
               <motion.div
@@ -557,7 +593,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                 aria-hidden={!solo}
                 {...(solo ? {} : ({ inert: '' } as object))}
               >
-                <SeasonPanel place={place} ko={ko} paused={!solo || drawing} style={{ position: 'absolute', inset: 0 }} />
+                <SeasonPanel place={place} ko={ko} paused={!solo || drawing} frame={{ top: 108, bottom: 50 }} style={{ position: 'absolute', inset: 0 }} />
                 <AnimatePresence>
                   {drawing && (
                     <motion.div key="drawing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.45 }} style={{ position: 'absolute', inset: 0 }}>
@@ -573,22 +609,25 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
             <button style={{ ...darkPill(false), minHeight: 44, position: 'absolute', left: 12, top: 10, zIndex: 4 }} onClick={() => setApart(false)}>← Back to the hall</button>
           )}
           {grouped && (
-            <div style={{ position: 'absolute', left: 12, right: 12, top: 10, zIndex: 4, display: 'grid', gap: 6, pointerEvents: 'none' }}>
+            <div className="ms-fade" style={{ position: 'absolute', left: 12, right: 12, top: 10, zIndex: 4, display: 'grid', gap: 6, pointerEvents: 'none' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, pointerEvents: 'auto', width: 'fit-content', maxWidth: '100%' }}>
                 <button style={{ ...darkPill(false), minHeight: 44, background: '#fff', color: INK, borderColor: INK }} onClick={closePanel}>← Back to all 72</button>
                 {displayMenu({})}
               </div>
-              {/* One row that scrolls sideways on a narrow phone rather than taking a third line. */}
-              <div role="group" aria-label="Show the panel" style={{ display: 'flex', gap: 6, overflowX: 'auto', pointerEvents: 'auto', width: 'fit-content', maxWidth: '100%', scrollbarWidth: 'none' }}>
+              {/* One joined switch that always fits on one line; shorter words on a phone. */}
+              <div role="group" aria-label="Show the panel" style={{ display: 'flex', pointerEvents: 'auto', width: 'fit-content', maxWidth: '100%', border: '1px solid #fff', borderRadius: 999, background: 'rgba(0,0,0,0.6)', padding: 2, gap: 2 }}>
                 {(
                   [
-                    ['On its own', !apart && !inHall && !drawing, () => { setApart(false); setInHall(false); setDrawing(false); }],
-                    ['Drawing', !apart && !inHall && drawing, () => { setApart(false); setInHall(false); setDrawing(true); }],
-                    ['Taken apart', apart, () => { setInHall(false); setApart(true); }],
-                    ['In the hall', inHall && !apart, () => { setApart(false); setInHall(true); setWalking(true); }],
-                  ] as [string, boolean, () => void][]
-                ).map(([label, on, go]) => (
-                  <button key={label} style={{ ...darkPill(on), minHeight: 44, flex: '0 0 auto' }} aria-pressed={on} onClick={go}>{label}</button>
+                    ['On its own', 'Model', !apart && !inHall && !drawing, () => { setApart(false); setInHall(false); setDrawing(false); }],
+                    ['Drawing', 'Drawing', !apart && !inHall && drawing, () => { setApart(false); setInHall(false); setDrawing(true); }],
+                    ['Taken apart', 'Parts', apart, () => { setInHall(false); setApart(true); }],
+                    ['In the hall', 'Hall', inHall && !apart, () => { setApart(false); setInHall(true); setWalking(true); }],
+                  ] as [string, string, boolean, () => void][]
+                ).map(([label, short, on, go]) => (
+                  <button key={label} className="px-[9px] sm:px-[13px]" style={{ ...darkPill(on), border: 0, background: on ? ACID : 'transparent', minHeight: 40, minWidth: 0, flex: '1 1 auto', paddingBlock: 0 }} aria-pressed={on} aria-label={label} onClick={go}>
+                    <span className="sm:hidden">{short}</span>
+                    <span className="hidden sm:inline">{label}</span>
+                  </button>
                 ))}
               </div>
             </div>
@@ -617,8 +656,9 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
             </motion.div>
           )}
           </AnimatePresence>
+          <AnimatePresence initial={false}>
           {cover && (
-            <>
+            <motion.div key="cover" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.4 }} style={{ position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none' }}>
               {/* Keeps the words readable when a lit panel sits behind them. */}
               <div aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 54%, rgba(0,0,0,0.88) 100%)' }} />
               <div className="p-5 pt-20 md:p-10 md:pt-24 lg:pt-28" style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pointerEvents: 'none' }}>
@@ -685,18 +725,19 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                   </p>
                 </div>
               </div>
-            </>
+            </motion.div>
           )}
+          </AnimatePresence>
           {!cover && !apart && (
             <>
           {!grouped && displayMenu({ position: 'absolute', left: 14, top: 12, zIndex: 3, maxWidth: 'calc(100% - 28px)' })}
           {view !== 'wheel' && (
-            <div className={solo ? 'bottom-[10px]' : open ? 'bottom-[58px]' : 'bottom-[112px] md:bottom-[58px]'} style={{ position: 'absolute', left: 14, right: 14, zIndex: 2 }}>
+            <div className={`ms-fade ${solo ? 'bottom-[10px]' : open ? 'bottom-[66px]' : 'bottom-[112px] md:bottom-[66px]'}`} style={{ position: 'absolute', left: 14, right: 14, zIndex: 2, transition: 'bottom .5s' }}>
               <PanelSlider ko={ko} onKo={setKo} />
             </div>
           )}
           {view !== 'wheel' && !solo && (
-            <div style={{ position: 'absolute', left: 14, right: 14, bottom: 12, zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between', pointerEvents: 'none' }}>
+            <div className="ms-fade" style={{ position: 'absolute', left: 14, right: 14, bottom: 12, zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between', pointerEvents: 'none' }}>
               <span style={{ display: 'flex', gap: 6, pointerEvents: 'auto' }}>
                 {!open && <button style={darkPill(false)} onClick={() => setKo((k) => ((k + 70) % 72) + 1)} aria-label="Previous panel">←</button>}
                 {!open && <button style={darkPill(false)} onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next panel">→</button>}
@@ -764,7 +805,9 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         </section>
 
         {/* Right of the panel: what it is made of. */}
-        <aside ref={panelRef} className={`order-3 min-w-0 lg:order-none lg:shrink-0 lg:grow-0 lg:basis-[340px] xl:basis-[400px] xl:transition-[flex-grow] xl:duration-500 motion-reduce:transition-none ${narrow ? 'xl:grow' : ''}`} hidden={!open} aria-label={`Panel ${ko}: what it is made of`} style={{ minHeight: 0, borderLeft: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflow: 'auto', display: open ? 'block' : 'none', scrollMarginTop: 80 }}>
+        <aside ref={panelRef} className={`order-3 min-w-0 lg:order-none lg:block lg:shrink-0 lg:overflow-x-hidden lg:transition-[flex-basis,flex-grow,opacity] lg:duration-500 motion-reduce:transition-none ${open ? `block lg:basis-[340px] xl:basis-[400px] ${narrow ? 'xl:grow' : 'lg:grow-0'}` : 'hidden lg:grow-0 lg:basis-0 lg:opacity-0'}`} aria-hidden={!open} {...(open ? {} : ({ inert: '' } as object))} aria-label={`Panel ${ko}: what it is made of`} style={{ minHeight: 0, borderLeft: open ? `1px solid ${LINE}` : 0, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflowY: 'auto', scrollMarginTop: 80 }}>
+          <div className="lg:min-w-[340px] xl:min-w-[400px]">
+          {everOpen && (<>
           <div style={{ padding: '14px 16px 12px', borderBottom: `1px solid ${LINE}`, position: 'sticky', top: 0, background: '#fff', zIndex: 1 }}>
             <p style={{ ...mono, color: INK_2, margin: 0 }}>Panel {ko} of 72 · concept, nothing built</p>
             <h2 style={{ fontSize: 22, fontWeight: 400, letterSpacing: '-0.02em', margin: '4px 0 0', lineHeight: 1.15 }}>{apart ? 'The parts of the panel' : 'What the panel is made of'}</h2>
@@ -811,12 +854,15 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           )}
 
           </div>
+          </>)}
+          </div>
         </aside>
       </div>
 
       {/* evidence */}
       {/* The timeline lies along the foot whenever a panel is open, whichever tab is showing. */}
-      <footer hidden={!open} className="ms-fade" style={{ padding: '10px 16px 12px' }}>
+      <div className="grid shrink-0 transition-[grid-template-rows] duration-500 motion-reduce:transition-none" style={{ gridTemplateRows: open ? '1fr' : '0fr' }} aria-hidden={!open} {...(open ? {} : ({ inert: '' } as object))}>
+      <footer style={{ minHeight: 0, overflow: 'hidden', padding: open ? '10px 16px 12px' : '0 16px', transition: 'padding .5s' }}>
         <p style={{ ...mono, color: INK_2, margin: '0 0 6px' }}>What exists, by year | drag to choose | the scale opens up at 1500 and again at 1900</p>
         <div className="grid grid-cols-[120px_1fr] md:grid-cols-[190px_1fr]" style={{ columnGap: 8 }}>
           <div>
@@ -847,6 +893,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           </div>
         </div>
       </footer>
+      </div>
     </div>
   );
 }
