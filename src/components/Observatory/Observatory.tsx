@@ -17,7 +17,6 @@ import type { PlaceAnalysis } from '@/lib/analysis';
 import Analysis from './Analysis';
 import { SiteNav } from './SiteNav';
 import { describeRecipe, panelRecipes, type LitMode } from '@/lib/hall';
-import { Globe } from './Globe';
 
 import { Annotate } from './Annotate';
 import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
@@ -194,49 +193,7 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
   return (
     <div className="obs">
       {/* ── Hero ── */}
-      <section className="obs-dark relative flex min-h-[100svh] flex-col overflow-hidden">
-        <header className="relative z-10 flex items-center justify-between px-5 pt-3 md:px-10">
-          <Link href="/" className="obs-label inline-flex min-h-[44px] items-center">
-            Microseasons
-          </Link>
-          <SiteNav />
-        </header>
-        <div className="absolute inset-0 flex items-center justify-center md:justify-end md:pr-[6vw]">
-          <div className="w-[min(92vw,78svh)]">
-            <Globe place={place} onPlace={setPlace} />
-          </div>
-        </div>
-        <div className="pointer-events-none relative z-10 mt-auto grid grid-cols-12 items-end gap-6 px-5 pb-8 md:px-10 md:pb-10">
-          <div className="col-span-12 md:col-span-8">
-            <h1 className="obs-title text-[clamp(2.9rem,10.5vw,10rem)]">
-              Microseasons
-              <br />
-              Observatory
-            </h1>
-          </div>
-          <p className="obs-label col-span-12 md:col-span-4 md:text-right">
-            Prototype | 72 microseasons
-            <br />
-            4 Feb 2025 — 3 Feb 2026
-            <br />
-            {placeKeys.map((k) => observatory.places[k].name).join(', ')}
-          </p>
-        </div>
-      </section>
-
-      {/* ── Thesis ── */}
-      <section className="px-5 py-24 md:px-10 md:py-36">
-        <p className="obs-title max-w-[20ch] text-[clamp(2.2rem,5.6vw,5.4rem)]">Who gets to say what season it is?</p>
-        <div className="mt-14 grid grid-cols-12 gap-6">
-          <p className="col-span-12 text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
-            Satellites and climate models decide what counts as observed. An old Japanese almanac did it differently: it cut the year into
-            72 spans of about five days and named each for something a person could notice. This observatory sets the two side by side,
-            for one place and one span at a time, and keeps a fourth column for what nobody saw.
-          </p>
-        </div>
-      </section>
-
-      {/* ── The hall ── */}
+      {/* ── The hall, which is also the opening ── */}
       <section id="hall" className="obs-dark relative h-[100svh] min-h-[640px] overflow-hidden" onKeyDown={onKey}>
         {/* A still shows at once; the live hall loads near the viewport, pauses off screen, and the still stays if WebGL is missing. */}
         <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" alt="A dark hall with 72 glass panels hung in a ring, each a cell of algae above patterned mud, and a wide screen behind showing the year as a satellite saw it" style={{ position: 'absolute', inset: 0 }}>
@@ -264,11 +221,22 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
               'linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.86) 100%)',
           }}
         />
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 md:p-10">
+                <header className="pointer-events-auto absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 pt-3 md:px-10">
+          <Link href="/" className="obs-label inline-flex min-h-[44px] items-center">
+            Microseasons
+          </Link>
+          <SiteNav />
+        </header>
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 pt-16 md:p-10 md:pt-20">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div>
-              <p className="obs-label">Installation | concept render | {p.name}</p>
-              <h2 className="obs-title mt-4 max-w-[12ch] text-[clamp(2.2rem,5vw,4.6rem)]">A year you can walk between.</h2>
+              <p className="obs-label">Prototype | installation, concept render | 72 microseasons | {p.name}</p>
+              <h1 className="obs-title mt-4 text-[clamp(2.4rem,6.4vw,6.2rem)]">
+                Microseasons
+                <br />
+                Observatory
+              </h1>
+              <p className="mt-3 max-w-[30ch] text-[clamp(1rem,1.4vw,1.25rem)]" style={{ color: '#d0d0d0' }}>A year you can walk between.</p>
             </div>
             <div className="pointer-events-auto flex flex-wrap gap-2 md:justify-end" role="group" aria-label="Light the panels by">
               {(
@@ -334,6 +302,18 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
               72 panels, 55 by 86 cm, in a ring 16 m across. Nothing here is built.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* ── Thesis ── */}
+      <section className="px-5 py-24 md:px-10 md:py-36">
+        <p className="obs-title max-w-[20ch] text-[clamp(2.2rem,5.6vw,5.4rem)]">Who gets to say what season it is?</p>
+        <div className="mt-14 grid grid-cols-12 gap-6">
+          <p className="col-span-12 text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
+            Satellites and climate models decide what counts as observed. An old Japanese almanac did it differently: it cut the year into
+            72 spans of about five days and named each for something a person could notice. This observatory sets the two side by side,
+            for one place and one span at a time, and keeps a fourth column for what nobody saw.
+          </p>
         </div>
       </section>
 
