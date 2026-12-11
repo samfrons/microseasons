@@ -881,9 +881,10 @@ function Architecture({ level }: { level: number }) {
   useEffect(() => {
     const o = new THREE.Object3D();
     let n = 0;
-    for (const x of [-26, -13, 0, 13, 26])
-      for (const z of [-26, -13, 0, 13, 26]) {
-        if (x === 0 && z === 0) continue;
+    // Columns stand only round the edge of the hall, well outside the circle the camera travels, so none can pass in front of the view.
+    for (const x of [-34, -17, 0, 17, 34])
+      for (const z of [-34, -17, 0, 17, 34]) {
+        if (Math.max(Math.abs(x), Math.abs(z)) < 34) continue;
         o.position.set(x, HALL.ceiling / 2, z);
         o.updateMatrix();
         cols.current?.setMatrixAt(n++, o.matrix);
@@ -902,7 +903,7 @@ function Architecture({ level }: { level: number }) {
         <planeGeometry args={[90, 90]} />
         <meshStandardMaterial color="#0d0d0d" roughness={0.42} metalness={0.25} />
       </mesh>
-      <instancedMesh ref={cols} args={[undefined, undefined, 24]} raycast={() => null}>
+      <instancedMesh ref={cols} args={[undefined, undefined, 16]} raycast={() => null}>
         <boxGeometry args={[0.7, HALL.ceiling, 0.7]} />
         <meshStandardMaterial color="#141414" roughness={0.9} />
       </instancedMesh>

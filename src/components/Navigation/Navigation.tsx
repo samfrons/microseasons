@@ -24,7 +24,7 @@ const navLinks: { href: string; label: string; highlight?: boolean }[] = [
  */
 const DARK_PLATE_ROUTES: string[] = [];
 /** Pages that open on a full-bleed cyanotype; exact match only. */
-const DARK_HERO_PAGES = ['/', '/observatory/las'];
+const DARK_HERO_PAGES = ['/', '/observatory', '/observatory/las'];
 
 export function Navigation() {
   const pathname = usePathname();
