@@ -154,7 +154,32 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
     if (asideRef.current) asideRef.current.scrollTop = 0;
   }, [tab, ko]);
   const takeApart = () => setApart(true);
-  const solo = open && embedded && view !== 'wheel' && !apart && !inHall;
+  // One way out of an opened panel, back to the hall as it was: the Back button, the cross, or the Escape key.
+  const closePanel = useCallback(() => {
+    setOpen(false);
+    setWalking(false);
+    setApart(false);
+    setInHall(false);
+    setDrawing(false);
+    setTab('season');
+  }, []);
+  useEffect(() => {
+    if (!open || !embedded) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && closePanel();
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [open, embedded, closePanel]);
+  // Opening a panel first walks the camera up to it in the hall; only once it has arrived does the panel on its own take over.
+  const [arrived, setArrived] = useState(false);
+  const wantSolo = open && embedded && view !== 'wheel' && !apart && !inHall;
+  useEffect(() => {
+    if (!open) return setArrived(false);
+    if (!wantSolo || arrived) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const id = window.setTimeout(() => setArrived(true), still ? 0 : 2400);
+    return () => window.clearTimeout(id);
+  }, [open, wantSolo, arrived]);
+  const solo = wantSolo && arrived;
   const choose = (v: View) => {
     setView(v);
     if (v !== 'wheel') setLayout(v);
@@ -266,7 +291,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                 <button style={{ ...pill(false), minWidth: 44, minHeight: 44 }} onClick={() => setKo((k) => ((k + 70) % 72) + 1)} aria-label="Previous panel">←</button>
                 <button style={{ ...pill(false), minWidth: 44, minHeight: 44 }} onClick={() => setKo((k) => (k % 72) + 1)} aria-label="Next panel">→</button>
                 {embedded && (
-                  <button style={{ ...pill(false), minWidth: 44, minHeight: 44 }} aria-label="Close the details" onClick={() => { setOpen(false); setWalking(false); setApart(false); setInHall(false); setTab('season'); }}>
+                  <button style={{ ...pill(false), minWidth: 44, minHeight: 44 }} aria-label="Close the details" onClick={closePanel}>
                     ×
                   </button>
                 )}
@@ -400,12 +425,16 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         <section className={`order-1 lg:order-none lg:min-h-0 ${open ? 'min-h-[62svh]' : 'min-h-[100svh]'}`} style={{ position: 'relative', background: '#0b0b0b', color: '#fff', overflow: 'hidden', borderBottom: `1px solid ${LINE}` }}>
           {solo && (
             <>
-              <SeasonPanel place={place} ko={ko} drawing={drawing} style={{ position: 'absolute', inset: 0, zIndex: 1, padding: '104px 12px 76px' }} />
+              <style>{'@keyframes solo-in{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.solo-in{animation:none!important}}'}</style>
+              <div className="solo-in" style={{ position: 'absolute', inset: 0, zIndex: 1, animation: 'solo-in .8s cubic-bezier(.2,.7,.2,1) both' }}>
+                <SeasonPanel place={place} ko={ko} drawing={drawing} style={{ position: 'absolute', inset: 0, padding: '112px 12px 76px' }} />
+              </div>
               {!drawing && (<span className="hidden sm:inline" style={{ ...mono, fontSize: 9.5, position: 'absolute', right: 14, bottom: 64, zIndex: 3, color: INK, background: 'rgba(255,255,255,0.85)', borderRadius: 999, padding: '4px 9px', pointerEvents: 'none' }}>Design model, not built | drag to turn</span>)}
             </>
           )}
           {open && embedded && view !== 'wheel' && (
             <div role="group" aria-label="Show the panel" style={{ position: 'absolute', left: 12, top: 10, zIndex: 4, display: 'flex', flexWrap: 'wrap', gap: 6, maxWidth: 'calc(100% - 24px)' }}>
+              <button style={{ ...darkPill(false), minHeight: 44, background: '#fff', color: INK, borderColor: INK }} onClick={closePanel}>← Back to all 72</button>
               {(
                 [
                   ['On its own', !apart && !inHall && !drawing, () => { setApart(false); setInHall(false); setDrawing(false); }],
@@ -414,7 +443,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                   ['In the hall', inHall && !apart, () => { setApart(false); setInHall(true); setWalking(true); }],
                 ] as [string, boolean, () => void][]
               ).map(([label, on, go]) => (
-                <button key={label} style={{ ...darkPill(on), minHeight: 36 }} aria-pressed={on} onClick={go}>{label}</button>
+                <button key={label} style={{ ...darkPill(on), minHeight: 44 }} aria-pressed={on} onClick={go}>{label}</button>
               ))}
             </div>
           )}

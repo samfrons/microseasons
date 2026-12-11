@@ -23,6 +23,8 @@ import { observatory } from '@/lib/observatory';
 import { koOn } from '@/lib/seasons';
 
 // The orbit-to-cell views carry their own data, so they are fetched only when the reader nears them.
+// The installation's three models, one at a time; fetched when the reader nears them.
+const InstallationStages = dynamic(() => import('./InstallationStages'), { ssr: false });
 const Scales = dynamic(() => import('@/components/Observatory/Scales'), { ssr: false });
 export interface HomeSeason {
   id: number;
@@ -260,39 +262,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
 
         {/* ── The installation: part of saying what the project is, so it comes straight after ── */}
         <section id="installation" aria-labelledby="installation-title" className="scroll-mt-20" style={{ background: '#f4f4f2', borderTop: `1px solid ${LINE}` }}>
-          <div className="mx-auto grid w-full max-w-[1400px] grid-cols-12 items-center gap-x-4 gap-y-8 px-5 py-16 md:px-10 md:py-24 lg:gap-x-8 lg:px-14">
-            <div className="col-span-12 min-w-0 md:col-span-5">
-              <img
-                src="/images/models/panel-built.jpg"
-                alt="One panel of the installation: a tall glass frame of green algae over a band of brown mud, hung from two wires"
-                width={680}
-                height={681}
-                loading="lazy"
-                decoding="async"
-                className="h-auto w-full rounded-2xl"
-                style={{ maxWidth: 520 }}
-              />
-            </div>
-            <div className="col-span-12 min-w-0 md:col-span-7 lg:col-span-6 lg:col-start-7">
-              <p style={{ ...mono, color: INK_2, margin: 0 }}>The installation</p>
-              <h2 id="installation-title" className="text-[clamp(1.9rem,3.6vw,3.2rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.02, margin: '10px 0 0', maxWidth: '18ch' }}>
-                The installation has 72 living algae panels, one for each microseason.
-              </h2>
-              <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '44ch' }}>
-                The panel for the current microseason lights up.
-              </p>
-              <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '50ch' }}>
-                Each panel holds green algae above a layer of mud, behind glass. It is a design so far: no panel has been built.
-              </p>
-              <Link
-                href="/installation"
-                className="mt-7 inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-black hover:text-white"
-                style={{ ...mono, fontSize: 12, border: `1px solid ${INK}` }}
-              >
-                See how it works <Arrow />
-              </Link>
-            </div>
-          </div>
+          <InstallationStages place={place.key} ko={ko} />
 
           {/* Every version of the panel drawn so far, each a still of its model; the models themselves are on the installation page. */}
           <div className="mx-auto w-full max-w-[1400px] px-5 pb-16 md:px-10 md:pb-24 lg:px-14">
@@ -330,47 +300,6 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        {/* ── The standing calendar: the year as one object you can walk round ── */}
-        <section aria-labelledby="standing-title" className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">
-          <div className="grid grid-cols-12 items-center gap-x-4 gap-y-8 lg:gap-x-8">
-            <div className="col-span-12 min-w-0 md:col-span-7 md:order-2">
-              <Link href="/standing-calendar" className="block overflow-hidden rounded-2xl" style={{ background: '#f1f2ee' }} aria-label="Open the standing calendar model">
-                <img
-                  src="/images/models/standing-grid.jpg"
-                  alt="The standing calendar: seventy-two small panels of green culture over mud in a lit grid, on an open black steel stand"
-                  width={680}
-                  height={681}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-auto w-full transition-transform duration-700 hover:scale-[1.02]"
-                />
-              </Link>
-            </div>
-            <div className="col-span-12 min-w-0 md:col-span-5 md:order-1">
-              <p style={{ ...mono, color: INK_2, margin: 0 }}>The standing calendar</p>
-              <h2 id="standing-title" className="text-[clamp(1.9rem,3.6vw,3.2rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.02, margin: '10px 0 0', maxWidth: '16ch' }}>
-                The whole year as one object you can walk round.
-              </h2>
-              <p style={{ margin: '18px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '46ch' }}>
-                Seventy-two small panels of living culture over mud, thirty-six on each face, in a lit grid on an open steel stand. The vessel and pump that
-                feed them sit on the stand&rsquo;s shelf, in view. Turn the model, and click any panel to read its five days.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link
-                  href="/standing-calendar"
-                  className="inline-flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full px-6 transition-colors hover:bg-black hover:text-white"
-                  style={{ ...mono, fontSize: 12, border: `1px solid ${INK}` }}
-                >
-                  Open the model <Arrow />
-                </Link>
-                <Link href="/installation#whole" className="inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4" style={mono}>
-                  Compare it with the ring <Arrow />
-                </Link>
-              </div>
-            </div>
           </div>
         </section>
 

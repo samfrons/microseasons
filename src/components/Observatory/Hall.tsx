@@ -372,13 +372,15 @@ interface SceneProps {
   /** How the 72 are hung. */
   layout: HallLayout;
   onPick: (id: number) => void;
+  /** Draw the hall in daylight on pale ground, without the dark room, its wall screens or the glow round the panels. */
+  day?: boolean;
   /** From ModelFrame: called once the first frames are drawn. */
   onReady?: () => void;
   /** From ModelFrame: false while the hall is off screen. */
   active?: boolean;
 }
 
-function Panels({ place, ko, mode, written, onPick, onTube }: SceneProps & { onTube?: (i: number, c: THREE.Color) => void }) {
+function Panels({ place, ko, mode, written, onPick, onTube, day }: SceneProps & { onTube?: (i: number, c: THREE.Color) => void }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const halo = useRef<THREE.InstancedMesh>(null);
   const pool = useRef<THREE.InstancedMesh>(null);
@@ -492,11 +494,11 @@ function Panels({ place, ko, mode, written, onPick, onTube }: SceneProps & { onT
         onPointerOver={() => (document.body.style.cursor = 'pointer')}
         onPointerOut={() => (document.body.style.cursor = '')}
       />
-      <instancedMesh ref={halo} args={[undefined, undefined, 72]} frustumCulled={false} raycast={() => null}>
+      <instancedMesh ref={halo} args={[undefined, undefined, 72]} visible={!day} frustumCulled={false} raycast={() => null}>
         <planeGeometry args={[HALL.panelW * 2.4, HALL.panelH * 1.9]} />
         <meshBasicMaterial map={glow} transparent blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} fog={false} />
       </instancedMesh>
-      <instancedMesh ref={pool} args={[undefined, undefined, 72]} frustumCulled={false} raycast={() => null}>
+      <instancedMesh ref={pool} args={[undefined, undefined, 72]} visible={!day} frustumCulled={false} raycast={() => null}>
         <planeGeometry args={[3.2, 3.2]} />
         <meshBasicMaterial map={glow} transparent blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
       </instancedMesh>
@@ -986,7 +988,7 @@ function Rigging() {
 }
 
 /** A plain concrete hall: floor, columns, beams. Not a named venue. */
-function Architecture({ level }: { level: number }) {
+function Architecture({ level, day }: { level: number; day?: boolean }) {
   const cols = useRef<THREE.InstancedMesh>(null);
   const beams = useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
@@ -1012,17 +1014,17 @@ function Architecture({ level }: { level: number }) {
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
         <planeGeometry args={[90, 90]} />
-        <meshStandardMaterial color="#0d0d0d" roughness={0.42} metalness={0.25} />
+        <meshStandardMaterial color={day ? '#eceee8' : '#0d0d0d'} roughness={day ? 0.95 : 0.42} metalness={day ? 0 : 0.25} />
       </mesh>
-      <instancedMesh ref={cols} args={[undefined, undefined, 16]} raycast={() => null}>
+      <instancedMesh ref={cols} args={[undefined, undefined, 16]} visible={!day} raycast={() => null}>
         <boxGeometry args={[0.7, HALL.ceiling, 0.7]} />
         <meshStandardMaterial color="#141414" roughness={0.9} />
       </instancedMesh>
-      <instancedMesh ref={beams} args={[undefined, undefined, 5]} raycast={() => null}>
+      <instancedMesh ref={beams} args={[undefined, undefined, 5]} visible={!day} raycast={() => null}>
         <boxGeometry args={[60, 0.6, 0.5]} />
         <meshStandardMaterial color="#101010" roughness={0.9} />
       </instancedMesh>
-      <ambientLight intensity={0.22} />
+      <ambientLight intensity={day ? 1.5 : 0.22} />
       <pointLight position={[0, 2.2, 0]} color="#e9ecd8" intensity={3 + 16 * level} distance={34} decay={1.8} />
       {[0, 1, 2, 3].map((i) => (
         <pointLight key={i} position={[Math.sin((i + 0.5) * 1.5708) * 11.5, 1.4, -Math.cos((i + 0.5) * 1.5708) * 11.5]} color={ARC_LIGHT[i]} intensity={3 + 18 * level} distance={16} decay={1.8} />
@@ -1040,7 +1042,7 @@ const VISITORS = Array.from({ length: 72 }, (_, i) => {
   const u = Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1);
   return { h: i % 9 === 4 ? 1.12 + u * 0.2 : 1.56 + u * 0.3, d: 0.8 + u * 0.3, side: (i % 2 ? 1 : -1) * (0.34 + u * 0.14) };
 });
-function Figures({ ko, walking }: { ko: number; walking: boolean }) {
+function Figures({ ko, walking, day }: { ko: number; walking: boolean; day?: boolean }) {
   const body = useRef<THREE.InstancedMesh>(null);
   const head = useRef<THREE.InstancedMesh>(null);
   const lay = useCallback(() => {
@@ -1067,11 +1069,11 @@ function Figures({ ko, walking }: { ko: number; walking: boolean }) {
     <>
       <instancedMesh ref={body} args={[undefined, undefined, 72]} frustumCulled={false} raycast={() => null}>
         <capsuleGeometry args={[0.17, 1.12, 4, 10]} />
-        <meshBasicMaterial color="#020202" />
+        <meshBasicMaterial color={day ? '#7a7e76' : '#020202'} />
       </instancedMesh>
       <instancedMesh ref={head} args={[undefined, undefined, 72]} frustumCulled={false} raycast={() => null}>
         <sphereGeometry args={[0.105, 12, 10]} />
-        <meshBasicMaterial color="#020202" />
+        <meshBasicMaterial color={day ? '#7a7e76' : '#020202'} />
       </instancedMesh>
     </>
   );
@@ -1279,13 +1281,13 @@ export default function Hall(props: SceneProps) {
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       onCreated={({ gl, scene }) => {
         tuneRenderer(gl);
-        gl.setClearColor('#030303');
-        scene.fog = new THREE.FogExp2('#030303', 0.03);
+        gl.setClearColor(props.day ? '#eef0ea' : '#030303');
+        scene.fog = new THREE.FogExp2(props.day ? '#eef0ea' : '#030303', props.day ? 0.02 : 0.03);
       }}
       aria-label="A dark hall with 72 glass panels hung in a ring, each a cell of algae above patterned mud with its electrodes, and a wide screen behind showing the year as a satellite saw it."
     >
       <Mover layout={props.layout} />
-      <Architecture level={level} />
+      <Architecture level={level} day={props.day} />
       <Hardware place={props.place} coil={coil} />
       <Tags place={props.place} />
       <Panels
@@ -1297,10 +1299,10 @@ export default function Hall(props: SceneProps) {
           if (m.instanceColor) m.instanceColor.needsUpdate = true;
         }}
       />
-      <Screens place={props.place} ko={props.ko} />
+      {!props.day && <Screens place={props.place} ko={props.ko} />}
       <Rigging />
-      <Marks layout={props.layout} />
-      <Figures ko={props.ko} walking={props.walking} />
+      {!props.day && <Marks layout={props.layout} />}
+      <Figures ko={props.ko} walking={props.walking} day={props.day} />
       <Rig ko={props.ko} walking={props.walking} layout={props.layout} />
       {props.onReady && <FirstFrames onReady={props.onReady} />}
     </Canvas>
