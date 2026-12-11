@@ -1,13 +1,15 @@
 /**
- * /observatory/las — the Mozilla Fellowship Track I application with LAS Art
- * Foundation, laid out in the observatory's own visual system. Words live in
+ * /las — the Mozilla Fellowship Track I application with LAS Art Foundation,
+ * laid out in the observatory's own visual system: the call itself, how the
+ * project answers it clause by clause, and every project answer. This is the
+ * one page that names the host; the homepage and About do not. Words live in
  * src/data/las.ts; every number about what was or was not observed is
  * computed here from the same data the observatory runs on.
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { microseasons } from '@/data/microseasons';
-import { answers, application, lasQuestions, layers, milestones, outputs, words } from '@/data/las';
+import { answers, application, bets, brief, call, judged, lasQuestions, layers, milestones, nextDoors, outputs, ownership, serves, words } from '@/data/las';
 import { lookFor, observatory, placeKeys, type PlaceKey } from '@/lib/observatory';
 import { fine, fineLooks, fineSummary, soil, witnessed } from '@/lib/place';
 import { history, seasonShift, BASE, RECENT } from '@/lib/history';
@@ -16,7 +18,7 @@ import sourcesFile from '@/data/observatory/sources.json';
 export const metadata: Metadata = {
   title: 'Microseasons × LAS | Mozilla Fellowship application',
   description:
-    'Track I, Embedded Fellow with LAS Art Foundation: a planetary observatory organised by the 72 microseasons. The concept, what the prototype found, the year plan and every answer.',
+    'Track I, Embedded Fellow with LAS Art Foundation: a planetary observatory organised by the 72 microseasons. The concept, who it serves, what the prototype found, the year plan, what comes after and every answer.',
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -302,13 +304,16 @@ export default function LasPage() {
       {/* ── Hero ── */}
       <section className="obs-dark relative flex min-h-[100svh] flex-col overflow-hidden">
         <header className="relative z-10 flex items-center justify-between px-5 pt-20 md:px-10 lg:pt-24">
-          <Link href="/observatory" className="obs-label">
+          <Link href="/observatory" className="obs-label inline-flex min-h-[44px] items-center whitespace-nowrap">
             ← Microseasons Observatory
           </Link>
-          <nav className="obs-label hidden gap-8 md:flex" aria-label="On this page">
+          <nav className="obs-label hidden gap-8 whitespace-nowrap lg:flex" aria-label="On this page">
             <a href="#concept">Concept</a>
+            <a href="#call">The call</a>
+            <a href="#serves">Who it serves</a>
             <a href="#evidence">Evidence</a>
             <a href="#year">Year</a>
+            <a href="#next">What&apos;s next</a>
             <a href="#answers">Answers</a>
           </nav>
         </header>
@@ -390,7 +395,7 @@ export default function LasPage() {
       </section>
 
       {/* ── Thesis ── */}
-      <section id="concept" className="scroll-mt-6 px-5 py-24 md:px-10 md:py-32">
+      <section id="concept" className="scroll-mt-20 px-5 py-24 md:px-10 md:py-32">
         <p className="obs-title max-w-[20ch] text-[clamp(2.2rem,5.6vw,5.4rem)]">Who gets to say what season it is?</p>
         <div className="mt-14 grid grid-cols-12 gap-6">
           <div className="col-span-12 space-y-5 text-[clamp(1.05rem,1.4vw,1.3rem)] leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
@@ -406,6 +411,58 @@ export default function LasPage() {
             <p style={{ color: 'var(--obs-ink)' }}>The year of the fellowship is one full turn of the 72. The output is the first complete almanac.</p>
           </div>
         </div>
+      </section>
+
+      {/* ── The call, and the brief clause by clause ── */}
+      <section id="call" className="scroll-mt-20 px-5 pb-24 md:px-10">
+        <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          <Kicker>The call | {application.programme} | {application.track} | set by {application.host}</Kicker>
+        </div>
+        <div className="mt-8 grid grid-cols-12 gap-x-4 gap-y-6 lg:gap-x-6">
+          <h2 className="obs-title col-span-12 text-[clamp(2rem,4vw,3.6rem)] md:col-span-5">What the call asks for.</h2>
+          <figure className="col-span-12 min-w-0 md:col-span-6 md:col-start-7">
+            <blockquote className="text-[clamp(1.05rem,1.4vw,1.3rem)] leading-[1.5]">&ldquo;{call.problem}&rdquo;</blockquote>
+            <figcaption className="obs-label mt-4" style={{ color: 'var(--obs-2)', textTransform: 'none' }}>
+              {call.source}.{' '}
+              <a href={call.url} className="underline underline-offset-4">
+                The call for applications
+              </a>
+            </figcaption>
+          </figure>
+        </div>
+        <p className="mt-12 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          The call goes on to describe an experimental planetary observatory. Here is that description clause by clause, in its own words,
+          with what the prototype does today and what the fellowship year would add.
+        </p>
+        <div className="mt-8 border-t" style={{ borderColor: 'var(--obs-ink)' }}>
+          {brief.map((b, i) => (
+            <div key={b.asks} className="grid grid-cols-12 gap-x-4 gap-y-3 border-b py-6 lg:gap-x-6" style={{ borderColor: 'var(--obs-line)' }}>
+              <p className="obs-label col-span-12 md:col-span-1" style={{ color: 'var(--obs-2)' }}>
+                0{i + 1}
+              </p>
+              <p className="obs-title col-span-12 min-w-0 text-[1.35rem] md:col-span-4">&ldquo;{b.asks}&rdquo;</p>
+              <p className="col-span-12 min-w-0 leading-[1.5] md:col-span-4">
+                <span className="obs-label block" style={{ color: 'var(--obs-2)' }}>
+                  Today, in the prototype
+                </span>
+                {b.today}
+              </p>
+              <p className="col-span-12 min-w-0 leading-[1.5] md:col-span-3">
+                <span className="obs-label block" style={{ color: 'var(--obs-2)' }}>
+                  In the fellowship year
+                </span>
+                {b.year}
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          The call ends with four hard design questions.{' '}
+          <a href="#questions" className="underline underline-offset-4">
+            They are answered further down
+          </a>
+          .
+        </p>
       </section>
 
       {/* ── Four layers ── */}
@@ -429,8 +486,49 @@ export default function LasPage() {
         </div>
       </section>
 
+      {/* ── Who it serves ── */}
+      <section id="serves" className="scroll-mt-20 px-5 pb-24 md:px-10">
+        <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          <Kicker>Who it serves | the four groups the call names</Kicker>
+        </div>
+        <div className="mt-8 grid grid-cols-12 gap-x-4 gap-y-6 lg:gap-x-6">
+          <h2 className="obs-title col-span-12 text-[clamp(2rem,4vw,3.6rem)] md:col-span-5">Built with the people it observes.</h2>
+          <p className="col-span-12 leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
+            LAS asks for an observatory that scientists, artists, ecologists and citizens can all annotate and question. Each of the four
+            adds something no other can, and each takes something away. Nobody here is only a source of data.
+          </p>
+        </div>
+        <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {serves.map((g, i) => (
+            <article key={g.who} className="obs-card flex min-w-0 flex-col">
+              <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                0{i + 1}
+              </p>
+              <h3 className="obs-title mt-3 text-[2rem]">{g.who}</h3>
+              <p className="mt-2 leading-snug" style={{ color: 'var(--obs-2)' }}>
+                {g.detail}
+              </p>
+              <dl className="mt-6 space-y-4">
+                <div>
+                  <dt className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                    Brings
+                  </dt>
+                  <dd className="mt-1 leading-snug">{g.brings}</dd>
+                </div>
+                <div>
+                  <dt className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                    Takes away
+                  </dt>
+                  <dd className="mt-1 leading-snug">{g.gets}</dd>
+                </div>
+              </dl>
+            </article>
+          ))}
+        </div>
+      </section>
+
       {/* ── Evidence: what was seen ── */}
-      <section id="evidence" className="obs-soft scroll-mt-6 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
+      <section id="evidence" className="obs-soft scroll-mt-20 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
         <Kicker>What the prototype already shows | real open data, one cycle</Kicker>
         <p className="obs-title mt-6 max-w-[22ch] text-[clamp(2rem,4.4vw,4rem)]">
           From orbit, most of the year goes{' '}
@@ -507,13 +605,13 @@ export default function LasPage() {
             <p className="mt-5 leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
               72 hanging panels of algae and mud, 55 by 86 cm, in a ring 16 m across. Each panel is one microseason. The hall can be lit by what the
               satellite saw, or by what visitors wrote; an unread season stays dark. The light is a mains backlight; the cells are measured, not used
-              for power. Nothing is built yet: the drawing set is on <Link href="/schematics" className="underline">microseasons.xyz/schematics</Link>.
+              for power. Nothing is built yet: the drawing set is on <Link href="/installation" className="underline">microseasons.xyz/installation</Link>.
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
               <Link href="/observatory#hall" className="obs-btn obs-label">
                 Walk the hall →
               </Link>
-              <Link href="/schematics" className="obs-btn obs-label">
+              <Link href="/installation" className="obs-btn obs-label">
                 How a panel is built →
               </Link>
               <Link href="/classroom" className="obs-btn obs-label">
@@ -541,7 +639,7 @@ export default function LasPage() {
       </section>
 
       {/* ── LAS's questions ── */}
-      <section className="px-5 pb-24 md:px-10">
+      <section id="questions" className="scroll-mt-20 px-5 pb-24 md:px-10">
         <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
           <Kicker>The questions LAS names | and where the observatory answers them</Kicker>
         </div>
@@ -562,7 +660,7 @@ export default function LasPage() {
       </section>
 
       {/* ── The year ── */}
-      <section id="year" className="scroll-mt-6 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
+      <section id="year" className="scroll-mt-20 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
         <Kicker>Milestones | quarterly from June 2027 | refined with LAS in the first weeks</Kicker>
         <h2 className="obs-title mt-4 max-w-[20ch] text-[clamp(2rem,4.4vw,4rem)]">One full turn of the 72.</h2>
         <div className="mt-14">
@@ -583,10 +681,93 @@ export default function LasPage() {
         </div>
       </section>
 
+      {/* ── After the fellowship ── */}
+      <section id="next" className="scroll-mt-20 px-5 py-24 md:px-10">
+        <Kicker>After the fellowship | the next doors, and who would need to say yes</Kicker>
+        <h2 className="obs-title mt-4 max-w-[20ch] text-[clamp(2rem,4.4vw,4rem)]">What the year opens.</h2>
+        <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          One almanac for one place is the proof. What follows is the work of carrying it into schools, into research and into the places
+          where art and science already meet. These are aims, not agreements: none has been applied for or promised yet.
+        </p>
+        <div className="mt-10 border-t" style={{ borderColor: 'var(--obs-ink)' }}>
+          {nextDoors.map((d) => (
+            <div key={d.door} className="grid grid-cols-12 gap-x-4 gap-y-3 border-b py-6 lg:gap-x-6" style={{ borderColor: 'var(--obs-line)' }}>
+              <p className="obs-label col-span-12 md:col-span-2" style={{ color: 'var(--obs-2)' }}>
+                {d.kind}
+                <span className="block">{d.when}</span>
+              </p>
+              <p className="obs-title col-span-12 text-[1.5rem] md:col-span-4">{d.door}</p>
+              <p className="col-span-12 leading-[1.5] md:col-span-3">{d.what}</p>
+              <p className="col-span-12 leading-[1.5] md:col-span-3">
+                <span className="obs-label block" style={{ color: 'var(--obs-2)' }}>
+                  Who says yes
+                </span>
+                {d.yes}
+              </p>
+            </div>
+          ))}
+        </div>
+        <div className="obs-card mt-10 grid grid-cols-12 gap-x-4 gap-y-4 lg:gap-x-6" style={{ background: 'var(--obs-acid)' }}>
+          <div className="col-span-12 md:col-span-4">
+            <p className="obs-label">Beneath all of them | who holds it</p>
+            <p className="obs-title mt-3 text-[clamp(1.6rem,2.6vw,2.4rem)]">{ownership.title}</p>
+          </div>
+          <p className="col-span-12 text-[1.08rem] leading-[1.55] md:col-span-7 md:col-start-6">{ownership.body}</p>
+        </div>
+      </section>
+
+      {/* ── How the call is judged ── */}
+      <section id="judged" className="scroll-mt-20 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
+        <Kicker>How Mozilla decides | its questions about the project, and the short answer to each</Kicker>
+        <h2 className="obs-title mt-4 max-w-[20ch] text-[clamp(2rem,4.4vw,4rem)]">Measured against the call.</h2>
+        <div className="mt-10 border-t" style={{ borderColor: 'var(--obs-ink)' }}>
+          {judged.map((q) => (
+            <div key={q.asks} className="grid grid-cols-12 gap-x-4 gap-y-3 border-b py-6 lg:gap-x-6" style={{ borderColor: 'var(--obs-line)' }}>
+              <p className="obs-title col-span-12 text-[1.5rem] md:col-span-4">{q.asks}</p>
+              <p className="col-span-12 min-w-0 leading-[1.5] md:col-span-6">{q.answer}</p>
+              <p className="col-span-12 md:col-span-2 md:text-right">
+                <a href={q.where} className="obs-label inline-flex min-h-[44px] items-center underline underline-offset-4">
+                  See it on this page
+                </a>
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          Mozilla&apos;s two other questions, what the applicant brings to the cohort and whether they could become a defining voice, are
+          about the person and are answered in the applicant&apos;s own words.
+        </p>
+        <div className="mt-12 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {bets.map((b) => (
+            <article key={b.name} className="obs-card min-w-0" style={{ background: '#fff' }}>
+              <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                {b.asks}
+              </p>
+              <h3 className="obs-title mt-3 text-[1.7rem]">{b.name}</h3>
+              <p className="mt-3 leading-snug">{b.answer}</p>
+            </article>
+          ))}
+        </div>
+        <dl className="mt-12 grid grid-cols-2 gap-x-4 gap-y-6 border-t pt-6 md:grid-cols-5 lg:gap-x-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          {call.dates.map(([what, when]) => (
+            <div key={what} className="min-w-0">
+              <dt className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                {what}
+              </dt>
+              <dd className="mt-1 text-[1.15rem] tabular-nums">{when}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       {/* ── Answers ── */}
-      <section id="answers" className="scroll-mt-6 px-5 py-24 md:px-10">
+      <section id="answers" className="scroll-mt-20 px-5 py-24 md:px-10">
         <Kicker>The application | Letter of Intent due {application.loiDue}</Kicker>
-        <h2 className="obs-title mt-4 text-[clamp(2rem,4.4vw,4rem)]">Every answer, within its limit.</h2>
+        <h2 className="obs-title mt-4 text-[clamp(2rem,4.4vw,4rem)]">Every project answer, within its limit.</h2>
+        <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+          The form&apos;s questions about the project, in the order it asks them. The three about the applicant (experience, technical
+          skills, role in the field) and the list of other funders are written by the applicant and are not shown here.
+        </p>
         <div className="mt-12 space-y-3">
           {answers.map((a) => {
             const n = words(a.draft);

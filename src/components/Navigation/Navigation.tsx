@@ -9,12 +9,11 @@ import { UserMenu } from '@/components/Auth';
 import { ACID, BLACK, INK, INK_2, LINE, WHITE, monoLabel, titleType } from '@/lib/design';
 
 const navLinks: { href: string; label: string; highlight?: boolean }[] = [
-  { href: '/', label: 'Home' },
   { href: '/observatory', label: 'Observatory' },
-  { href: '/classroom', label: 'Classroom' },
-  { href: '/schematics', label: 'Schematics' },
+  { href: '/calendar', label: '72-season calendar' },
+  { href: '/installation', label: 'Installation' },
   { href: '/methodology', label: 'Methodology' },
-  { href: '/generate', label: 'Make Your Own' },
+  { href: '/about', label: 'About' },
 ];
 
 /**
@@ -24,7 +23,9 @@ const navLinks: { href: string; label: string; highlight?: boolean }[] = [
  */
 const DARK_PLATE_ROUTES: string[] = [];
 /** Pages that open on a full-bleed cyanotype; exact match only. */
-const DARK_HERO_PAGES = ['/', '/observatory/las'];
+const DARK_HERO_PAGES = ['/', '/about', '/observatory', '/las'];
+/** Season pages (/observatory/<season>) open on the same dark hall; the other sub-pages do not. */
+const isDarkHero = (p: string) => DARK_HERO_PAGES.includes(p) || (p.startsWith('/observatory/') && !['/observatory/v2', '/observatory/instrument'].includes(p));
 
 export function Navigation() {
   const pathname = usePathname();
@@ -48,7 +49,7 @@ export function Navigation() {
 
   const onDarkPlate =
     !isScrolled &&
-    (DARK_HERO_PAGES.includes(pathname) ||
+    (isDarkHero(pathname) ||
       DARK_PLATE_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`)));
   const inkPrimary = onDarkPlate ? WHITE : INK;
   const inkSecondary = onDarkPlate ? '#b8b8b8' : INK_2;
@@ -87,7 +88,7 @@ export function Navigation() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden xl:flex items-center gap-1 2xl:gap-4 whitespace-nowrap pl-8">
+            <div className="hidden lg:flex items-center gap-1 xl:gap-3 whitespace-nowrap pl-8">
               {navLinks.map((link) => {
                 const isActive = link.href === '/' ? pathname === '/' : pathname === link.href || pathname.startsWith(`${link.href}/`);
                 return (
@@ -128,14 +129,14 @@ export function Navigation() {
 
               {/* User menu / Sign in */}
               <div className="ml-2 2xl:ml-4">
-                <UserMenu />
+                <UserMenu dark={onDarkPlate} />
               </div>
             </div>
 
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="xl:hidden -mr-2.5 flex h-11 w-11 items-center justify-center"
+              className="lg:hidden -mr-2.5 flex h-11 w-11 items-center justify-center"
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileMenuOpen}
               aria-controls="site-menu"

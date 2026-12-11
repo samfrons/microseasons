@@ -540,3 +540,10 @@ html {
 .obs button.obs-label.rounded-full, .obs a.obs-label.rounded-full { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; white-space: nowrap; }
 .obs-input, .obs input[type='range'] { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .obs-cell { transition: none; } }
+
+/* The 72-season calendar: the microseason the address points at is marked. */
+.cal-row:target { background: linear-gradient(to right, #dfff3d 0 4px, #f4f4f2 4px); padding-left: 12px; }
+
+/* From orbit to a cell: the bar that fills while one view holds during the zoom. */
+@keyframes scales-dwell { from { width: 0; } to { width: 100%; } }
+.scales-dwell { animation: scales-dwell linear forwards; }

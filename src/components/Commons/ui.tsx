@@ -135,9 +135,11 @@ export function SiteFooter() {
             <ul className="space-y-2.5 text-[15px]">
               {[
                 ['/observatory', 'Observatory'],
-                ['/classroom', 'Classroom blueprint'],
-                ['/schematics', 'Schematics'],
+                ['/calendar', '72-season calendar'],
+                ['/installation', 'Installation'],
                 ['/methodology', 'Methodology'],
+                ['/about', 'About'],
+                ['/classroom', 'Classroom blueprint'],
                 ['/generate', 'Make your own'],
               ].map(([href, label]) => (
                 <li key={href}>
