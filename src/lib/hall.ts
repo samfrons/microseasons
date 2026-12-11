@@ -141,3 +141,73 @@ const MUD_WORDS: Record<MudStyle, string> = {
 export function describeRecipe(r: PanelRecipe): string {
   return `${ALGAE_WORDS[r.algae]} over ${MUD_WORDS[r.mud]}. The same cell in every panel: anode in the mud, cathode in the culture.`;
 }
+
+/**
+ * Two ways to hang the same 72 so the 24 solar terms show. In both, `arc` is
+ * the solar term (0 to 23) and each term holds three microseasons.
+ *  - rings: three concentric circles of 24. A term is one spoke, its three
+ *    microseasons inner, middle, outer. Panels face the centre.
+ *  - serpentine: one walk through all 72 in order, four lanes joined by
+ *    half-turns, 24 rows of three. Panels face the walker.
+ */
+export const HALL_LAYOUTS = ['rings', 'serpentine'] as const;
+export type HallLayout = (typeof HALL_LAYOUTS)[number];
+export const RING_RADII = [5, 7, 9] as const;
+const SERP = { lanes: [-5.4, -1.8, 1.8, 5.4], half: 5.2, turn: 1.8, across: 0.95 } as const;
+
+/** The centreline of the serpentine walk, as closely spaced points. */
+export function serpentinePath(): { x: number; z: number }[] {
+  const pts: { x: number; z: number }[] = [];
+  SERP.lanes.forEach((x, j) => {
+    const down = j % 2 === 0;
+    const z0 = down ? SERP.half : -SERP.half;
+    const z1 = -z0;
+    for (let i = 0; i <= 60; i++) pts.push({ x, z: z0 + ((z1 - z0) * i) / 60 });
+    if (j < SERP.lanes.length - 1) {
+      const cx = x + SERP.turn;
+      for (let i = 1; i < 30; i++) {
+        const a = (Math.PI * i) / 30;
+        pts.push({ x: cx - SERP.turn * Math.cos(a), z: z1 + (down ? -1 : 1) * SERP.turn * Math.sin(a) });
+      }
+    }
+  });
+  return pts;
+}
+
+export function hallLayoutFor(kind: HallLayout): HallPanel[] {
+  if (kind === 'rings') {
+    return Array.from({ length: 72 }, (_, i) => {
+      const arc = Math.floor(i / 3);
+      const angle = (arc * Math.PI) / 12;
+      const r = RING_RADII[i % 3];
+      const x = r * Math.sin(angle);
+      const z = -r * Math.cos(angle);
+      return { id: i + 1, arc, x, z, rotY: Math.atan2(-x, -z), angle };
+    });
+  }
+  const pts = serpentinePath();
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
+  const total = cum[cum.length - 1];
+  const out: HallPanel[] = [];
+  for (let k = 0; k < 24; k++) {
+    const i = Math.max(1, cum.findIndex((c) => c >= (total * (k + 0.5)) / 24));
+    const p = pts[i];
+    const q = pts[i - 1];
+    const m = Math.hypot(p.x - q.x, p.z - q.z);
+    // Tangent along the walk; the panel's front looks back down it.
+    const tx = (p.x - q.x) / m;
+    const tz = (p.z - q.z) / m;
+    const rotY = Math.atan2(-tx, -tz);
+    for (let s = 0; s < 3; s++) {
+      const lat = ((k % 2 ? 2 - s : s) - 1) * SERP.across;
+      out.push({ id: k * 3 + s + 1, arc: k, x: p.x - tz * lat, z: p.z + tx * lat, rotY, angle: rotY });
+    }
+  }
+  return out;
+}
+
+/** How far from the centre the outermost panel hangs, in metres. */
+export function hallExtent(kind: HallLayout): number {
+  return Math.max(...hallLayoutFor(kind).map((p) => Math.hypot(p.x, p.z)));
+}
