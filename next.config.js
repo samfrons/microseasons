@@ -9,6 +9,8 @@ const nextConfig = {
       { source: '/led-twin', destination: '/installation', permanent: false },
       // The schematics page is now the installation page.
       { source: '/schematics', destination: '/installation', permanent: true },
+      // The fellowship application has its own address, off the Observatory.
+      { source: '/observatory/las', destination: '/las', permanent: true },
     ];
   },
 }

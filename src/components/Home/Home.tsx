@@ -5,6 +5,8 @@
  * first, over the hall of panels it lights; then what the old calendar says
  * and what people recorded at one real place, kept apart; then the seasons
  * coming next; and only then the installation that brings them to life.
+ * After the installation, briefly: why the project exists, who it is for,
+ * who owns it and what comes next (the words are in src/data/audience.ts).
  */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -13,6 +15,7 @@ import { MotionConfig } from 'framer-motion';
 import ModelFrame from '@/components/Model/ModelFrame';
 import { PanelSlider } from '@/components/Observatory/PanelSlider';
 import { SiteFooter } from '@/components/Commons/ui';
+import { comingUp, keepers, owned, together, why } from '@/data/audience';
 import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, LINE } from '@/lib/design';
 import { observatory } from '@/lib/observatory';
 import { koOn } from '@/lib/seasons';
@@ -301,6 +304,57 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 See how it works <Arrow />
               </Link>
             </div>
+          </div>
+        </section>
+
+        {/* ── Why it exists, who it is for, who owns it, what comes next ── */}
+        <section aria-labelledby="for-whom" className="mx-auto w-full max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:px-14">
+          <p style={{ ...mono, color: INK_2, margin: 0 }}>Why, and for whom</p>
+          <h2 id="for-whom" className={sectionTitle} style={{ ...titleStyle, maxWidth: '20ch' }}>
+            One almanac, kept by many hands.
+          </h2>
+          <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '58ch' }}>
+            {why}
+          </p>
+          <ul className="mt-10" style={{ borderTop: `1px solid ${INK}` }}>
+            {keepers.map(([who, what]) => (
+              <li key={who} className="grid grid-cols-12 gap-x-4 gap-y-2 py-6 lg:gap-x-8" style={{ borderBottom: `1px solid ${LINE}` }}>
+                <h3 className="col-span-12 min-w-0 text-[clamp(1.3rem,2vw,1.7rem)] md:col-span-5" style={{ fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.15, margin: 0 }}>
+                  {who}
+                </h3>
+                <p className="col-span-12 min-w-0 md:col-span-6 md:col-start-7" style={{ margin: 0, color: INK_2, lineHeight: 1.6, maxWidth: '52ch' }}>
+                  {what}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p style={{ margin: '24px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '58ch' }}>{together}</p>
+
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:gap-8">
+            <article className="min-w-0 rounded-2xl p-6 md:p-8" style={{ background: ACID, color: '#000' }}>
+              <p style={{ ...mono, margin: 0 }}>Who owns it</p>
+              <h3 className="text-[clamp(1.4rem,2.2vw,1.9rem)]" style={{ fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.15, margin: '12px 0 0' }}>
+                {owned.title}
+              </h3>
+              <p style={{ margin: '14px 0 0', lineHeight: 1.6, maxWidth: '48ch' }}>{owned.body}</p>
+            </article>
+            <article className="min-w-0 rounded-2xl p-6 md:p-8" style={{ border: `1px solid ${INK}` }}>
+              <p style={{ ...mono, margin: 0, color: INK_2 }}>What comes next</p>
+              <ol className="mt-3">
+                {comingUp.map(([when, what]) => (
+                  <li key={what} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 py-2.5" style={{ borderBottom: `1px solid ${LINE}` }}>
+                    <span style={{ ...mono, color: INK_2 }}>{when}</span>
+                    <span style={{ lineHeight: 1.5 }}>{what}</span>
+                  </li>
+                ))}
+              </ol>
+              <p style={{ ...mono, fontSize: 10, color: INK_2, margin: '14px 0 0', textTransform: 'none', letterSpacing: '0.02em' }}>
+                Aims, not agreements. Nothing has been built or measured yet.
+              </p>
+              <Link href="/about" className="mt-2 inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4" style={mono}>
+                Where the project stands <Arrow />
+              </Link>
+            </article>
           </div>
         </section>
 

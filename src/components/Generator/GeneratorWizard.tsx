@@ -159,13 +159,22 @@ export function GeneratorWizard() {
             className="text-4xl lg:text-5xl font-serif mb-4"
             style={{ color: 'var(--color-textPrimary)' }}
           >
-            Create Your Microseasons
+            Write the 72 seasons of your own place
           </h1>
           <p
             className="text-lg"
             style={{ color: 'var(--color-textSecondary)' }}
           >
-            Generate 72 unique seasons tailored to your location
+            Say where you are and what the year is like there. A language model drafts 72 short seasons, and you
+            correct, rename and keep them. It is a first draft: the people who live there have the last word.
+          </p>
+          <p
+            className="mx-auto mt-3 max-w-[62ch] text-sm"
+            style={{ color: 'var(--color-textSecondary)' }}
+          >
+            This prototype drafts with a hosted commercial model. The plan is to move it to an open model that a
+            school or a museum can run on its own computer, so a community&apos;s seasons never depend on a closed
+            service.
           </p>
         </motion.div>
 

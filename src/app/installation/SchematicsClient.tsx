@@ -133,8 +133,8 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
           title="The drawings"
           lead={
             <>
-              Nothing here is hand-drawn. Each sheet is a spec (equipment, instrument tags, lines and states as data) that is checked against ISA-5.1 and the geometry of the object before it is rendered. The chips under a sheet light a state or
-              switch to the blueprint plate; the arrow downloads the drawing as shown.{' '}
+              Nothing here is hand-drawn. Each sheet is generated from a written description of the object (its equipment, instruments, pipes and states), which is checked against the drawing standard ISA-5.1 and against the object&apos;s own
+              geometry before anything is drawn. The buttons under a sheet light one state of the object or switch to the blueprint version; the arrow downloads the drawing as shown.{' '}
               <a href={DOC_URL} target="_blank" rel="noreferrer" style={{ color: INK, textDecoration: 'underline' }}>
                 How the sheets work
               </a>{' '}

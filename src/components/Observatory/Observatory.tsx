@@ -214,7 +214,7 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
             ['#time', 'Time'],
             ['#scales', 'Scales'],
             ['#sources', 'Sources'],
-            ['/observatory/las', 'LAS application'],
+            ['/las', 'LAS application'],
             ['/observatory/v2', 'Standing calendar'],
           ] as [string, string][]
         ).map(([href, label]) => (
@@ -232,6 +232,11 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
             Satellites and climate models decide what counts as observed. An old Japanese almanac did it differently: it cut the year into
             72 spans of about five days and named each for something a person could notice. This observatory sets the two side by side,
             for one place and one span at a time, and keeps a fourth column for what nobody saw.
+          </p>
+          <p className="col-span-12 text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
+            It is built for the people a satellite passes over. A neighbour, an ecologist, a scientist and an artist can each add what
+            they know, and every addition is labelled as what it is: a measurement, a model, something witnessed, or a guess. The data,
+            the code and the models are open, so a place can keep its own almanac on its own machines.
           </p>
         </div>
       </section>

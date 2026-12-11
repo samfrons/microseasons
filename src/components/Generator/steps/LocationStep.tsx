@@ -131,7 +131,7 @@ export function LocationStep({ onNext }: LocationStepProps) {
           Where are you?
         </h2>
         <p style={{ color: 'var(--color-textSecondary)' }}>
-          We will create microseasons tailored to your location&apos;s unique climate and culture.
+          The draft starts from your place: its climate, and what people there notice as the year turns.
         </p>
       </div>
 
