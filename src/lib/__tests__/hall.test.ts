@@ -1,4 +1,5 @@
-import { hallLayout, litLevels, HALL } from '@/lib/hall';
+import { hallLayout, hallLayoutFor, hallExtent, litLevels, HALL, HALL_LAYOUTS, RING_RADII } from '@/lib/hall';
+import { succession } from '@/lib/succession';
 import { observatory } from '@/lib/observatory';
 
 describe('hallLayout', () => {
@@ -81,5 +82,51 @@ describe('panelRecipes', () => {
   });
   it('describes a panel in a sentence', () => {
     expect(describeRecipe(panelRecipes(observatory.places.berlin)[0])).toMatch(/ over .+anode in the mud, cathode in the culture\.$/);
+  });
+});
+
+describe('hallLayoutFor', () => {
+  it.each(HALL_LAYOUTS)('%s hangs 72 panels in 24 solar terms of three, in order', (kind) => {
+    const panels = hallLayoutFor(kind);
+    expect(panels.map((p) => p.id)).toEqual(Array.from({ length: 72 }, (_, i) => i + 1));
+    panels.forEach((p, i) => expect(p.arc).toBe(Math.floor(i / 3)));
+  });
+
+  it.each(HALL_LAYOUTS)('%s keeps every pair of panels at least a panel apart', (kind) => {
+    const panels = hallLayoutFor(kind);
+    for (let i = 0; i < 72; i++)
+      for (let j = i + 1; j < 72; j++) expect(Math.hypot(panels[i].x - panels[j].x, panels[i].z - panels[j].z)).toBeGreaterThan(HALL.panelW + 0.3);
+  });
+
+  it('rings put a term on one spoke, inner to outer, facing the centre', () => {
+    const panels = hallLayoutFor('rings');
+    panels.forEach((p, i) => {
+      expect(Math.hypot(p.x, p.z)).toBeCloseTo(RING_RADII[i % 3], 6);
+      // The front normal points back at the centre.
+      expect(Math.sin(p.rotY) * p.x + Math.cos(p.rotY) * p.z).toBeLessThan(0);
+    });
+    expect(Math.atan2(panels[0].x, -panels[0].z)).toBeCloseTo(Math.atan2(panels[2].x, -panels[2].z), 6);
+    expect(hallExtent('rings')).toBeCloseTo(9, 6);
+  });
+
+  it('serpentine is one walk: each row of three sits within reach of the next', () => {
+    const panels = hallLayoutFor('serpentine');
+    for (let k = 0; k < 23; k++) {
+      const a = panels[k * 3 + 1];
+      const b = panels[k * 3 + 4];
+      expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(3.2);
+    }
+    expect(hallExtent('serpentine')).toBeLessThan(9);
+  });
+});
+
+describe('succession', () => {
+  it('names an organism and a sediment for every microseason', () => {
+    expect(succession).toHaveLength(72);
+    succession.forEach((s, i) => {
+      expect(s.id).toBe(i + 1);
+      expect(s.organism.bright).toMatch(/^#[0-9a-f]{6}$/);
+      expect(s.sediment.band).toMatch(/^#[0-9a-f]{6}$/);
+    });
   });
 });

@@ -12,9 +12,10 @@
  * render: the light is a mains backlight, and no panel has been built.
  */
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { ALGAE_STYLES, HALL, MUD_STYLES, hallLayout, litLevels, panelRecipes, type LitMode } from '@/lib/hall';
+import { ALGAE_STYLES, HALL, MUD_STYLES, RING_RADII, hallExtent, hallLayoutFor, litLevels, panelRecipes, serpentinePath, type HallLayout, type HallPanel, type LitMode } from '@/lib/hall';
+import { succession } from '@/lib/succession';
 import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, type Place } from '@/lib/observatory';
 import { microseasons } from '@/data/microseasons';
 import { FirstFrames, tuneRenderer } from '@/components/Model/SceneKit';
@@ -43,7 +44,69 @@ const PALETTE = microseasons.slice(0, 72).map((m, i) => {
 });
 
 
-const PANELS = hallLayout();
+/**
+ * Where the 72 hang right now. The hall can be re-hung (three rings, or a
+ * serpentine walk); while it moves, Mover eases every panel toward its new
+ * place and bumps MOVE.stamp, and everything fixed to a panel re-lays itself.
+ */
+const PANELS: HallPanel[] = hallLayoutFor('rings').map((p) => ({ ...p }));
+const MOVE = { stamp: 0 };
+const EXTENT: Record<HallLayout, number> = { rings: hallExtent('rings'), serpentine: hallExtent('serpentine') };
+/** How far in front of a panel a person stands to read it. */
+const STAND = 1.5;
+
+function Mover({ layout }: { layout: HallLayout }) {
+  const run = useRef<{ from: HallPanel[]; to: HallPanel[]; t: number } | null>(null);
+  const first = useRef(true);
+  const still = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  useEffect(() => {
+    const to = hallLayoutFor(layout);
+    if (first.current || still) {
+      first.current = false;
+      to.forEach((p, i) => Object.assign(PANELS[i], p));
+      MOVE.stamp++;
+      return;
+    }
+    run.current = { from: PANELS.map((p) => ({ ...p })), to, t: 0 };
+  }, [layout, still]);
+  useFrame((_, dt) => {
+    const r = run.current;
+    if (!r) return;
+    r.t += Math.min(dt, 0.05);
+    let done = true;
+    for (let i = 0; i < 72; i++) {
+      // A wave through the year: each panel sets off a moment after the one before.
+      const u = Math.max(0, Math.min(1, (r.t - i * 0.009) / 1.5));
+      if (u < 1) done = false;
+      const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      const a = r.from[i];
+      const b = r.to[i];
+      let d = b.rotY - a.rotY;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      PANELS[i].x = a.x + (b.x - a.x) * e;
+      PANELS[i].z = a.z + (b.z - a.z) * e;
+      PANELS[i].rotY = a.rotY + d * e;
+      PANELS[i].arc = b.arc;
+    }
+    MOVE.stamp++;
+    if (done) run.current = null;
+  });
+  return null;
+}
+
+/** Runs `lay` once, and again on every frame in which the panels moved. */
+function useRelay(lay: () => void) {
+  const seen = useRef(-1);
+  useEffect(() => {
+    seen.current = MOVE.stamp;
+    lay();
+  }, [lay]);
+  useFrame(() => {
+    if (seen.current === MOVE.stamp) return;
+    seen.current = MOVE.stamp;
+    lay();
+  });
+}
 const TOP = HALL.eye + HALL.panelH / 2;
 
 const WHITE = new THREE.Color(1, 1, 1);
@@ -52,15 +115,16 @@ const RICH_BRIGHT = new THREE.Color(0.74, 1, 0.16);
 const RICH_EARTH = new THREE.Color(0.23, 0.14, 0.055);
 
 const VERT = /* glsl */ `
-attribute float aSeed;
 attribute float aLit;
 attribute float aGreen;
 attribute float aMud;
 attribute vec4 aShape;
-attribute vec3 aStyle;
+attribute vec4 aStyle;
 attribute vec3 aDeep;
 attribute vec3 aBright;
 attribute vec3 aEarth;
+attribute vec4 aBand;
+varying vec4 vBand;
 varying vec2 vUv;
 varying vec3 vN;
 varying float vSeed;
@@ -75,8 +139,8 @@ varying vec3 vDeep;
 varying vec3 vBright;
 varying vec3 vEarth;
 void main() {
-  vUv = uv; vN = normal; vSeed = aSeed; vLit = aLit; vGreen = aGreen; vMud = aMud; vSel = aShape.w;
-  vShape = aShape; vStyle = aStyle; vDeep = aDeep; vBright = aBright; vEarth = aEarth;
+  vUv = uv; vN = normal; vSeed = aStyle.w; vLit = aLit; vGreen = aGreen; vMud = aMud; vSel = aShape.w;
+  vShape = aShape; vStyle = aStyle.xyz; vDeep = aDeep; vBright = aBright; vEarth = aEarth; vBand = aBand;
   vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
   vDepth = -mv.z;
   gl_Position = projectionMatrix * mv;
@@ -99,6 +163,7 @@ varying vec3 vStyle;
 varying vec3 vDeep;
 varying vec3 vBright;
 varying vec3 vEarth;
+varying vec4 vBand;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -193,6 +258,16 @@ void main() {
       float spark = pow(0.5 + 0.5 * sin(flow * 50.0 - uTime * 1.4), 12.0) * vMud * (0.35 + 1.3 * smoothstep(0.22, 0.0, abs(p.y - max(0.07, vShape.x * 0.42))));
       col = mix(col, sand * mix(0.62, 0.9, vivid), gallery * 0.9);
       col += gallery * spark * mix(vec3(1.0, 0.50, 0.16), vBright, 0.4) * mix(0.9, 1.6, vivid);
+      // Bacteria and minerals band the mud against the glass, in blotches: a
+      // wide patchy band a little below the surface, and black sulfide lower down.
+      float depth = clamp((h - p.y) / max(h, 0.05), 0.0, 1.0);
+      float blot = fbm(q * vec2(5.0, 9.0) + s * 2.3);
+      float bandAt = smoothstep(0.30, 0.0, abs(depth - 0.26 - 0.10 * (blot - 0.5)));
+      col = mix(col, vBand.rgb * (0.55 + 0.9 * blot), bandAt * smoothstep(0.32, 0.62, blot + 0.25 * vBand.a) * vBand.a);
+      float sulf = smoothstep(0.62, 0.78, fbm(q * vec2(7.0, 6.0) - s)) * smoothstep(0.45, 0.8, depth);
+      col = mix(col, vec3(0.012), sulf * 0.7);
+      // A thin living film where mud meets water.
+      col = mix(col, mix(vBright, vEarth, 0.5) * 0.7, smoothstep(0.05, 0.0, depth) * 0.5);
       col *= 0.6 + 0.4 * clamp(p.y / max(h, 0.05), 0.0, 1.0);
     } else if (p.y < 0.93) {
       // The culture. g is how much light gets through at this point.
@@ -252,6 +327,8 @@ void main() {
           col += (smoothstep(rad, rad * 0.75, dd) * 0.04 + smoothstep(0.012, 0.0, abs(dd - rad * 0.85)) * mix(0.2, 0.42, vivid)) * vBright;
         }
       }
+      // Cells settle: the culture is denser and darker toward the mud, paler at the top.
+      col *= mix(0.62, 1.12, smoothstep(h, 0.93, p.y));
       col = mix(col, vEarth * 1.1, smoothstep(h + 0.06, h, p.y) * 0.65);
     } else {
       col = vDeep * 0.25 + vec3(0.008);
@@ -291,6 +368,8 @@ interface SceneProps {
   mode: LitMode;
   written: number[];
   walking: boolean;
+  /** How the 72 are hung. */
+  layout: HallLayout;
   onPick: (id: number) => void;
   /** From ModelFrame: called once the first frames are drawn. */
   onReady?: () => void;
@@ -308,13 +387,16 @@ function Panels({ place, ko, mode, written, onPick, onTube }: SceneProps & { onT
   const geometry = useMemo(() => {
     const g = new THREE.BoxGeometry(HALL.panelW, HALL.panelH, HALL.panelD);
     const f = (n: number) => new THREE.InstancedBufferAttribute(new Float32Array(72).fill(n), 1);
-    g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 72 }, (_, i) => ((i * 0.6180339) % 1) + i * 0.013), 1));
     g.setAttribute('aLit', f(1));
     g.setAttribute('aGreen', f(0.6));
     g.setAttribute('aMud', f(0.5));
     g.setAttribute('aShape', new THREE.InstancedBufferAttribute(new Float32Array(72 * 4), 4));
-    g.setAttribute('aStyle', new THREE.InstancedBufferAttribute(new Float32Array(72 * 3), 3));
+    // x, y, z: how the culture and mud are drawn; w: the panel's own seed (packed here to stay within 16 vertex attributes).
+    const style = new Float32Array(72 * 4);
+    for (let i = 0; i < 72; i++) style[i * 4 + 3] = ((i * 0.6180339) % 1) + i * 0.013;
+    g.setAttribute('aStyle', new THREE.InstancedBufferAttribute(style, 4));
     for (const n of ['aDeep', 'aBright', 'aEarth']) g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(72 * 3), 3));
+    g.setAttribute('aBand', new THREE.InstancedBufferAttribute(new Float32Array(72 * 4), 4));
     return g;
   }, []);
 
@@ -329,7 +411,7 @@ function Panels({ place, ko, mode, written, onPick, onTube }: SceneProps & { onT
   );
 
   // Hang the panels, their halos and the pools of light on the floor.
-  useEffect(() => {
+  const hang = useCallback(() => {
     const o = new THREE.Object3D();
     PANELS.forEach((p, i) => {
       o.position.set(p.x, HALL.eye, p.z);
@@ -345,6 +427,7 @@ function Panels({ place, ko, mode, written, onPick, onTube }: SceneProps & { onT
     });
     for (const m of [mesh, halo, pool]) if (m.current) m.current.instanceMatrix.needsUpdate = true;
   }, []);
+  useRelay(hang);
 
   // Data to light: backlight level, greenness, soil liveliness, selection.
   useEffect(() => {
@@ -357,12 +440,17 @@ function Panels({ place, ko, mode, written, onPick, onTube }: SceneProps & { onT
     place.spans.forEach((s, i) => {
       const r = recipes[i];
       // Warm, green microseasons return to the full green and the deep contrast.
-      const deep = PALETTE[i].deep.clone().lerp(RICH_DEEP, r.vivid);
-      const bright = PALETTE[i].bright.clone().lerp(RICH_BRIGHT, r.vivid);
+      // The colour is the organism that leads these days (a design proposal),
+      // leaning a little toward the year's gradient and, when warm, toward full green.
+      const who = succession[i];
+      const deep = new THREE.Color(who.organism.deep).lerp(PALETTE[i].deep, 0.2).lerp(RICH_DEEP, r.vivid * 0.12);
+      const bright = new THREE.Color(who.organism.bright).lerp(PALETTE[i].bright, 0.14).lerp(RICH_BRIGHT, r.vivid * 0.1);
+      const band = new THREE.Color(who.sediment.band);
       // Earth: grey clay when cold, red-brown when warm; pale when dry, dark when wet.
       const warm = Math.max(0, Math.min(1, s.soilT / 24));
       const wet = Math.max(0, Math.min(1, (s.soilM - 0.05) / 0.3));
-      earth.setHSL(0.09 + 0.02 * (1 - warm), 0.14 + 0.3 * warm, 0.17 - 0.08 * wet).lerp(bright, 0.08).lerp(RICH_EARTH, r.vivid);
+      earth.setHSL(0.09 + 0.02 * (1 - warm), 0.14 + 0.3 * warm, 0.17 - 0.08 * wet).lerp(new THREE.Color(who.sediment.earth).multiplyScalar(0.42), 0.6).lerp(RICH_EARTH, r.vivid * 0.25);
+      A('aBand').setXYZW(i, band.r, band.g, band.b, who.sediment.strength * (0.55 + 0.45 * warm));
       A('aLit').setX(i, lit[i]);
       A('aGreen').setX(i, r.density);
       A('aMud').setX(i, modelVoltage(s.soilT) / V_PLATEAU);
@@ -379,7 +467,7 @@ function Panels({ place, ko, mode, written, onPick, onTube }: SceneProps & { onT
       c.copy(bright).lerp(WHITE, 0.35).multiplyScalar(0.1 * k);
       pool.current?.setColorAt(i, c);
     });
-    for (const n of ['aLit', 'aGreen', 'aMud', 'aShape', 'aStyle', 'aDeep', 'aBright', 'aEarth']) A(n).needsUpdate = true;
+    for (const n of ['aLit', 'aGreen', 'aMud', 'aShape', 'aStyle', 'aDeep', 'aBright', 'aEarth', 'aBand']) A(n).needsUpdate = true;
     for (const m of [halo, pool]) if (m.current?.instanceColor) m.current.instanceColor.needsUpdate = true;
   }, [place, mode, written, ko, geometry]);
 
@@ -475,7 +563,7 @@ function Hardware({ place, coil }: { place: Place; coil: React.RefObject<THREE.I
     return t;
   }, []);
 
-  useEffect(() => {
+  const lay = useCallback(() => {
     const recipes = panelRecipes(place);
     const base = new THREE.Object3D();
     const part = new THREE.Object3D();
@@ -511,6 +599,7 @@ function Hardware({ place, coil }: { place: Place; coil: React.RefObject<THREE.I
     });
     for (const r of [anode, rod, cathode, leads, posts, clips, coil]) if (r.current) r.current.instanceMatrix.needsUpdate = true;
   }, [place, coil]);
+  useRelay(lay);
 
   const none = () => null;
   return (
@@ -735,7 +824,14 @@ const ARC_LIGHT = [0, 1, 2, 3].map((a) => {
 /** Cables to the ceiling, and the culture line sagging from panel to panel. */
 function Rigging() {
   const cables = useRef<THREE.InstancedMesh>(null);
-  useEffect(() => {
+  const N = 10;
+  // Tubing joins the three panels of each solar term.
+  const line = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(48 * N * 2 * 3), 3));
+    return g;
+  }, []);
+  const lay = useCallback(() => {
     const o = new THREE.Object3D();
     const len = HALL.ceiling - TOP;
     PANELS.forEach((p, i) => {
@@ -749,25 +845,21 @@ function Rigging() {
       }
     });
     if (cables.current) cables.current.instanceMatrix.needsUpdate = true;
-  }, []);
-
-  const line = useMemo(() => {
-    const pts: number[] = [];
-    const N = 14;
-    PANELS.forEach((a, i) => {
+    const pos = line.getAttribute('position') as THREE.BufferAttribute;
+    let n = 0;
+    for (let i = 0; i < 72; i++) {
+      if (i % 3 === 2) continue;
+      const a = PANELS[i];
       const b = PANELS[i + 1];
-      if (!b || b.arc !== a.arc) return;
-      for (let k = 0; k < N; k++) {
+      for (let k = 0; k < N; k++)
         for (const t of [k / N, (k + 1) / N]) {
-          const sag = 0.22 * 4 * t * (1 - t);
-          pts.push(a.x + (b.x - a.x) * t, TOP + 0.03 - sag, a.z + (b.z - a.z) * t);
+          const sag = 0.16 * 4 * t * (1 - t);
+          pos.setXYZ(n++, a.x + (b.x - a.x) * t, TOP + 0.03 - sag, a.z + (b.z - a.z) * t);
         }
-      }
-    });
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    return g;
-  }, []);
+    }
+    pos.needsUpdate = true;
+  }, [line]);
+  useRelay(lay);
 
   return (
     <>
@@ -775,7 +867,7 @@ function Rigging() {
         <cylinderGeometry args={[0.004, 0.004, 1, 5]} />
         <meshBasicMaterial color="#3a3a3a" />
       </instancedMesh>
-      <lineSegments geometry={line} raycast={() => null}>
+      <lineSegments geometry={line} frustumCulled={false} raycast={() => null}>
         <lineBasicMaterial color="#b9d89a" transparent opacity={0.4} />
       </lineSegments>
     </>
@@ -789,9 +881,10 @@ function Architecture({ level }: { level: number }) {
   useEffect(() => {
     const o = new THREE.Object3D();
     let n = 0;
-    for (const x of [-26, -13, 0, 13, 26])
-      for (const z of [-26, -13, 0, 13, 26]) {
-        if (x === 0 && z === 0) continue;
+    // Columns stand only round the edge of the hall, well outside the circle the camera travels, so none can pass in front of the view.
+    for (const x of [-34, -17, 0, 17, 34])
+      for (const z of [-34, -17, 0, 17, 34]) {
+        if (Math.max(Math.abs(x), Math.abs(z)) < 34) continue;
         o.position.set(x, HALL.ceiling / 2, z);
         o.updateMatrix();
         cols.current?.setMatrixAt(n++, o.matrix);
@@ -810,7 +903,7 @@ function Architecture({ level }: { level: number }) {
         <planeGeometry args={[90, 90]} />
         <meshStandardMaterial color="#0d0d0d" roughness={0.42} metalness={0.25} />
       </mesh>
-      <instancedMesh ref={cols} args={[undefined, undefined, 24]} raycast={() => null}>
+      <instancedMesh ref={cols} args={[undefined, undefined, 16]} raycast={() => null}>
         <boxGeometry args={[0.7, HALL.ceiling, 0.7]} />
         <meshStandardMaterial color="#141414" roughness={0.9} />
       </instancedMesh>
@@ -827,26 +920,141 @@ function Architecture({ level }: { level: number }) {
   );
 }
 
-/** Three standing figures, 1.7 m, for scale. Silhouettes only. */
-function Figures() {
-  const spots: [number, number, number][] = [
-    [5.6, -3.4, 2.1],
-    [-9.9, 2.6, -1.2],
-    [-1.4, 5.9, 3.0],
-  ];
+/**
+ * Seventy-two visitors, one reading each panel, for scale. Silhouettes only;
+ * one in nine is a child. The one at the chosen panel steps aside when you
+ * walk up, since you are standing where they stood.
+ */
+const VISITORS = Array.from({ length: 72 }, (_, i) => {
+  const u = Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1);
+  return { h: i % 9 === 4 ? 1.12 + u * 0.2 : 1.56 + u * 0.3, d: 0.8 + u * 0.3, side: (i % 2 ? 1 : -1) * (0.34 + u * 0.14) };
+});
+function Figures({ ko, walking }: { ko: number; walking: boolean }) {
+  const body = useRef<THREE.InstancedMesh>(null);
+  const head = useRef<THREE.InstancedMesh>(null);
+  const lay = useCallback(() => {
+    const o = new THREE.Object3D();
+    PANELS.forEach((p, i) => {
+      const v = VISITORS[i];
+      const k = v.h / 1.7;
+      const gone = walking && i === ko - 1;
+      const x = p.x + Math.sin(p.rotY) * v.d + Math.cos(p.rotY) * v.side;
+      const z = p.z + Math.cos(p.rotY) * v.d - Math.sin(p.rotY) * v.side;
+      o.rotation.set(0, p.rotY, 0);
+      o.scale.set(gone ? 0 : k * 0.72, gone ? 0 : k, gone ? 0 : k * 0.72);
+      o.position.set(x, 0.78 * k, z);
+      o.updateMatrix();
+      body.current?.setMatrixAt(i, o.matrix);
+      o.position.set(x, 1.6 * k, z);
+      o.updateMatrix();
+      head.current?.setMatrixAt(i, o.matrix);
+    });
+    for (const m of [body, head]) if (m.current) m.current.instanceMatrix.needsUpdate = true;
+  }, [ko, walking]);
+  useRelay(lay);
   return (
     <>
-      {spots.map(([x, z, r], i) => (
-        <group key={i} position={[x, 0, z]} rotation={[0, r, 0]}>
-          <mesh position={[0, 0.78, 0]} raycast={() => null}>
-            <capsuleGeometry args={[0.17, 1.12, 4, 10]} />
-            <meshBasicMaterial color="#020202" />
-          </mesh>
-          <mesh position={[0, 1.6, 0]} raycast={() => null}>
-            <sphereGeometry args={[0.105, 12, 10]} />
-            <meshBasicMaterial color="#020202" />
-          </mesh>
-        </group>
+      <instancedMesh ref={body} args={[undefined, undefined, 72]} frustumCulled={false} raycast={() => null}>
+        <capsuleGeometry args={[0.17, 1.12, 4, 10]} />
+        <meshBasicMaterial color="#020202" />
+      </instancedMesh>
+      <instancedMesh ref={head} args={[undefined, undefined, 72]} frustumCulled={false} raycast={() => null}>
+        <sphereGeometry args={[0.105, 12, 10]} />
+        <meshBasicMaterial color="#020202" />
+      </instancedMesh>
+    </>
+  );
+}
+
+/** The solar term's name, drawn once as a small sprite. */
+function termTexture(text: string) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 72;
+  const g = c.getContext('2d') as CanvasRenderingContext2D;
+  g.font = '500 34px "IBM Plex Mono", ui-monospace, monospace';
+  g.fillStyle = '#fff';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(text.toUpperCase(), 256, 38);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/**
+ * The 24 solar terms, marked on the floor. In rings: three circles and a
+ * spoke between each term and the next. As a serpentine: the walk itself,
+ * dashed, through all 72 in order. Each term's name stands by its three
+ * panels. The two sets of marks cross-fade when the hall is re-hung.
+ */
+function Marks({ layout }: { layout: HallLayout }) {
+  const terms = useMemo(() => Array.from({ length: 24 }, (_, t) => `${String(t + 1).padStart(2, '0')} ${microseasons[t * 3].solarTerm}`), []);
+  const textures = useMemo(() => terms.map(termTexture), [terms]);
+  const spots = useMemo(() => {
+    const serp = hallLayoutFor('serpentine');
+    const outer = RING_RADII[2] + 1.5;
+    return {
+      rings: terms.map((_, t) => [outer * Math.sin((t * Math.PI) / 12), -outer * Math.cos((t * Math.PI) / 12)] as [number, number]),
+      // Beside the row, on its outer side, clear of the lane.
+      serpentine: terms.map((_, t) => {
+        const m = serp[t * 3 + 1];
+        const e = serp[t * 3 + (t % 2 ? 0 : 2)];
+        const k = 1.75;
+        return [m.x + (e.x - m.x) * k, m.z + (e.z - m.z) * k] as [number, number];
+      }),
+    };
+  }, [terms]);
+  const ringLines = useMemo(() => {
+    const pts: number[] = [];
+    for (let t = 0; t < 24; t++) {
+      const a = ((t - 0.5) * Math.PI) / 12;
+      pts.push(Math.sin(a) * (RING_RADII[0] - 1), 0.02, -Math.cos(a) * (RING_RADII[0] - 1), Math.sin(a) * (RING_RADII[2] + 0.9), 0.02, -Math.cos(a) * (RING_RADII[2] + 0.9));
+    }
+    for (const r of RING_RADII)
+      for (let k = 0; k < 96; k++)
+        for (const j of [k, k + 1]) pts.push(r * Math.sin((j / 96) * Math.PI * 2), 0.02, -r * Math.cos((j / 96) * Math.PI * 2));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    return g;
+  }, []);
+  const walk = useMemo(() => {
+    const line = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(serpentinePath().map((p) => new THREE.Vector3(p.x, 0.02, p.z))),
+      new THREE.LineDashedMaterial({ color: '#dfff3d', dashSize: 0.3, gapSize: 0.22, transparent: true, opacity: 0 })
+    );
+    line.computeLineDistances();
+    line.raycast = () => null;
+    return line;
+  }, []);
+  const ringMat = useRef<THREE.LineBasicMaterial>(null);
+  const sprites = useRef<(THREE.Sprite | null)[]>([]);
+  const fade = useRef(layout === 'rings' ? 1 : 0);
+  useFrame((_, dt) => {
+    const want = layout === 'rings' ? 1 : 0;
+    const f = (fade.current += (want - fade.current) * Math.min(1, dt * 2.2));
+    if (ringMat.current) ringMat.current.opacity = 0.16 * f;
+    (walk.material as THREE.LineDashedMaterial).opacity = 0.5 * (1 - f);
+    const e = f * f * (3 - 2 * f);
+    sprites.current.forEach((sp, t) => {
+      if (!sp) return;
+      const a = spots.rings[t];
+      const b = spots.serpentine[t];
+      sp.position.set(b[0] + (a[0] - b[0]) * e, 0.3, b[1] + (a[1] - b[1]) * e);
+    });
+  });
+  return (
+    <>
+      <lineSegments geometry={ringLines} raycast={() => null}>
+        <lineBasicMaterial ref={ringMat} color="#ffffff" transparent opacity={0.16} depthWrite={false} />
+      </lineSegments>
+      <primitive object={walk} />
+      {terms.map((name, t) => (
+        <sprite key={name} ref={(el) => {
+          sprites.current[t] = el;
+        }} scale={[1.9, 0.27, 1]} raycast={() => null}>
+          <spriteMaterial map={textures[t]} transparent opacity={0.6} depthWrite={false} fog={false} />
+        </sprite>
       ))}
     </>
   );
@@ -863,20 +1071,21 @@ function Figures() {
  * widens a little and the camera steps back and up until the whole ring fits
  * across the screen, instead of cropping to the middle few panels.
  */
-export function orbitFor(aspect: number): { fov: number; dist: number; height: number; lift: number } {
-  const BASE = { fov: 48, dist: 16.5, height: 3.4, lift: 0 };
+export function orbitFor(aspect: number, extent: number = HALL.radius + HALL.stagger): { fov: number; dist: number; height: number; lift: number } {
+  const far = extent / (HALL.radius + HALL.stagger);
+  const BASE = { fov: 48, dist: 16.5 * far + (far > 1 ? 2.5 : 0), height: 3.4 * Math.max(1, far) + (far > 1 ? 1.2 : 0.9), lift: 0 };
   if (aspect >= 1.3) return BASE;
   const k = Math.min(1, (1.3 - aspect) / 0.7);
   const fov = 48 + 14 * k;
   const halfH = Math.atan(Math.tan(((fov / 2) * Math.PI) / 180) * aspect);
-  const dist = Math.min(26, Math.max(BASE.dist, (HALL.radius + HALL.stagger + 1) / Math.tan(halfH)));
+  const dist = Math.min(28, Math.max(BASE.dist, (extent + 1) / Math.tan(halfH)));
   // Lift the picture so the ring sits in the clear band above the entry text.
   return { fov, dist, height: BASE.height * (dist / BASE.dist), lift: 0.1 * k };
 }
 
-function Rig({ ko, walking }: { ko: number; walking: boolean }) {
+function Rig({ ko, walking, layout }: { ko: number; walking: boolean; layout: HallLayout }) {
   const { camera, gl, size } = useThree();
-  const orbit = useMemo(() => orbitFor(size.width / Math.max(1, size.height)), [size.width, size.height]);
+  const orbit = useMemo(() => orbitFor(size.width / Math.max(1, size.height), EXTENT[layout]), [size.width, size.height, layout]);
   useEffect(() => {
     const c = camera as THREE.PerspectiveCamera;
     c.fov = orbit.fov;
@@ -927,7 +1136,7 @@ function Rig({ ko, walking }: { ko: number; walking: boolean }) {
       const p = PANELS[ko - 1];
       const nx = Math.sin(p.rotY);
       const nz = Math.cos(p.rotY);
-      want.set(p.x + nx * 1.9, HALL.eye + 0.05, p.z + nz * 1.9);
+      want.set(p.x + nx * STAND, HALL.eye + 0.05, p.z + nz * STAND);
       const a = p.rotY + Math.PI + st.look;
       look.set(want.x + Math.sin(a) * 2, HALL.eye, want.z + Math.cos(a) * 2);
     } else {
@@ -964,6 +1173,7 @@ export default function Hall(props: SceneProps) {
       }}
       aria-label="A dark hall with 72 glass panels hung in a ring, each a cell of algae above patterned mud with its electrodes, and a wide screen behind showing the year as a satellite saw it."
     >
+      <Mover layout={props.layout} />
       <Architecture level={level} />
       <Hardware place={props.place} coil={coil} />
       <Panels
@@ -977,8 +1187,9 @@ export default function Hall(props: SceneProps) {
       />
       <Screens place={props.place} ko={props.ko} />
       <Rigging />
-      <Figures />
-      <Rig ko={props.ko} walking={props.walking} />
+      <Marks layout={props.layout} />
+      <Figures ko={props.ko} walking={props.walking} />
+      <Rig ko={props.ko} walking={props.walking} layout={props.layout} />
       {props.onReady && <FirstFrames onReady={props.onReady} />}
     </Canvas>
   );

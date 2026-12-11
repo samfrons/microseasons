@@ -10,30 +10,23 @@
  */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
+import { slugOf } from '@/lib/seasons';
 import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, voltageBand, type PlaceKey } from '@/lib/observatory';
 import type { PlaceAnalysis } from '@/lib/analysis';
 import Analysis from './Analysis';
-import { SiteNav } from './SiteNav';
-import { describeRecipe, panelRecipes, type LitMode } from '@/lib/hall';
-import { Globe } from './Globe';
+import { Instrument } from './Instrument';
 
 import { Annotate } from './Annotate';
 import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
-import { DATA, GROUPS, STANCES, datum, rawUrl, validNote, type Group, type Source, type Stance } from '@/lib/sources';
+import { GROUPS, STANCES, datum, validNote, type Group, type Source, type Stance } from '@/lib/sources';
 import sourcesFile from '@/data/observatory/sources.json';
-import ModelFrame from '@/components/Model/ModelFrame';
 
 const SOURCES = sourcesFile.sources as Source[];
-/** A link in the sources list: a full-height tap target, underlined. */
-const SRC_LINK = 'inline-flex min-h-[44px] items-center underline underline-offset-4';
 
 const Scales = dynamic(() => import('./Scales'), { ssr: false });
 const Time = dynamic(() => import('./Time'), { ssr: false });
-// ModelFrame shows the still while this loads, and fetches it early when idle.
-const loadHall = () => import('./Hall');
-const Hall = dynamic(() => import('./Hall'), { ssr: false });
 
 type Mode = 'seen' | 'green' | 'temp';
 type NoteKind = 'verdict' | 'name' | 'watch' | 'datum';
@@ -83,16 +76,14 @@ function Row({ k, v, unit }: { k: string; v: string; unit?: string }) {
   );
 }
 
-export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnalysis> }) {
+export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey, PlaceAnalysis>; initialKo?: number }) {
   const [place, setPlace] = useState<PlaceKey>('berlin');
-  const [ko, setKo] = useState(1);
+  const [ko, setKo] = useState(initialKo ?? 1);
   const [mode, setMode] = useState<Mode>('seen');
   const [notes, setNotes] = useState<Note[]>([]);
   const [groupFilter, setGroupFilter] = useState<Group | 'all'>('all');
   const [draftName, setDraftName] = useState('');
   const [draftWatch, setDraftWatch] = useState('');
-  const [lit, setLit] = useState<LitMode>('all');
-  const [walking, setWalking] = useState(false);
 
   // Open on the microseason that holds today's month and day.
   useEffect(() => {
@@ -103,7 +94,10 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
       const b = m.endDate.month * 100 + m.endDate.day;
       return a <= b ? md >= a && md <= b : md >= a || md <= b;
     });
-    if (hit) setKo(hit.id);
+    // A season page already names its season. An old link with ?ko= asks for one; otherwise open on today's.
+    const asked = Number(new URLSearchParams(window.location.search).get('ko'));
+    if (Number.isInteger(asked) && asked >= 1 && asked <= 72) setKo(asked);
+    else if (initialKo === undefined && hit) setKo(hit.id);
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) ?? '[]');
       if (Array.isArray(saved)) setNotes(saved);
@@ -111,6 +105,21 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
       /* a blocked or corrupt store just means no saved notes */
     }
   }, []);
+
+  // Keep the address bar on the season being read, without reloading or adding history entries.
+  const addressReady = useRef(false);
+  useEffect(() => {
+    if (!addressReady.current) {
+      addressReady.current = true;
+      return;
+    }
+    const q = new URLSearchParams(window.location.search);
+    q.delete('ko');
+    if (place === 'berlin') q.delete('place');
+    else q.set('place', place);
+    const qs = q.toString();
+    window.history.replaceState(window.history.state, '', `/observatory/${slugOf(microseasons[ko - 1])}${qs ? `?${qs}` : ''}${window.location.hash}`);
+  }, [ko, place]);
 
   const save = useCallback((next: Note[]) => {
     setNotes(next);
@@ -161,7 +170,6 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
   const localName = mine.find((n) => n.kind === 'name')?.value;
   const watches = mine.filter((n) => n.kind === 'watch');
   const isKyoto = place === 'kyoto';
-  const recipes = useMemo(() => panelRecipes(p), [p]);
   const written = useMemo(() => Array.from(new Set(notes.filter((n) => n.place === place).map((n) => n.ko))), [notes, place]);
 
   const cells = useMemo(() => {
@@ -193,39 +201,31 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
 
   return (
     <div className="obs">
-      {/* ── Hero ── */}
-      <section className="obs-dark relative flex min-h-[100svh] flex-col overflow-hidden">
-        <header className="relative z-10 flex items-center justify-between px-5 pt-3 md:px-10">
-          <Link href="/" className="obs-label inline-flex min-h-[44px] items-center">
-            Microseasons
-          </Link>
-          <SiteNav />
-        </header>
-        <div className="absolute inset-0 flex items-center justify-center md:justify-end md:pr-[6vw]">
-          <div className="w-[min(92vw,78svh)]">
-            <Globe place={place} onPlace={setPlace} />
-          </div>
-        </div>
-        <div className="pointer-events-none relative z-10 mt-auto grid grid-cols-12 items-end gap-6 px-5 pb-8 md:px-10 md:pb-10">
-          <div className="col-span-12 md:col-span-8">
-            <h1 className="obs-title text-[clamp(2.9rem,10.5vw,10rem)]">
-              Microseasons
-              <br />
-              Observatory
-            </h1>
-          </div>
-          <p className="obs-label col-span-12 md:col-span-4 md:text-right">
-            Prototype | 72 microseasons
-            <br />
-            4 Feb 2025 — 3 Feb 2026
-            <br />
-            {placeKeys.map((k) => observatory.places[k].name).join(', ')}
-          </p>
-        </div>
-      </section>
+      {/* ── The opening: the hall, the records beside it and the long timeline, on one screen ── */}
+      <Instrument embedded ko={ko} onKo={setKo} place={place} onPlace={setPlace} written={written} />
+
+      {/* ── The long read, and the way round it ── */}
+      <nav aria-label="On this page" className="obs-label flex flex-wrap gap-x-6 border-b px-5 md:px-10" style={{ borderColor: 'var(--obs-ink)' }}>
+        {(
+          [
+            ['#hall', 'Hall'],
+            ['#instrument', 'Entries'],
+            ['#analysis', 'Cell'],
+            ['#time', 'Time'],
+            ['#scales', 'Scales'],
+            ['#sources', 'Sources'],
+            ['/observatory/las', 'LAS application'],
+            ['/observatory/v2', 'Standing calendar'],
+          ] as [string, string][]
+        ).map(([href, label]) => (
+          <a key={href} href={href} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline-offset-4 hover:underline">
+            {label}
+          </a>
+        ))}
+      </nav>
 
       {/* ── Thesis ── */}
-      <section className="px-5 py-24 md:px-10 md:py-36">
+      <section id="thesis" className="scroll-mt-20 px-5 py-24 md:px-10 md:py-36">
         <p className="obs-title max-w-[20ch] text-[clamp(2.2rem,5.6vw,5.4rem)]">Who gets to say what season it is?</p>
         <div className="mt-14 grid grid-cols-12 gap-6">
           <p className="col-span-12 text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
@@ -241,109 +241,8 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
         </div>
       </section>
 
-      {/* ── The hall ── */}
-      <section id="hall" className="obs-dark relative h-[100svh] min-h-[640px] overflow-hidden" onKeyDown={onKey}>
-        {/* A still shows at once; the live hall loads near the viewport, pauses off screen, and the still stays if WebGL is missing. */}
-        <ModelFrame preload={loadHall} poster="/images/models/hall.jpg" alt="A dark hall with 72 glass panels hung in a ring, each a cell of algae above patterned mud, and a wide screen behind showing the year as a satellite saw it" style={{ position: 'absolute', inset: 0 }}>
-          {(api) => (
-            <Hall
-              {...api}
-              place={p}
-              ko={ko}
-              mode={lit}
-              written={written}
-              walking={walking}
-              onPick={(id) => {
-                setKo(id);
-                setWalking(true);
-              }}
-            />
-          )}
-        </ModelFrame>
-        {/* Keeps the labels readable when a lit panel sits behind them. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.86) 100%)',
-          }}
-        />
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 md:p-10">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div>
-              <p className="obs-label">Installation | concept render | {p.name}</p>
-              <h2 className="obs-title mt-4 max-w-[12ch] text-[clamp(2.2rem,5vw,4.6rem)]">A year you can walk between.</h2>
-            </div>
-            <div className="pointer-events-auto flex flex-wrap gap-2 md:justify-end" role="group" aria-label="Light the panels by">
-              {(
-                [
-                  ['all', 'Every panel'],
-                  ['seen', 'What the satellite saw'],
-                  ['yours', 'What you wrote'],
-                ] as [LitMode, string][]
-              ).map(([m, label]) => (
-                <button
-                  key={m}
-                  className="obs-label rounded-full border px-3.5 py-1.5 transition-colors"
-                  style={{ borderColor: '#fff', background: lit === m ? 'var(--obs-acid)' : 'transparent', color: lit === m ? '#000' : '#fff' }}
-                  aria-pressed={lit === m}
-                  onClick={() => setLit(m)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-12 items-end gap-6">
-            <div className="col-span-12 md:col-span-7" aria-live="polite">
-              <p className="obs-label">
-                Panel {ko} of 72 | {day(span.from)} — {day(span.to, true)}
-              </p>
-              <p className="obs-title mt-2 text-[clamp(1.5rem,2.8vw,2.6rem)]">{ms.nameEn}</p>
-              <p className="mt-2 max-w-[52ch]" style={{ color: '#b5b5b5' }}>
-                {lit === 'seen'
-                  ? look.inSpan
-                    ? `Lit: the satellite saw this ground on ${day(look.inSpan.day as string)}.`
-                    : look.blocked
-                      ? `Faint: the satellite looked and met ${RELIABILITY[look.blocked.reliability].toLowerCase()}.`
-                      : 'Dark: no usable look from orbit in these days.'
-                  : lit === 'yours'
-                    ? written.includes(ko)
-                      ? 'Lit: you wrote on this one.'
-                      : 'Dark until someone here writes on it.'
-                    : describeRecipe(recipes[ko - 1])}
-              </p>
-              <div className="pointer-events-auto mt-5 flex flex-wrap gap-2">
-                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => step(-1)} aria-label="Previous panel">
-                  ←
-                </button>
-                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => step(1)} aria-label="Next panel">
-                  →
-                </button>
-                <button className="obs-label rounded-full border border-white px-3.5 py-1.5" onClick={() => setWalking((w) => !w)}>
-                  {walking ? 'Step back' : 'Walk up'}
-                </button>
-                <a className="obs-label rounded-full border border-white px-3.5 py-1.5" href="#instrument">
-                  Read this entry ↓
-                </a>
-              </div>
-            </div>
-            <p className="obs-label col-span-12 md:col-span-5 md:text-right" style={{ color: '#8a8a8a' }}>
-              Click a panel to walk up. Drag to look round.
-              <br />
-              The light is a mains backlight. The algae and mud are alive; the light is not theirs.
-              <br />
-              Each panel is drawn from that microseason&apos;s modelled weather; its colour is a design choice, not a measured pigment.
-              <br />
-              72 panels, 55 by 86 cm, in a ring 16 m across. Nothing here is built.
-            </p>
-          </div>
-        </div>
-      </section>
-
       {/* ── Instrument ── */}
-      <section id="instrument" className="scroll-mt-6 px-5 pb-24 md:px-10" onKeyDown={onKey}>
+      <section id="instrument" className="scroll-mt-20 px-5 pb-24 md:px-10" onKeyDown={onKey}>
         <div className="flex flex-wrap items-end justify-between gap-6 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
           <h2 className="obs-title text-[clamp(2rem,4.4vw,4rem)]">
             {p.name}
@@ -864,87 +763,20 @@ export function Observatory({ analysis }: { analysis: Record<PlaceKey, PlaceAnal
         </div>
       </section>
 
-      {/* ── Sources ── */}
+      {/* ── Sources: the full list, with raw data for every place, is on the methodology page ── */}
       <section id="sources" className="px-5 pb-24 md:px-10">
-        <h2 className="obs-title border-t pt-6 text-[clamp(2rem,4.4vw,4rem)]" style={{ borderColor: 'var(--obs-ink)' }}>
-          Sources
-          <sup className="count">{SOURCES.length}</sup>
-        </h2>
-        <p className="mt-6 max-w-[60ch]" style={{ color: 'var(--obs-2)' }}>
-          Everything shown on this page, where it comes from, what kind of knowledge it is, and a link that fetches the same raw data for{' '}
-          {p.name}. Citations and licences checked on {sourcesFile.accessed}.
-        </p>
-        <ul className="mt-8">
-          {SOURCES.map((src) => {
-            const raw = rawUrl(src.id, { lat: p.lat, lon: p.lon });
-            const used = DATA.filter((d) => d.source === src.id);
-            const noted = notes.filter((n) => used.some((d) => d.id === n.target)).length;
-            return (
-              <li key={src.id} className="grid grid-cols-12 gap-x-6 gap-y-3 border-b py-6 [overflow-wrap:anywhere]" style={{ borderColor: 'var(--obs-line)' }}>
-                <div className="col-span-12 min-w-0 md:col-span-3">
-                  <Chip tone={src.group === 'measured' ? 'solid' : src.group === 'illustration' ? 'ghost' : 'line'}>{GROUPS[src.group].label}</Chip>
-                  <p className="mt-3 text-[1.35rem] leading-[1.15] tracking-[-0.02em]">{src.title}</p>
-                  <p className="obs-label mt-2" style={{ color: 'var(--obs-2)' }}>
-                    {src.provider}
-                  </p>
-                </div>
-                <div className="col-span-12 min-w-0 md:col-span-6">
-                  <p>{src.citation}</p>
-                  {src.resolution && (
-                    <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
-                      {src.resolution}
-                    </p>
-                  )}
-                  {src.caveats.map((c) => (
-                    <p key={c} className="mt-2" style={{ color: 'var(--obs-2)' }}>
-                      {c}
-                    </p>
-                  ))}
-                  {used.length > 0 && (
-                    <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
-                      Shown here as: {used.map((d) => d.label).join(' | ')}
-                    </p>
-                  )}
-                </div>
-                <div className="obs-label col-span-12 flex min-w-0 flex-col items-start md:col-span-3 md:items-end md:text-right">
-                  {src.doi && (
-                    <a className={SRC_LINK} href={`https://doi.org/${src.doi}`} style={{ textTransform: 'none', overflowWrap: 'anywhere' }}>
-                      doi:{src.doi}
-                    </a>
-                  )}
-                  {src.provider !== 'This project' && (
-                    <a className={SRC_LINK} href={src.url}>
-                      About this dataset
-                    </a>
-                  )}
-                  {raw && (
-                    <a className={SRC_LINK} href={raw}>
-                      Raw data for {p.name}
-                    </a>
-                  )}
-                  {src.licenceUrl ? (
-                    <a className={SRC_LINK} href={src.licenceUrl}>
-                      {src.licence}
-                    </a>
-                  ) : (
-                    <span className="inline-flex min-h-[44px] items-center">{src.licence}</span>
-                  )}
-                  <span style={{ color: 'var(--obs-2)' }}>
-                    {noted} annotation{noted === 1 ? '' : 's'} from you
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-3">
-          {(Object.keys(GROUPS) as Group[]).map((gk) => (
-            <p key={gk}>
-              <span className="obs-label block">{GROUPS[gk].label}</span>
-              <span style={{ color: 'var(--obs-2)' }}>{GROUPS[gk].note}</span>
-            </p>
-          ))}
+        <div className="flex flex-wrap items-baseline justify-between gap-4 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          <h2 className="obs-title text-[clamp(1.6rem,3vw,2.4rem)]">
+            Sources
+            <sup className="count">{SOURCES.length}</sup>
+          </h2>
+          <Link href="/methodology#sources" className="obs-btn obs-label">
+            Every source, licence and raw data link →
+          </Link>
         </div>
+        <p className="mt-4 max-w-[60ch]" style={{ color: 'var(--obs-2)' }}>
+          {SOURCES.map((src) => src.provider).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}. Citations and licences checked on {sourcesFile.accessed}.
+        </p>
       </section>
 
       {/* ── Colophon ── */}

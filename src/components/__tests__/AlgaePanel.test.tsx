@@ -34,7 +34,8 @@ describe('AlgaePanel', () => {
     });
 
     it('should render date when provided', () => {
-      render(<AlgaePanel date="Feb 4" />);
+      // The date lives in the content overlay, which renders only with a title or microseason name
+      render(<AlgaePanel microseasonName="East wind melts the ice" date="Feb 4" />);
       expect(screen.getByText('Feb 4')).toBeInTheDocument();
     });
 
@@ -65,7 +66,7 @@ describe('AlgaePanel', () => {
     it('should render default LEDs', () => {
       const { container } = render(<AlgaePanel />);
       // Default is 5 LEDs
-      const leds = container.querySelectorAll('[style*="backgroundColor"]');
+      const leds = container.querySelectorAll('[style*="background-color"]');
       expect(leds.length).toBeGreaterThanOrEqual(5);
     });
 
@@ -177,7 +178,7 @@ describe('AlgaePanel', () => {
 
     it('should render brass frame', () => {
       const { container } = render(<AlgaePanel />);
-      const frame = container.querySelector('[style*="linear-gradient(135deg"]');
+      const frame = container.querySelector('[style*="135deg"]');
       expect(frame).toBeInTheDocument();
     });
   });

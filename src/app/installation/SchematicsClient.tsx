@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * /schematics — how the object is built, and every drawing of it.
+ * /installation — how the object is built, and every drawing of it.
  *
  * First the build, to explore: one panel taken apart (interactive model with
  * a numbered parts list), put together step by step (each step a protocol
@@ -17,7 +17,10 @@
  */
 import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
-import { CalendarTwinSheet, PidSheet, VenuePlanSheet } from '@/components/DigitalTwin';
+import { SideNav } from '@/components/Schematics/SideNav';
+import { CalendarTwinSheet, ParametersTable, PidSheet, VenuePlanSheet } from '@/components/DigitalTwin';
+import { YearSection, type TwinAnalysis } from '@/components/DigitalTwin/YearSection';
+import { PALETTES, type TwinTheme } from '@/lib/twin/blueprint';
 import { ACID, BuildSequence, Explorer, Whole, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
 import { microseasons } from '@/data/microseasons';
 import { buildCalendarTwin, panelForDate } from '@/lib/twin/build-calendar';
@@ -39,11 +42,13 @@ function LintLine({ result }: { result: LintResult }) {
   );
 }
 
-function Sheet({ drawing, title, blurb, lint, children }: { drawing: string; title: string; blurb: string; lint: LintResult; children: ReactNode }) {
+function Sheet({ id, drawing, title, blurb, lint, children }: { id: string; drawing: string; title: string; blurb: string; lint: LintResult; children: ReactNode }) {
   return (
-    <div aria-label={`${drawing} ${title}`} style={{ borderTop: '1px solid #d1d5db', paddingTop: 18, marginTop: 28 }}>
-      <p style={{ ...mono, color: INK, margin: 0 }}>{drawing}</p>
-      <h3 style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', fontWeight: 500, margin: '4px 0' }}>{title}</h3>
+    <div id={id} className="scroll-mt-24" aria-label={`${title}, drawing ${drawing}`} style={{ borderTop: '1px solid #d1d5db', paddingTop: 18, marginTop: 28 }}>
+      <h3 style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', fontWeight: 500, margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 12px' }}>
+        {title}
+        <span style={{ ...mono, color: '#5c5c5c', fontWeight: 400 }}>Drawing {drawing}</span>
+      </h3>
       <p style={{ lineHeight: 1.55, color: '#374151', margin: '0 0 14px', maxWidth: 720 }}>{blurb}</p>
       {children}
       <LintLine result={lint} />
@@ -51,7 +56,11 @@ function Sheet({ drawing, title, blurb, lint, children }: { drawing: string; tit
   );
 }
 
-export default function SchematicsPage() {
+export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis }) {
+  // Paper or the dark plate, for every drawing and table from section 06 down.
+  const [theme, setTheme] = useState<TwinTheme>('classic');
+  const dark = theme === 'blueprint';
+  const plate = PALETTES[theme];
   const twin = useMemo(() => buildCalendarTwin(microseasons, { today: new Date() }), []);
   const today = useMemo(() => panelForDate(twin.panels, new Date())?.panel ?? twin.panels[0], [twin]);
   const venue = useMemo(() => buildVenuePlan(twin), [twin]);
@@ -61,30 +70,39 @@ export default function SchematicsPage() {
   const t = buildTime();
 
   return (
-    <div style={{ minHeight: '100vh', background: '#fff', color: INK }}>
-      <header style={{ padding: '120px 24px 28px' }}>
+    <div className="lg:flex lg:items-start" style={{ minHeight: '100svh', background: '#fff', color: INK, paddingTop: 80 }}>
+      <SideNav
+        items={[
+          { id: 'parts', n: '01', label: 'Take it apart', note: `${PARTS.length} parts` },
+          { id: 'build', n: '02', label: 'Put it together', note: `${STEPS.length} steps, ${span(t.hands)}` },
+          { id: 'whole', n: '03', label: 'Join seventy-two' },
+          { id: 'needs', n: '04', label: 'What it takes' },
+          { id: 'open', n: '05', label: 'Before anything is cut' },
+          {
+            id: 'drawings',
+            n: '06',
+            label: 'The drawings',
+            children: [
+              { id: 'panel-layout', label: 'Panel layout' },
+              { id: 'system-diagram', label: 'System diagram' },
+              { id: 'panel-diagram', label: 'One panel’s diagram' },
+              { id: 'venue-plan', label: 'Venue plan' },
+            ],
+          },
+          { id: 'parameters', n: '07', label: 'The numbers' },
+          { id: 'through-a-year', n: '08', label: 'Through a year' },
+        ]}
+      />
+      <div className="min-w-0 flex-1">
+      <header style={{ padding: '40px 24px 28px' }}>
         <div style={{ maxWidth: 1240, margin: '0 auto' }}>
-          <p style={{ ...mono, color: INK, margin: 0 }}>Microseasons | schematics | MS-CAL-001 to 004</p>
+          <p style={{ ...mono, color: INK, margin: 0 }}>Microseasons | installation | drawings MS-CAL-001 to 004</p>
           <h1 style={{ fontSize: 'clamp(2.4rem, 6vw, 5rem)', lineHeight: 0.98, letterSpacing: '-0.03em', fontWeight: 500, margin: '10px 0 16px', maxWidth: '14ch' }}>How a panel is built.</h1>
           <p style={{ maxWidth: 720, lineHeight: 1.55, margin: 0, color: '#374151' }}>
             Each of the seventy-two panels is a small living cell between two panes of glass: microbes on an electrode buried in mud, and algae in the water above it. This page takes one apart, puts it together in {STEPS.length} steps, and says what the whole
             object would take to make.
           </p>
           <p style={{ ...mono, margin: '16px 0 0', padding: '8px 10px', border: `1px dashed ${INK}`, display: 'inline-block' }}>A design, not a record | nothing has been cut or measured | every time is an estimate</p>
-          <nav aria-label="On this page" style={{ display: 'flex', flexWrap: 'wrap', gap: '0 22px', marginTop: 10, ...mono }}>
-            {[
-              ['#parts', `01 Take it apart | ${PARTS.length} parts`],
-              ['#build', `02 Put it together | ${STEPS.length} steps, ${span(t.hands)}`],
-              ['#whole', '03 Join seventy-two'],
-              ['#needs', '04 What it takes'],
-              ['#open', '05 Before anything is cut'],
-              ['#drawings', '06 The drawings'],
-            ].map(([href, label]) => (
-              <a key={href} href={href} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: INK, textDecoration: 'underline', textUnderlineOffset: 3 }}>
-                {label}
-              </a>
-            ))}
-          </nav>
         </div>
       </header>
 
@@ -121,21 +139,30 @@ export default function SchematicsPage() {
                 How the sheets work
               </a>{' '}
               |{' '}
-              <Link href="/twin" style={{ color: INK, textDecoration: 'underline' }}>
-                The interactive twin
-              </Link>
+              <a href="#parameters" style={{ color: INK, textDecoration: 'underline' }}>
+                The numbers behind them
+              </a>
             </>
           }
         >
-          <Sheet drawing={twin.title.drawing} title="Elevations, face A and face B" blurb="The object from both sides: thirty-six panels per face, the culture loop, the bus rails and the crossover through the plinth head. Click a panel to open its own sheet below." lint={lint.twin}>
-            <CalendarTwinSheet spec={twin} initialState="today" theme="classic" onSelectPanel={setPanel} />
+          <div role="group" aria-label="Show the drawings on" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 4 }}>
+            <span style={{ ...mono, color: INK }}>Show the drawings on</span>
+            {([['classic', 'Paper'], ['blueprint', 'Dark plate']] as [TwinTheme, string][]).map(([t, label]) => (
+              <button key={t} type="button" aria-pressed={theme === t} onClick={() => setTheme(t)} style={{ ...mono, minHeight: 44, padding: '0 16px', borderRadius: 999, border: `1px solid ${INK}`, background: theme === t ? ACID : '#fff', color: INK, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <Sheet id="panel-layout" drawing={twin.title.drawing} title="Panel layout: both faces" blurb="The object from both sides: thirty-six panels per face, the culture loop, the bus rails and the crossover through the plinth head. Click a panel to open its own sheet below." lint={lint.twin}>
+            <CalendarTwinSheet key={theme} spec={twin} initialState="today" theme={theme} onSelectPanel={setPanel} />
           </Sheet>
 
-          <Sheet drawing={arrayPid.title.drawing} title="Array P&ID: hydraulics and bus" blurb="Reservoir, pump and the seventy-two-panel loop, the return and drain, and the cells onto the bus, with the instrument loops and the interlocks." lint={lint.array}>
-            <PidSheet spec={arrayPid} theme="classic" />
+          <Sheet id="system-diagram" drawing={arrayPid.title.drawing} title="System diagram: water and power" blurb="Reservoir, pump and the seventy-two-panel loop, the return and drain, and the cells onto the bus, with the instrument loops and the interlocks." lint={lint.array}>
+            <PidSheet key={theme} spec={arrayPid} theme={theme} />
           </Sheet>
 
-          <Sheet drawing={panelSheet.title.drawing} title={`Panel P&ID: #${panel.n} ${panel.nameEn}`} blurb="One panel as a process: the anode chamber, the membrane, the culture window and cathode, the light and the day strip. Seventy-two of these exist; pick one." lint={lint.panel}>
+          <Sheet id="panel-diagram" drawing={panelSheet.title.drawing} title={`One panel’s diagram: #${panel.n} ${panel.nameEn}`} blurb="One panel as a process: the anode chamber, the membrane, the culture window and cathode, the light and the day strip. Seventy-two of these exist; pick one." lint={lint.panel}>
             <div role="group" aria-label="Choose a panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 4, margin: '0 0 16px', maxHeight: 180, overflowY: 'auto', border: `1px solid ${INK}`, padding: 8 }}>
               {twin.panels.map((p) => {
                 const on = p.id === panel.id;
@@ -146,14 +173,27 @@ export default function SchematicsPage() {
                 );
               })}
             </div>
-            <PidSheet key={panelSheet.id} spec={panelSheet} theme="classic" />
+            <PidSheet key={panelSheet.id + theme} spec={panelSheet} theme={theme} />
           </Sheet>
 
-          <Sheet drawing={venue.title.drawing} title="Venue plan and section" blurb="Footprint, viewing and service clearances on a venue floor, a section through the plinth, and the datasheet block, each row carrying the basis of its number." lint={lint.venue}>
-            <VenuePlanSheet spec={venue} theme="classic" />
+          <Sheet id="venue-plan" drawing={venue.title.drawing} title="Venue plan" blurb="Footprint, viewing and service clearances on a venue floor, a section through the plinth, and the datasheet block, each row carrying the basis of its number." lint={lint.venue}>
+            <VenuePlanSheet key={theme} spec={venue} theme={theme} />
           </Sheet>
         </Section>
+
+        <Section id="parameters" n="07" title="The numbers" lead="Every figure the drawings rest on, with where it comes from. Nothing has been measured: each row says whether its number is a design choice, taken from published work, or an estimate.">
+          <div style={{ background: dark ? plate.plateBottom : 'transparent', padding: dark ? 16 : 0, borderRadius: dark ? 14 : 0 }}>
+            <ParametersTable sections={twin.parameters} theme={theme} caption="parameters · installation design basis · MS-CAL-001 / 004" />
+          </div>
+        </Section>
+
+        <Section id="through-a-year" n="08" title="Through a year" lead="The design run through a year at four places, with every uncertain figure given its range, and its claims checked against published cells.">
+          <div style={{ background: dark ? plate.plateBottom : 'transparent', color: plate.ink, padding: dark ? 16 : 0, borderRadius: dark ? 14 : 0 }}>
+            <YearSection analysis={analysis} theme={theme} />
+          </div>
+        </Section>
       </main>
+      </div>
     </div>
   );
 }

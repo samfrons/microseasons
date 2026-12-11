@@ -1,7 +1,7 @@
 /**
- * /twin — the engineering sheets, and under them the design run through a
- * year. The year is worked out here, on the server, when the page is built:
- * the reader's device draws the numbers and does not compute them.
+ * /installation (was /schematics): how the object is built, every drawing of it, the numbers the
+ * drawings rest on and the design run through a year. The year analysis is
+ * worked out here on the server and handed to the page.
  */
 import type { Metadata } from 'next';
 import { calendarAnalysis, thinnestAirYears, trimmed } from '@/lib/analysis';
@@ -9,15 +9,15 @@ import { designChecks, type Venue } from '@/lib/bio';
 import { history, RECENT } from '@/lib/history';
 import { observatory, placeKeys } from '@/lib/observatory';
 import type { TwinAnalysis } from '@/components/DigitalTwin/YearSection';
-import TwinClient from './TwinClient';
+import SchematicsClient from './SchematicsClient';
 
 export const metadata: Metadata = {
-  title: 'Digital twin | Microseasons',
+  title: 'Installation | Microseasons',
   description:
-    'The 72-panel bioreactor calendar as engineering sheets: elevations, venue plan, process diagrams and parameters, with the design run through a year at four places and its claims checked against published cells.',
+    'How a panel is built and how seventy-two are joined: parts, build steps, the engineering drawings, the numbers behind them, and the design run through a year at four places.',
 };
 
-export default function TwinPage() {
+export default function SchematicsPage() {
   const venues: Venue[] = ['gallery', 'hall'];
   const analysis: TwinAnalysis = trimmed({
     places: placeKeys.map((key) => ({
@@ -33,5 +33,5 @@ export default function TwinPage() {
     span: RECENT,
     checks: designChecks(),
   });
-  return <TwinClient analysis={analysis} />;
+  return <SchematicsClient analysis={analysis} />;
 }

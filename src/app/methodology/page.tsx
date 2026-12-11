@@ -13,7 +13,7 @@ import { LEAF_KO, MIN_YEARS, SOIL_EARLY, SOIL_LATE, calendarAnalysis, closureRec
 import { AWAKE, CALENDAR_DESIGN, CALENDAR_PRIORS, MUD_PRIORS, REFERENCES, designChecks, temperatureFactor, warmingFactor, type Prior } from '@/lib/bio';
 import { BASE, KO_DAYS, RECENT, history } from '@/lib/history';
 import { observatory, placeKeys } from '@/lib/observatory';
-import { GROUPS, type Source } from '@/lib/sources';
+import { DATA, GROUPS, rawUrl, type Source } from '@/lib/sources';
 
 export const metadata: Metadata = {
   title: 'Methodology | Microseasons',
@@ -147,6 +147,8 @@ export default function MethodologyPage() {
   });
   const gallery = calendarAnalysis('berlin', 'gallery');
   const checks = designChecks();
+  const marl = observatory.places.marl;
+  const noProjections = placeKeys.filter((k) => history[k].future.models === 0).map((k) => observatory.places[k].name);
   const anodeMid = { q10: 1.6, optC: 30, maxC: 47 };
   const cold = warmingFactor(4, anodeMid);
   const cardinalCold = temperatureFactor(4, { minC: 0, optC: 33, maxC: 47 });
@@ -164,7 +166,7 @@ export default function MethodologyPage() {
             <h1 className="col-span-12 lg:col-span-10 display text-[clamp(2.8rem,7vw,7.4rem)]">Where every number comes from, and how far to trust it.</h1>
             <div className="col-span-12 md:col-span-7 lg:col-span-6">
               <p className="lead text-[clamp(1.3rem,2vw,1.7rem)]" style={{ color: 'var(--ink-2)' }}>
-                The <Link href="/observatory" className="link-u">observatory</Link> and the <Link href="/twin" className="link-u">digital twin</Link> show
+                The <Link href="/observatory" className="link-u">observatory</Link> and the <Link href="/installation" className="link-u">digital twin</Link> show
                 measurements, models and design figures side by side. This page says which is which, how each is worked out, and what
                 would change the answer.
               </p>
@@ -236,7 +238,8 @@ export default function MethodologyPage() {
         <Prose>
           <p>
             Each source is one of seven kinds of knowledge, and the pages never merge kinds: a measured value and a modelled one are shown
-            apart and labelled. The list below is the registry the observatory itself reads.
+            apart and labelled. The list below is the registry the observatory itself reads, with what each source is shown as there and a link
+            that fetches the same raw data for each place.
           </p>
         </Prose>
         <ul className="mt-12 grid gap-x-6 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
@@ -270,6 +273,24 @@ export default function MethodologyPage() {
                 {s.caveats.map((c) => (
                   <p key={c}>{c}</p>
                 ))}
+                {DATA.some((d) => d.source === s.id) && (
+                  <p className="label" style={{ color: 'var(--ink-3)' }}>
+                    Shown in the Observatory as: {DATA.filter((d) => d.source === s.id).map((d) => d.label).join(' | ')}
+                  </p>
+                )}
+                {rawUrl(s.id, observatory.places[placeKeys[0]]) && (
+                  <p className="label flex flex-wrap items-center gap-x-5" style={{ color: 'var(--ink-3)' }}>
+                    <span>Raw data for</span>
+                    {placeKeys.map((k) => {
+                      const raw = rawUrl(s.id, observatory.places[k]);
+                      return raw ? (
+                        <a key={k} href={raw} className={META_LINK}>
+                          {observatory.places[k].name}
+                        </a>
+                      ) : null;
+                    })}
+                  </p>
+                )}
                 <p className="label flex flex-wrap items-center gap-x-5 pt-1" style={{ color: 'var(--ink-3)' }}>
                   {s.doi && (
                     <a href={`https://doi.org/${s.doi}`} className="inline-flex min-h-[44px] items-center break-all" style={{ textTransform: 'none', textDecoration: 'underline', textUnderlineOffset: 3 }}>
@@ -327,7 +348,8 @@ where it is under 0.06 °C per day (midsummer, midwinter) no answer is given`}</
           <p>
             Projections are seven climate models of the CMIP6 HighResMIP set. Each is shifted so that its 1991 to 2020 mean for a span
             equals the station&apos;s, then smoothed over eleven years; the page shows the lowest, middle and highest of the seven. They are
-            climate, not a forecast of any year. The mine site has none yet: the projection service did not answer on the day it was built.
+            climate, not a forecast of any year.
+            {noProjections.length > 0 && ` ${noProjections.join(' and ')} ${noProjections.length === 1 ? 'has' : 'have'} none yet: the projection service did not answer on the day the place was built.`}
           </p>
           <p>
             A satellite look counts only if the product&apos;s own reliability flag is good or marginal; cloud, snow and fill are shown as
@@ -535,9 +557,18 @@ T = outdoor mean of the span + 0 to 5 °C          in an unheated hall`}</Formul
             measures gas, water or soil.
           </p>
           <p>
-            Two of the site&apos;s layers differ from the cities&apos;. Its 2025 weather comes from a coarser model (see{' '}
-            <a href="#places" className="link-u">Places</a>), because the usual one had reached its daily request limit; rerunning the
-            fetch script replaces it. And the soil map returns nothing for the point: it leaves industrial ground blank.
+            {marl.model ? (
+              <>
+                Two of the site&apos;s layers differ from the cities&apos;. Its 2025 weather comes from a coarser model (see{' '}
+                <a href="#places" className="link-u">Places</a>), because the usual one had reached its daily request limit; rerunning the
+                fetch script replaces it. And the soil map returns nothing for the point: it leaves industrial ground blank.
+              </>
+            ) : (
+              <>
+                One of the site&apos;s layers differs from the cities&apos;: the soil map returns nothing for the point, because it leaves
+                industrial ground blank. Its weather and station record are built exactly as theirs are.
+              </>
+            )}
           </p>
         </Prose>
       </Section>
