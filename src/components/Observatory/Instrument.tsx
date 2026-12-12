@@ -11,7 +11,7 @@
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion, useReducedMotion as useStill } from 'framer-motion';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, INK_3, LINE, SOFT } from '@/lib/design';
 import { CEU, CHERRY, asSeasons, blackthorn, ceuAt, dateOfDoy, monthOfKo, signFor, type DeepPlace, type Lane } from '@/lib/deeptime';
@@ -259,6 +259,40 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   const pictures = useMemo(() => pictureFiles(place), [place]);
   const dm = (iso: string) => `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.`;
   const cover = embedded && !open;
+  // On a phone the closed cover is stacked: the words at the top, the hall in a clear band of its own, the panel controls below.
+  // The band is the gap left between the two blocks, so nothing can lie over the hall; the blocks are measured and the hall layer is inset by them.
+  const [phone, setPhone] = useState(false);
+  const [band, setBand] = useState<{ top: number; bottom: number; h: number } | null>(null);
+  const [bandOn, setBandOn] = useState(false);
+  const coverRef = useRef<HTMLDivElement>(null);
+  const coverTop = useRef<HTMLDivElement>(null);
+  const coverBottom = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setPhone(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+  const stacked = cover && phone;
+  useLayoutEffect(() => {
+    if (!stacked) return;
+    const measure = () => {
+      const root = coverRef.current, top = coverTop.current, bottom = coverBottom.current;
+      if (!root || !top || !bottom) return;
+      const cs = getComputedStyle(top.parentElement ?? root);
+      const w = root.clientWidth;
+      const h = Math.round(Math.min(w * 0.7, 340));
+      const next = { top: Math.round(parseFloat(cs.paddingTop) + top.offsetHeight + 8), bottom: Math.round(parseFloat(cs.paddingBottom) + bottom.offsetHeight + 8), h };
+      setBand((b) => (b && b.top === next.top && b.bottom === next.bottom && b.h === next.h ? b : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    [coverRef.current, coverTop.current, coverBottom.current].forEach((el) => el && ro.observe(el));
+    const raf = requestAnimationFrame(() => setBandOn(true));
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+  }, [stacked, place, ko, view]);
+  const inset = stacked && band ? band : null;
   // Who was seen in these days, and how often the satellite saw the ground.
   const seenBy = witnessedIn(place, ko);
   const topSeen = seenBy?.top.find((t) => t.common) ?? seenBy?.top[0];
@@ -326,7 +360,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   );
 
   return (
-    <div ref={rootRef} id={embedded ? 'hall' : undefined} className="obs lg:h-[100svh]" style={{ minHeight: '100svh', display: 'flex', flexDirection: 'column', background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
+    <div ref={rootRef} id={embedded ? 'hall' : undefined} className={`obs lg:h-[100svh] ${phone && embedded && bandOn ? 'transition-[min-height] duration-500 motion-reduce:transition-none' : ''}`} style={{ minHeight: stacked && band ? 0 : '100svh', display: 'flex', flexDirection: 'column', background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
       {/* Room for the site header, which is fixed over the top of every page. */}
       <div aria-hidden className={`shrink-0 transition-[height] duration-500 motion-reduce:transition-none ${cover ? 'h-0' : 'h-16 lg:h-20'}`} style={{ background: embedded ? '#0b0b0b' : undefined }} />
       {/* The header, the columns and the timeline slide open when a panel is opened and away when it is closed, so the hall is never jolted. */}
@@ -553,12 +587,12 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         </aside>
 
         {/* stage */}
-        <section className={`order-1 min-w-0 lg:order-none lg:min-h-0 lg:grow lg:basis-0 transition-[min-height,flex-basis,flex-grow] duration-500 motion-reduce:transition-none ${open ? `min-h-[62svh] ${narrow ? 'xl:grow-0 xl:basis-[560px]' : ''}` : 'min-h-[100svh]'}`} style={{ position: 'relative', background: '#0b0b0b', color: '#fff', overflow: 'hidden', borderBottom: `1px solid ${LINE}` }}>
+        <section className={`order-1 min-w-0 lg:order-none lg:min-h-0 lg:grow lg:basis-0 ${phone && !bandOn ? '' : 'transition-[min-height,flex-basis,flex-grow]'} duration-500 motion-reduce:transition-none ${open ? `min-h-[62svh] ${narrow ? 'xl:grow-0 xl:basis-[560px]' : ''}` : 'min-h-[100svh]'}`} style={{ ...(inset ? { minHeight: inset.top + inset.h + inset.bottom } : {}), position: 'relative', background: '#0b0b0b', color: '#fff', overflow: 'hidden', borderBottom: `1px solid ${LINE}` }}>
           <style>{'@keyframes ms-fade{from{opacity:0}to{opacity:1}}.ms-fade{animation:ms-fade .5s ease both}@media(prefers-reduced-motion:reduce){.ms-fade{animation:none}}'}</style>
           {/* The hall is always underneath. The single panel, its drawing and the panel taken apart fade in over it and out again, so no change of view cuts. */}
           <AnimatePresence initial={false}>
           {view !== 'wheel' && (
-            <motion.div key="hall" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.45 }} style={{ position: 'absolute', inset: 0 }}>
+            <motion.div key="hall" data-hero-hall className={bandOn ? 'transition-[top,bottom] duration-500 motion-reduce:transition-none' : ''} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.45 }} style={{ position: 'absolute', left: 0, right: 0, top: inset ? inset.top : 0, bottom: inset ? inset.bottom : 0 }}>
             <ModelFrame preload={loadHall} paused={hallCovered} poster="/images/models/hall.jpg" posterPortrait="/images/models/hall-portrait.jpg" alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them" style={{ position: 'absolute', inset: 0 }}>
               {(api) => (
                 <Hall
@@ -658,11 +692,18 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           </AnimatePresence>
           <AnimatePresence initial={false}>
           {cover && (
-            <motion.div key="cover" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.4 }} style={{ position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none' }}>
+            <motion.div key="cover" ref={coverRef} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.4 }} style={{ position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none' }}>
               {/* Keeps the words readable when a lit panel sits behind them. */}
+              {inset ? (
+                <>
+                  <div aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: inset.top, height: 28, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, #0b0b0b, rgba(11,11,11,0))' }} />
+                  <div aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: inset.bottom, height: 28, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to top, #0b0b0b, rgba(11,11,11,0))' }} />
+                </>
+              ) : (
               <div aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 54%, rgba(0,0,0,0.88) 100%)' }} />
+              )}
               <div className="p-5 pt-20 md:p-10 md:pt-24 lg:pt-28" style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pointerEvents: 'none' }}>
-                <div className="flex flex-wrap items-start justify-between gap-4">
+                <div ref={coverTop} data-hero-top className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p style={{ ...mono, margin: 0 }}>Microseasons Observatory | installation, concept render | {observatory.places[place].name}</p>
                     <h1 className="text-[clamp(2.2rem,5.6vw,5.4rem)]" style={{ letterSpacing: '-0.035em', lineHeight: 0.98, margin: '12px 0 0', fontWeight: 400 }}>
@@ -692,7 +733,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                     </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-12 items-end gap-x-4 gap-y-4 lg:gap-x-8">
+                <div ref={coverBottom} className="grid grid-cols-12 items-end gap-x-4 gap-y-4 lg:gap-x-8">
                   <div className="col-span-12 min-w-0 md:col-span-7" aria-live="polite">
                     <p style={{ ...mono, margin: 0 }}>
                       Panel {ko} of 72 · {dateRange(ms)}
