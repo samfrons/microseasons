@@ -38,6 +38,27 @@ export function costOf(usage: Usage[]): number {
   return Math.round(total * 10000) / 10000;
 }
 
+/** Checks a plan as a model returned it (24 terms, all 72 spans, usable colours) and puts it in the site's own shape. */
+export function toPlan(raw: z.infer<typeof PlanSchema>, language: string): CalendarPlan {
+  if (raw.terms.length !== 24) throw new Error(`The plan has ${raw.terms.length} terms, not 24.`);
+  const byId = new Map(raw.subjects.map((s) => [s.id, s]));
+  const subjects = Array.from({ length: 72 }, (_, i) => byId.get(i + 1));
+  if (subjects.some((s) => !s)) throw new Error('The plan does not cover all 72 spans.');
+  const d = raw.design;
+  const coloursOk = isHex(d.accent) && isHex(d.paper) && d.quarters.length === 4 && d.quarters.every(isHex);
+  return {
+    language: raw.language || language,
+    title: raw.title,
+    titleEnglish: raw.title_english,
+    character: raw.character,
+    terms: raw.terms,
+    subjects: subjects.map((s) => ({ id: s!.id, kind: s!.kind as SubjectKind, subject: s!.subject })),
+    design: coloursOk
+      ? { accent: d.accent, quarters: d.quarters as [string, string, string, string], paper: d.paper, motif: d.motif }
+      : { ...FALLBACK_DESIGN, motif: d.motif },
+  };
+}
+
 /** A draft entry as a writing pass returns it, before its colour and kind are attached. */
 export type Draft = Pick<Season, 'id' | 'name' | 'english' | 'line' | 'basis'>;
 
@@ -46,6 +67,8 @@ export interface Writers {
   plan(portrait: Portrait, language: string): Promise<CalendarPlan>;
   write(portrait: Portrait, plan: CalendarPlan, ids: number[], onDraft: (d: Draft) => void, fixes?: { season: Season; problem: string }[]): Promise<Draft[]>;
   check(portrait: Portrait, ids: number[], seasons: Season[]): Promise<{ id: number; problem: string }[]>;
+  /** How many of the four quarters may be written at once; all four unless said otherwise. */
+  parallel?: number;
 }
 
 /**
@@ -116,23 +139,7 @@ export function anthropicWriters(usage: Usage[]): Writers {
   return {
     async plan(portrait, language) {
       const raw = await ask({ model: PLAN_MODEL, prompt: planPrompt(portrait, language), schema: PlanSchema, effort: 'medium', maxTokens: 24000 });
-      if (raw.terms.length !== 24) throw new Error(`The plan has ${raw.terms.length} terms, not 24.`);
-      const byId = new Map(raw.subjects.map((s) => [s.id, s]));
-      const subjects = Array.from({ length: 72 }, (_, i) => byId.get(i + 1));
-      if (subjects.some((s) => !s)) throw new Error('The plan does not cover all 72 spans.');
-      const d = raw.design;
-      const coloursOk = isHex(d.accent) && isHex(d.paper) && d.quarters.length === 4 && d.quarters.every(isHex);
-      return {
-        language: raw.language || language,
-        title: raw.title,
-        titleEnglish: raw.title_english,
-        character: raw.character,
-        terms: raw.terms,
-        subjects: subjects.map((s) => ({ id: s!.id, kind: s!.kind as SubjectKind, subject: s!.subject })),
-        design: coloursOk
-          ? { accent: d.accent, quarters: d.quarters as [string, string, string, string], paper: d.paper, motif: d.motif }
-          : { ...FALLBACK_DESIGN, motif: d.motif },
-      };
+      return toPlan(raw, language);
     },
 
     async write(portrait, plan, ids, onDraft, fixes) {

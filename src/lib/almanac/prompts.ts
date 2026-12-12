@@ -9,6 +9,9 @@
  *                         side by side, each given only its own rows.
  *   check  Claude Haiku   reads each pass against its rows and lists entries
  *                         that claim something the record does not show.
+ *
+ * A model run on the owner's own machine (ollamaWriters.ts) is given the same
+ * instructions, with the plan cut into smaller pieces.
  */
 import { z } from 'zod';
 import { sheet, placeLine } from './sheet';
@@ -62,6 +65,14 @@ Visitors ask for the calendar of their own place. They give a town; the site gat
 
 A calendar is good when someone who lives there reads an entry and thinks "yes, that is this week", and when nothing in it claims what the records do not support. It is written from the records, with care for what they cannot show: the weather comes from a coarse model, and the sightings are what people happened to photograph. Spans are numbered 1 to 72 and begin on 4 February, as the traditional calendar does, so in the southern hemisphere span 1 falls in late summer.`;
 
+const SUBJECT_RULES = `Rest each choice on the sheet: a turning point, a change you can see in the weather rows, a species within the spans where its records peak, a holiday. You may also use dependable facts about this place that the sheet cannot show, such as a harvest, a river in flood, a wind with a local name, a festival that is not a public holiday, when you are confident they belong to those days; say "local knowledge" in the subject when you do. Do not place a species outside its recorded spans, and do not give a span weather its row does not show.
+
+Mix the kinds of subject across the year: plants, animals, light, water, sky and what people do, as well as weather. A calendar that is mostly temperatures is a weather report; aim for weather in no more than about a third of the spans, and prefer species an ordinary person there would know or notice over rare ones that only a specialist would find.`;
+
+const TERM_RULES = `Name the 24 terms (three spans each, two to four words) so that they read as the larger movements of the year in this place rather than as translations of the Japanese terms.`;
+
+const DESIGN_RULES = `Choose the calendar's colours from the place itself: its stone, soil, water, light and what is in leaf or flower in each quarter. The four quarter colours tint a wheel of 72 segments on the paper colour, so mid-tones that differ clearly from each other work best; the accent marks today and must stand out on the paper. Name one motif from the place that a drawing or an engraving on the calendar could repeat.`;
+
 export function planPrompt(p: Portrait, language: string): string {
   return `${sheet(p)}
 
@@ -69,13 +80,46 @@ Plan the calendar for ${p.place.name}. It will be written in ${language}.
 
 For each of the 72 spans, choose the one thing it will be named after. This is the step where the whole year is in view, so use it to make the year read as a sequence: something arrives, peaks, and gives way to the next thing, and no subject is used twice.
 
-Rest each choice on the sheet: a turning point, a change you can see in the weather rows, a species within the spans where its records peak, a holiday. You may also use dependable facts about this place that the sheet cannot show, such as a harvest, a river in flood, a wind with a local name, a festival that is not a public holiday, when you are confident they belong to those days; say "local knowledge" in the subject when you do. Do not place a species outside its recorded spans, and do not give a span weather its row does not show.
+${SUBJECT_RULES}
 
-Mix the kinds of subject across the year: plants, animals, light, water, sky and what people do, as well as weather. A calendar that is mostly temperatures is a weather report; aim for weather in no more than about a third of the spans, and prefer species an ordinary person there would know or notice over rare ones that only a specialist would find.
+${TERM_RULES}
 
-Name the 24 terms (three spans each, two to four words) so that they read as the larger movements of the year in this place rather than as translations of the Japanese terms.
+${DESIGN_RULES}`;
+}
 
-Choose the calendar's colours from the place itself: its stone, soil, water, light and what is in leaf or flower in each quarter. The four quarter colours tint a wheel of 72 segments on the paper colour, so mid-tones that differ clearly from each other work best; the accent marks today and must stand out on the paper. Name one motif from the place that a drawing or an engraving on the calendar could repeat.`;
+/*
+ * The same plan in smaller pieces, for a model that cannot hold the whole
+ * year's plan in one answer (a model run on the owner's own machine): first
+ * the frame (title, character, the 24 terms, the colours), then the subjects
+ * a quarter at a time, each told what the earlier quarters already used.
+ */
+export const FrameSchema = PlanSchema.omit({ subjects: true });
+export const SubjectsSchema = z.object({ subjects: PlanSchema.shape.subjects });
+
+export function framePrompt(p: Portrait, language: string): string {
+  return `${sheet(p)}
+
+Set out the frame of the calendar for ${p.place.name}. It will be written in ${language}. The 72 entries are chosen afterwards; here give its title, two or three sentences on what makes this place's year its own, the names of its 24 terms, and its colours.
+
+${TERM_RULES} Term 1 begins on 4 February and each term lasts about fifteen days, so term 1 is early February, term 7 early May, term 13 early August and term 19 early November. Give exactly 24, in order, each with its English rendering.
+
+${DESIGN_RULES} Write every colour as #rrggbb.`;
+}
+
+export function subjectsPrompt(p: Portrait, frame: Pick<CalendarPlan, 'title' | 'language' | 'character' | 'terms'>, ids: number[], used: string[]): string {
+  const first = ids[0];
+  const last = ids[ids.length - 1];
+  return `${sheet(p, ids)}
+
+THE CALENDAR
+"${frame.title}", written in ${frame.language}. ${frame.character}
+
+TERMS FOR THESE SPANS
+${ids.filter((id) => (id - 1) % 3 === 0).map((id) => `spans ${id} to ${id + 2}: "${frame.terms[Math.floor((id - 1) / 3)]?.name ?? ''}"`).join('\n')}
+${used.length ? `\nALREADY USED IN OTHER PARTS OF THE YEAR (do not use again)\n${used.join('; ')}\n` : ''}
+For each span from ${first} to ${last}, choose the one thing it will be named after, so that these ${ids.length} spans read as a sequence: something arrives, peaks, and gives way to the next thing. Use no subject twice. Give exactly ${ids.length} entries, with the span numbers ${first} to ${last} in order.
+
+${SUBJECT_RULES}`;
 }
 
 const EXAMPLES = `Three entries from the Berlin calendar, to show the manner (do not reuse their wording):
@@ -128,6 +172,8 @@ These entries were written for the calendar of ${placeLine(p)}. Check each again
 - a species named outside the spans where its records reach half the peak, or one that is not in the records and not marked as local knowledge;
 - a holiday placed in the wrong span;
 - a basis that does not match what the name and line say.
+
+The records are in °C, mm and cm. An entry may give the same figure in the units people there use (°F, inches); convert before judging it.
 
 "Local knowledge" entries are allowed when they are plausible for this place and these dates. Wording and style are not your concern. Most entries will be fine; return an empty list when they all are. For each problem give the span number and one sentence saying what is wrong.`;
 }

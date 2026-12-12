@@ -23,7 +23,7 @@ export type Stage = 'gather' | 'plan' | 'write' | 'check' | 'save';
 export type Run =
   | { status: 'idle' }
   | { status: 'error'; message: string }
-  | { status: 'running'; stage: Stage; plan: CalendarPlan | null; seasons: (Season | undefined)[] };
+  | { status: 'running'; stage: Stage; plan: CalendarPlan | null; seasons: (Season | undefined)[]; /** Roughly how long it takes, once the server has said. */ minutes?: number };
 
 interface MakerState {
   place: Place | null;

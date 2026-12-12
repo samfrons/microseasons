@@ -201,7 +201,7 @@ export interface Calendar {
 
 /** What the writing route sends while it works, one JSON object per line. */
 export type MakeEvent =
-  | { type: 'stage'; stage: 'gather' | 'plan' | 'write' | 'check' | 'save' }
+  | { type: 'stage'; stage: 'gather' | 'plan' | 'write' | 'check' | 'save'; /** With the first stage: roughly how long the whole thing takes. */ minutes?: number }
   | { type: 'plan'; plan: CalendarPlan }
   | { type: 'season'; season: Season }
   | { type: 'done'; slug: string }

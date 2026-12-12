@@ -93,7 +93,7 @@ export function Maker() {
         } else {
           setRun((r) => {
             if (r.status !== 'running') return r;
-            if (e.type === 'stage') return { ...r, stage: e.stage };
+            if (e.type === 'stage') return { ...r, stage: e.stage, minutes: e.minutes ?? r.minutes };
             if (e.type === 'plan') return { ...r, plan: e.plan };
             const seasons = [...r.seasons];
             seasons[e.season.id - 1] = e.season;
@@ -171,7 +171,7 @@ export function Maker() {
               <p style={{ margin: '14px 0 0', maxWidth: '60ch', fontSize: 17, lineHeight: 1.55, color: INK_2 }}>
                 {nothing
                   ? 'There is too little on record for this place to write from. Try the nearest larger town.'
-                  : 'Seventy-two names, one for every five days of the year, each resting on the records above, with colours taken from this place’s own year. It takes about two minutes and is saved to your account.'}
+                  : 'Seventy-two names, one for every five days of the year, each resting on the records above, with colours taken from this place’s own year. It takes a few minutes and is saved to your account.'}
               </p>
 
               {!nothing && (
@@ -235,7 +235,7 @@ export function Maker() {
                   <div className="h-full" style={{ width: `${Math.max(4, (written / 72) * 100)}%`, background: INK, transition: 'width 400ms' }} />
                 </div>
                 <p style={{ margin: '14px 0 0', fontSize: 14, lineHeight: 1.5, color: INK_2 }}>
-                  You can leave this page. The calendar is saved to your account when it is finished.
+                  {run.minutes ? `This takes about ${run.minutes} minutes. ` : ''}You can leave this page. The calendar is saved to your account when it is finished.
                 </p>
               </div>
               <div className="min-w-0">

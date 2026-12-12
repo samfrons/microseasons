@@ -10,7 +10,8 @@ import type { CalendarPlan, Portrait, SubjectKind } from './types';
 
 const ANIMALS = new Set(['bird', 'insect', 'mammal', 'amphibian', 'reptile', 'fish']);
 
-function subjectFor(p: Portrait, id: number): { kind: SubjectKind; subject: string; basis: string } {
+/** What a span can be named after from the records alone, when no model has chosen. */
+export function subjectFor(p: Portrait, id: number): { kind: SubjectKind; subject: string; basis: string } {
   const seen = p.nature?.seasonal.find((s) => s.peak === id);
   if (seen) {
     const name = seen.local ?? seen.english ?? seen.name;

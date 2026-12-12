@@ -4,6 +4,7 @@
  * pass against the records, and reword the few entries the check rejects.
  */
 import { spanColours } from './colour';
+import { pool } from './http';
 import type { Draft, Writers } from './models';
 import type { CalendarPlan, MakeEvent, Portrait, Season } from './types';
 
@@ -39,8 +40,7 @@ export async function makeCalendar(portrait: Portrait, language: string, writers
     emit({ type: 'season', season });
   };
 
-  await Promise.all(
-    PASSES.map(async (ids) => {
+  await pool(PASSES, writers.parallel ?? PASSES.length, async (ids) => {
       let drafts = await writers.write(portrait, plan, ids, show);
       // A pass that skipped spans is asked once more for the ones it missed.
       const missing = ids.filter((id) => !drafts.some((d) => d.id === id));
@@ -61,8 +61,7 @@ export async function makeCalendar(portrait: Portrait, language: string, writers
           .write(portrait, plan, fixes.map((f) => f.season.id), show, fixes)
           .catch(() => []);
       }
-    }),
-  );
+  });
 
   return { plan, seasons: Array.from({ length: 72 }, (_, i) => seasons.get(i + 1)!) };
 }

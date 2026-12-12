@@ -13,12 +13,15 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { makeCalendar } from '@/lib/almanac/make';
 import { anthropicWriters, costOf } from '@/lib/almanac/models';
+import { ollamaWriters } from '@/lib/almanac/ollamaWriters';
 import { sampleWriters } from '@/lib/almanac/sampleWriters';
 import { gatherPortrait, readPlace } from '@/lib/almanac/portrait';
 import type { MakeEvent, Usage } from '@/lib/almanac/types';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
+// Five minutes covers Anthropic's models. A local model takes longer, which is fine where the
+// site runs on the owner's own machine (no limit there) but not on Vercel.
 export const maxDuration = 300;
 
 const DAILY_LIMIT = Number(process.env.CALENDAR_DAILY_LIMIT ?? 3);
@@ -35,10 +38,12 @@ const slugify = (name: string) =>
     .slice(0, 40) || 'calendar';
 
 export async function POST(request: NextRequest) {
-  // On a developer's machine, CALENDAR_WRITER=sample fills the calendar with plainly marked
-  // sample text at no cost, so the page can be tried without the paid service. Never on the live site.
+  // Who writes: Anthropic's models (the default, needs ANTHROPIC_API_KEY and costs money), a model
+  // run under Ollama on the owner's own machine (CALENDAR_WRITER=ollama, free but slow), or, on a
+  // developer's machine only, plainly marked sample text (CALENDAR_WRITER=sample).
   const sample = process.env.NODE_ENV !== 'production' && process.env.CALENDAR_WRITER === 'sample';
-  if (!sample && !process.env.ANTHROPIC_API_KEY) {
+  const local = process.env.CALENDAR_WRITER === 'ollama';
+  if (!sample && !local && !process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json({ error: 'The writing service is not set up on this site yet.' }, { status: 503 });
   }
   const body = (await request.json().catch(() => null)) as { place?: unknown; language?: unknown } | null;
@@ -88,12 +93,13 @@ export async function POST(request: NextRequest) {
         }
       };
       try {
-        emit({ type: 'stage', stage: 'gather' });
+        // The page says how long to expect: about two minutes with Anthropic's models, a quarter of an hour with a local one.
+        emit({ type: 'stage', stage: 'gather', minutes: local ? 15 : 2 });
         const portrait = await gatherPortrait(place);
         if (!portrait.climate && !portrait.nature) throw new Error('Neither the weather record nor any sightings could be read for this place, so there is nothing to write from.');
         const language = typeof body?.language === 'string' && body.language.trim() ? body.language.trim().slice(0, 40) : portrait.language.name;
 
-        const made = await makeCalendar(portrait, language, sample ? sampleWriters() : anthropicWriters(usage), emit);
+        const made = await makeCalendar(portrait, language, sample ? sampleWriters() : local ? ollamaWriters(usage) : anthropicWriters(usage), emit);
 
         emit({ type: 'stage', stage: 'save' });
         const slug = `${slugify(place.name)}-${Math.random().toString(36).slice(2, 8)}`;
