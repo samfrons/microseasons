@@ -20,7 +20,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { SideNav } from '@/components/Schematics/SideNav';
 import type { TwinAnalysis } from '@/components/DigitalTwin/YearSection';
 import { PALETTES, type TwinTheme } from '@/lib/twin/blueprint';
-import { ACID, BuildSequence, Explorer, Whole, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
+import { ACID, BuildSequence, Explorer, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
 import { microseasons } from '@/data/microseasons';
 import { buildCalendarTwin, panelForDate } from '@/lib/twin/build-calendar';
 import { PARTS, STEPS, buildTime } from '@/lib/twin/fabrication';
@@ -34,6 +34,8 @@ const CalendarTwinSheet = dynamic(() => import('@/components/DigitalTwin/TwinShe
 const PidSheet = dynamic(() => import('@/components/DigitalTwin/TwinSheet').then((m) => m.PidSheet));
 const VenuePlanSheet = dynamic(() => import('@/components/DigitalTwin/TwinSheet').then((m) => m.VenuePlanSheet));
 const ParametersTable = dynamic(() => import('@/components/DigitalTwin/ParametersTable').then((m) => m.ParametersTable));
+// Section 03 reads each place's elevation; its code and that data also arrive after the top of the page.
+const Whole = dynamic(() => import('@/components/Schematics/Whole').then((m) => m.Whole));
 const YearSection = dynamic(() => import('@/components/DigitalTwin/YearSection').then((m) => m.YearSection));
 
 const DOC_URL = 'https://github.com/samfrons/microseasons/blob/main/docs/DIGITAL_TWIN.md';
