@@ -7,6 +7,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Entries } from '@/components/Almanac/Entries';
 import { OwnerBar } from '@/components/Almanac/OwnerBar';
+import { unitsFor } from '@/lib/almanac/units';
 import { PortraitView } from '@/components/Almanac/PortraitView';
 import { YearWheel } from '@/components/Almanac/YearWheel';
 import { SiteFooter } from '@/components/Commons/ui';
@@ -117,7 +118,7 @@ export default async function CalendarPage({ params }: { params: { slug: string 
       <section className="mx-auto w-full max-w-[1400px] px-5 pb-24 md:px-10 lg:px-14">
         <p style={{ ...mono, margin: 0, color: INK_2 }}>What it was written from</p>
         <h2 className="text-[clamp(1.8rem,4vw,3.2rem)]" style={{ fontWeight: 400, letterSpacing: '-0.035em', lineHeight: 1.05, margin: '10px 0 36px' }}>The records for {portrait.place.name}</h2>
-        <PortraitView spans={portrait.spans} climate={portrait.climate} nature={portrait.nature} holidays={portrait.holidays} climateNote={portrait.gaps[0]} natureNote={portrait.gaps[portrait.gaps.length - 1]} />
+        <PortraitView spans={portrait.spans} climate={portrait.climate} nature={portrait.nature} holidays={portrait.holidays} units={unitsFor(portrait.place.countryCode)} climateNote={portrait.gaps[0]} natureNote={portrait.gaps[portrait.gaps.length - 1]} />
       </section>
 
       <div className="ms">

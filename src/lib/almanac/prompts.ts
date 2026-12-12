@@ -16,6 +16,7 @@
 import { z } from 'zod';
 import { sheet, placeLine } from './sheet';
 import type { CalendarPlan, Portrait, Season } from './types';
+import { measures, unitsFor } from './units';
 
 const KINDS = ['weather', 'light', 'plant', 'animal', 'water', 'sky', 'people'] as const;
 
@@ -153,12 +154,12 @@ ${task}
 For each span give:
 - name: in ${plan.language}, in the manner of the traditional entries: a short plain phrase, two to seven words, that names a thing and what it does. Concrete nouns and verbs; no "season of", no abstractions, no metaphor the thing itself does not supply. Use the common local name of a species, never the scientific one.
 - english: the name in English, kept as plain as the original${plan.language.toLowerCase() === 'english' ? ' (the calendar is in English, so repeat the name)' : ''}.
-- line: one sentence in ${plan.language}, at most 25 words, saying what a person there would see, hear or feel in these days. A second detail from the records is welcome: a temperature in whole degrees, written the way people there write it, or how long the day is.
-- basis: in English and terse, the record the entry rests on, e.g. "Giant cicada recorded, peak; highs near 30 °C", or "Local knowledge: maize harvest" where the plan said so.
+- line: one sentence in ${plan.language}, at most 25 words, saying what a person there would see, hear or feel in these days. A second detail from the records is welcome: a temperature in whole degrees, or how long the day is. Every measure, here and in the basis, is given in the units of the records above and in no others. In the name and the line, say figures the way a person there would say them: whole degrees, "about five inches of snow", "half an inch of rain", not 4.8 or 0.37; the exact figure belongs in the basis.
+- basis: in English and terse, the record the entry rests on, e.g. "Giant cicada recorded, peak; highs near ${measures(unitsFor(p.place.countryCode)).hot}", or "Local knowledge: maize harvest" where the plan said so.
 
 Keep each planned subject. If the rows you were given contradict it, follow the rows and say what you changed in the basis.
 
-${EXAMPLES}`;
+${EXAMPLES}${unitsFor(p.place.countryCode) === 'us' ? '\n(The Berlin examples are in °C and mm because Berlin is. This calendar keeps to its own units.)' : ''}`;
 }
 
 export function checkPrompt(p: Portrait, ids: number[], seasons: Season[]): string {
@@ -173,7 +174,9 @@ These entries were written for the calendar of ${placeLine(p)}. Check each again
 - a holiday placed in the wrong span;
 - a basis that does not match what the name and line say.
 
-The records are in °C, mm and cm. An entry may give the same figure in the units people there use (°F, inches); convert before judging it.
+The records and the entries use the same units (see UNITS above). An entry that gives a measure in any other unit has a problem: say which unit it should use.
+
+You are shown only the rows for these spans and one either side. An entry that compares its days with another time of year you cannot see (midsummer, midwinter) is not a problem on that account.
 
 "Local knowledge" entries are allowed when they are plausible for this place and these dates. Wording and style are not your concern. Most entries will be fine; return an empty list when they all are. For each problem give the span number and one sentence saying what is wrong.`;
 }

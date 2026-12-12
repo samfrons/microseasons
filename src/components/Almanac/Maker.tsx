@@ -13,6 +13,7 @@ import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useMakerStore } from '@/store/useMakerStore';
 import { PlaceSearch } from './PlaceSearch';
+import { unitsFor } from '@/lib/almanac/units';
 import { PortraitView } from './PortraitView';
 import { YearWheel } from './YearWheel';
 import { button, field, label, primary } from './ui';
@@ -157,6 +158,7 @@ export function Maker() {
               // Sightings are placed by date, so they wait for the list of dates that comes with the weather.
               nature={basics ? nature : undefined}
               holidays={basics?.holidays ?? []}
+              units={unitsFor(place?.countryCode)}
               climateNote={basics?.error}
               natureNote={natureNote}
               onRetry={() => loadRecords(true)}

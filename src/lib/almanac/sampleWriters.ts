@@ -7,6 +7,7 @@
 import { FALLBACK_DESIGN } from './colour';
 import type { Draft, Writers } from './models';
 import type { CalendarPlan, Portrait, SubjectKind } from './types';
+import { measures, unitsFor } from './units';
 
 const ANIMALS = new Set(['bird', 'insect', 'mammal', 'amphibian', 'reptile', 'fish']);
 
@@ -18,7 +19,14 @@ export function subjectFor(p: Portrait, id: number): { kind: SubjectKind; subjec
     return { kind: ANIMALS.has(seen.group) ? 'animal' : 'plant', subject: name, basis: `${seen.name}: ${seen.count} records, most in this span` };
   }
   const c = p.climate?.spans[id - 1];
-  if (c) return { kind: 'weather', subject: `${Math.round(c.hi)} °C by day, ${Math.round(c.rain)} mm of rain`, basis: `mean high ${c.hi} °C, mean low ${c.lo} °C, ${c.rain} mm` };
+  if (c) {
+    const m = measures(unitsFor(p.place.countryCode));
+    return {
+      kind: 'weather',
+      subject: `${Math.round(m.temp(c.hi))} ${m.tempUnit} by day, ${m.rain(c.rain)} ${m.rainUnit} of rain`,
+      basis: `mean high ${m.temp(c.hi)} ${m.tempUnit}, mean low ${m.temp(c.lo)} ${m.tempUnit}, ${m.rain(c.rain)} ${m.rainUnit}`,
+    };
+  }
   return { kind: 'light', subject: `span ${id}`, basis: 'no record for this span' };
 }
 

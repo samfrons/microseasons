@@ -6,36 +6,39 @@
  */
 import { spanRange } from './spans';
 import type { Holiday, Portrait, Sighting, SpanClimate, SpanInfo } from './types';
+import { localise, measures, unitsFor, type Measures } from './units';
 
 const coord = (v: number, pos: string, neg: string) => `${Math.abs(v).toFixed(2)}°${v >= 0 ? pos : neg}`;
 const pct = (share: number) => (share >= 0.005 ? `${Math.round(share * 100)}%` : '–');
 
 export function placeLine(p: Portrait): string {
   const { place, climate } = p;
+  const m = measures(unitsFor(place.countryCode));
   const where = [place.name, place.region, place.country].filter(Boolean).join(', ');
   const parts = [where, `${coord(place.latitude, 'N', 'S')} ${coord(place.longitude, 'E', 'W')}`];
   if (climate) {
-    parts.push(`${climate.elevation} m above sea level`);
+    parts.push(`${m.height(climate.elevation)} ${m.heightUnit} above sea level`);
     parts.push(`climate ${climate.koppen.code} (${climate.koppen.name})`);
-    parts.push(`year mean ${climate.yearT} °C, ${climate.yearRain} mm of rain`);
+    parts.push(`year mean ${m.temp(climate.yearT)} ${m.tempUnit}, ${m.rain(climate.yearRain)} ${m.rainUnit} of rain`);
   }
   return parts.join(' · ');
 }
 
-const WEATHER_HEAD = 'span | dates | mean / night low / day high °C | rain mm (days with rain) | frost nights | days reaching 30 °C | snow lying cm | daylight h | sun kWh/m² | wind m/s | humidity %';
+const weatherHead = (m: Measures) =>
+  `span | dates | mean / night low / day high ${m.tempUnit} | rain ${m.rainUnit} (days with rain) | frost nights | days reaching ${m.hot} | snow lying ${m.depthUnit} | daylight h | sun kWh/m² | wind ${m.speedUnit} | humidity %`;
 
-function weatherRow(s: SpanClimate, info: SpanInfo): string {
+function weatherRow(s: SpanClimate, info: SpanInfo, m: Measures): string {
   return [
     s.id,
     info.dates,
-    `${s.t} / ${s.lo} / ${s.hi}`,
-    `${s.rain} (${pct(s.wet)})`,
+    `${m.temp(s.t)} / ${m.temp(s.lo)} / ${m.temp(s.hi)}`,
+    `${m.rain(s.rain)} (${pct(s.wet)})`,
     pct(s.frost),
     pct(s.hot),
-    s.snow >= 0.1 ? s.snow : '–',
+    s.snow >= 0.1 ? m.depth(s.snow) : '–',
     s.light.toFixed(1),
     s.sun,
-    s.wind,
+    m.speed(s.wind),
     s.humid,
   ].join(' | ');
 }
@@ -61,16 +64,18 @@ function touches(s: Sighting, ids: Set<number>, monthsOf: (id: number) => number
 export function sheet(p: Portrait, only?: number[]): string {
   const ids = new Set(only ?? p.spans.map((s) => s.id));
   const shown = new Set(only ? [...ids].flatMap((id) => [((id + 70) % 72) + 1, id, (id % 72) + 1]) : ids);
-  const out: string[] = ['PLACE', placeLine(p), ''];
+  const units = unitsFor(p.place.countryCode);
+  const m = measures(units);
+  const out: string[] = ['PLACE', placeLine(p), '', `UNITS: ${m.note}`, ''];
 
   if (p.climate) {
     const c = p.climate;
-    out.push(`USUAL WEATHER, means of ${c.fromYear}–${c.toYear} from a model on a grid of about 50 km (${c.source})`, WEATHER_HEAD);
-    for (const s of c.spans) if (shown.has(s.id)) out.push(weatherRow(s, p.spans[s.id - 1]));
+    out.push(`USUAL WEATHER, means of ${c.fromYear}–${c.toYear} from a model on a grid of about 50 km (${c.source})`, weatherHead(m));
+    for (const s of c.spans) if (shown.has(s.id)) out.push(weatherRow(s, p.spans[s.id - 1], m));
     const marks = c.markers.filter((m) => ids.has(m.span));
     if (marks.length) {
       out.push('', 'TURNING POINTS');
-      for (const m of marks) out.push(`span ${m.span} · ${m.label}: ${m.detail}`);
+      for (const mark of marks) out.push(`span ${mark.span} · ${mark.label}: ${localise(mark.detail, units)}`);
     }
   } else {
     out.push('USUAL WEATHER: not available for this place. Spans and their dates:');
@@ -82,7 +87,7 @@ export function sheet(p: Portrait, only?: number[]): string {
     const rows = n.seasonal.filter((s) => touches(s, ids, (id) => p.spans[id - 1].fromMonth));
     out.push(
       '',
-      `SIGHTINGS within ${n.radiusKm} km (${n.source}; ${n.species} species on record). They show what people photographed, so common and showy things are over-counted and much is missing.`,
+      `SIGHTINGS within ${m.distance(n.radiusKm)} ${m.distanceUnit} (${n.source}; ${n.species} species on record). They show what people photographed, so common and showy things are over-counted and much is missing.`,
       `Seasonal species, as ${p.language.name} name / English name / scientific name:`,
       ...rows.map(sightingRow),
     );

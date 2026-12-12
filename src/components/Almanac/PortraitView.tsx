@@ -10,6 +10,7 @@
 import { useState } from 'react';
 import { INK, INK_2, LINE, SOFT } from '@/lib/design';
 import type { Climate, Holiday, Nature, SpanInfo } from '@/lib/almanac/types';
+import { localise, measures, type Units } from '@/lib/almanac/units';
 import { YearChart } from './YearChart';
 import { label } from './ui';
 
@@ -38,11 +39,14 @@ export function PortraitView({
   climate,
   nature,
   holidays,
+  units = 'metric',
   climateNote,
   natureNote,
   onRetry,
 }: {
   spans: SpanInfo[];
+  /** The measures this place uses (°F and inches in the United States). */
+  units?: Units;
   /** undefined: still loading; null: could not be read. */
   climate: Climate | null | undefined;
   nature: Nature | null | undefined;
@@ -53,6 +57,7 @@ export function PortraitView({
   onRetry?: () => void;
 }) {
   const [all, setAll] = useState(false);
+  const m = measures(units);
   const seasonal = nature ? [...nature.seasonal].filter((s) => s.peak).sort((a, b) => a.peak! - b.peak!) : [];
   const light = climate ? [Math.min(...climate.spans.map((s) => s.light)), Math.max(...climate.spans.map((s) => s.light))] : null;
 
@@ -61,8 +66,8 @@ export function PortraitView({
       <div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4">
         {climate ? (
           <>
-            <Figure value={climate.yearT.toFixed(1)} unit="°C" what="Mean temperature of the year" />
-            <Figure value={Math.round(climate.yearRain).toLocaleString('en-GB')} unit="mm" what="Rain and snow in a year" />
+            <Figure value={m.temp(climate.yearT).toFixed(1)} unit={m.tempUnit} what="Mean temperature of the year" />
+            <Figure value={units === 'us' ? m.rain(climate.yearRain).toFixed(1) : Math.round(climate.yearRain).toLocaleString('en-GB')} unit={m.rainUnit} what="Rain and snow in a year" />
             <Figure value={`${light![0].toFixed(1)} to ${light![1].toFixed(1)}`} unit="h" what="Daylight, shortest to longest day" />
           </>
         ) : (
@@ -71,7 +76,7 @@ export function PortraitView({
           </div>
         )}
         {nature ? (
-          <Figure value={nature.species.toLocaleString('en-GB')} what={`Species recorded within ${nature.radiusKm} km`} />
+          <Figure value={nature.species.toLocaleString('en-GB')} what={`Species recorded within ${m.distance(nature.radiusKm)} ${m.distanceUnit}`} />
         ) : (
           <div className="col-span-2 flex items-center lg:col-span-1" style={{ minHeight: 96 }}>
             {nature === undefined ? (
@@ -93,7 +98,7 @@ export function PortraitView({
       {climate && (
         <section className="min-w-0">
           <h3 style={head}>The usual year · {climate.koppen.name}</h3>
-          <YearChart spans={spans} climate={climate} />
+          <YearChart spans={spans} climate={climate} units={units} />
         </section>
       )}
 
@@ -103,11 +108,11 @@ export function PortraitView({
           <ul className="grid min-w-0 grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {[...climate.markers]
               .sort((a, b) => a.span - b.span)
-              .map((m) => (
-                <li key={m.key} className="min-w-0 py-3" style={{ borderTop: `1px solid ${LINE}` }}>
-                  <p style={{ margin: 0, fontSize: 17, color: INK }}>{m.label}</p>
-                  <p className="tabular-nums" style={{ ...label, margin: '4px 0 0', color: INK_2 }}>{spans[m.span - 1].dates}</p>
-                  <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.45, color: INK_2 }}>{m.detail}</p>
+              .map((mark) => (
+                <li key={mark.key} className="min-w-0 py-3" style={{ borderTop: `1px solid ${LINE}` }}>
+                  <p style={{ margin: 0, fontSize: 17, color: INK }}>{mark.label}</p>
+                  <p className="tabular-nums" style={{ ...label, margin: '4px 0 0', color: INK_2 }}>{spans[mark.span - 1].dates}</p>
+                  <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.45, color: INK_2 }}>{localise(mark.detail, units)}</p>
                 </li>
               ))}
           </ul>
