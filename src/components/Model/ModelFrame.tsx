@@ -78,10 +78,11 @@ function whenIdle(fn: () => void): () => void {
 const note: CSSProperties = { position: 'absolute', left: 10, bottom: 10, font: '500 10px var(--font-plex-mono), ui-monospace, monospace', letterSpacing: '.1em', textTransform: 'uppercase', background: '#fff', color: '#111827', padding: '3px 7px', border: '1px solid #111827', borderRadius: 999 };
 
 /**
+ * `paused` stops the drawing while another view lies over the model, without unloading it.
  * `posterPortrait`, when given, is the still for upright screens (phones), where
  * the model frames itself differently; so the still and the model match there too.
  */
-export default function ModelFrame({ poster, posterPortrait, alt, style, className, preload, children }: { poster: string; posterPortrait?: string; alt: string; style?: CSSProperties; className?: string; preload?: () => Promise<unknown>; children: (api: ModelApi) => ReactNode }) {
+export default function ModelFrame({ poster, posterPortrait, alt, style, className, preload, paused = false, children }: { poster: string; posterPortrait?: string; alt: string; style?: CSSProperties; className?: string; /** True while something else covers the model: it stops drawing but stays loaded. */ paused?: boolean; preload?: () => Promise<unknown>; children: (api: ModelApi) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [active, setActive] = useState(false);
@@ -114,7 +115,7 @@ export default function ModelFrame({ poster, posterPortrait, alt, style, classNa
     <div ref={box} className={className} style={{ position: 'relative', overflow: 'hidden', ...style }} data-model-ready={ready ? 'true' : 'false'}>
       {near && !failed && (
         <div style={{ position: 'absolute', inset: 0, opacity: ready ? 1 : 0, transition: 'opacity .5s ease' }}>
-          <Boundary onError={() => setFailed('error')}>{children({ onReady: () => setReady(true), active })}</Boundary>
+          <Boundary onError={() => setFailed('error')}>{children({ onReady: () => setReady(true), active: active && !paused })}</Boundary>
         </div>
       )}
       <picture>

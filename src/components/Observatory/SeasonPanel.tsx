@@ -29,17 +29,17 @@ const dm = (iso: string) => `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.`;
 /** The pale studio ground the panel models are drawn for. */
 export const PANEL_GROUND = 'radial-gradient(120% 90% at 50% 35%, #ffffff 0%, #f1f2ee 70%, #e6e8e2 100%)';
 
-export default function SeasonPanel({ place, ko, drawing = false, style }: { place: PlaceKey; ko: number; /** Show the line drawing in place of the model. */ drawing?: boolean; style?: CSSProperties }) {
+export default function SeasonPanel({ place, ko, drawing = false, paused = false, frame, style }: { /** Room kept clear above and below the model, for the buttons that lie over it. */ frame?: { top: number; bottom: number }; place: PlaceKey; ko: number; /** Show the line drawing in place of the model. */ drawing?: boolean; /** True while another view lies over the model: it stops drawing but stays loaded. */ paused?: boolean; style?: CSSProperties }) {
   const [band, setBand] = useState<number | null>(null);
   const [layer, setLayer] = usePanelLayer();
   // The screen moves through the eight views of the place, as the screens in the hall do.
   const [step, setStep] = useState(0);
   const still = useReducedMotion();
   useEffect(() => {
-    if (drawing || still) return;
+    if (drawing || still || paused) return;
     const id = window.setInterval(() => !document.hidden && setStep((n) => n + 1), 6000);
     return () => window.clearInterval(id);
-  }, [drawing, still]);
+  }, [drawing, still, paused]);
   const ground = useMemo(() => strata(place), [place]);
   const ring = useMemo(() => ringPanels(place), [place]);
   const face = useMemo(() => {
@@ -66,9 +66,10 @@ export default function SeasonPanel({ place, ko, drawing = false, style }: { pla
     <div style={{ ...style, background: PANEL_GROUND, overflow: 'hidden' }}>
       <ModelFrame
         preload={loadPanel}
+        paused={paused}
         poster="/images/models/table-touch.jpg"
         alt={`Panel ${ko}, ${microseasons[ko - 1].nameEn}: a hanging glass panel of green algae over a dark oak base cut into channels of five sediments, with a small screen on the glass`}
-        style={{ position: 'absolute', inset: 0 }}
+        style={{ position: 'absolute', left: 0, right: 0, top: frame?.top ?? 0, bottom: frame?.bottom ?? 0 }}
       >
         {(api) => <StrataTouch {...api} strata={ground} screen={face} selected={band} onSelect={setBand} />}
       </ModelFrame>

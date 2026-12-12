@@ -14,7 +14,7 @@ import { ACID, FONT_MONO, INK, INK_2, LINE } from '@/lib/design';
 import type { PanelRecipe } from '@/lib/hall';
 import type { Succession } from '@/lib/succession';
 import { modelVoltage, voltageBand, type Span } from '@/lib/observatory';
-import { CAVITY, PANEL, PARTS, part, type Part } from '@/lib/twin/fabrication';
+import { CAVITY, MUD_H, PANEL, PARTS, WATER_H, part, type Part } from '@/lib/twin/fabrication';
 import type { PlaceKey } from '@/lib/strata';
 
 const OakBase = dynamic(() => import('./OakBase'), { ssr: false, loading: () => <p style={{ margin: 0, color: INK_2 }}>Loading the ground…</p> });
@@ -25,12 +25,12 @@ const chip = (k: Kind): CSSProperties => ({ ...mono, fontSize: 9, border: `1px s
 const Chip = ({ k }: { k: Kind }) => <span style={chip(k)}>{k}</span>;
 
 type Layer = 'culture' | 'cathode' | 'mud' | 'anode' | 'shell';
-const LAYERS: { key: Layer; label: string; parts: string[] }[] = [
-  { key: 'shell', label: 'Glass and frame', parts: ['frame', 'rear', 'front', 'film', 'spacer', 'lid'] },
-  { key: 'cathode', label: 'Cathode', parts: ['cathode', 'cathode-lead'] },
-  { key: 'culture', label: 'Water and algae', parts: ['culture', 'coil', 'leds'] },
-  { key: 'mud', label: 'Mud', parts: ['mud'] },
-  { key: 'anode', label: 'Anode', parts: ['anode', 'anode-lead', 'posts'] },
+const LAYERS: { key: Layer; label: string; parts: string[]; at: number }[] = [
+  { key: 'shell', label: 'Glass and frame', parts: ['frame', 'rear', 'front', 'film', 'spacer', 'lid'], at: 405 },
+  { key: 'cathode', label: 'Cathode', parts: ['cathode', 'cathode-lead'], at: 296 },
+  { key: 'culture', label: 'Water and algae', parts: ['culture', 'coil', 'leds'], at: 60 },
+  { key: 'mud', label: 'Mud', parts: ['mud'], at: -195 },
+  { key: 'anode', label: 'Anode', parts: ['anode', 'anode-lead', 'posts'], at: -320 },
 ];
 
 const ALGAE_WORDS: Record<PanelRecipe['algae'], string> = {
@@ -69,6 +69,78 @@ function mudWhy(r: PanelRecipe, s: Span): string {
   }
 }
 
+/** The panel's front, mm, with the origin at its centre as on the drawings; y grows downwards here. */
+const W = PANEL.w;
+const H = PANEL.h;
+const Y = (y: number) => H / 2 - y;
+const MUD_TOP = CAVITY.bottom + MUD_H;
+const WATER_TOP = MUD_TOP + WATER_H;
+const CX = (W - CAVITY.w) / 2;
+const PAD = 20;
+
+/** This season's panel in its own colours: the culture proposed for these days over the mud, with the layer in hand outlined. Click a layer to read about it. */
+function Section({ su, r, on, pick }: { su: Succession; r: PanelRecipe; on: Layer | null; pick: (l: Layer) => void }) {
+  // The mud line leans with the warming or cooling of the days and roughens after rain, as in the hall.
+  const line = Array.from({ length: 25 }, (_, i) => {
+    const x = CX + (CAVITY.w * i) / 24;
+    const y = Y(MUD_TOP) - r.tilt * 28 * ((x - W / 2) / (W / 2)) + Math.sin(i * 1.7) * r.rough * 9;
+    return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join('');
+  const box: Record<Exclude<Layer, 'shell'>, [number, number]> = {
+    culture: [WATER_TOP, MUD_TOP],
+    cathode: [WATER_TOP - 40, WATER_TOP - 100],
+    mud: [MUD_TOP + 20, CAVITY.bottom],
+    anode: [-245, -355],
+  };
+  const hand: CSSProperties = { cursor: 'pointer' };
+  return (
+    <svg viewBox={`${-PAD} ${-PAD} ${W + 2 * PAD} ${H + 2 * PAD}`} style={{ display: 'block', width: '100%', height: 'auto' }} role="img" aria-label={`Panel in section: ${su.organism.name} in the water above, ${su.sediment.name.toLowerCase()} below`}>
+      <defs>
+        <linearGradient id="pd-culture" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={su.organism.bright} stopOpacity={0.55 + 0.45 * r.density} />
+          <stop offset="1" stopColor={su.organism.deep} />
+        </linearGradient>
+        <pattern id="pd-mud" width="18" height="18" patternUnits="userSpaceOnUse">
+          <rect width="18" height="18" fill={su.sediment.earth} />
+          <circle cx="4" cy="5" r="1.6" fill="#000" opacity=".25" />
+          <circle cx="13" cy="12" r="1.2" fill="#fff" opacity=".12" />
+        </pattern>
+      </defs>
+      <rect x={0} y={0} width={W} height={H} rx={8} fill="#0d0d0d" />
+      <g style={hand} onClick={() => pick('culture')}>
+        <rect x={CX} y={Y(WATER_TOP)} width={CAVITY.w} height={Y(MUD_TOP) - Y(WATER_TOP) + 30} fill="url(#pd-culture)" style={{ transition: 'fill .4s' }} />
+      </g>
+      <g style={hand} onClick={() => pick('mud')}>
+        <path d={`${line}L${CX + CAVITY.w} ${Y(CAVITY.bottom)}L${CX} ${Y(CAVITY.bottom)}Z`} fill="url(#pd-mud)" />
+        <path d={line} fill="none" stroke={su.sediment.band} strokeOpacity={0.4 + 0.6 * su.sediment.strength} strokeWidth={18} transform="translate(0 12)" />
+      </g>
+      <g style={hand} onClick={() => pick('cathode')}>
+        <rect x={40} y={Y(WATER_TOP - 40)} width={470} height={60} fill="#222" stroke="#8a8f94" strokeWidth={3} />
+        <path d={`M40 ${Y(WATER_TOP - 70)}h470`} stroke="#8a8f94" strokeWidth={2} strokeDasharray="6 6" />
+      </g>
+      <g style={hand} onClick={() => pick('anode')}>
+        <rect x={40} y={Y(-245)} width={470} height={110} fill="#1a1a1a" stroke="#555" strokeWidth={3} />
+      </g>
+      {/* Headspace, lid and terminal posts */}
+      <rect x={CX} y={Y(416)} width={CAVITY.w} height={Y(WATER_TOP) - Y(416)} fill="#1c1d1f" pointerEvents="none" />
+      <rect x={-6} y={-PAD} width={14} height={36} fill="#c8a44f" pointerEvents="none" />
+      <rect x={W - 8} y={-PAD} width={14} height={36} fill="#c8a44f" pointerEvents="none" />
+      <rect x={7} y={7} width={W - 14} height={H - 14} rx={4} fill="none" stroke={on === 'shell' ? ACID : '#3a3d40'} strokeWidth={14} style={hand} onClick={() => pick('shell')} />
+      {on && on !== 'shell' && (() => {
+        const [top, bottom] = box[on];
+        const l = LAYERS.find((x) => x.key === on)!;
+        const x = on === 'cathode' || on === 'anode' ? 34 : CX + 4;
+        return (
+          <g pointerEvents="none">
+            <rect x={x} y={Y(top)} width={W - 2 * x} height={Y(bottom) - Y(top)} fill="none" stroke={ACID} strokeWidth={8} />
+            <circle cx={W - 30} cy={Y(l.at)} r={12} fill={ACID} stroke={INK} strokeWidth={3} />
+          </g>
+        );
+      })()}
+    </svg>
+  );
+}
+
 function PartsOf({ ids }: { ids: string[] }) {
   return (
     <dl style={{ margin: '10px 0 0', display: 'grid', gap: 8 }}>
@@ -97,6 +169,8 @@ export default function PanelDetail({
   span,
   place,
   placeName,
+  describe,
+  greenMeasured,
   onTakeApart,
   canTakeApart,
 }: {
@@ -105,6 +179,10 @@ export default function PanelDetail({
   span: Span;
   place: PlaceKey;
   placeName: string;
+  /** One sentence on how this season's panel looks. */
+  describe?: string;
+  /** Whether the satellite measured greenness in these very days, or the nearest clear look is used. */
+  greenMeasured?: boolean;
   onTakeApart: (partId?: string) => void;
   canTakeApart: boolean;
 }) {
@@ -114,6 +192,18 @@ export default function PanelDetail({
 
   return (
     <div>
+      {/* This season's panel in its colours, beside a sentence on how it looks. */}
+      <div style={{ display: 'grid', gridTemplateColumns: '104px minmax(0,1fr)', gap: 14, alignItems: 'start', marginBottom: 16, paddingBottom: 14, borderBottom: `1px solid ${LINE}` }}>
+        <Section su={su} r={recipe} on={on} pick={(l) => setOn(l)} />
+        <div style={{ minWidth: 0 }}>
+          <p style={{ ...mono, color: INK_2, margin: 0 }}>This season&apos;s panel<Chip k="Proposed" /></p>
+          <p style={{ margin: '6px 0 0', fontSize: 17, letterSpacing: '-0.01em', lineHeight: 1.25 }}>
+            {su.organism.name} over {su.sediment.name.toLowerCase()}
+          </p>
+          {describe && <p style={{ margin: '6px 0 0', color: INK_2, lineHeight: 1.45 }}>{describe}</p>}
+          <p style={{ margin: '6px 0 0', color: INK_2, lineHeight: 1.45, fontSize: 12.5 }}>Click a layer in the picture to read about it.</p>
+        </div>
+      </div>
       <p style={{ ...mono, color: INK_2, margin: 0 }}>The panel, top to bottom | {PANEL.w / 10} × {PANEL.h / 10} cm</p>
       <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0 }} aria-label="Layers of the panel">
         {LAYERS.map((l, i) => {
@@ -203,6 +293,26 @@ export default function PanelDetail({
           );
         })}
       </ul>
+
+      <section style={{ marginTop: 18, paddingTop: 14, borderTop: `2px solid ${INK}` }} aria-label="How the panel works">
+        <p style={{ ...mono, margin: 0 }}>How the panel works</p>
+        <dl style={{ margin: '8px 0 0', display: 'grid', gap: 8, color: INK_2, lineHeight: 1.45 }}>
+          {(
+            [
+              ['Panel', `Two panes of glass ${CAVITY.t} mm apart, ${PANEL.w / 10} by ${PANEL.h / 10} cm: mud at the bottom with the anode buried in it, water and algae above with the cathode near the surface. There is no membrane; the mud keeps oxygen from the anode.`],
+              ['Coil', 'A glass coil on the outer face passes the culture three times across the light before it goes on to the next panel.'],
+              ['Under the lens', `Drawn, not photographed: round green cells of the Chlorella kind, about as many as the greenness ${greenMeasured ? 'measured in these days' : 'of the nearest clear look'} suggests.`],
+              ['Light', 'The backlight and the projection run from the mains. A cell of this kind gives microwatts to a few milliwatts.'],
+              ['Voltage', 'Not built, so no reading. The figure under Anode is a model.'],
+            ] as [string, string][]
+          ).map(([k, v]) => (
+            <div key={k}>
+              <dt style={{ ...mono, color: INK }}>{k}</dt>
+              <dd style={{ margin: '2px 0 0' }}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       <section style={{ marginTop: 18, paddingTop: 14, borderTop: `2px solid ${INK}` }} aria-label="A version with an oak base">
         <p style={{ ...mono, margin: 0 }}>Another version: five grounds in one panel<Chip k="Proposed" /></p>

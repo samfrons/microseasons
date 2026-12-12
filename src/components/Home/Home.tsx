@@ -71,26 +71,19 @@ function WhenNear({ children, minHeight }: { children: ReactNode; minHeight: num
   );
 }
 
-/** The year as a ring of 72 wedges, each in its panel's colour, the one shown in acid. Starts at 4 February, at the top. */
-function YearRing({ seasons, ko, size = 220 }: { seasons: HomeSeason[]; ko: number; size?: number }) {
-  const wedge = (i: number, r0: number, r1: number) => {
-    const a0 = ((i + 0.08) / 72) * 2 * Math.PI - Math.PI / 2;
-    const a1 = ((i + 0.92) / 72) * 2 * Math.PI - Math.PI / 2;
-    const pt = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
-    return `M${pt(r0, a0)} L${pt(r1, a0)} A${r1} ${r1} 0 0 1 ${pt(r1, a1)} L${pt(r0, a1)} A${r0} ${r0} 0 0 0 ${pt(r0, a0)}Z`;
-  };
+/** The year as a calendar sheet: 72 squares in rows of twelve, each in its panel's colour, the one shown in acid. Starts at 4 February, top left. The year wheel itself is on the calendar page. */
+function YearSheet({ seasons, ko }: { seasons: HomeSeason[]; ko: number }) {
   return (
-    <svg viewBox="-110 -110 220 220" width={size} height={size} role="img" aria-label={`The year as 72 microseasons in a ring; number ${ko} is marked`} style={{ maxWidth: '100%', height: 'auto' }}>
-      {seasons.map((x, i) => (
-        <path key={x.id} d={wedge(i, i + 1 === ko ? 62 : 70, i + 1 === ko ? 108 : 100)} fill={i + 1 === ko ? ACID : x.colour} stroke={i + 1 === ko ? INK : 'none'} strokeWidth={1} />
-      ))}
-      <text x="0" y="-4" textAnchor="middle" style={{ fontFamily: FONT_TITLE, fontSize: 30, letterSpacing: '-0.03em' }} fill={INK}>
-        {ko}
-      </text>
-      <text x="0" y="16" textAnchor="middle" style={{ fontFamily: FONT_MONO, fontSize: 8, letterSpacing: '0.1em' }} fill={INK_2}>
-        OF 72
-      </text>
-    </svg>
+    <div role="img" aria-label={`The year as 72 microseasons in six rows of twelve; number ${ko} is marked`} style={{ width: '100%', maxWidth: 300 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', gap: 3 }}>
+        {seasons.map((x, i) => (
+          <span key={x.id} style={{ aspectRatio: '1', borderRadius: 3, background: i + 1 === ko ? ACID : x.colour, outline: i + 1 === ko ? `1.5px solid ${INK}` : undefined, outlineOffset: 1 }} />
+        ))}
+      </div>
+      <p style={{ fontFamily: FONT_MONO, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: INK_2, margin: '12px 0 0', textAlign: 'center' }}>
+        <span style={{ fontFamily: FONT_TITLE, fontSize: 22, letterSpacing: '-0.03em', color: INK, marginRight: 6 }}>{ko}</span>of 72
+      </p>
+    </div>
   );
 }
 
@@ -206,7 +199,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 cta: 'The 72-season calendar',
                 pic: (
                   <div className="flex h-full items-center justify-center p-6">
-                    <YearRing seasons={seasons} ko={ko} />
+                    <YearSheet seasons={seasons} ko={ko} />
                   </div>
                 ),
               },
