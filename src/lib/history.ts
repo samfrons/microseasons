@@ -7,6 +7,7 @@
  */
 import raw from '@/data/observatory/history.json';
 import type { PlaceKey } from '@/lib/place';
+import { KO_DAYS } from '@/lib/seasons';
 
 type Grid = (number | null)[][];
 export interface DecadePicture {
@@ -42,8 +43,8 @@ export const DECADE_ROOT = '/images/observatory/decades/';
 /** The thirty years everything is compared with. */
 export const BASE: [number, number] = [1961, 1990];
 export const RECENT: [number, number] = [1996, 2025];
-/** Days from the middle of one microseason to the middle of the next. */
-export const KO_DAYS = 365.2422 / 72;
+/** Days from the middle of one microseason to the middle of the next. Lives in the light seasons module so pages that need only this number do not carry the whole record. */
+export { KO_DAYS };
 
 const cell = (g: Grid | number[][], from: number, year: number, ko: number): number | null => g[year - from]?.[ko - 1] ?? null;
 

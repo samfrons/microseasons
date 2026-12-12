@@ -14,19 +14,15 @@ import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, INK_3, LINE, SOFT } from '@/lib/design';
-import { CEU, CHERRY, asSeasons, blackthorn, ceuAt, dateOfDoy, monthOfKo, signFor, type DeepPlace, type Lane } from '@/lib/deeptime';
-import { history, moment } from '@/lib/history';
+import type { DeepPlace, Lane } from '@/lib/deeptime';
 import { observatory } from '@/lib/observatory';
 import { describeRecipe, panelRecipes, type HallLayout, type LitMode } from '@/lib/hall';
 import ModelFrame from '@/components/Model/ModelFrame';
 import { describeSuccession, succession } from '@/lib/succession';
-import { PICTURE_ROOT, witnessed, witnessedIn } from '@/lib/place';
-import { pictureFiles, ringPanels } from '@/lib/ring';
 import { PARTS, part } from '@/lib/twin/fabrication';
 import { PartCard } from '@/components/Schematics/PartCard';
 import { PanelSlider } from './PanelSlider';
 import PanelDetail from './PanelDetail';
-import { berlinSeasons } from '@/data/berlin';
 import { dateRange } from '@/lib/seasons';
 
 // ModelFrame shows a still while the hall loads, and fetches it early when the page is idle.
@@ -37,6 +33,12 @@ const loadPanel = () => import('@/components/Schematics/PanelModel');
 const PanelModel = dynamic(() => import('@/components/Schematics/PanelModel'), { ssr: false });
 // One panel on its own, with its oak base and small screen: what the stage shows once a panel is opened.
 const SeasonPanel = dynamic(() => import('./SeasonPanel'), { ssr: false });
+// The long records are fetched once a panel is opened or the year wheel shown; the closed cover needs none of them.
+type Records = typeof import('./instrumentRecords');
+let recordsCache: Records | null = null;
+const loadRecords = () => import('./instrumentRecords').then((r) => (recordsCache = r));
+/** The last year any record or projection reaches; the year box allows up to here before the records arrive. */
+const Y1 = 2044;
 const ALL_PARTS = PARTS.map((p) => p.id);
 
 // Marl has no long record of a seasonal sign, so the instrument does not offer it.
@@ -67,7 +69,8 @@ function axis(y1: number) {
   return { x, year };
 }
 
-function lanesFor(place: DeepPlace): Lane[] {
+function lanesFor(rec: Records, place: DeepPlace): Lane[] {
+  const { history, CHERRY, CEU, blackthorn } = rec;
   const h = history[place];
   const out: Lane[] = [];
   if (place === 'kyoto') out.push({ key: 'sign', label: 'Cherry diaries', from: CHERRY[0], to: CHERRY[1], broken: true });
@@ -111,10 +114,12 @@ interface InstrumentProps {
   written?: number[];
   /** True on the homepage, where the essay and the entries are not below: the links to them, and the extra switches, are left out. */
   home?: boolean;
+  /** The long records, when the page has them already (the Instrument's own page); otherwise they are fetched when needed. */
+  records?: Records;
 }
 
 
-export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, onPlace, written, home = false }: InstrumentProps = {}) {
+export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, onPlace, written, home = false, records }: InstrumentProps = {}) {
   const [placeOwn, setPlaceOwn] = useState<DeepPlace>('berlin');
   const place = placeIn && (PLACES as string[]).includes(placeIn) ? (placeIn as DeepPlace) : placeOwn;
   const setPlace = (k: DeepPlace) => {
@@ -245,18 +250,29 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
     if (q.get('year') && Number.isInteger(y) && y >= 801 && y <= 2044) setYear(y);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const h = history[place];
-  const y1 = Math.max(...PLACES.map((k) => Math.max(history[k].to, history[k].future.to)));
+  const [recLoaded, setRecLoaded] = useState<Records | null>(recordsCache);
+  const rec = records ?? recLoaded;
+  const wantRecords = everOpen || view === 'wheel';
+  const fetchRecords = useCallback(() => {
+    if (!rec) loadRecords().then(setRecLoaded, () => {});
+  }, [rec]);
+  useEffect(() => {
+    if (wantRecords) fetchRecords();
+  }, [wantRecords, fetchRecords]);
+  // Everything below that reads the records is shown only once they have arrived (each use is behind `rec`).
+  const { CEU, asSeasons, ceuAt, dateOfDoy, monthOfKo, PICTURE_ROOT, witnessed, berlinSeasons } = rec ?? ({} as Records);
+  const h = rec?.history[place] as Records['history'][DeepPlace];
+  const y1 = rec ? Math.max(...PLACES.map((k) => Math.max(rec.history[k].to, rec.history[k].future.to))) : Y1;
   const ax = useMemo(() => axis(y1), [y1]);
-  const lanes = useMemo(() => lanesFor(place), [place]);
+  const lanes = useMemo(() => (rec ? lanesFor(rec, place) : []), [rec, place]);
   const ms = microseasons[ko - 1];
-  const sign = useMemo(() => signFor(place, year), [place, year]);
-  const m = useMemo(() => moment(h, ko, year), [h, ko, year]);
+  const sign = useMemo(() => rec?.signFor(place, year), [rec, place, year]) as ReturnType<Records['signFor']>;
+  const m = useMemo(() => (rec ? rec.moment(h, ko, year) : null), [rec, h, ko, year]) as ReturnType<Records['moment']>;
   const recipes = useMemo(() => panelRecipes(observatory.places[place]), [place]);
   const su = succession[ko - 1];
   // What the finer satellite saw in these days, and the picture nearest to them.
-  const seen = useMemo(() => ringPanels(place), [place])[ko - 1];
-  const pictures = useMemo(() => pictureFiles(place), [place]);
+  const seen = useMemo(() => rec?.ringPanels(place), [rec, place])?.[ko - 1] as ReturnType<Records['ringPanels']>[number];
+  const pictures = useMemo(() => rec?.pictureFiles(place) ?? [], [rec, place]);
   const dm = (iso: string) => `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.`;
   const cover = embedded && !open;
   // On a phone the closed cover is stacked: the words at the top, the hall in a clear band of its own, the panel controls below.
@@ -294,7 +310,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   }, [stacked, place, ko, view]);
   const inset = stacked && band ? band : null;
   // Who was seen in these days, and how often the satellite saw the ground.
-  const seenBy = witnessedIn(place, ko);
+  const seenBy = rec?.witnessedIn(place, ko);
   const topSeen = seenBy?.top.find((t) => t.common) ?? seenBy?.top[0];
   const seenYear = observatory.places[place].spans[ko - 1].from.slice(0, 4);
   const narrow = open && embedded && view !== 'wheel' && !apart && !inHall;
@@ -321,13 +337,12 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
       </div>
     </details>
   );
-  const month = monthOfKo(ko);
-  const ceu = place === 'kyoto' ? null : ceuAt(year, month);
-  const has = (k: Lane['key']) => lanes.some((l) => l.key === k && year >= l.from && year <= l.to);
+  const month = rec ? monthOfKo(ko) : 0;
+  const ceu = !rec || place === 'kyoto' ? null : ceuAt(year, month);
   const show = (k: Lane['key']) => !off.has(k);
 
   // One colour for each of the 72 seasons of the chosen year, where anything was measured or projected.
-  const ring = useMemo(() => Array.from({ length: 72 }, (_, i) => moment(h, i + 1, year)), [h, year]);
+  const ring = useMemo(() => (rec ? Array.from({ length: 72 }, (_, i) => rec.moment(h, i + 1, year)) : []), [rec, h, year]);
   const coloured = ring.some((r) => r.anomaly !== null);
 
   const track = useRef<HTMLDivElement>(null);
@@ -340,9 +355,9 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   );
   const toggle = (k: Lane['key']) => setOff((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
 
-  const days = sign.days;
-  const kindOfSign: Kind | null = sign.kind === 'observed' ? 'Witnessed' : sign.kind === 'window' ? 'Reconstructed' : sign.kind === 'inferred' ? 'Inferred' : null;
-  const stageNote =
+  const days = sign?.days ?? null;
+  const kindOfSign: Kind | null = sign?.kind === 'observed' ? 'Witnessed' : sign?.kind === 'window' ? 'Reconstructed' : sign?.kind === 'inferred' ? 'Inferred' : null;
+  const stageNote = !rec ? '' :
     m.kind === 'measured' ? `${year}: measured at ${h.station.name}` : m.kind === 'projected' ? `${year}: projected by ${h.future.models} climate models` : sign.kind === 'none' && !ceu ? `${year}: no record reaches this year here` : `${year}: before any instrument here`;
 
   const Row = ({ k, v, kind, none }: { k: string; v?: string; kind?: Kind; none?: string }) => (
@@ -360,7 +375,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
   );
 
   return (
-    <div ref={rootRef} id={embedded ? 'hall' : undefined} className={`obs lg:h-[100svh] ${phone && embedded && bandOn ? 'transition-[min-height] duration-500 motion-reduce:transition-none' : ''}`} style={{ minHeight: stacked && band ? 0 : '100svh', display: 'flex', flexDirection: 'column', background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
+    <div ref={rootRef} onPointerDownCapture={fetchRecords} id={embedded ? 'hall' : undefined} className={`obs lg:h-[100svh] ${phone && embedded && bandOn ? 'transition-[min-height] duration-500 motion-reduce:transition-none' : ''}`} style={{ minHeight: stacked && band ? 0 : '100svh', display: 'flex', flexDirection: 'column', background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
       {/* Room for the site header, which is fixed over the top of every page. */}
       <div aria-hidden className={`shrink-0 transition-[height] duration-500 motion-reduce:transition-none ${cover ? 'h-0' : 'h-16 lg:h-20'}`} style={{ background: embedded ? '#0b0b0b' : undefined }} />
       {/* The header, the columns and the timeline slide open when a panel is opened and away when it is closed, so the hall is never jolted. */}
@@ -397,7 +412,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         <aside ref={asideRef} className={`order-2 min-w-0 lg:order-none lg:block lg:shrink-0 lg:overflow-x-hidden lg:transition-[flex-basis,flex-grow,opacity] lg:duration-500 motion-reduce:transition-none ${open ? `block lg:basis-[300px] xl:basis-[340px] ${narrow ? 'xl:grow' : 'lg:grow-0'}` : 'hidden lg:grow-0 lg:basis-0 lg:opacity-0'}`} aria-hidden={!open} {...(open ? {} : ({ inert: '' } as object))} aria-label={`Panel ${ko}: ${ms.nameEn}`} style={{ minHeight: 0, borderRight: open ? `1px solid ${LINE}` : 0, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflowY: 'auto' }}>
           {/* Held at its full width while the column slides, so the words do not re-wrap on the way. */}
           <div className="lg:min-w-[300px] xl:min-w-[340px]">
-          {everOpen && (<>
+          {everOpen && rec && (<>
           <div style={{ padding: '14px 16px 0', position: 'sticky', top: 0, background: '#fff', zIndex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
               <div style={{ minWidth: 0 }}>
@@ -796,7 +811,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           )}
             </>
           )}
-          {view === 'wheel' && (
+          {view === 'wheel' && rec && (
             <>
           <svg className="ms-fade" viewBox="-130 -130 260 260" style={{ position: 'absolute', inset: '48px 0 34px 0', width: '100%', height: 'calc(100% - 82px)' }} role="img" aria-label={`The 72 microseasons of ${year} in ${observatory.places[place].name}`}>
             {ring.map((r, i) => {
@@ -848,7 +863,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
         {/* Right of the panel: what it is made of. */}
         <aside ref={panelRef} className={`order-3 min-w-0 lg:order-none lg:block lg:shrink-0 lg:overflow-x-hidden lg:transition-[flex-basis,flex-grow,opacity] lg:duration-500 motion-reduce:transition-none ${open ? `block lg:basis-[340px] xl:basis-[400px] ${narrow ? 'xl:grow' : 'lg:grow-0'}` : 'hidden lg:grow-0 lg:basis-0 lg:opacity-0'}`} aria-hidden={!open} {...(open ? {} : ({ inert: '' } as object))} aria-label={`Panel ${ko}: what it is made of`} style={{ minHeight: 0, borderLeft: open ? `1px solid ${LINE}` : 0, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflowY: 'auto', scrollMarginTop: 80 }}>
           <div className="lg:min-w-[340px] xl:min-w-[400px]">
-          {everOpen && (<>
+          {everOpen && rec && (<>
           <div style={{ padding: '14px 16px 12px', borderBottom: `1px solid ${LINE}`, position: 'sticky', top: 0, background: '#fff', zIndex: 1 }}>
             <p style={{ ...mono, color: INK_2, margin: 0 }}>Panel {ko} of 72 · concept, nothing built</p>
             <h2 style={{ fontSize: 22, fontWeight: 400, letterSpacing: '-0.02em', margin: '4px 0 0', lineHeight: 1.15 }}>{apart ? 'The parts of the panel' : 'What the panel is made of'}</h2>
@@ -905,6 +920,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
       <div className="grid shrink-0 transition-[grid-template-rows] duration-500 motion-reduce:transition-none" style={{ gridTemplateRows: open ? '1fr' : '0fr' }} aria-hidden={!open} {...(open ? {} : ({ inert: '' } as object))}>
       <footer style={{ minHeight: 0, overflow: 'hidden', padding: open ? '10px 16px 12px' : '0 16px', transition: 'padding .5s' }}>
         <p style={{ ...mono, color: INK_2, margin: '0 0 6px' }}>What exists, by year | drag to choose | the scale opens up at 1500 and again at 1900</p>
+        {rec && (
         <div className="grid grid-cols-[120px_1fr] md:grid-cols-[190px_1fr]" style={{ columnGap: 8 }}>
           <div>
             {lanes.map((l) => (
@@ -933,6 +949,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
             </div>
           </div>
         </div>
+        )}
       </footer>
       </div>
     </div>

@@ -5,6 +5,9 @@
  */
 import { microseasons, type Microseason } from '@/data/microseasons';
 
+/** Days from the middle of one microseason to the middle of the next. */
+export const KO_DAYS = 365.2422 / 72;
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** English names of the 24 solar terms, each of which holds three microseasons. */
