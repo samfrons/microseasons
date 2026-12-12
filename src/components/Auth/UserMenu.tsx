@@ -1,237 +1,129 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAuthStore } from '@/store/useAuthStore';
-import { useSupabase } from './AuthProvider';
-import { ACID, BLACK, INK, INK_2, LINE, SOFT, monoLabel, navLabel } from '@/lib/design';
+import { ACID, BLACK, INK, INK_2, LINE, navLabel } from '@/lib/design';
+import { signOut } from './session';
 
-/** `dark`: the header is over a dark picture, so the button is drawn in white. */
+/**
+ * The desktop nav's sign-in control: "Sign in" for a visitor, a small account
+ * menu for someone signed in. Shows nothing when the site has no accounts
+ * database set up. `dark`: the header is over a dark picture, so draw in white.
+ */
 export function UserMenu({ dark = false }: { dark?: boolean } = {}) {
   const ink = dark ? '#fff' : INK;
-  const supabase = useSupabase();
-  const { user, profile, openAuthModal, isLoading } = useAuthStore();
-  const [isOpen, setIsOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const user = useAuthStore((s) => s.user);
+  const isInitialized = useAuthStore((s) => s.isInitialized);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
 
-  // Close menu on outside click
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+  const close = useCallback((returnFocus = false) => {
+    setOpen(false);
+    if (returnFocus) buttonRef.current?.focus();
   }, []);
 
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    setIsOpen(false);
-  };
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close(true);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, close]);
 
-  // Loading state
-  if (isLoading) {
-    return (
-      <div
-        className="w-8 h-8 animate-pulse rounded-full"
-        style={{ backgroundColor: SOFT }}
-      />
-    );
-  }
+  useEffect(() => close(), [pathname, close]);
 
-  // Not logged in - show sign in button
+  if (!isSupabaseConfigured()) return null;
+
+  // Until we know, keep the space so the row does not jump.
+  if (!isInitialized) return <div aria-hidden="true" className="h-11 w-[92px]" />;
+
   if (!user) {
     return (
       <button
-        onClick={() => openAuthModal('login')}
-        className="min-h-[44px] px-4 py-1.5 whitespace-nowrap border transition-colors duration-200"
-        style={{
-          ...navLabel,
-          color: ink,
-          borderColor: ink,
-          borderRadius: 999,
-          backgroundColor: 'transparent',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = ACID;
-          e.currentTarget.style.color = BLACK;
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.backgroundColor = 'transparent';
-          e.currentTarget.style.color = ink;
-        }}
+        type="button"
+        onClick={() => openAuthModal()}
+        className="inline-flex min-h-[44px] items-center whitespace-nowrap border px-4 transition-colors duration-200 hover:!bg-[#dfff3d] hover:!text-black"
+        style={{ ...navLabel, color: ink, borderColor: ink, borderRadius: 999, backgroundColor: 'transparent' }}
       >
-        Sign In
+        Sign in
       </button>
     );
   }
 
-  // Logged in - show user menu
-  const displayName =
-    profile?.display_name || user.email?.split('@')[0] || 'User';
-  const initials = displayName.charAt(0).toUpperCase();
+  const email = user.email ?? 'Account';
+  const item = 'flex min-h-[44px] w-full items-center whitespace-nowrap px-4 text-left hover:bg-[#f4f4f2]';
 
   return (
-    <div ref={menuRef} className="relative">
+    <div ref={wrapRef} className="relative">
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 transition-colors"
+        ref={buttonRef}
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-haspopup="true"
+        aria-label={`Account menu for ${email}`}
+        className="flex h-11 items-center gap-1.5 pl-1 pr-1"
+        style={{ color: ink }}
       >
-        {/* Avatar */}
-        {profile?.avatar_url ? (
-          <img
-            src={profile.avatar_url}
-            alt={displayName}
-            className="w-8 h-8 object-cover rounded-full"
-          />
-        ) : (
-          <div
-            className="w-8 h-8 flex items-center justify-center rounded-full"
-            style={{
-              ...monoLabel,
-              backgroundColor: ACID,
-              color: BLACK,
-            }}
-          >
-            {initials}
-          </div>
-        )}
-
-        {/* Chevron */}
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 12 12"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          className={`transition-transform ${isOpen ? 'rotate-180' : ''}`}
-          style={{ color: 'var(--color-textSecondary)' }}
+        <span
+          aria-hidden="true"
+          className="flex h-8 w-8 items-center justify-center"
+          style={{ ...navLabel, backgroundColor: ACID, color: BLACK, borderRadius: 999 }}
         >
+          {email.charAt(0).toUpperCase()}
+        </span>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" className={open ? 'rotate-180' : ''}>
           <path d="M3 4.5l3 3 3-3" />
         </svg>
       </button>
 
-      {/* Dropdown */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
-            transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2 w-56 py-2 border z-50"
-            style={{
-              backgroundColor: '#fff',
-              borderColor: LINE,
-              borderRadius: 16,
+      {open && (
+        <div
+          id={menuId}
+          className="absolute right-0 top-full z-50 mt-1 w-60 max-w-[calc(100vw-2rem)] py-1"
+          style={{ backgroundColor: '#fff', border: `1px solid ${LINE}`, borderRadius: 16, color: INK }}
+        >
+          <p className="truncate px-4 py-2 text-sm" style={{ color: INK_2 }} title={email}>
+            {email}
+          </p>
+          <Link href="/account" onClick={() => close()} className={item} style={navLabel}>
+            My calendars
+          </Link>
+          <Link href="/generate" onClick={() => close()} className={item} style={navLabel}>
+            Make a calendar
+          </Link>
+          <button
+            type="button"
+            className={item}
+            style={{ ...navLabel, borderTop: `1px solid ${LINE}`, borderRadius: 0, marginTop: 4 }}
+            onClick={async () => {
+              close();
+              await signOut();
+              if (pathname.startsWith('/account')) router.push('/');
+              router.refresh();
             }}
           >
-            {/* User info */}
-            <div
-              className="px-4 py-3 border-b"
-              style={{ borderColor: 'var(--color-borderSubtle)' }}
-            >
-              <p
-                className="text-sm font-medium"
-                style={{ color: 'var(--color-textPrimary)' }}
-              >
-                {displayName}
-              </p>
-              <p
-                className="text-xs truncate"
-                style={{ color: 'var(--color-textSecondary)' }}
-              >
-                {user.email}
-              </p>
-              {profile && (
-                <div className="mt-2 flex items-center gap-2">
-                  <span
-                    className="px-2 py-0.5"
-                    style={{
-                      ...monoLabel,
-                      fontSize: 10,
-                      borderRadius: 999,
-                      backgroundColor:
-                        profile.subscription_tier === 'premium' ? ACID : SOFT,
-                      color:
-                        profile.subscription_tier === 'premium' ? BLACK : INK_2,
-                    }}
-                  >
-                    {profile.subscription_tier}
-                  </span>
-                  <span
-                    className="text-[10px]"
-                    style={{ color: 'var(--color-textSecondary)' }}
-                  >
-                    {profile.generations_count} generation
-                    {profile.generations_count !== 1 ? 's' : ''}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Menu items */}
-            <div className="py-1">
-              <Link
-                href="/dashboard"
-                onClick={() => setIsOpen(false)}
-                className="block px-4 py-2 text-sm transition-colors"
-                style={{ color: 'var(--color-textPrimary)' }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor =
-                    'var(--color-bgSecondary)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                }}
-              >
-                My Microseasons
-              </Link>
-
-              <Link
-                href="/generate"
-                onClick={() => setIsOpen(false)}
-                className="block px-4 py-2 text-sm transition-colors"
-                style={{ color: INK }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor =
-                    'var(--color-bgSecondary)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                }}
-              >
-                Create New
-              </Link>
-            </div>
-
-            {/* Sign out */}
-            <div
-              className="pt-1 border-t"
-              style={{ borderColor: 'var(--color-borderSubtle)' }}
-            >
-              <button
-                onClick={handleSignOut}
-                className="w-full text-left px-4 py-2 text-sm transition-colors"
-                style={{ color: 'var(--color-textSecondary)' }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor =
-                    'var(--color-bgSecondary)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                }}
-              >
-                Sign Out
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            Sign out
+          </button>
+        </div>
+      )}
     </div>
   );
 }

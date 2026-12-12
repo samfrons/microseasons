@@ -5,15 +5,11 @@ export async function middleware(request: NextRequest) {
   return await updateSession(request);
 }
 
+// Only the pages where the server needs to know the visitor. Every other page,
+// and the open place-search routes under /api/calendar, are served without
+// asking the accounts database anything. The API routes that do need the
+// visitor call createClient() themselves, which can write a refreshed session
+// cookie inside a route handler.
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * Feel free to modify this pattern to include more paths.
-     */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
+  matcher: ['/account/:path*', '/c/:path*'],
 };

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter, EB_Garamond, IBM_Plex_Mono, Hanken_Grotesk } from 'next/font/google'
 import { Navigation } from '@/components/Navigation'
-import { AuthProvider, AuthModal } from '@/components/Auth'
+import { AuthProvider } from '@/components/Auth'
 import './globals.css'
 
 const inter = Inter({
@@ -49,7 +49,6 @@ export default function RootLayout({
       <body className="antialiased">
         <AuthProvider>
           <Navigation />
-          <AuthModal />
           {children}
         </AuthProvider>
       </body>
