@@ -13,16 +13,17 @@ import { microseasons } from '@/data/microseasons';
 import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, type Place, type PlaceKey } from '@/lib/observatory';
 import { PICTURE_ROOT, SOIL_PROPS, fine, soil, soilSpread, witnessedIn, type SoilProp } from '@/lib/place';
 import { SCALES, TIERS, areas, daysToPlateau, elevationAt, startupVoltage, usableShare, type ScaleKey } from '@/lib/scales';
+import { SOUND_VIEWS, hasNoise, isSound, noise, type SoundKey } from '@/lib/noise';
+import { SoundPanel, SoundStage, soundCaption, type HearingMode } from './Sound';
 
 const ACID = '#dfff3d';
 /** How long each view holds while the zoom plays, and how long the zoom between two views takes. */
 const DWELL_MS = 4200;
 const ZOOM_OUT_MS = 520;
 const ZOOM_IN_MS = 900;
-/** The ruler runs from the satellite square (about 10 km) down to a bacterium's world (about 10 µm). */
-const LOG_TOP = Math.log10(11400);
+/** The ruler runs from the satellite square (about 10 km), or the city where its noise is mapped (48 km), down to a bacterium's world (about 10 µm). */
 const LOG_BOTTOM = Math.log10(5e-5);
-const along = (metres: number) => (LOG_TOP - Math.log10(metres)) / (LOG_TOP - LOG_BOTTOM);
+const along = (metres: number, top: number) => (Math.log10(top) - Math.log10(metres)) / (Math.log10(top) - LOG_BOTTOM);
 const RULER: [number, string][] = [[1e4, '10 km'], [1e3, '1 km'], [1e2, '100 m'], [10, '10 m'], [1, '1 m'], [0.1, '10 cm'], [0.01, '1 cm'], [1e-3, '1 mm'], [1e-4, '100 µm']];
 const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 
@@ -240,7 +241,15 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
   const full = useMemo(() => complete.filter((k) => witnessedIn(placeKey, k).photos.length >= 4), [complete, placeKey]);
   const ko = own ?? (tour && full.length ? nearest(full) : complete.length ? nearest(complete) : koIn);
   const step = (d: number) => complete.length && setOwn(complete[(complete.indexOf(ko) + d + complete.length) % complete.length]);
-  const [scale, setScale] = useState<ScaleKey>('life');
+  const [scale, setScale] = useState<ScaleKey | SoundKey>('life');
+  // Sound: the city's noise maps, where a place has them.
+  const sounds = hasNoise(placeKey);
+  const [noiseYear, setNoiseYear] = useState(2022);
+  const [hearing, setHearing] = useState<HearingMode>('bands');
+  const [soundBand, setSoundBand] = useState<number | null>(null);
+  useEffect(() => {
+    if (!sounds) setScale((s) => (isSound(s) ? 'life' : s));
+  }, [sounds]);
   const [look, setLook] = useState(1);
   const [overlay, setOverlay] = useState(false);
   const [slice, setSlice] = useState(0.35);
@@ -261,7 +270,11 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
   const glc = useRef<HTMLCanvasElement>(null);
   const area = areas[placeKey];
   const span = place.spans[ko - 1];
-  const meta = SCALES.find((s) => s.key === scale) as (typeof SCALES)[number];
+  const sound = sounds && isSound(scale) ? scale : null;
+  // In the order they are listed: tier by tier, the sound views after the others of their tier.
+  const views = (Object.keys(TIERS) as (keyof typeof TIERS)[]).flatMap((tier) => [...SCALES, ...(sounds ? SOUND_VIEWS : [])].filter((s) => s.tier === tier));
+  const rulerTop = sounds ? 48000 : 11400;
+  const meta = views.find((s) => s.key === scale) ?? SCALES[3];
   const isGL = scale === 'tomography' || scale === 'microscopy';
   const soilT = temp ?? span.soilT;
   const s2 = fine[placeKey];
@@ -277,7 +290,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
 
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const go = useCallback(
-    (next: ScaleKey) => {
+    (next: ScaleKey | SoundKey) => {
       timers.current.forEach(clearTimeout);
       if (reduced) {
         setScale(next);
@@ -317,7 +330,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
     }, DWELL_MS);
     return () => clearTimeout(t);
   }, [playing, scale, go, touring, complete, ko]);
-  const choose = (k: ScaleKey) => {
+  const choose = (k: ScaleKey | SoundKey) => {
     setPlaying(false);
     setTouched(true);
     if (k !== scale) go(k);
@@ -334,7 +347,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
   // The three flat pictures: satellite pixels, terrain, start-up curve.
   useEffect(() => {
     const cv = flat.current;
-    if (!cv || isGL) return;
+    if (!cv || isGL || sound) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const S = Math.round(cv.clientWidth * dpr);
     cv.width = S;
@@ -533,7 +546,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
       g.globalAlpha = 1;
       g.setTransform(1, 0, 0, 1, 0, 0);
     }
-  }, [scale, area, look, overlay, isGL, relief, soilT, place, prop, ground, gridded]);
+  }, [scale, area, look, overlay, isGL, sound, relief, soilT, place, prop, ground, gridded]);
 
   // What is under the pointer.
   let readout: string[] = [];
@@ -550,6 +563,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
         : [`${Math.round(elevationAt(area, hover.u, hover.v))} m above sea level`, `${km.toFixed(1)} km from the site`];
   }
 
+  const soundText = sound ? soundCaption(sound, noiseYear, place.name, noise[placeKey]?.years[String(noiseYear)]?.allFloor ?? 55) : '';
   const captions: Record<ScaleKey, string> = {
     satellite: colour
       ? `The same 11 km square in true colour from ESA's Sentinel-2 on ${pic.day}, at 10 m: what the greenness pixels are averaging. Contains modified Copernicus Sentinel data.`
@@ -569,12 +583,13 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
   };
   const chip = (on: boolean) => ({ borderColor: '#fff', background: on ? ACID : 'transparent', color: on ? '#000' : '#fff' });
   const d90 = daysToPlateau(soilT);
+  const caption = sound ? soundText : captions[scale as ScaleKey];
 
   return (
     <section ref={section} id="scales" className="obs-dark px-5 py-16 md:px-10 md:py-24">
       <p className="obs-label">One place | macro, meso, micro | {place.name}</p>
       <h2 className="obs-title mt-4 max-w-[16ch] text-[clamp(2.2rem,5vw,4.6rem)]">
-        From orbit to a single cell.<sup className="count">{SCALES.length}</sup>
+        From orbit to a single cell.<sup className="count">{views.length}</sup>
       </h2>
 
       {complete.length > 0 && (
@@ -621,7 +636,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
                 <span>{tier}</span>
                 <span style={{ color: '#6a6a6a' }}>{TIERS[tier]}</span>
               </p>
-              {SCALES.filter((s) => s.tier === tier).map((s) => (
+              {views.filter((s) => s.tier === tier).map((s) => (
                 <button
                   key={s.key}
                   role="tab"
@@ -632,7 +647,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
                 >
                   <span>
                     <span className="obs-label mr-3" style={{ color: scale === s.key ? ACID : '#6a6a6a' }}>
-                      0{SCALES.indexOf(s) + 1}
+                      {String(views.indexOf(s) + 1).padStart(2, '0')}
                     </span>
                     <span className="text-[1.2rem] tracking-[-0.02em]">{s.name}</span>
                   </span>
@@ -644,24 +659,25 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
             </div>
           ))}
           <p className="obs-label mt-6 hidden md:block" style={{ color: '#6a6a6a' }}>
-            Eight orders of magnitude between the first and the last. Three measured, one witnessed, two modelled, two drawn.
+            Eight orders of magnitude between the first and the last. Three measured, one witnessed, two modelled, two drawn.{sounds ? ' Here also three views of sound, computed by the city from counted traffic, and one of counts made on the field.' : ''}
           </p>
         </div>
 
         <div className="col-span-12 md:col-span-6">
           <div
             className="relative aspect-square w-full overflow-hidden"
-            style={{ borderRadius: 10, background: '#050505', cursor: gridded && !photo ? 'crosshair' : 'default' }}
+            style={{ borderRadius: 10, background: '#050505', cursor: (gridded && !photo) || sound ? 'crosshair' : 'default' }}
             onPointerMove={pointer}
             onPointerLeave={() => setHover(null)}
           >
             <div className="absolute inset-0" style={{ ...zoom, transformOrigin: '50% 50%', willChange: 'transform, opacity' }}>
-            <canvas ref={flat} className="obs-label absolute inset-0 h-full w-full" style={{ display: isGL ? 'none' : 'block', imageRendering: 'auto' }} role="img" aria-label={captions[scale]} />
-            <canvas ref={glc} className="absolute inset-0 h-full w-full" style={{ display: isGL ? 'block' : 'none' }} role="img" aria-label={captions[scale]} />
+            <canvas ref={flat} className="obs-label absolute inset-0 h-full w-full" style={{ display: isGL || sound ? 'none' : 'block', imageRendering: 'auto' }} role="img" aria-label={caption} />
+            <canvas ref={glc} className="absolute inset-0 h-full w-full" style={{ display: isGL ? 'block' : 'none' }} role="img" aria-label={caption} />
+            {sound && <SoundStage placeKey={placeKey} view={sound} year={noiseYear} mode={hearing} backdrop={{ src: PICTURE_ROOT + pic.wide, km: s2.wideKm }} pixelM={area.pixelM} hover={hover} label={caption} onBand={setSoundBand} />}
             {photo && (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PICTURE_ROOT + photo} alt={captions[scale]} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+                <img src={PICTURE_ROOT + photo} alt={caption} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                 {(() => {
                   // The coarse satellite's one pixel, drawn to scale on the finer picture.
                   const w = ((area.pixelM / 1000) / (scale === 'field' && near ? s2.nearKm : s2.wideKm)) * 100;
@@ -701,7 +717,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
             <span className="obs-label absolute left-3 top-3 rounded-full px-2.5 py-1" style={{ background: meta.kind === 'Measured' ? ACID : meta.kind === 'Witnessed' ? '#fff' : 'rgba(0,0,0,0.7)', color: meta.kind === 'Measured' || meta.kind === 'Witnessed' ? '#000' : '#fff', border: meta.kind === 'Measured' || meta.kind === 'Witnessed' ? 'none' : '1px dashed #fff' }}>
               {meta.kind}
             </span>
-            {scale !== 'kinetics' && scale !== 'soil' && scale !== 'life' && (
+            {scale !== 'kinetics' && scale !== 'soil' && scale !== 'life' && !sound && (
               <span className="obs-label absolute bottom-3 right-3 flex items-center gap-2" style={{ color: '#fff', textShadow: '0 0 6px #000', textTransform: 'none' }}>
                 <span style={{ display: 'inline-block', width: scale === 'microscopy' || scale === 'field' ? '20%' : 64, minWidth: 48, height: 2, background: '#fff' }} />
                 {scale === 'field' ? (near ? `${Math.round(s2.nearKm * 200)} m` : `${(s2.wideKm * 0.2).toFixed(1)} KM`) : gridded ? `${((area.km * 64) / 600).toFixed(1)} KM` : scale === 'tomography' ? '1 CM' : '10 µm'}
@@ -724,14 +740,14 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
             <div className="relative h-8">
               <div className="absolute inset-x-0 top-3 h-px" style={{ background: '#3a3a3a' }} />
               {RULER.map(([m, label], i) => (
-                <span key={label} className={`obs-label absolute top-0 -translate-x-1/2 whitespace-nowrap ${i % 2 ? 'hidden sm:block' : ''}`} style={{ left: `${along(m) * 100}%`, color: '#6a6a6a', fontSize: 9, paddingTop: 16 }}>
+                <span key={label} className={`obs-label absolute top-0 -translate-x-1/2 whitespace-nowrap ${i % 2 ? 'hidden sm:block' : ''}`} style={{ left: `${along(m, rulerTop) * 100}%`, color: '#6a6a6a', fontSize: 9, paddingTop: 16 }}>
                   <span className="absolute left-1/2 top-[9px] h-2 w-px" style={{ background: '#5a5a5a' }} />
                   {label}
                 </span>
               ))}
               <span
                 className="absolute top-[7px] h-[13px] w-[13px] -translate-x-1/2 rounded-full"
-                style={{ left: `${along(meta.metres) * 100}%`, background: ACID, boxShadow: '0 0 0 4px rgba(223,255,61,0.18)', transition: reduced ? 'none' : `left ${ZOOM_OUT_MS + ZOOM_IN_MS}ms cubic-bezier(.65,0,.35,1)` }}
+                style={{ left: `${along(meta.metres, rulerTop) * 100}%`, background: ACID, boxShadow: '0 0 0 4px rgba(223,255,61,0.18)', transition: reduced ? 'none' : `left ${ZOOM_OUT_MS + ZOOM_IN_MS}ms cubic-bezier(.65,0,.35,1)` }}
               />
             </div>
           </div>
@@ -748,7 +764,9 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
         </div>
 
         <div className="col-span-12 flex flex-col gap-6 md:col-span-3">
-          <p style={{ color: '#c9c9c9' }}>{captions[scale]}</p>
+          <p style={{ color: '#c9c9c9' }}>{caption}</p>
+
+          {sound && <SoundPanel placeKey={placeKey} view={sound} year={noiseYear} setYear={setNoiseYear} mode={hearing} setMode={setHearing} seen={seen} ko={ko} band={soundBand} />}
 
           {scale === 'satellite' && (
             <div className="flex flex-wrap gap-2">
