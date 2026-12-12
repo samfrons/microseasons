@@ -9,7 +9,7 @@
  * drawn from the greenness; no microscope has looked at anything.
  */
 import { observatory, lookFor, type PlaceKey } from '@/lib/observatory';
-import { fine, fineLooks, fineSummary, pictureNear } from '@/lib/place';
+import { fine, fineLooks, fineSummary, pictureNear } from '@/lib/fine';
 
 export const RING_VIEWS = ['both', 'satellite', 'microscope', 'living'] as const;
 export type RingView = (typeof RING_VIEWS)[number];

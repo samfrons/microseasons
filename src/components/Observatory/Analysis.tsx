@@ -10,10 +10,11 @@
 import Link from 'next/link';
 import { BandChart, SEASON_TICKS, YearChart } from '@/components/Analysis/charts';
 import { OBS_CHART } from '@/components/Analysis/theme';
-import { SOIL_EARLY, SOIL_LATE, LEAF_KO, type PlaceAnalysis } from '@/lib/analysis';
+import type { PlaceAnalysis } from '@/lib/analysis';
+import { SOIL_EARLY, SOIL_LATE, LEAF_KO } from '@/lib/analysisSpans';
 import { AWAKE } from '@/lib/bio/models';
 import { MUD_PRIORS } from '@/lib/bio/priors';
-import { KO_DAYS } from '@/lib/history';
+import { KO_DAYS } from '@/lib/seasons';
 import { V_PLATEAU, type Place } from '@/lib/observatory';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

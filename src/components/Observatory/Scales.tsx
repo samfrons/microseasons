@@ -190,11 +190,14 @@ function useGL(canvas: React.RefObject<HTMLCanvasElement>, on: boolean, u: { mod
       return s;
     };
     const prog = gl.createProgram() as WebGLProgram;
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }'));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, GL_FRAG));
+    const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }');
+    const fs = sh(gl.FRAGMENT_SHADER, GL_FRAG);
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
     gl.linkProgram(prog);
     gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog, 'p');
     gl.enableVertexAttribArray(loc);
@@ -220,10 +223,25 @@ function useGL(canvas: React.RefObject<HTMLCanvasElement>, on: boolean, u: { mod
       gl.uniform1f(U('uB'), c.b);
       gl.uniform1f(U('uSeed'), c.seed);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      raf = requestAnimationFrame(frame);
+      // Keep drawing only while the picture is on screen; scrolled away, it stops and waits.
+      raf = visible ? requestAnimationFrame(frame) : 0;
     };
+    let visible = true;
+    const watch = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(frame);
+    });
+    watch.observe(cv);
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      watch.disconnect();
+      // The canvas stays and is drawn again when the view comes back: free this round's program rather than pile them up.
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      gl.deleteBuffer(buf);
+    };
   }, [canvas, on]);
 }
 
@@ -700,7 +718,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
                   seen.photos.map((ph, i) => (
                     <a key={ph.page} href={ph.page} target="_blank" rel="noreferrer" className={`group relative block overflow-hidden ${seen.photos.length === 1 ? 'col-span-2 row-span-2' : seen.photos.length === 2 ? 'row-span-2' : seen.photos.length === 3 && i === 0 ? 'row-span-2' : ''}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={ph.url} alt={`${ph.common ?? ph.name}, photographed on ${ph.on}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                      <img src={ph.url} alt={`${ph.common ?? ph.name}, photographed on ${ph.on}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                       <span className="absolute inset-x-0 bottom-0 p-3" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,0.82))', color: '#fff' }}>
                         <span className="block text-[1.05rem] leading-tight tracking-[-0.01em]">{ph.common ?? ph.name}</span>
                         <span className="block italic" style={{ color: '#c9c9c9', fontSize: 12 }}>{ph.name}</span>

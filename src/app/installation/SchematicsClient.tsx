@@ -15,19 +15,28 @@
  * the sheets, carried through the whole page. The blueprint plate is one
  * chip away on every sheet.
  */
-import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useMemo, useState, type ReactNode } from 'react';
 import { SideNav } from '@/components/Schematics/SideNav';
-import { CalendarTwinSheet, ParametersTable, PidSheet, VenuePlanSheet } from '@/components/DigitalTwin';
-import { YearSection, type TwinAnalysis } from '@/components/DigitalTwin/YearSection';
+import type { TwinAnalysis } from '@/components/DigitalTwin/YearSection';
 import { PALETTES, type TwinTheme } from '@/lib/twin/blueprint';
-import { ACID, BuildSequence, Explorer, Whole, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
+import { ACID, BuildSequence, Explorer, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
 import { microseasons } from '@/data/microseasons';
 import { buildCalendarTwin, panelForDate } from '@/lib/twin/build-calendar';
 import { PARTS, STEPS, buildTime } from '@/lib/twin/fabrication';
 import { formatLint, lintCalendarTwin, lintPid, lintVenuePlan, type LintResult } from '@/lib/twin/lint';
 import { arrayPid, buildPanelPid, buildVenuePlan } from '@/lib/twin/sheets';
 import type { CalendarPanel } from '@/lib/twin/spec';
+
+// The drawings, the numbers and the year (sections 06 to 08) lie far below the first screen. They are still
+// drawn on the server, so the page reads in full at once; their code arrives separately, after the top of the page.
+const CalendarTwinSheet = dynamic(() => import('@/components/DigitalTwin/TwinSheet').then((m) => m.CalendarTwinSheet));
+const PidSheet = dynamic(() => import('@/components/DigitalTwin/TwinSheet').then((m) => m.PidSheet));
+const VenuePlanSheet = dynamic(() => import('@/components/DigitalTwin/TwinSheet').then((m) => m.VenuePlanSheet));
+const ParametersTable = dynamic(() => import('@/components/DigitalTwin/ParametersTable').then((m) => m.ParametersTable));
+// Section 03 reads each place's elevation; its code and that data also arrive after the top of the page.
+const Whole = dynamic(() => import('@/components/Schematics/Whole').then((m) => m.Whole));
+const YearSection = dynamic(() => import('@/components/DigitalTwin/YearSection').then((m) => m.YearSection));
 
 const DOC_URL = 'https://github.com/samfrons/microseasons/blob/main/docs/DIGITAL_TWIN.md';
 const MUTED = '#6b7280';

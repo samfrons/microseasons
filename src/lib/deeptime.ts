@@ -14,7 +14,7 @@
  */
 import raw from '@/data/observatory/deeptime.json';
 import { microseasons } from '@/data/microseasons';
-import { KO_DAYS } from '@/lib/history';
+import { KO_DAYS } from '@/lib/seasons';
 import type { PlaceKey } from '@/lib/place';
 
 /** The places that have a long record of one seasonal sign. Marl, the mine site, has none yet. */

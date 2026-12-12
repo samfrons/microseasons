@@ -6,12 +6,12 @@
  * schematics page and by the take-apart view in the observatory.
  */
 import type { CSSProperties } from 'react';
-import { MONO_FONT } from '@/lib/twin/blueprint';
+import { MONO_CSS } from '@/lib/twin/blueprint';
 import { PARTS, stepOf } from '@/lib/twin/fabrication';
 
 const INK = '#111827';
 const PANELS = 72;
-const mono: CSSProperties = { fontFamily: MONO_FONT, letterSpacing: '.1em', textTransform: 'uppercase', fontSize: 11 };
+const mono: CSSProperties = { fontFamily: MONO_CSS, letterSpacing: '.1em', textTransform: 'uppercase', fontSize: 11 };
 
 export const BASIS: Record<string, string> = { design: 'Design value', literature: 'From the literature', vendor: 'From a catalogue', assumed: 'Assumed, untested', measured: 'Measured' };
 

@@ -584,7 +584,15 @@ function Listen({ band, pointed, floor }: { band: number; pointed: boolean; floo
     player.current = null;
     setState((s) => (s === 'failed' ? s : 'off'));
   };
-  useEffect(() => () => player.current?.stop(), []);
+  // Set false when the panel goes, so a recording that finishes loading afterwards is not left playing.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      player.current?.stop();
+    };
+  }, []);
   // The rumble follows the ground under the pointer.
   useEffect(() => {
     const p = player.current;
@@ -606,14 +614,15 @@ function Listen({ band, pointed, floor }: { band: number; pointed: boolean; floo
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return setState('failed');
     setState('loading');
+    let ctx: AudioContext | null = null;
     try {
-      const ctx = new AC();
+      ctx = new AC();
       // Created inside the press, so that phones allow it to sound.
       void ctx.resume();
       const file = await fetch(SKYLARK_SONG.src);
       if (!file.ok) throw new Error('no recording');
       const bytes = await file.arrayBuffer();
-      const song = await new Promise<AudioBuffer>((ok, no) => ctx.decodeAudioData(bytes, ok, no));
+      const song = await new Promise<AudioBuffer>((ok, no) => ctx!.decodeAudioData(bytes, ok, no));
       const out = ctx.createDynamicsCompressor();
       out.threshold.value = -18;
       out.ratio.value = 8;
@@ -658,23 +667,24 @@ function Listen({ band, pointed, floor }: { band: number; pointed: boolean; floo
       src.start();
       hum.start();
       player.current?.stop();
-      player.current = {
-        ctx,
-        rumble,
-        stop: () => {
-          try {
-            src.stop();
-            hum.stop();
-          } catch {
-            /* already stopped */
-          }
-          void ctx.close();
-        },
+      const live = ctx;
+      const stopIt = () => {
+        try {
+          src.stop();
+          hum.stop();
+        } catch {
+          /* already stopped */
+        }
+        void live.close();
       };
+      if (!mounted.current) return stopIt();
+      player.current = { ctx: live, rumble, stop: stopIt };
       setState('on');
     } catch {
+      // A browser allows only a few sound contexts at once: give this one back.
+      void ctx?.close().catch(() => {});
       player.current = null;
-      setState('failed');
+      if (mounted.current) setState('failed');
     }
   };
 

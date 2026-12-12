@@ -21,7 +21,7 @@ import { FirstFrames, tuneRenderer, useOwned, useReducedMotion } from '@/compone
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { makeMaterial, probeTier, type Tier } from '@/lib/three/materials';
 import { HALL, hallLayout } from '@/lib/hall';
-import { PICTURE_ROOT } from '@/lib/place';
+import { PICTURE_ROOT } from '@/lib/fine';
 import type { RingPanel, RingView } from '@/lib/ring';
 
 const PANELS = hallLayout();
