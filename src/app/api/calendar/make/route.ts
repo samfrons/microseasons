@@ -6,8 +6,8 @@
  *
  * This is the one route that spends money: about 25 to 35 US cents of
  * Anthropic model use per calendar (prices in src/lib/almanac/models.ts). It
- * therefore runs only for a signed-in person, and at most DAILY_LIMIT times
- * per person per day; every run is recorded in the `generations` table, which
+ * therefore runs only for a signed-in person, at most DAILY_LIMIT times per
+ * person per day and SITE_DAILY_LIMIT times a day for everyone together; every run is recorded in the `generations` table, which
  * its owner cannot edit or delete.
  */
 import { NextResponse, type NextRequest } from 'next/server';
@@ -22,6 +22,8 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 const DAILY_LIMIT = Number(process.env.CALENDAR_DAILY_LIMIT ?? 3);
+// Everyone together: at about 35 US cents a calendar, 100 a day is at most about 35 US dollars a day.
+const SITE_DAILY_LIMIT = Number(process.env.CALENDAR_SITE_DAILY_LIMIT ?? 100);
 
 const slugify = (name: string) =>
   name
@@ -54,6 +56,12 @@ export async function POST(request: NextRequest) {
   if (countError) return NextResponse.json({ error: 'Your account could not be read. Try again in a moment.' }, { status: 500 });
   if ((count ?? 0) >= DAILY_LIMIT) {
     return NextResponse.json({ error: `You can have ${DAILY_LIMIT} calendars written a day. Come back tomorrow for another.` }, { status: 429 });
+  }
+  const { data: siteCount, error: siteError } = await supabase.rpc('generations_last_day');
+  // If the count cannot be read, nothing is written: the limit is what keeps the cost bounded.
+  if (siteError || typeof siteCount !== 'number') return NextResponse.json({ error: 'The writing service could not be reached. Try again in a moment.' }, { status: 500 });
+  if (siteCount >= SITE_DAILY_LIMIT) {
+    return NextResponse.json({ error: 'So many calendars were written today that the writing service is resting. Come back tomorrow.' }, { status: 429 });
   }
   const { data: run, error: runError } = await supabase.from('generations').insert({ user_id: user.id, place_name: place.name }).select('id').single();
   if (runError || !run) return NextResponse.json({ error: 'Your account could not be written to. Try again in a moment.' }, { status: 500 });

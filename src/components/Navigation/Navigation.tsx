@@ -3,7 +3,6 @@
 import { useCallback, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { MobileMenu } from './MobileMenu';
 import { UserMenu } from '@/components/Auth';
 import { ACID, BLACK, INK, LINE, WHITE, navLabel, titleType } from '@/lib/design';
@@ -33,8 +32,15 @@ const isDarkHero = (p: string) => DARK_HERO_PAGES.includes(p) || (p.startsWith('
 export function Navigation() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const closeMenu = useCallback(() => setIsMobileMenuOpen(false), []);
+  // The menu slides out before it is removed, so closing has a short state of its own.
+  const [menu, setMenu] = useState<'closed' | 'open' | 'closing'>('closed');
+  const isMobileMenuOpen = menu === 'open';
+  const closeMenu = useCallback(() => setMenu((m) => (m === 'open' ? 'closing' : m)), []);
+  useEffect(() => {
+    if (menu !== 'closing') return;
+    const t = setTimeout(() => setMenu('closed'), 200);
+    return () => clearTimeout(t);
+  }, [menu]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -47,7 +53,7 @@ export function Navigation() {
 
   // Close mobile menu on route change
   useEffect(() => {
-    setIsMobileMenuOpen(false);
+    setMenu('closed');
   }, [pathname]);
 
   const onDarkPlate =
@@ -58,12 +64,10 @@ export function Navigation() {
   const inkSecondary = onDarkPlate ? '#e2e2e2' : '#333';
 
   return (
-    <MotionConfig reducedMotion="user">
-      <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="obs-skin fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+    <>
+      {/* All motion here is CSS (globals.css, "ms-nav"), so no page loads an animation library for its menu. */}
+      <header
+        className="obs-skin ms-nav-in fixed top-0 left-0 right-0 z-50 transition-all duration-300"
         style={{
           backgroundColor: isScrolled ? 'rgba(255, 255, 255, 0.92)' : 'transparent',
           backdropFilter: isScrolled ? 'blur(12px)' : 'none',
@@ -114,16 +118,10 @@ export function Navigation() {
                   >
                     <span className="relative z-10">{link.label}</span>
                     {isActive && (
-                      <motion.div
-                        layoutId="nav-pill"
-                        className="absolute inset-x-0"
+                      <span
+                        aria-hidden="true"
+                        className="ms-nav-pill absolute inset-x-0"
                         style={{ top: 'calc(50% - 16px)', height: 32, backgroundColor: ACID, borderRadius: 999 }}
-                        initial={false}
-                        transition={{
-                          type: 'spring',
-                          stiffness: 500,
-                          damping: 30,
-                        }}
                       />
                     )}
                   </Link>
@@ -151,50 +149,28 @@ export function Navigation() {
 
             {/* Mobile Menu Button */}
             <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              onClick={() => (isMobileMenuOpen ? closeMenu() : setMenu('open'))}
               className="xl:hidden -mr-2.5 flex h-11 w-11 items-center justify-center"
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileMenuOpen}
               aria-controls="site-menu"
             >
               <div className="w-6 h-5 relative flex flex-col justify-between">
-                <motion.span
-                  animate={{
-                    rotate: isMobileMenuOpen ? 45 : 0,
-                    y: isMobileMenuOpen ? 8 : 0,
-                  }}
-                  className="w-full h-0.5 origin-left"
-                  style={{ backgroundColor: inkPrimary }}
-                />
-                <motion.span
-                  animate={{ opacity: isMobileMenuOpen ? 0 : 1 }}
-                  className="w-full h-0.5"
-                  style={{ backgroundColor: inkPrimary }}
-                />
-                <motion.span
-                  animate={{
-                    rotate: isMobileMenuOpen ? -45 : 0,
-                    y: isMobileMenuOpen ? -8 : 0,
-                  }}
-                  className="w-full h-0.5 origin-left"
-                  style={{ backgroundColor: inkPrimary }}
-                />
+                {[
+                  { transform: isMobileMenuOpen ? 'translateY(8px) rotate(45deg)' : 'none' },
+                  { opacity: isMobileMenuOpen ? 0 : 1 },
+                  { transform: isMobileMenuOpen ? 'translateY(-8px) rotate(-45deg)' : 'none' },
+                ].map((bar, i) => (
+                  <span key={i} className="ms-nav-bar h-0.5 w-full origin-left" style={{ backgroundColor: inkPrimary, ...bar }} />
+                ))}
               </div>
             </button>
           </div>
         </nav>
-      </motion.header>
+      </header>
 
       {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <MobileMenu
-            links={navLinks}
-            pathname={pathname}
-            onClose={closeMenu}
-          />
-        )}
-      </AnimatePresence>
-    </MotionConfig>
+      {menu !== 'closed' && <MobileMenu links={navLinks} pathname={pathname} onClose={closeMenu} closing={menu === 'closing'} />}
+    </>
   );
 }

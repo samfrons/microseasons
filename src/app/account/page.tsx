@@ -34,6 +34,8 @@ export default async function AccountPage() {
   const { data, error } = await supabase
     .from('calendars')
     .select('id, slug, title, place_name, created_at')
+    // The database also lets anyone read calendars that were shared by link; this page lists only the person's own.
+    .eq('user_id', user.id)
     .order('created_at', { ascending: false });
   const calendars = (data ?? []) as CalendarRow[];
 
@@ -76,6 +78,11 @@ export default async function AccountPage() {
                   </li>
                 ))}
               </ul>
+            )}
+            {!error && calendars.length > 0 && (
+              <div className="mt-8">
+                <PrimaryLink href="/generate">Make another calendar</PrimaryLink>
+              </div>
             )}
           </div>
 

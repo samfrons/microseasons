@@ -38,12 +38,16 @@ The middleware runs only on `/account` and `/c`, where the server must know the 
 
 ## What only the owner can do for the live site
 
-1. **Create the Supabase project** at supabase.com and apply the migrations in `supabase/migrations/` in date order (SQL editor, or `supabase db push` after `supabase link`). Run the second file too (`..._table_privileges.sql`): without it signed-in people cannot read their own calendars.
+1. **Create the Supabase project** at supabase.com and apply the three migrations in `supabase/migrations/` in date order (SQL editor, or `supabase db push` after `supabase link`). All three are needed: without the second (`..._table_privileges.sql`) signed-in people cannot read their own calendars, and without the third (`..._site_daily_limit.sql`) no calendar can be written.
 2. **Paste the project's address and its publishable key into Vercel**, as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the second name is old; it holds the publishable key). Redeploy. The sign-in controls appear once these are set.
 3. **Set the Site URL and redirect URLs** in Supabase, Authentication, URL Configuration. Site URL: the live address with no slash at the end. Redirect URLs: the live address followed by `/**`, plus `http://localhost:3000/**` if wanted for local work. The email link is built from the Site URL, so a wrong one sends people to the wrong site.
 4. **Paste the two email templates** in Supabase, Authentication, Emails: "Magic link" and "Confirm sign up" both get the text of `supabase/templates/magic_link.html` (the two files are identical) and the subject "Your Microseasons sign-in link". The link in them must stay exactly as written, or the link stops working on other devices.
 5. **Set up email sending through Resend.** Supabase's own sender is limited to a few emails an hour. Copy what was done for Baby Gear Fit (`babybestbuy/docs/accounts.md`, entry of Dec 4, 2026): verify the sending domain in Resend, make an API key, then in Supabase, Authentication, Emails, SMTP settings: host `smtp.resend.com`, port 465, username `resend`, the key as the password, and the sender address on the verified domain. Send yourself a test and check it did not land in spam.
 6. **Optional: Google.** Create a Google Cloud OAuth client whose redirect address is `https://<project>.supabase.co/auth/v1/callback`, paste its client ID and secret in Supabase, Authentication, Providers, Google, then set `NEXT_PUBLIC_AUTH_GOOGLE=1` in Vercel and redeploy. The button shows only when that is set.
+
+## Writing calendars (the one thing that costs money)
+
+Looking up a place at `/generate` is free and open to everyone. Having the calendar written calls Anthropic's models and costs about 25 to 35 US cents each (estimated from the published prices; measure it on the first real run, the `generations` table records the cost of each). To switch it on, add `ANTHROPIC_API_KEY` in Vercel and redeploy. It only runs for someone signed in, three times a day per person and 100 times a day for everyone together (`CALENDAR_DAILY_LIMIT`, `CALENDAR_SITE_DAILY_LIMIT`). On your own machine, `CALENDAR_WRITER=sample` in `.env.local` fills calendars with marked sample text at no cost; `E2E_AUTH=1 E2E_BASE_URL=http://localhost:3100 npx playwright test -c e2e/sign-in.config.ts make-calendar` then runs the whole journey against `npm run dev`.
 
 ## Good to know
 

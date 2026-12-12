@@ -102,5 +102,5 @@ test('a link that does not work opens the sheet with a plain sentence', async ({
 
 test('an address on another site is never followed', async ({ page }) => {
   await page.goto('/auth/confirm?token_hash=nope&type=email&next=//evil.example');
-  await expect(page).toHaveURL(/localhost:3101\/(\?|$)/);
+  await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/(\?|$)/);
 });

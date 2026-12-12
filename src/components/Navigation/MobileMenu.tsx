@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { signOut } from '@/components/Auth/session';
@@ -21,9 +20,11 @@ interface MobileMenuProps {
   links: NavLink[];
   pathname: string;
   onClose: () => void;
+  /** True for the moment the menu is sliding away. */
+  closing?: boolean;
 }
 
-export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
+export function MobileMenu({ links, pathname, onClose, closing = false }: MobileMenuProps) {
   const { user, isInitialized, openAuthModal } = useAuthStore();
   const router = useRouter();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -47,26 +48,16 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
   return (
     <>
       {/* Backdrop */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm xl:hidden"
-        onClick={onClose}
-      />
+      <div className="ms-menu-backdrop fixed inset-0 z-40 bg-black/30 backdrop-blur-sm xl:hidden" data-closing={closing} onClick={onClose} />
 
       {/* Menu Panel */}
-      <motion.div
-        initial={{ x: '100%' }}
-        animate={{ x: 0 }}
-        exit={{ x: '100%' }}
-        transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+      <div
+        data-closing={closing}
         id="site-menu"
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"
-        className="obs-skin fixed top-0 right-0 bottom-0 z-50 w-[280px] max-w-full overflow-y-auto overscroll-contain xl:hidden"
+        className="obs-skin ms-menu-panel fixed top-0 right-0 bottom-0 z-50 w-[280px] max-w-full overflow-y-auto overscroll-contain xl:hidden"
         style={{ backgroundColor: '#fff', borderLeft: `1px solid ${LINE}` }}
       >
         <div
@@ -106,12 +97,7 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
               {links.map((link, index) => {
                 const isActive = pathname === link.href;
                 return (
-                  <motion.li
-                    key={link.href}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.04 }}
-                  >
+                  <li key={link.href} className="ms-menu-item" style={{ ['--i' as string]: index }}>
                     <Link
                       href={link.href}
                       onClick={onClose}
@@ -141,7 +127,7 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
                         </span>
                       )}
                     </Link>
-                  </motion.li>
+                  </li>
                 );
               })}
             </ul>
@@ -202,20 +188,15 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
           )}
 
           {/* Brand footer */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="pt-6 text-center"
-          >
+          <div className="ms-menu-item pt-6 text-center" style={{ ['--i' as string]: 10 }}>
             <span
               style={{ ...monoLabel, color: INK_2 }}
             >
               七十二候
             </span>
-          </motion.div>
+          </div>
         </div>
-      </motion.div>
+      </div>
     </>
   );
 }
