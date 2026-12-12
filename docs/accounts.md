@@ -1,0 +1,52 @@
+# Accounts
+
+## What an account does
+
+Visitors can use the whole site without one. An account lets a person keep the calendars they make: they sign in, make a calendar at `/generate`, and find it again later at `/account` on any device.
+
+There are no passwords. One sheet serves both new and returning people: they type an email address and get an email with a link and a six-digit code. The link signs them in on the device where they open it; the code works when they read the email on a different device. A new address becomes a new account on the spot. Google sign-in is built but off until switched on (step 6 below).
+
+An account is a row in Supabase's own `auth.users` table and nothing else. There is no profile and no subscription. "Delete my account" on `/account` removes that row, and with it every calendar and generation record the person had.
+
+If the two Supabase settings are missing, the site shows no sign-in controls at all and nothing breaks.
+
+## Where things are
+
+| What | File |
+| --- | --- |
+| Sign-in sheet (loaded only when first opened) | `src/components/Auth/AuthSheet.tsx` |
+| Looks for a session cookie, opens the sheet from `/?signin=1&next=/path` | `src/components/Auth/AuthProvider.tsx` |
+| Follows who is signed in; sign out | `src/components/Auth/session.ts` |
+| "Sign in" or account menu in the nav | `src/components/Auth/UserMenu.tsx`, and the same in `src/components/Navigation/MobileMenu.tsx` |
+| `/account` page | `src/app/account/page.tsx`, `src/components/Auth/AccountActions.tsx` |
+| Email link lands here and is exchanged for a session | `src/app/auth/confirm/route.ts` |
+| Google (and a link opened in the same browser) lands here | `src/app/auth/callback/route.ts` |
+| Only ever return to a page on this site | `src/lib/supabase/safeNext.ts` (tested in `src/lib/__tests__/safeNext.test.ts`) |
+| Supabase in the browser (loaded on demand), on the server, in the middleware | `src/lib/supabase/client.ts`, `server.ts`, `middleware.ts` |
+| Who is signed in, for any component | `src/store/useAuthStore.ts` (`user`, `isInitialized`, `openAuthModal(next?)`, `closeAuthModal()`) |
+| The two email texts | `supabase/templates/magic_link.html`, `confirmation.html` |
+| Tables and the delete function | `supabase/migrations/` |
+
+The middleware runs only on `/account` and `/c`, where the server must know the visitor. Every other page is served without asking Supabase anything, and the Supabase library is not part of any page's first download: it is fetched when the sheet is opened, or at once when the browser holds a session cookie (a cookie whose name starts with `sb-`).
+
+## Trying it on this computer
+
+1. `supabase start -x realtime,storage-api,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,studio` from the repository folder. It reads `supabase/config.toml`, including the two email templates.
+2. Put the local address and key in `.env.local` (`supabase status` prints them; see `.env.local.example`).
+3. Run the site, sign in, and read the email in the test inbox at http://127.0.0.1:54324.
+4. `E2E_AUTH=1 npx playwright test -c e2e/sign-in.config.ts` runs the whole journey against a site already running at `E2E_BASE_URL` (default http://localhost:3101). Locally the email link points at port 3000 (the Site URL in `config.toml`), so the test swaps in the address of the site under test.
+
+## What only the owner can do for the live site
+
+1. **Create the Supabase project** at supabase.com and apply the migrations in `supabase/migrations/` in date order (SQL editor, or `supabase db push` after `supabase link`). Run the second file too (`..._table_privileges.sql`): without it signed-in people cannot read their own calendars.
+2. **Paste the project's address and its publishable key into Vercel**, as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the second name is old; it holds the publishable key). Redeploy. The sign-in controls appear once these are set.
+3. **Set the Site URL and redirect URLs** in Supabase, Authentication, URL Configuration. Site URL: the live address with no slash at the end. Redirect URLs: the live address followed by `/**`, plus `http://localhost:3000/**` if wanted for local work. The email link is built from the Site URL, so a wrong one sends people to the wrong site.
+4. **Paste the two email templates** in Supabase, Authentication, Emails: "Magic link" and "Confirm sign up" both get the text of `supabase/templates/magic_link.html` (the two files are identical) and the subject "Your Microseasons sign-in link". The link in them must stay exactly as written, or the link stops working on other devices.
+5. **Set up email sending through Resend.** Supabase's own sender is limited to a few emails an hour. Copy what was done for Baby Gear Fit (`babybestbuy/docs/accounts.md`, entry of Dec 4, 2026): verify the sending domain in Resend, make an API key, then in Supabase, Authentication, Emails, SMTP settings: host `smtp.resend.com`, port 465, username `resend`, the key as the password, and the sender address on the verified domain. Send yourself a test and check it did not land in spam.
+6. **Optional: Google.** Create a Google Cloud OAuth client whose redirect address is `https://<project>.supabase.co/auth/v1/callback`, paste its client ID and secret in Supabase, Authentication, Providers, Google, then set `NEXT_PUBLIC_AUTH_GOOGLE=1` in Vercel and redeploy. The button shows only when that is set.
+
+## Good to know
+
+- An email link works once. Some mail programs open links in the background to scan them, which uses it up; the six-digit code in the same email is the way round that, and the sheet says so.
+- The code and the link expire after an hour (`otp_expiry` in `config.toml`; the live setting is in Supabase, Authentication, Providers, Email).
+- A link that fails sends the visitor to `/?signin=failed`, and the sheet opens with a sentence saying the link did not work or has expired.
