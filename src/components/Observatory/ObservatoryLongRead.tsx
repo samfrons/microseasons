@@ -430,7 +430,7 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
                 <figure key={c[0]}>
                   <div className="relative aspect-[4/3] overflow-hidden" style={{ borderRadius: 10, background: 'var(--obs-ink)' }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={c[2]} alt={c[3]} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                    <img src={c[2]} alt={c[3]} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                     <span className="obs-label absolute left-3 top-3 rounded-full px-2.5 py-1" style={{ background: c[6] === 'Measured' ? 'var(--obs-acid)' : '#fff', color: '#000' }}>
                       {c[0]} | {c[1]}
                     </span>
