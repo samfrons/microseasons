@@ -1,26 +1,35 @@
-import { createBrowserClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-let supabaseClient: SupabaseClient | null = null;
+/**
+ * Whether this build knows where the accounts database is. When it does not,
+ * the site shows no sign-in controls and nothing here is called.
+ */
+export function isSupabaseConfigured(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+}
 
-export function createClient(): SupabaseClient {
-  // Return cached client if available
-  if (supabaseClient) return supabaseClient;
+let pending: Promise<SupabaseClient> | null = null;
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  // Check if env vars are set
-  if (!supabaseUrl || !supabaseAnonKey) {
-    // Return a mock client during build/SSG when env vars aren't available
-    // This prevents build failures - the real client will be created at runtime
-    console.warn('Supabase environment variables not set - using placeholder');
-    return createBrowserClient(
-      'https://placeholder.supabase.co',
-      'placeholder-key'
+/**
+ * The browser's connection to the accounts database. The Supabase library is
+ * fetched on first use (a visitor opening the sign-in sheet, or arriving with a
+ * session cookie), so pages that never need it never download it.
+ */
+export function getBrowserClient(): Promise<SupabaseClient> {
+  if (!isSupabaseConfigured()) return Promise.reject(new Error('Accounts are not set up on this site.'));
+  if (!pending) {
+    pending = import('@supabase/ssr').then(({ createBrowserClient }) =>
+      createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!),
     );
+    // A failed download can be tried again the next time.
+    pending.catch(() => {
+      pending = null;
+    });
   }
+  return pending;
+}
 
-  supabaseClient = createBrowserClient(supabaseUrl, supabaseAnonKey);
-  return supabaseClient;
+/** True when the browser holds a Supabase session cookie, so the visitor is probably signed in. */
+export function hasSessionCookie(): boolean {
+  return typeof document !== 'undefined' && document.cookie.split(';').some((c) => c.trim().startsWith('sb-'));
 }
