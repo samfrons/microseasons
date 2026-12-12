@@ -10,7 +10,7 @@
  * stylesheet; sharp corners throughout.
  */
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { MONO_FONT, PALETTES, type Palette, type TwinTheme } from '@/lib/twin/blueprint';
+import { MONO_CSS, PALETTES, type Palette, type TwinTheme } from '@/lib/twin/blueprint';
 import { getCalendarState, getPidState, getVenueState, type CalendarPanel, type CalendarTwinSpec, type Equipment, type PidSpec, type VenuePlanSpec } from '@/lib/twin/spec';
 import { CalendarTwinDiagram } from './CalendarTwinDiagram';
 import { PidDiagram } from './PidDiagram';
@@ -36,7 +36,7 @@ function plateStyle(p: Palette): CSSProperties {
 
 function captionStyle(p: Palette): CSSProperties {
   return {
-    fontFamily: MONO_FONT,
+    fontFamily: MONO_CSS,
     fontSize: '.625rem',
     letterSpacing: '.18em',
     textTransform: 'uppercase',
@@ -49,7 +49,7 @@ const chipRow: CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 8, alig
 
 function chip(p: Palette, pressed: boolean): CSSProperties {
   return {
-    fontFamily: MONO_FONT,
+    fontFamily: MONO_CSS,
     fontSize: '.625rem',
     letterSpacing: '.12em',
     textTransform: 'uppercase',
@@ -68,7 +68,7 @@ function chip(p: Palette, pressed: boolean): CSSProperties {
 
 function detailStyle(p: Palette): CSSProperties {
   return {
-    fontFamily: MONO_FONT,
+    fontFamily: MONO_CSS,
     fontSize: '.7rem',
     lineHeight: 1.5,
     color: p.ink,

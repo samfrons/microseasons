@@ -14,7 +14,7 @@ import { OBS_CHART, PLATE_CHART } from '@/components/Analysis/theme';
 import { microseasons } from '@/data/microseasons';
 import type { CalendarYear, DesignCheck, Venue } from '@/lib/bio/models';
 import { CALENDAR_DESIGN, CALENDAR_PRIORS, RECORD_POWER_DENSITY } from '@/lib/bio/priors';
-import { MONO_FONT, PALETTES, type Palette, type TwinTheme } from '@/lib/twin/blueprint';
+import { MONO_CSS, PALETTES, type Palette, type TwinTheme } from '@/lib/twin/blueprint';
 
 // The palette in use. YearSection sets it before anything below it draws, so the section follows the page's paper or dark plate.
 let B: Palette = PALETTES.blueprint;
@@ -25,7 +25,7 @@ export interface TwinAnalysis {
   checks: DesignCheck[];
 }
 
-const mono: React.CSSProperties = { fontFamily: MONO_FONT, letterSpacing: '.08em' };
+const mono: React.CSSProperties = { fontFamily: MONO_CSS, letterSpacing: '.08em' };
 const eyebrow = (): React.CSSProperties => ({ ...mono, fontSize: '.625rem', textTransform: 'uppercase', letterSpacing: '.18em', color: B.muted, margin: 0 });
 const body = (): React.CSSProperties => ({ fontSize: '.85rem', lineHeight: 1.55, color: B.ink, margin: 0, maxWidth: 760 });
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -94,7 +94,7 @@ function PowerRuler({ model }: { model: { p05: number; p50: number; p95: number 
           return (
             <g key={r.label}>
               <rect x={x(r.a) - (r.a === r.b ? 3 : 0)} y={y} width={w} height={12} rx={4} fill={r.solid ? B.hi : 'transparent'} stroke={B.hi} strokeWidth={r.solid ? 0 : 1.5} strokeDasharray={r.solid ? undefined : '4 3'} />
-              <text x={right ? x(r.b) + (r.a === r.b ? 3 : 0) : x(r.a)} y={y - 7} textAnchor={right ? 'end' : 'start'} fontSize={11} fill={B.ink} style={{ fontFamily: MONO_FONT, letterSpacing: '.04em' }}>
+              <text x={right ? x(r.b) + (r.a === r.b ? 3 : 0) : x(r.a)} y={y - 7} textAnchor={right ? 'end' : 'start'} fontSize={11} fill={B.ink} style={{ fontFamily: MONO_CSS, letterSpacing: '.04em' }}>
                 {r.label}
               </text>
             </g>
@@ -104,7 +104,7 @@ function PowerRuler({ model }: { model: { p05: number; p50: number; p95: number 
         {[0.01, 0.1, 1, 10].map((t) => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={134} y2={142} stroke={B.muted} strokeWidth={1} />
-            <text x={x(t)} y={158} textAnchor={t === 0.01 ? 'start' : 'middle'} fontSize={11} fill={B.muted} style={{ fontFamily: MONO_FONT }}>
+            <text x={x(t)} y={158} textAnchor={t === 0.01 ? 'start' : 'middle'} fontSize={11} fill={B.muted} style={{ fontFamily: MONO_CSS }}>
               {t} W
             </text>
           </g>

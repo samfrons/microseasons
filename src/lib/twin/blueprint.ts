@@ -168,6 +168,13 @@ export type LineKind = keyof typeof LINE_STYLE;
 
 export const MONO_FONT =
   "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
+/**
+ * The same face for CSS styles on the page. The site loads IBM Plex Mono under a
+ * generated family name held in --font-plex-mono, so the plain name above only
+ * matches where the font is installed on the visitor's machine. SVG attributes
+ * and downloaded drawings keep MONO_FONT, where a CSS variable would not resolve.
+ */
+export const MONO_CSS = `var(--font-plex-mono), ${MONO_FONT}`;
 
 /** Minimum annotation opacity — a 7px label under .78 fails AA on the plate. */
 export const MIN_TEXT_OPACITY = 0.78;

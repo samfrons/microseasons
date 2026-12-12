@@ -17,7 +17,7 @@ import { BASE, SCREEN, SEDIMENTS, bandLitres, strata } from '@/lib/strata';
 import { areas } from '@/lib/scales';
 import { RING_VIEWS, pictureFiles, ringPanels, type RingView } from '@/lib/ring';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { MONO_FONT } from '@/lib/twin/blueprint';
+import { MONO_CSS } from '@/lib/twin/blueprint';
 import { Basis, PartCard } from './PartCard';
 import { standingFacts } from '@/components/ObservatoryV2/standingFacts';
 import { ANODE_COVER, ELECTRODE_M2, MUD_L, OPEN_QUESTIONS, PANEL, PARTS, PHASES, STEPS, WATER_L, allTools, buildTime, orderFor, panelMassKg, part, partsAt } from '@/lib/twin/fabrication';
@@ -52,7 +52,7 @@ export const INK = '#111827';
 export const ACID = '#dfff3d';
 const RULE = '#d1d5db';
 const MUTED = '#6b7280';
-export const mono: CSSProperties = { fontFamily: MONO_FONT, letterSpacing: '.1em', textTransform: 'uppercase', fontSize: 11 };
+export const mono: CSSProperties = { fontFamily: MONO_CSS, letterSpacing: '.1em', textTransform: 'uppercase', fontSize: 11 };
 const PANELS = 72;
 
 /** 40 min, 4 h, 14 days. */
