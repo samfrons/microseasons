@@ -1,0 +1,163 @@
+/**
+ * The three calls to Anthropic's models that write a calendar. This is the
+ * only file that spends money.
+ *
+ * Prices per million tokens, input / output, read from
+ * platform.claude.com/docs/en/about-claude/pricing on 2026-12-12:
+ *   claude-opus-5-5    $4.00 / $20.00
+ *   claude-sonnet-5-5  $2.00 / $10.00
+ *   claude-haiku-5-5   $0.10 / $0.50
+ * One calendar is one plan (Opus), four writing passes (Sonnet), four checks
+ * (Haiku) and at most one repair pass (Sonnet): about 25 to 35 US cents,
+ * nearly all of it Opus and Sonnet output. The route that calls this is
+ * behind sign-in and a daily limit per person (src/app/api/calendar/make).
+ */
+import Anthropic from '@anthropic-ai/sdk';
+import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
+import type { z } from 'zod';
+import { FALLBACK_DESIGN, isHex } from './colour';
+import { CheckSchema, PlanSchema, SYSTEM, SeasonsSchema, checkPrompt, planPrompt, writePrompt } from './prompts';
+import type { CalendarPlan, Portrait, Season, SubjectKind, Usage } from './types';
+
+const PLAN_MODEL = 'claude-opus-5-5';
+const WRITE_MODEL = 'claude-sonnet-5-5';
+const CHECK_MODEL = 'claude-haiku-5-5';
+
+const PRICE: Record<string, [number, number]> = {
+  [PLAN_MODEL]: [4, 20],
+  [WRITE_MODEL]: [2, 10],
+  [CHECK_MODEL]: [0.1, 0.5],
+};
+
+/** US dollars for a list of calls. */
+export function costOf(usage: Usage[]): number {
+  const total = usage.reduce((sum, u) => {
+    const [input, output] = PRICE[u.model] ?? [0, 0];
+    return sum + (u.input * input + u.output * output) / 1_000_000;
+  }, 0);
+  return Math.round(total * 10000) / 10000;
+}
+
+/** A draft entry as a writing pass returns it, before its colour and kind are attached. */
+export type Draft = Pick<Season, 'id' | 'name' | 'english' | 'line' | 'basis'>;
+
+/** What the writing of a calendar needs from the models; tests supply a stand-in. */
+export interface Writers {
+  plan(portrait: Portrait, language: string): Promise<CalendarPlan>;
+  write(portrait: Portrait, plan: CalendarPlan, ids: number[], onDraft: (d: Draft) => void, fixes?: { season: Season; problem: string }[]): Promise<Draft[]>;
+  check(portrait: Portrait, ids: number[], seasons: Season[]): Promise<{ id: number; problem: string }[]>;
+}
+
+/**
+ * Pulls finished `{...}` objects out of the "seasons" array while the JSON is
+ * still arriving, so each entry can be shown as soon as it is complete.
+ */
+export function entryScanner(onEntry: (json: string) => void): (chunk: string) => void {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  let current = '';
+  return (chunk) => {
+    for (const ch of chunk) {
+      if (depth >= 2) current += ch;
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === '{') {
+        depth += 1;
+        if (depth === 2) current = '{';
+      } else if (ch === '}') {
+        depth -= 1;
+        if (depth === 1) {
+          onEntry(current);
+          current = '';
+        }
+      }
+    }
+  };
+}
+
+export function anthropicWriters(usage: Usage[]): Writers {
+  // Reads ANTHROPIC_API_KEY from the environment.
+  const client = new Anthropic();
+
+  async function ask<S extends z.ZodType>(opts: {
+    model: string;
+    prompt: string;
+    schema: S;
+    effort: 'low' | 'medium' | 'high';
+    maxTokens: number;
+    onText?: (text: string) => void;
+  }): Promise<z.infer<S>> {
+    // If Opus or Sonnet declines a request, Anthropic reruns it on its
+    // recommended stand-in model inside the same call. Haiku has no such option.
+    const fallback = opts.model === CHECK_MODEL ? {} : { betas: ['server-side-fallback-2026-07-01' as const], fallbacks: 'default' as const };
+    const stream = client.beta.messages.stream({
+      model: opts.model,
+      max_tokens: opts.maxTokens,
+      system: SYSTEM,
+      messages: [{ role: 'user', content: opts.prompt }],
+      output_config: { effort: opts.effort, format: betaZodOutputFormat(opts.schema) },
+      ...fallback,
+    });
+    if (opts.onText) stream.on('text', opts.onText);
+    const message = await stream.finalMessage();
+    usage.push({ model: opts.model, input: message.usage.input_tokens, output: message.usage.output_tokens });
+    if (message.stop_reason === 'refusal') throw new Error('The writing service declined this request.');
+    if (message.stop_reason === 'max_tokens') throw new Error('The writing service ran out of room before it finished.');
+    if (message.parsed_output == null) throw new Error('The writing service sent an answer that could not be read.');
+    return message.parsed_output as z.infer<S>;
+  }
+
+  return {
+    async plan(portrait, language) {
+      const raw = await ask({ model: PLAN_MODEL, prompt: planPrompt(portrait, language), schema: PlanSchema, effort: 'medium', maxTokens: 24000 });
+      if (raw.terms.length !== 24) throw new Error(`The plan has ${raw.terms.length} terms, not 24.`);
+      const byId = new Map(raw.subjects.map((s) => [s.id, s]));
+      const subjects = Array.from({ length: 72 }, (_, i) => byId.get(i + 1));
+      if (subjects.some((s) => !s)) throw new Error('The plan does not cover all 72 spans.');
+      const d = raw.design;
+      const coloursOk = isHex(d.accent) && isHex(d.paper) && d.quarters.length === 4 && d.quarters.every(isHex);
+      return {
+        language: raw.language || language,
+        title: raw.title,
+        titleEnglish: raw.title_english,
+        character: raw.character,
+        terms: raw.terms,
+        subjects: subjects.map((s) => ({ id: s!.id, kind: s!.kind as SubjectKind, subject: s!.subject })),
+        design: coloursOk
+          ? { accent: d.accent, quarters: d.quarters as [string, string, string, string], paper: d.paper, motif: d.motif }
+          : { ...FALLBACK_DESIGN, motif: d.motif },
+      };
+    },
+
+    async write(portrait, plan, ids, onDraft, fixes) {
+      const wanted = new Set(ids);
+      const seen = new Set<number>();
+      const scan = entryScanner((json) => {
+        try {
+          const d = JSON.parse(json) as Draft;
+          if (wanted.has(d.id) && !seen.has(d.id) && d.name && d.line) {
+            seen.add(d.id);
+            onDraft(d);
+          }
+        } catch {
+          // An entry that does not parse on its own is picked up from the finished answer below.
+        }
+      });
+      const out = await ask({ model: WRITE_MODEL, prompt: writePrompt(portrait, plan, ids, fixes), schema: SeasonsSchema, effort: 'medium', maxTokens: 16000, onText: scan });
+      const drafts = out.seasons.filter((s) => wanted.has(s.id));
+      for (const d of drafts) if (!seen.has(d.id)) onDraft(d);
+      return drafts;
+    },
+
+    async check(portrait, ids, seasons) {
+      const out = await ask({ model: CHECK_MODEL, prompt: checkPrompt(portrait, ids, seasons), schema: CheckSchema, effort: 'low', maxTokens: 8000 });
+      return out.problems.filter((p) => ids.includes(p.id));
+    },
+  };
+}

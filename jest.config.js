@@ -18,6 +18,8 @@ const customJestConfig = {
     '!src/**/*.stories.{js,jsx,ts,tsx}',
     '!src/**/__tests__/**',
   ],
+  // Helpers sometimes work in copies of the repo under .claude/; their files are not this checkout's.
+  modulePathIgnorePatterns: ['<rootDir>/.claude/'],
   testMatch: [
     '<rootDir>/src/**/__tests__/**/*.{js,jsx,ts,tsx}',
     '<rootDir>/src/**/*.{spec,test}.{js,jsx,ts,tsx}',
