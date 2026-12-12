@@ -568,7 +568,7 @@ T = outdoor mean of the span + 0 to 5 °C          in an unheated hall`}</Formul
             ) : (
               <>
                 One of the site&apos;s layers differs from the cities&apos;: the soil map returns nothing for the point, because it leaves
-                industrial ground blank. Its weather and station record are built exactly as theirs are.
+                industrial ground blank. Its weather{history.marl.future.models > 0 ? ', station record and projections' : ' and station record'} are built exactly as theirs are.
               </>
             )}
           </p>
