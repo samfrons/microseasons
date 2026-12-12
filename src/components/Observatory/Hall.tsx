@@ -671,6 +671,8 @@ function Tags({ place }: { place: Place }) {
   const bezel = useRef<THREE.InstancedMesh>(null);
   const key = useMemo(() => (Object.keys(observatory.places) as PlaceKey[]).find((k) => observatory.places[k] === place) ?? 'berlin', [place]);
   const still = useReducedMotion();
+  // 'never' while the hall is off screen or covered: the screens then stop being repainted too.
+  const drawing = useThree((s) => s.frameloop) !== 'never';
   const map = useMemo(() => {
     const c = document.createElement('canvas');
     c.width = TAG.cols * TAG.px;
@@ -683,19 +685,25 @@ function Tags({ place }: { place: Place }) {
   useEffect(() => () => map.dispose(), [map]);
   // Every few seconds each screen moves on to the next of the eight views, so
   // the ring always shows all of them side by side and each panel shows each in turn.
+  const step = useRef(0);
+  const paintedFor = useRef<string | null>(null);
   useEffect(() => {
     const g = (map.image as HTMLCanvasElement).getContext('2d') as CanvasRenderingContext2D;
-    let step = 0;
     const paint = () => {
-      for (let i = 0; i < 72; i++) drawScreen(g, (i % TAG.cols) * TAG.px, Math.floor(i / TAG.cols) * TAG.py, TAG.px, TAG.py, kindAt(i, step), key, i);
+      for (let i = 0; i < 72; i++) drawScreen(g, (i % TAG.cols) * TAG.px, Math.floor(i / TAG.cols) * TAG.py, TAG.px, TAG.py, kindAt(i, step.current), key, i);
       map.needsUpdate = true;
-      step++;
+      step.current++;
     };
-    paint();
-    if (still) return;
+    // A new place starts the screens from the first view; pausing and resuming carries on where they were.
+    if (paintedFor.current !== key) {
+      step.current = 0;
+      paint();
+      paintedFor.current = key;
+    }
+    if (still || !drawing) return;
     const id = window.setInterval(() => !document.hidden && paint(), 6000);
     return () => window.clearInterval(id);
-  }, [map, key, still]);
+  }, [map, key, still, drawing]);
 
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(TAG.w, TAG.h);
