@@ -608,7 +608,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
           <AnimatePresence initial={false}>
           {view !== 'wheel' && (
             <motion.div key="hall" data-hero-hall className={bandOn ? 'transition-[top,bottom] duration-500 motion-reduce:transition-none' : ''} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.45 }} style={{ position: 'absolute', left: 0, right: 0, top: inset ? inset.top : 0, bottom: inset ? inset.bottom : 0 }}>
-            <ModelFrame preload={loadHall} paused={hallCovered} poster="/images/models/hall.jpg" posterPortrait="/images/models/hall-portrait.jpg" alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them" style={{ position: 'absolute', inset: 0 }}>
+            <ModelFrame preload={loadHall} paused={hallCovered} priority={embedded} poster="/images/models/hall.jpg" posterPortrait="/images/models/hall-portrait.jpg" alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them" style={{ position: 'absolute', inset: 0 }}>
               {(api) => (
                 <Hall
                   {...api}

@@ -82,7 +82,7 @@ const note: CSSProperties = { position: 'absolute', left: 10, bottom: 10, font: 
  * `posterPortrait`, when given, is the still for upright screens (phones), where
  * the model frames itself differently; so the still and the model match there too.
  */
-export default function ModelFrame({ poster, posterPortrait, alt, style, className, preload, paused = false, children }: { poster: string; posterPortrait?: string; alt: string; style?: CSSProperties; className?: string; /** True while something else covers the model: it stops drawing but stays loaded. */ paused?: boolean; preload?: () => Promise<unknown>; children: (api: ModelApi) => ReactNode }) {
+export default function ModelFrame({ poster, posterPortrait, alt, style, className, preload, paused = false, priority = false, children }: { poster: string; posterPortrait?: string; alt: string; style?: CSSProperties; className?: string; /** True while something else covers the model: it stops drawing but stays loaded. */ paused?: boolean; /** True for a model at the top of the page: its still is fetched ahead of everything else, since it is the first thing seen. */ priority?: boolean; preload?: () => Promise<unknown>; children: (api: ModelApi) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [active, setActive] = useState(false);
@@ -121,7 +121,7 @@ export default function ModelFrame({ poster, posterPortrait, alt, style, classNa
       <picture>
         {posterPortrait && <source media="(orientation: portrait)" srcSet={posterPortrait} />}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={poster} alt={alt} decoding="async" aria-hidden={ready} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: ready && !failed ? 0 : 1, transition: 'opacity .5s ease', pointerEvents: 'none' }} />
+        <img src={poster} alt={alt} decoding="async" fetchPriority={priority ? 'high' : undefined} aria-hidden={ready} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: ready && !failed ? 0 : 1, transition: 'opacity .5s ease', pointerEvents: 'none' }} />
       </picture>
       {failed && <span style={note}>{failed === 'webgl' ? 'Still picture | this browser has no WebGL' : 'Still picture | the 3D model could not start'}</span>}
     </div>
