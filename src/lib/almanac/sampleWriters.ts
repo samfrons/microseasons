@@ -43,7 +43,7 @@ export function sampleWriters(): Writers {
         const s = subjectFor(p, id);
         const draft: Draft = { id, name: plan.subjects[id - 1].subject, english: plan.subjects[id - 1].subject, line: `Sample entry for ${p.spans[id - 1].dates}.`, basis: s.basis };
         // A short pause, so the page shows entries arriving as it does with the real service.
-        await new Promise((r) => setTimeout(r, 40));
+        await new Promise((r) => setTimeout(r, 120));
         onDraft(draft);
         drafts.push(draft);
       }

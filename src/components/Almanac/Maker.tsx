@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ACID, INK, INK_2, LINE, SOFT } from '@/lib/design';
-import type { CalendarPlan, Climate, Holiday, Language, MakeEvent, Nature, Season, SpanInfo } from '@/lib/almanac/types';
+import type { MakeEvent } from '@/lib/almanac/types';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useMakerStore } from '@/store/useMakerStore';
@@ -17,21 +17,8 @@ import { PortraitView } from './PortraitView';
 import { YearWheel } from './YearWheel';
 import { button, field, label, primary } from './ui';
 
-interface Basics {
-  language: Language;
-  spans: SpanInfo[];
-  climate: Climate | null;
-  holidays: Holiday[];
-  error?: string;
-}
-
-type Run =
-  | { status: 'idle' }
-  | { status: 'error'; message: string }
-  | { status: 'running'; stage: MakeEvent extends infer E ? (E extends { type: 'stage'; stage: infer S } ? S : never) : never; plan: CalendarPlan | null; seasons: (Season | undefined)[] };
-
-const post = (body: unknown, signal?: AbortSignal) =>
-  fetch('/api/calendar/portrait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
+/** True while this tab is receiving a calendar; outlives a redraw of the page. */
+let receiving = false;
 
 export function Maker() {
   const router = useRouter();
@@ -47,39 +34,22 @@ export function Maker() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  const [basics, setBasics] = useState<Basics | null | undefined>(undefined);
-  const [nature, setNature] = useState<Nature | null | undefined>(undefined);
-  const [natureNote, setNatureNote] = useState<string | undefined>();
-  const [attempt, setAttempt] = useState(0);
-  const [run, setRun] = useState<Run>({ status: 'idle' });
+  const basics = useMakerStore((s) => s.basics);
+  const nature = useMakerStore((s) => s.nature);
+  const natureNote = useMakerStore((s) => s.natureNote);
+  const run = useMakerStore((s) => s.run);
+  const setRun = useMakerStore((s) => s.setRun);
+  const loadRecords = useMakerStore((s) => s.loadRecords);
   const progress = useRef<HTMLDivElement>(null);
 
   const placeKey = place ? `${place.latitude},${place.longitude}` : '';
   useEffect(() => {
-    if (!place) return;
-    const ctl = new AbortController();
-    setBasics(undefined);
-    setNature(undefined);
-    setNatureNote(undefined);
-    setRun({ status: 'idle' });
-    post({ place, part: 'climate' }, ctl.signal)
-      .then((r) => r.json())
-      .then((d: Basics) => setBasics(d.spans ? d : null))
-      .catch((e) => e.name !== 'AbortError' && setBasics(null));
-    post({ place, part: 'nature' }, ctl.signal)
-      .then((r) => r.json())
-      .then((d: { nature: Nature | null; error?: string }) => {
-        setNature(d.nature ?? null);
-        setNatureNote(d.error);
-      })
-      .catch((e) => {
-        if (e.name === 'AbortError') return;
-        setNature(null);
-        setNatureNote('Sightings of plants and animals could not be read just now.');
-      });
-    return () => ctl.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placeKey, attempt]);
+    if (mounted && placeKey) loadRecords();
+  }, [mounted, placeKey, loadRecords]);
+  // Coming back to this page after a calendar was finished: start clean.
+  useEffect(() => {
+    if (!receiving) setRun((r) => (r.status === 'running' ? { status: 'idle' } : r));
+  }, [setRun]);
 
   const accounts = isSupabaseConfigured();
   const ready = !!basics && (basics.climate !== null || !!nature);
@@ -94,6 +64,7 @@ export function Maker() {
       openAuthModal('/generate');
       return;
     }
+    receiving = true;
     setRun({ status: 'running', stage: 'gather', plan: null, seasons: [] });
     requestAnimationFrame(() => progress.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
     try {
@@ -141,6 +112,8 @@ export function Maker() {
       if (!finished) setRun({ status: 'error', message: 'The connection dropped while the calendar was being written. It may still appear in your account in a few minutes.' });
     } catch {
       setRun({ status: 'error', message: 'The connection dropped while the calendar was being written. It may still appear in your account in a few minutes.' });
+    } finally {
+      receiving = false;
     }
   }
 
@@ -160,7 +133,8 @@ export function Maker() {
 
   return (
     <>
-      <PlaceSearch onPick={setPlace} />
+      {/* While a calendar is being written the place stays as it is. */}
+      {run.status !== 'running' && <PlaceSearch onPick={setPlace} />}
 
       {mounted && place && (
         <section className="mt-14 min-w-0 lg:mt-20" aria-labelledby="place-name">
@@ -174,7 +148,7 @@ export function Maker() {
           {basics === null ? (
             <div>
               <p role="alert" style={{ margin: '0 0 16px', fontSize: 17, color: INK_2 }}>The records for this place could not be read just now.</p>
-              <button type="button" style={button} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+              <button type="button" style={button} onClick={() => loadRecords(true)}>Try again</button>
             </div>
           ) : (
             <PortraitView
@@ -185,7 +159,7 @@ export function Maker() {
               holidays={basics?.holidays ?? []}
               climateNote={basics?.error}
               natureNote={natureNote}
-              onRetry={() => setAttempt((n) => n + 1)}
+              onRetry={() => loadRecords(true)}
             />
           )}
 
