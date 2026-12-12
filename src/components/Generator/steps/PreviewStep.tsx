@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useGeneratorStore } from '@/store/useGeneratorStore';
-import { useAuthStore } from '@/store/useAuthStore';
 import type { CustomSeason } from '@/types/generator';
 
 interface PreviewStepProps {
@@ -37,16 +36,13 @@ export function PreviewStep({
     setCurrentStep,
   } = useGeneratorStore();
 
-  const { profile } = useAuthStore();
   const [hasStarted, setHasStarted] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   // Check if user can generate
   const canGenerate = () => {
     if (!isAuthenticated) return true; // Allow unauthenticated preview
-    if (!profile) return false;
-    if (profile.subscription_tier === 'premium') return true;
-    return profile.generations_count < 1;
+    return true;
   };
 
   const handleGenerate = async () => {

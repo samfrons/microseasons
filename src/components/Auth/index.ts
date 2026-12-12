@@ -1,3 +1,2 @@
-export { AuthProvider, useSupabase } from './AuthProvider';
-export { AuthModal } from './AuthModal';
+export { AuthProvider } from './AuthProvider';
 export { UserMenu } from './UserMenu';

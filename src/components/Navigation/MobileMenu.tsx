@@ -3,7 +3,9 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { UserMenu } from '@/components/Auth';
+import { useRouter } from 'next/navigation';
+import { isSupabaseConfigured } from '@/lib/supabase/client';
+import { signOut } from '@/components/Auth/session';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ACID, BLACK, INK, INK_2, LINE, monoLabel, navLabel } from '@/lib/design';
 import { REPO_URL } from '@/data/status';
@@ -22,7 +24,8 @@ interface MobileMenuProps {
 }
 
 export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
-  const { user, openAuthModal } = useAuthStore();
+  const { user, isInitialized, openAuthModal } = useAuthStore();
+  const router = useRouter();
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // While the menu is open: Escape closes it, the page behind does not
@@ -152,29 +155,51 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
             </a>
           </nav>
 
-          {/* Auth Section */}
-          <div className="pt-6 border-t" style={{ borderColor: LINE }}>
-            {user ? (
-              <UserMenu />
-            ) : (
-              <button
-                onClick={() => {
-                  onClose();
-                  openAuthModal('login');
-                }}
-                className="min-h-[44px] w-full border py-3"
-                style={{
-                  ...navLabel,
-                  color: INK,
-                  borderColor: INK,
-                  borderRadius: 999,
-                  backgroundColor: 'transparent',
-                }}
-              >
-                Sign In
-              </button>
-            )}
-          </div>
+          {/* Sign in / account: only where the site has accounts set up */}
+          {isSupabaseConfigured() && (
+            <div className="border-t pt-6" style={{ borderColor: LINE }}>
+              {!isInitialized ? (
+                <div aria-hidden="true" className="min-h-[44px]" />
+              ) : user ? (
+                <div>
+                  <p className="truncate pb-2 text-sm" style={{ color: INK_2 }} title={user.email ?? undefined}>
+                    {user.email}
+                  </p>
+                  <Link href="/account" onClick={onClose} className="flex min-h-[48px] items-center whitespace-nowrap border-b" style={{ ...navLabel, fontSize: 14, color: INK, borderColor: LINE }}>
+                    My calendars
+                  </Link>
+                  <Link href="/generate" onClick={onClose} className="flex min-h-[48px] items-center whitespace-nowrap border-b" style={{ ...navLabel, fontSize: 14, color: INK, borderColor: LINE }}>
+                    Make a calendar
+                  </Link>
+                  <button
+                    type="button"
+                    className="flex min-h-[48px] w-full items-center whitespace-nowrap"
+                    style={{ ...navLabel, fontSize: 14, color: INK, borderRadius: 0 }}
+                    onClick={async () => {
+                      onClose();
+                      await signOut();
+                      router.push('/');
+                      router.refresh();
+                    }}
+                  >
+                    Sign out
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    openAuthModal();
+                  }}
+                  className="min-h-[44px] w-full whitespace-nowrap border py-3"
+                  style={{ ...navLabel, color: INK, borderColor: INK, borderRadius: 999, backgroundColor: 'transparent' }}
+                >
+                  Sign in
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Brand footer */}
           <motion.div
