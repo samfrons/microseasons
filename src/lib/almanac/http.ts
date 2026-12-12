@@ -5,13 +5,20 @@
  */
 export async function getJson<T>(url: string, opts: { timeoutMs?: number; cacheSeconds?: number } = {}): Promise<T> {
   const { timeoutMs = 15000, cacheSeconds = 86400 } = opts;
-  const res = await fetch(url, {
-    headers: { Accept: 'application/json', 'User-Agent': 'microseasons-calendar-maker' },
-    signal: AbortSignal.timeout(timeoutMs),
-    next: { revalidate: cacheSeconds },
-  });
-  if (!res.ok) throw new Error(`${new URL(url).hostname} answered ${res.status}`);
-  return (await res.json()) as T;
+  // A free service that says "slow down" or stumbles is asked again, twice at most, after a pause.
+  const waits = [1500, 4000];
+  for (let attempt = 0; ; attempt += 1) {
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json', 'User-Agent': 'microseasons-calendar-maker' },
+      signal: AbortSignal.timeout(timeoutMs),
+      next: { revalidate: cacheSeconds },
+    });
+    if (res.ok) return (await res.json()) as T;
+    const again = [429, 502, 503, 504].includes(res.status) && attempt < waits.length;
+    if (!again) throw new Error(`${new URL(url).hostname} answered ${res.status}`);
+    const asked = Number(res.headers.get('retry-after')) * 1000;
+    await new Promise((r) => setTimeout(r, asked > 0 ? Math.min(asked, 8000) : waits[attempt]));
+  }
 }
 
 /** Run a job for every item, at most `limit` at a time, keeping the order. */

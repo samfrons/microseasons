@@ -1,11 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 import base from '../playwright.config';
 
-/** Runs only the sign-in check, in one browser, against a server that is already running. */
+/** Runs the sign-in and calendar-maker checks, in one browser, against a server that is already running. */
 export default defineConfig({
   ...base,
   testDir: '.',
-  testMatch: 'sign-in.spec.ts',
+  testMatch: ['sign-in.spec.ts', 'make-calendar.spec.ts'],
   fullyParallel: false,
   workers: 1,
   reporter: 'list',

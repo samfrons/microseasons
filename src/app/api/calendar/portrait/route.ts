@@ -8,7 +8,7 @@
  */
 import { NextResponse, type NextRequest } from 'next/server';
 import { languageFor } from '@/lib/almanac/language';
-import { climateOf, natureOf, readPlace } from '@/lib/almanac/portrait';
+import { climateOf, holidaysOf, natureOf, readPlace } from '@/lib/almanac/portrait';
 import { SPANS } from '@/lib/almanac/spans';
 
 export const dynamic = 'force-dynamic';
@@ -18,11 +18,21 @@ export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as { place?: unknown; part?: string } | null;
   const place = readPlace(body?.place);
   if (!place) return NextResponse.json({ error: 'Pick a place first.' }, { status: 400 });
-  try {
-    if (body?.part === 'nature') return NextResponse.json({ nature: await natureOf(place) });
-    return NextResponse.json({ place, language: languageFor(place.countryCode), spans: SPANS, climate: await climateOf(place) });
-  } catch (e) {
-    const what = body?.part === 'nature' ? 'Sightings of plants and animals' : 'The weather record';
-    return NextResponse.json({ error: `${what} could not be read for this place${e instanceof Error ? ` (${e.message})` : ''}.` }, { status: 502 });
+  const why = (e: unknown) => (e instanceof Error ? ` (${e.message})` : '');
+  if (body?.part === 'nature') {
+    try {
+      return NextResponse.json({ nature: await natureOf(place) });
+    } catch (e) {
+      return NextResponse.json({ nature: null, error: `Sightings of plants and animals could not be read for this place${why(e)}.` });
+    }
   }
+  const [climate, holidays] = await Promise.allSettled([climateOf(place), holidaysOf(place)]);
+  return NextResponse.json({
+    place,
+    language: languageFor(place.countryCode),
+    spans: SPANS,
+    climate: climate.status === 'fulfilled' ? climate.value : null,
+    holidays: holidays.status === 'fulfilled' ? holidays.value : [],
+    error: climate.status === 'rejected' ? `The weather record could not be read for this place${why(climate.reason)}.` : undefined,
+  });
 }

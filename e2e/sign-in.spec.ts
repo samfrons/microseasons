@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import fs from 'fs';
+import { mailTo } from './local-mail';
 
 /**
  * Signs in for real against the local test database (`supabase start`) and its
@@ -14,31 +15,8 @@ import fs from 'fs';
  */
 test.skip(!process.env.E2E_AUTH, 'Needs the local Supabase stack: set E2E_AUTH=1');
 
-const MAIL = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324';
 const DB = process.env.E2E_DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const SHOTS = process.env.E2E_SHOTS ?? 'test-results/sign-in';
-
-type Mail = { link: string; code: string; id: string };
-
-const seen = new Set<string>();
-
-async function mailTo(address: string): Promise<Mail> {
-  for (let i = 0; i < 40; i++) {
-    const list = (await (await fetch(`${MAIL}/api/v1/messages`)).json()) as { messages: { ID: string; To: { Address: string }[] }[] };
-    const hit = list.messages.find((m) => !seen.has(m.ID) && m.To.some((t) => t.Address === address));
-    if (hit) {
-      seen.add(hit.ID);
-      const msg = (await (await fetch(`${MAIL}/api/v1/message/${hit.ID}`)).json()) as { Text: string };
-      const link = msg.Text.match(/https?:\/\/\S*\/auth\/confirm\S*/)?.[0];
-      if (!link) throw new Error(`No sign-in link in the email:\n${msg.Text}`);
-      const code = msg.Text.replace(link, '').match(/\b(\d{6})\b/)?.[1];
-      if (!code) throw new Error(`No six-digit code in the email:\n${msg.Text}`);
-      return { link, code, id: hit.ID };
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(`No email arrived for ${address}`);
-}
 
 const usersWith = (address: string) =>
   Number(execFileSync('psql', [DB, '-Atc', `select count(*) from auth.users where email = '${address}'`]).toString().trim());

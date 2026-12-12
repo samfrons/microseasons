@@ -557,6 +557,9 @@ html {
 .cal-wheel-ko:focus-visible path { stroke: #0b0b0b; stroke-width: 2.4; }
 @keyframes cal-wheel-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 .cal-wheel-today { animation: cal-wheel-pulse 2.4s ease-in-out infinite; }
+/* A line of text that says the page is waiting for something. */
+.ms-wait { animation: cal-wheel-pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ms-wait { animation: none; } }
 @media (prefers-reduced-motion: reduce) {
   .cal-wheel-ko, .cal-wheel-today { animation: none; }
 }

@@ -9,7 +9,7 @@
  * Records show where people looked, not everything that lives there.
  */
 import { getJson, pool } from './http';
-import { spanOfDay } from './spans';
+import { spanOfDay, spanOfDate } from './spans';
 import type { Nature, Place, Sighting } from './types';
 
 const API = 'https://api.inaturalist.org/v1/observations';
@@ -151,14 +151,21 @@ export async function fetchNature(place: Place, locale: string): Promise<Nature>
   const yearCounts = new Map(year.results.map((r) => [r.taxon.id, r.count]));
   const candidates = seasonalFrom(months, yearCounts);
 
-  const seasonal = await pool(candidates, 5, async (s): Promise<Sighting> => {
+  // Without weekly counts a species is placed by its best month: the middle of it, give or take two weeks.
+  const byMonth = (s: (typeof candidates)[number]) => ({ ...s, peak: spanOfDate(s.month, 15), from: spanOfDate(s.month, 1), to: spanOfDate(s.month, 28) });
+  // Weekly counts are asked for the two strongest species of each month only (24 requests, three
+  // at a time): iNaturalist asks its users to stay under 60 requests a minute.
+  const rank = new Map<number, number>();
+  const seasonal = await pool(candidates, 3, async (s): Promise<Sighting> => {
+    const place_ = rank.get(s.month) ?? 0;
+    rank.set(s.month, place_ + 1);
+    if (place_ >= 2) return byMonth(s);
     try {
       const q = new URLSearchParams({ ...near(place, radiusKm), taxon_id: String(s.taxonId), interval: 'week_of_year', date_field: 'observed' });
       const h = await getJson<Histogram>(`${API}/histogram?${q}`, { timeoutMs: 10000, cacheSeconds: WEEK });
-      return { ...s, ...(peakOf(h.results.week_of_year) ?? { peak: null, from: null, to: null }) };
+      return { ...s, ...(peakOf(h.results.week_of_year) ?? byMonth(s)) };
     } catch {
-      // Without the weekly counts the species still has its best month.
-      return { ...s, peak: null, from: null, to: null };
+      return byMonth(s);
     }
   });
 

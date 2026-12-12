@@ -30,14 +30,14 @@ const cachedClimate = unstable_cache(
     const res = await getJson<PowerResponse>(powerUrl(Number(lat), Number(lon), fromYear, toYear), { timeoutMs: 45000, cacheSeconds: 0 });
     return summarise(res.properties.parameter, Number(lat), res.geometry.coordinates[2] ?? 0, fromYear, toYear);
   },
-  ['almanac-climate-v1'],
+  ['almanac-climate-v2'],
   { revalidate: MONTH },
 );
 
 const cachedNature = unstable_cache(
   async (lat: string, lon: string, locale: string): Promise<Nature> =>
     fetchNature({ name: '', region: '', country: '', countryCode: '', latitude: Number(lat), longitude: Number(lon) }, locale),
-  ['almanac-nature-v1'],
+  ['almanac-nature-v2'],
   { revalidate: MONTH },
 );
 
@@ -54,6 +54,10 @@ export function climateOf(place: Place): Promise<Climate> {
 
 export function natureOf(place: Place): Promise<Nature> {
   return cachedNature(key(place.latitude), key(place.longitude), languageFor(place.countryCode).code);
+}
+
+export function holidaysOf(place: Place): Promise<Holiday[]> {
+  return place.countryCode ? cachedHolidays(place.countryCode, new Date().getUTCFullYear()).catch(() => []) : Promise.resolve([]);
 }
 
 const reason = (e: unknown) => (e instanceof Error ? e.message : 'no answer');

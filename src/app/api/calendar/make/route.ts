@@ -13,6 +13,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { makeCalendar } from '@/lib/almanac/make';
 import { anthropicWriters, costOf } from '@/lib/almanac/models';
+import { sampleWriters } from '@/lib/almanac/sampleWriters';
 import { gatherPortrait, readPlace } from '@/lib/almanac/portrait';
 import type { MakeEvent, Usage } from '@/lib/almanac/types';
 import { createClient } from '@/lib/supabase/server';
@@ -32,7 +33,10 @@ const slugify = (name: string) =>
     .slice(0, 40) || 'calendar';
 
 export async function POST(request: NextRequest) {
-  if (!process.env.ANTHROPIC_API_KEY) {
+  // On a developer's machine, CALENDAR_WRITER=sample fills the calendar with plainly marked
+  // sample text at no cost, so the page can be tried without the paid service. Never on the live site.
+  const sample = process.env.NODE_ENV !== 'production' && process.env.CALENDAR_WRITER === 'sample';
+  if (!sample && !process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json({ error: 'The writing service is not set up on this site yet.' }, { status: 503 });
   }
   const body = (await request.json().catch(() => null)) as { place?: unknown; language?: unknown } | null;
@@ -67,14 +71,21 @@ export async function POST(request: NextRequest) {
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const emit = (e: MakeEvent) => controller.enqueue(encoder.encode(`${JSON.stringify(e)}\n`));
+      // If the visitor closes the page the writing carries on and the calendar is still saved to their account.
+      const emit = (e: MakeEvent) => {
+        try {
+          controller.enqueue(encoder.encode(`${JSON.stringify(e)}\n`));
+        } catch {
+          /* nobody is listening any more */
+        }
+      };
       try {
         emit({ type: 'stage', stage: 'gather' });
         const portrait = await gatherPortrait(place);
         if (!portrait.climate && !portrait.nature) throw new Error('Neither the weather record nor any sightings could be read for this place, so there is nothing to write from.');
         const language = typeof body?.language === 'string' && body.language.trim() ? body.language.trim().slice(0, 40) : portrait.language.name;
 
-        const made = await makeCalendar(portrait, language, anthropicWriters(usage), emit);
+        const made = await makeCalendar(portrait, language, sample ? sampleWriters() : anthropicWriters(usage), emit);
 
         emit({ type: 'stage', stage: 'save' });
         const slug = `${slugify(place.name)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -98,7 +109,11 @@ export async function POST(request: NextRequest) {
         await settle(false);
         emit({ type: 'error', message: e instanceof Error ? e.message : 'The calendar could not be written. Please try again.' });
       } finally {
-        controller.close();
+        try {
+          controller.close();
+        } catch {
+          /* already closed by the visitor leaving */
+        }
       }
     },
   });
