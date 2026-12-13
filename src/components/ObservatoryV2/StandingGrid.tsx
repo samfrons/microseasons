@@ -24,6 +24,7 @@ import { FirstFrames, Studio, tuneRenderer, useOwned, useReducedMotion } from '@
 import { makeMaterial, pictureField, probeTier, type Tier } from '@/lib/three/materials';
 import { MONOLITH, envelopeOf } from '@/lib/twin/build-calendar';
 import type { CalendarPanel } from '@/lib/twin/spec';
+import { seasonMarks } from '@/data/seasonMarks';
 import { waterFor, type Water } from '@/lib/twin/water';
 
 const S = 0.002; // mm to scene units
@@ -144,10 +145,10 @@ function waterShader(m: THREE.MeshStandardMaterial, clouds: THREE.Texture) {
         // Deep colour climbs higher the denser the culture.
         float sink = pow(1.0 - t, mix(2.6, 0.75, dens)) * mix(0.35, 1.0, dens);
         vec3 body = mix(vBright, vDeep, sink);
-        // Thin water: pale and see-through, only a hint of the organism.
+        // Thin water: paler and clearer, but still plainly the colour of its organism (rose, gold, brick), never grey.
         float lum = dot(vBright, vec3(0.2126, 0.7152, 0.0722));
-        vec3 paleWater = mix(vec3(lum * 0.95 + 0.03), vBright, 0.3);
-        body = mix(body, paleWater, (1.0 - dens) * 0.8);
+        vec3 paleWater = mix(vec3(lum * 0.9 + 0.06), vBright, 0.72);
+        body = mix(body, paleWater, (1.0 - dens) * 0.6);
         // Light falls in from the top: every window is a little brighter under its surface.
         body *= mix(0.62, 1.0, t);
         // Clumps of cells show more in a dense culture; quiet in the upper left.
@@ -165,11 +166,11 @@ function waterShader(m: THREE.MeshStandardMaterial, clouds: THREE.Texture) {
         '#include <emissivemap_fragment>',
         /* glsl */ `#include <emissivemap_fragment>
         // Light from the cavity behind: through the empty air gap, and through thin water.
-        totalEmissiveRadiance += mix(vec3(0.09, 0.07, 0.045), body * 0.25 * (1.0 - dens), inWater);
+        totalEmissiveRadiance += mix(vec3(0.09, 0.07, 0.045), body * 0.1 * (1.0 - dens), inWater);
         `
       );
   };
-  m.customProgramCacheKey = () => 'standing-water-1';
+  m.customProgramCacheKey = () => 'standing-water-2';
 }
 
 /**
@@ -231,6 +232,98 @@ function Bubbles({ panels, waters, tier, still }: { panels: CalendarPanel[]; wat
   });
   if (!b.n) return null;
   return <instancedMesh key={b.n} ref={mesh} args={[geo, mat, b.n]} frustumCulled={false} renderOrder={1} />;
+}
+
+/** The 72 line drawings on one sheet, nine across and eight down, each with a faint shadow so it reads on pale water and on dark. */
+const ATLAS = { cols: 9, rows: 8 };
+function marksAtlas(cell: number): THREE.Texture {
+  const c = document.createElement('canvas');
+  c.width = ATLAS.cols * cell;
+  c.height = ATLAS.rows * cell;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    seasonMarks.forEach((m, i) => {
+      const k = cell / 48;
+      ctx.setTransform(k, 0, 0, k, (i % ATLAS.cols) * cell, Math.floor(i / ATLAS.cols) * cell);
+      const paths = m.paths.map((d) => new Path2D(d));
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.32)';
+      ctx.lineWidth = 4.6;
+      paths.forEach((path) => ctx.stroke(path));
+      ctx.strokeStyle = 'rgba(255, 253, 244, 0.96)';
+      ctx.lineWidth = 2.2;
+      paths.forEach((path) => ctx.stroke(path));
+    });
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+/** How large a panel's drawing is, and where it sits: the upper left of the window, clear of the bubbles. */
+const ETCH = 42;
+const ETCH_INSET = 7;
+
+/**
+ * Each panel's own line drawing, etched on its glass: one drawing for every
+ * microseason (src/data/seasonMarks.ts), all 72 in a single draw from one sheet.
+ */
+function Etchings({ panels, tier }: { panels: CalendarPanel[]; tier: Tier }) {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  const atlas = useOwned(() => marksAtlas(tier === 'low' ? 64 : 112), [tier]);
+  const mat = useOwned(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: { uAtlas: { value: atlas } },
+        transparent: true,
+        depthWrite: false,
+        vertexShader: /* glsl */ `
+          attribute vec2 aCell;
+          varying vec2 vUv;
+          void main() {
+            vUv = (uv + aCell) / vec2(${ATLAS.cols}.0, ${ATLAS.rows}.0);
+            gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+          }`,
+        fragmentShader: /* glsl */ `
+          uniform sampler2D uAtlas;
+          varying vec2 vUv;
+          void main() {
+            vec4 c = texture2D(uAtlas, vUv);
+            if (c.a < 0.02) discard;
+            gl_FragColor = vec4(c.rgb, c.a * 0.9);
+          }`,
+      }),
+    [atlas]
+  );
+  const geo = useOwned(() => {
+    const g = new THREE.PlaneGeometry(ETCH, ETCH);
+    const cells = new Float32Array(panels.length * 2);
+    panels.forEach((p, i) => {
+      const at = Math.max(0, Math.min(seasonMarks.length - 1, p.microseasonId - 1));
+      cells.set([at % ATLAS.cols, ATLAS.rows - 1 - Math.floor(at / ATLAS.cols)], i * 2);
+    });
+    g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
+    return g;
+  }, [panels]);
+  useLayoutEffect(() => {
+    const o = new THREE.Object3D();
+    panels.forEach((p, i) => {
+      const [x, y, z] = panelCentre(p);
+      o.position.set(x, y, z);
+      o.rotation.set(0, z > 0 ? 0 : Math.PI, 0);
+      // Along the panel's own axes, so the drawing is upper left on both faces.
+      o.translateX(-WIN_W / 2 + ETCH_INSET + ETCH / 2);
+      o.translateY(WIN_H / 2 - ETCH_INSET - ETCH / 2);
+      o.translateZ(M.mm.d / 2 - 2.4);
+      o.updateMatrix();
+      mesh.current?.setMatrixAt(i, o.matrix);
+    });
+    if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true;
+  }, [panels]);
+  // Never in the way of a click on the panel behind it.
+  return <instancedMesh ref={mesh} args={[geo, mat, panels.length]} renderOrder={3} raycast={() => null} frustumCulled={false} />;
 }
 
 function Panels({ panels, today, selected, onSelect, tier, still }: StandingGridProps & { tier: Tier; still: boolean }) {
@@ -366,6 +459,7 @@ function Panels({ panels, today, selected, onSelect, tier, still }: StandingGrid
       <instancedMesh ref={glasses} args={[undefined, glass, panels.length]} renderOrder={2}>
         <boxGeometry args={[WIN_W, WIN_H, 4]} />
       </instancedMesh>
+      <Etchings panels={panels} tier={tier} />
       {/* Today's panel: its mains-fed edge light is on. */}
       <group ref={lamp}>
         <mesh position={[0, M.mm.h / 2 - 13, M.mm.d / 2 - 12]}>
