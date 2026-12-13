@@ -129,7 +129,7 @@ const VIEWS: { img: string; kind: string; title: string; what: string; at: strin
   { img: '/images/models/ring.jpg', kind: '3D model', title: 'Seventy-two in a ring', what: 'Each panel carrying a satellite picture of its own five days.', at: '/installation#whole', alt: 'Seventy-two panels hung in a ring' },
   { img: 'field:', kind: '12 views', title: 'From orbit to a single cell', what: 'The same ground from an 11 km satellite square down to a microscope.', at: 'observatory:#scales', alt: 'The field seen from orbit' },
   { img: '/images/observatory/decades/berlin-1985.jpg', kind: 'Satellite record', title: 'Forty years from orbit', what: 'The same place in pictures since 1985, beside its weather.', at: 'observatory:#time', alt: 'Berlin from orbit in 1985' },
-  { img: '/images/models/table-flat.jpg', kind: '12 designs', title: 'Earlier designs', what: 'Every version of the panel, from the first contour table to the current one.', at: '/installation#versions', alt: 'An early design: the ground laid flat as a table under glass' },
+  { img: '/images/models/table-flat.jpg', kind: '12 designs', title: 'Earlier designs', what: 'Every version of the panel, and the first concept pictures of a wall in oak.', at: '/installation#versions', alt: 'An early design: the ground laid flat as a table under glass' },
 ];
 
 export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {

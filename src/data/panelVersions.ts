@@ -16,3 +16,20 @@ export const PANEL_VERSIONS: { img: string; name: string; note: string; href: st
   { img: 'monolith', name: 'Standing wall', note: 'An earlier form: 72 smaller cells in one freestanding wall, 36 to a face. Since reworked as the standing calendar.', href: '/standing-calendar', alt: 'A freestanding wall of 36 small green panels on a stand' },
   { img: 'standing-grid', name: 'Standing calendar', note: 'The wall reworked as a grid on an open steel frame.', href: '/standing-calendar', alt: 'A grid of small panels on a black steel frame' },
 ];
+
+/**
+ * Concept pictures from the first rounds of the design: a wall-hung form, in
+ * oak, lit from behind. Made with an image generator to find the look, before
+ * the 3D models above existed. They are not photographs and nothing in them
+ * has been built; the caption on the page says so.
+ */
+export const CONCEPT_PICTURES: { img: string; name: string; alt: string }[] = [
+  { img: 'wall-warm', name: 'Wall of panels, daylight', alt: 'A concept picture: rows of glass algae panels in pale wooden frames on a white wall, lit warmly from behind' },
+  { img: 'grid-at-night', name: 'The grid lit at night', alt: 'A concept picture: a dark wooden grid of glowing green and blue panels, a hand touching one' },
+  { img: 'oak-blocks', name: 'Engraved oak blocks', alt: 'A concept picture: staggered oak blocks, each with a green window and a season engraved in the wood' },
+  { img: 'grid-seasonal', name: 'A year from pale to deep green', alt: 'A concept picture: a wooden grid of panels running from pale spring green to deep green' },
+  { img: 'panel-lights', name: 'One panel and its day lights', alt: 'A concept picture: framed panels with a row of small lights under each, one being pressed' },
+  { img: 'grid-colour', name: 'Colour by season', alt: 'A concept picture: a dark wall of panels glowing in many colours' },
+  { img: 'woodblock', name: 'Woodblock seasons', alt: 'A concept picture: small wooden blocks each engraved with a scene for one season' },
+];
+
