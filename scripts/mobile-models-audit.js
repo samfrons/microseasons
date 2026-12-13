@@ -17,7 +17,7 @@ const MODELS = [
   ['/installation', '#parts'],
   ['/installation', '#build'],
   ['/installation', '#whole'],
-  ['/', '#now'],
+  ['/', '#installation'],
   ['/observatory', '#hall'],
   ['/standing-calendar', '#model'],
 ];

@@ -17,7 +17,7 @@ import { DATA, GROUPS, rawUrl, type Source } from '@/lib/sources';
 import { REPO_URL } from '@/data/status';
 
 export const metadata: Metadata = {
-  title: 'Methodology | Microseasons',
+  title: 'Sources and methods | Microseasons',
   description:
     'Where every number on the Microseasons observatory and digital twin comes from: the data sources, how days become 72 microseasons, the two temperature models, the ranges they run on, and what none of it can tell you.',
 };
@@ -161,14 +161,14 @@ export default function MethodologyPage() {
       <section className="pt-32 lg:pt-40">
         <Container>
           <div className="flex flex-wrap justify-between gap-4 label border-b pb-10" style={{ color: 'var(--ink-3)', borderColor: 'var(--rule)' }}>
-            <span>Microseasons · methodology</span>
+            <span>Microseasons · sources and methods</span>
             <span>Sources checked {sourcesFile.accessed}</span>
           </div>
           <div className="grid grid-cols-12 gap-x-6 gap-y-10 pt-12 lg:pt-16">
             <h1 className="col-span-12 lg:col-span-10 display text-[clamp(2.8rem,7vw,7.4rem)]">Where every number comes from, and how far to trust it.</h1>
             <div className="col-span-12 md:col-span-7 lg:col-span-6">
               <p className="lead text-[clamp(1.3rem,2vw,1.7rem)]" style={{ color: 'var(--ink-2)' }}>
-                The <Link href="/observatory" className="link-u">observatory</Link> and the <Link href="/installation" className="link-u">digital twin</Link> show
+                The <Link href="/observatory" className="link-u">observatory</Link> and the <Link href="/installation" className="link-u">interactive design model of the installation</Link> show
                 measurements, models and design figures side by side. This page says which is which, how each is worked out, and what
                 would change the answer.
               </p>
@@ -178,13 +178,57 @@ export default function MethodologyPage() {
                 In one paragraph
               </p>
               <p className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-                The observatory is working software; the mud cells and the installation are not built, so nothing about a cell or a panel is measured. The weather, the satellite record and the species
-                records are real and open. The two models turn temperature into a voltage or a power using ranges read from published
+                The observatory is working software; the mud cells and the installation are not built, so nothing about a cell or a panel is measured. The satellite record and the species
+                sightings are recorded and open; the weather figures are a weather model&apos;s estimate, also open. The two models turn temperature into a voltage or a power using ranges read from published
                 work, and report a band, not a figure. On those ranges the calendar&apos;s fuel cells give well under a tenth of the power
                 the design sheet states.
               </p>
             </aside>
           </div>
+        </Container>
+      </section>
+
+      {/* Three ways in, for three kinds of reader */}
+      <section aria-label="Where to start" className="mt-16">
+        <Container>
+          <ul className="grid gap-6 md:grid-cols-3">
+            {[
+              ['#names', 'How the Berlin calendar was written', 'Who named the 72 seasons, from which records, and what a name can and cannot claim.'],
+              ['#sources', 'Where the records come from', 'The satellites, the weather model, the soil maps and the sightings, each with its source and how far to trust it.'],
+              ['#cell', 'How the installation was estimated', 'The two models that turn a temperature into a voltage or a power, their ranges, and what they say about the design.'],
+            ].map(([href, title, what]) => (
+              <li key={href} className="border-t pt-5" style={{ borderColor: 'var(--ink)' }}>
+                <a href={href} className="group block">
+                  <span className="serif block text-[clamp(1.4rem,2vw,1.75rem)] leading-tight underline-offset-4 group-hover:underline">{title}</span>
+                  <span className="mt-2 block text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                    {what}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      <section id="names" className="scroll-mt-24 pt-20 lg:pt-28">
+        <Container>
+          <SectionHead kicker="Start here · The Berlin names" title="How the Berlin calendar was written." />
+          <Prose>
+            <p>
+              The <Link href="/calendar" className="link-u">Berlin calendar</Link> gives each of the 72 spans of the traditional calendar a new name and one line, in the manner of the Japanese names. One
+              person wrote them, for this site. Each rests on what people recorded within 3 km of Tempelhofer Feld in those five days of the 2025–26 cycle (sightings shared on iNaturalist),
+              or on the weather a model gives for those days (ERA5-Land), and each entry says which under the words “from the record”.
+            </p>
+            <p>
+              A name is an interpretation. The sighting or the weather figure beside it is the evidence; the wording around it (rooks “walking in pairs”) is the writer&apos;s reading of that record, not a
+              separate observation. Where few sightings were shared in a span, the name leans on the weather. It is one year at one place: a first draft, not a rule for every year, and the plan for
+              rewriting it with the people the records come from is under <a href="#review" className="link-u">review and keeping</a>.
+            </p>
+            <p>
+              A calendar made with the <Link href="/generate" className="link-u">make-your-own tool</Link> is written differently: a language model drafts it from ten years of a place&apos;s weather, the length of
+              its days and local sightings, a second pass checks each entry against those records, and the person who asked for it corrects it.
+            </p>
+          </Prose>
         </Container>
       </section>
 

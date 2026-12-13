@@ -1,84 +1,48 @@
 import { create } from 'zustand';
-import type { User, Session } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
+import { safeNext } from '@/lib/supabase/safeNext';
 
-export interface UserProfile {
-  id: string;
-  email: string;
-  display_name: string | null;
-  avatar_url: string | null;
-  subscription_tier: 'free' | 'premium';
-  generations_count: number;
-  created_at: string;
-  updated_at: string;
-}
+/** Why the sheet was opened with a message already showing. */
+export type AuthNotice = 'failed' | null;
 
 interface AuthState {
-  // Auth state
+  /** The signed-in person, or null. */
   user: User | null;
-  session: Session | null;
-  profile: UserProfile | null;
-  isLoading: boolean;
+  /** True once we know whether anyone is signed in (instant when there is no session cookie). */
   isInitialized: boolean;
 
-  // Modal state
   isAuthModalOpen: boolean;
-  authModalView: 'login' | 'signup' | 'forgot-password';
+  /** The path to return to after signing in; null means the page the visitor is on. */
+  authModalNext: string | null;
+  authNotice: AuthNotice;
 
-  // Actions
   setUser: (user: User | null) => void;
-  setSession: (session: Session | null) => void;
-  setProfile: (profile: UserProfile | null) => void;
-  setIsLoading: (loading: boolean) => void;
   setIsInitialized: (initialized: boolean) => void;
-  openAuthModal: (view?: 'login' | 'signup' | 'forgot-password') => void;
+  /**
+   * Open the sign-in sheet. `next` is the path to return to afterwards; leave it
+   * out to return to the current page. Anything that is not a path on this site
+   * (older callers passed words such as 'signup') is ignored.
+   */
+  openAuthModal: (next?: string, notice?: AuthNotice) => void;
   closeAuthModal: () => void;
-  setAuthModalView: (view: 'login' | 'signup' | 'forgot-password') => void;
-  clear: () => void;
-
-  // Computed
-  isAuthenticated: () => boolean;
-  canGenerate: () => boolean;
 }
 
-export const useAuthStore = create<AuthState>((set, get) => ({
-  // Initial state
+export const useAuthStore = create<AuthState>((set) => ({
   user: null,
-  session: null,
-  profile: null,
-  isLoading: true,
   isInitialized: false,
   isAuthModalOpen: false,
-  authModalView: 'login',
+  authModalNext: null,
+  authNotice: null,
 
-  // Actions
   setUser: (user) => set({ user }),
-  setSession: (session) => set({ session }),
-  setProfile: (profile) => set({ profile }),
-  setIsLoading: (isLoading) => set({ isLoading }),
   setIsInitialized: (isInitialized) => set({ isInitialized }),
 
-  openAuthModal: (view = 'login') =>
-    set({ isAuthModalOpen: true, authModalView: view }),
-
-  closeAuthModal: () => set({ isAuthModalOpen: false }),
-
-  setAuthModalView: (authModalView) => set({ authModalView }),
-
-  clear: () =>
+  openAuthModal: (next, notice = null) =>
     set({
-      user: null,
-      session: null,
-      profile: null,
-      isLoading: false,
+      isAuthModalOpen: true,
+      authModalNext: typeof next === 'string' && next.startsWith('/') ? safeNext(next) : null,
+      authNotice: notice,
     }),
 
-  // Computed helpers
-  isAuthenticated: () => !!get().user,
-
-  canGenerate: () => {
-    const { profile } = get();
-    if (!profile) return false;
-    if (profile.subscription_tier === 'premium') return true;
-    return profile.generations_count < 1; // Free tier: 1 generation
-  },
+  closeAuthModal: () => set({ isAuthModalOpen: false, authNotice: null }),
 }));

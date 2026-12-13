@@ -40,119 +40,13 @@ npm run test:all
 ```
 microseasons/
 ├── e2e/                                    # E2E tests
-│   └── physical-calendar.spec.ts          # Physical calendar e2e tests
 ├── src/
 │   └── components/
-│       └── PhysicalCalendarSection/
-│           ├── __tests__/                  # Unit tests
-│           │   ├── PhysicalCalendarSection.test.tsx
-│           │   └── PhysicalCalendarMockup.test.tsx
-│           ├── PhysicalCalendarSection.tsx
-│           └── PhysicalCalendarMockup.tsx
 ├── jest.config.js                          # Jest configuration
 ├── jest.setup.js                           # Jest setup (mocks, etc.)
 └── playwright.config.ts                    # Playwright configuration
 ```
 
-## Unit Tests
-
-### PhysicalCalendarSection Tests
-
-**Location**: `src/components/PhysicalCalendarSection/__tests__/PhysicalCalendarSection.test.tsx`
-
-**Coverage**:
-- ✅ Component rendering
-- ✅ Material selector functionality (3 materials: walnut, maple, oak)
-- ✅ All 5 mockup variants rendering
-- ✅ Content sections (Tactile Interaction, Human Scale, etc.)
-- ✅ Features grid (4 features)
-- ✅ Technical specifications
-- ✅ Dark mode support
-- ✅ Accessibility (button roles, text content)
-
-**Test Count**: 20+ tests
-
-### PhysicalCalendarMockup Tests
-
-**Location**: `src/components/PhysicalCalendarSection/__tests__/PhysicalCalendarMockup.test.tsx`
-
-**Coverage**:
-- ✅ Hero variant (calendar grid with 35 tiles)
-- ✅ Detail variant (3×3 grid, highlighted tiles)
-- ✅ Lifestyle variant (simplified wall-mounted view)
-- ✅ Exploded variant (layer labels and descriptions)
-- ✅ Hand variant (3×4 grid, dimension annotations, hand SVG)
-- ✅ Material variations (walnut, maple, oak)
-- ✅ Invalid variant handling
-- ✅ Custom className support
-- ✅ Default props
-
-**Test Count**: 29+ tests
-
-## E2E Tests
-
-### Physical Calendar E2E Tests
-
-**Location**: `e2e/physical-calendar.spec.ts`
-
-**Test Suites**:
-
-1. **Section Visibility and Content**
-   - Section display
-   - Header text
-   - Description text
-   - All mockup variants visibility
-
-2. **Material Selector**
-   - Display of all 3 material options
-   - Default selection (walnut)
-   - Material switching functionality
-   - Hover effects
-
-3. **Features Grid**
-   - All 4 feature cards
-   - Feature descriptions
-   - Feature icons (SVGs)
-
-4. **Technical Specifications**
-   - Specification metrics (dimensions, depth, tiles)
-   - Labels
-   - Materials and features lists
-
-5. **Animations and Interactions**
-   - Scroll animations
-   - Hover effects on feature cards
-
-6. **Dark Mode Support**
-   - Rendering in dark mode
-   - Theme toggle
-
-7. **Responsive Design**
-   - Desktop (1920×1080)
-   - Tablet (768×1024)
-   - Mobile (375×667)
-   - Material selector layout changes
-   - Grid stacking behavior
-
-8. **Accessibility**
-   - Heading hierarchy
-   - Clickable buttons with proper roles
-   - Keyboard navigation
-
-9. **Performance**
-   - No layout shifts
-   - No console errors
-   - Stable positioning
-
-**Test Count**: 30+ e2e tests
-
-**Browser Coverage**:
-- ✅ Chromium (Desktop)
-- ✅ Firefox (Desktop)
-- ✅ WebKit (Desktop Safari)
-- ✅ Mobile Chrome (Pixel 5)
-- ✅ Mobile Safari (iPhone 12)
-- ✅ iPad Pro
 
 ## Running Tests in CI/CD
 
@@ -272,8 +166,6 @@ These are configured in `jest.setup.js`.
 ### Unit Tests
 
 ```bash
-# Run specific test file
-npm test -- PhysicalCalendarSection.test.tsx
 
 # Run tests matching pattern
 npm test -- --testNamePattern="Material Selector"
@@ -289,7 +181,6 @@ npm test -- -u
 
 ```bash
 # Run specific test file
-npm run test:e2e -- physical-calendar.spec.ts
 
 # Run with UI mode (interactive debugging)
 npm run test:e2e:ui

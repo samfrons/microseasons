@@ -12,9 +12,9 @@ import type { TwinAnalysis } from '@/components/DigitalTwin/YearSection';
 import SchematicsClient from './SchematicsClient';
 
 export const metadata: Metadata = {
-  title: 'Installation | Microseasons',
+  title: 'The living installation | Microseasons',
   description:
-    'How a panel is built and how seventy-two are joined: parts, build steps, the engineering drawings, the numbers behind them, and the design run through a year at four places.',
+    'A proposed room of 72 living panels of algae and mud, one for each five-day season: what it would be, then how a panel would be built, the drawings, the numbers behind them and the earlier designs. A design; nothing is built.',
 };
 
 export default function SchematicsPage() {

@@ -313,22 +313,6 @@ npm run test:coverage       # With coverage report
 npm run test:all            # Unit + E2E tests
 ```
 
-### Testing the Architectural Renders
-
-For your new architectural renders section, add tests:
-
-```bash
-# Create test file
-touch src/components/ArchitecturalRenders/__tests__/ArchitecturalRenders.test.tsx
-```
-
-**Recommended test cases:**
-- ✅ VenueRender displays all 4 venues
-- ✅ Venue selector changes the displayed venue
-- ✅ SizeComparisonRender shows all 4 sizes
-- ✅ LanguageVariationsRender switches languages
-- ✅ Dark mode support
-- ✅ Responsive behavior
 
 ---
 
@@ -754,9 +738,6 @@ src/
 │   ├── page.tsx           # Home page
 │   └── layout.tsx         # Root layout
 ├── components/            # All components
-│   ├── HeroSection/
-│   ├── PhysicalCalendarSection/
-│   ├── ArchitecturalRenders/  # ← Your new section
 │   └── ...
 ├── data/
 │   └── microseasons.ts    # All 72 microseasons

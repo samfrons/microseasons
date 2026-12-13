@@ -8,7 +8,7 @@
  * person reads and copies, not a drawing. Colours come from a palette, so
  * it sits on either plate.
  */
-import { MONO_FONT, PALETTES, type Palette, type TwinTheme } from '@/lib/twin/blueprint';
+import { MONO_CSS, PALETTES, type Palette, type TwinTheme } from '@/lib/twin/blueprint';
 import { allParameters, type EngBasis, type ParameterSection } from '@/lib/twin/spec';
 
 export interface ParametersTableProps {
@@ -34,7 +34,7 @@ export function ParametersTable({ sections, theme = 'blueprint', caption }: Para
   const p = PALETTES[theme] ?? PALETTES.blueprint;
   const rows = allParameters(sections);
   const count = (b: EngBasis) => rows.filter((r) => r.v.basis === b).length;
-  const mono: React.CSSProperties = { fontFamily: MONO_FONT, letterSpacing: '.08em' };
+  const mono: React.CSSProperties = { fontFamily: MONO_CSS, letterSpacing: '.08em' };
   const th: React.CSSProperties = {
     ...mono,
     fontSize: '.5625rem',

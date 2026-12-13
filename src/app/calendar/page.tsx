@@ -5,6 +5,7 @@
  * opens the Observatory on it.
  */
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { microseasons } from '@/data/microseasons';
 import { SiteFooter } from '@/components/Commons/ui';
 import { FONT_MONO, FONT_TITLE, INK, INK_2 } from '@/lib/design';
@@ -53,6 +54,11 @@ export default function CalendarPage() {
           Japan’s traditional calendar divides the year into 24 solar terms, and each of those into three microseasons of about five days, each named for something you could notice outdoors. Here they are named again for one place in Berlin.
         </p>
         <Today />
+        <p style={{ margin: '14px 0 0' }}>
+          <Link href="/generate" className="inline-flex min-h-[44px] items-center underline underline-offset-4" style={{ ...mono, color: INK }}>
+            Make one for your own town →
+          </Link>
+        </p>
         </div>
         <div className="min-w-0">
           <Wheel terms={terms} />

@@ -3,21 +3,13 @@
 import { useCallback, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { MobileMenu } from './MobileMenu';
 import { UserMenu } from '@/components/Auth';
 import { ACID, BLACK, INK, LINE, WHITE, navLabel, titleType } from '@/lib/design';
 import { REPO_URL } from '@/data/status';
 import { GitHubMark } from './GitHubMark';
 
-const navLinks: { href: string; label: string; highlight?: boolean }[] = [
-  { href: '/observatory', label: 'Observatory' },
-  { href: '/calendar', label: '72-season calendar' },
-  { href: '/installation', label: 'Installation' },
-  { href: '/standing-calendar', label: 'Standing calendar' },
-  { href: '/methodology', label: 'Methodology' },
-  { href: '/about', label: 'About' },
-];
+import { MAKE_LINK, NAV_GROUPS, groupHolds, isOutside } from './links';
 
 /**
  * Routes whose page is a dark drafting plate. The nav is transparent until
@@ -26,15 +18,22 @@ const navLinks: { href: string; label: string; highlight?: boolean }[] = [
  */
 const DARK_PLATE_ROUTES: string[] = [];
 /** Pages that open on a full-bleed cyanotype; exact match only. */
-const DARK_HERO_PAGES = ['/', '/about', '/observatory', '/las'];
+const DARK_HERO_PAGES = ['/about', '/observatory', '/las'];
 /** Season pages (/observatory/<season>) open on the same dark hall; the other sub-pages do not. */
 const isDarkHero = (p: string) => DARK_HERO_PAGES.includes(p) || (p.startsWith('/observatory/') && p !== '/observatory/instrument');
 
 export function Navigation() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const closeMenu = useCallback(() => setIsMobileMenuOpen(false), []);
+  // The menu slides out before it is removed, so closing has a short state of its own.
+  const [menu, setMenu] = useState<'closed' | 'open' | 'closing'>('closed');
+  const isMobileMenuOpen = menu === 'open';
+  const closeMenu = useCallback(() => setMenu((m) => (m === 'open' ? 'closing' : m)), []);
+  useEffect(() => {
+    if (menu !== 'closing') return;
+    const t = setTimeout(() => setMenu('closed'), 200);
+    return () => clearTimeout(t);
+  }, [menu]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -47,7 +46,7 @@ export function Navigation() {
 
   // Close mobile menu on route change
   useEffect(() => {
-    setIsMobileMenuOpen(false);
+    setMenu('closed');
   }, [pathname]);
 
   const onDarkPlate =
@@ -58,12 +57,10 @@ export function Navigation() {
   const inkSecondary = onDarkPlate ? '#e2e2e2' : '#333';
 
   return (
-    <MotionConfig reducedMotion="user">
-      <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="obs-skin fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+    <>
+      {/* All motion here is CSS (globals.css, "ms-nav"), so no page loads an animation library for its menu. */}
+      <header
+        className="obs-skin ms-nav-in fixed top-0 left-0 right-0 z-50 transition-all duration-300"
         style={{
           backgroundColor: isScrolled ? 'rgba(255, 255, 255, 0.92)' : 'transparent',
           backdropFilter: isScrolled ? 'blur(12px)' : 'none',
@@ -90,45 +87,77 @@ export function Navigation() {
               </svg>
             </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden xl:flex items-center gap-3 whitespace-nowrap pl-8">
-              {navLinks.map((link) => {
-                const isActive = link.href === '/' ? pathname === '/' : pathname === link.href || pathname.startsWith(`${link.href}/`);
+            {/* Desktop Navigation: four groups, each with its pages in a small list that opens on hover or keyboard focus */}
+            <div className="hidden xl:flex items-center gap-2 whitespace-nowrap pl-8">
+              {NAV_GROUPS.map((group) => {
+                const isActive = groupHolds(group, pathname);
                 return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="relative inline-flex min-h-[44px] items-center px-3 transition-colors duration-300"
-                    style={{
-                      ...navLabel,
-                      // The acid is a fill: the active link sits on it in black.
-                      color: isActive ? BLACK : inkSecondary,
+                  <div
+                    key={group.href}
+                    className="ms-nav-group"
+                    onKeyDown={(e) => {
+                      // Escape puts the list away without moving the page.
+                      if (e.key === 'Escape') (document.activeElement as HTMLElement | null)?.blur();
                     }}
-                    onMouseEnter={(e) => {
-                      if (!isActive) e.currentTarget.style.color = inkPrimary;
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!isActive) e.currentTarget.style.color = inkSecondary;
-                    }}
-                    aria-current={isActive ? 'page' : undefined}
                   >
-                    <span className="relative z-10">{link.label}</span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="nav-pill"
-                        className="absolute inset-x-0"
-                        style={{ top: 'calc(50% - 16px)', height: 32, backgroundColor: ACID, borderRadius: 999 }}
-                        initial={false}
-                        transition={{
-                          type: 'spring',
-                          stiffness: 500,
-                          damping: 30,
-                        }}
-                      />
-                    )}
-                  </Link>
+                    <Link
+                      href={group.href}
+                      className="relative inline-flex min-h-[44px] items-center px-3 transition-colors duration-300"
+                      style={{
+                        ...navLabel,
+                        // The acid is a fill: the active link sits on it in black.
+                        color: isActive ? BLACK : inkSecondary,
+                      }}
+                      onMouseEnter={(e) => {
+                        if (!isActive) e.currentTarget.style.color = inkPrimary;
+                      }}
+                      onMouseLeave={(e) => {
+                        if (!isActive) e.currentTarget.style.color = inkSecondary;
+                      }}
+                      aria-current={pathname === group.href ? 'page' : undefined}
+                    >
+                      <span className="relative z-10">{group.label}</span>
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="ms-nav-pill absolute inset-x-0"
+                          style={{ top: 'calc(50% - 16px)', height: 32, backgroundColor: ACID, borderRadius: 999 }}
+                        />
+                      )}
+                    </Link>
+                    <ul className="ms-nav-sub" aria-label={`${group.label}: pages`} style={{ backgroundColor: WHITE, border: `1px solid ${INK}`, borderRadius: 14 }}>
+                      {group.children.map((c) => {
+                        const here = !isOutside(c.href) && !/[?#]/.test(c.href) && pathname === c.href;
+                        const style = { ...navLabel, color: INK };
+                        const cls = 'flex min-h-[44px] items-center whitespace-nowrap px-4 hover:bg-[#f4f4f2]';
+                        return (
+                          <li key={c.href}>
+                            {isOutside(c.href) ? (
+                              <a href={c.href} className={cls} style={style}>
+                                {c.label}
+                              </a>
+                            ) : (
+                              <Link href={c.href} className={cls} style={style} aria-current={here ? 'page' : undefined}>
+                                {c.label}
+                              </Link>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
                 );
               })}
+
+              {/* The one action the menu singles out */}
+              <Link
+                href={MAKE_LINK.href}
+                className="ml-2 inline-flex min-h-[44px] items-center rounded-full px-5 transition-colors duration-300 hover:bg-white"
+                style={{ ...navLabel, color: BLACK, backgroundColor: ACID, border: `1px solid ${onDarkPlate ? ACID : INK}` }}
+                aria-current={pathname === MAKE_LINK.href ? 'page' : undefined}
+              >
+                {MAKE_LINK.label}
+              </Link>
 
               {/* The code and the data, one click from every page */}
               <a
@@ -149,52 +178,39 @@ export function Navigation() {
               </div>
             </div>
 
-            {/* Mobile Menu Button */}
+            {/* Below the full row: the action stays in the bar where it fits (640 px and up), and leads the menu on phones */}
+            <div className="flex items-center gap-2 xl:hidden">
+            <Link
+              href={MAKE_LINK.href}
+              className="hidden min-h-[44px] items-center whitespace-nowrap rounded-full px-5 sm:inline-flex"
+              style={{ ...navLabel, color: BLACK, backgroundColor: ACID, border: `1px solid ${onDarkPlate ? ACID : INK}` }}
+            >
+              {MAKE_LINK.label}
+            </Link>
             <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="xl:hidden -mr-2.5 flex h-11 w-11 items-center justify-center"
+              onClick={() => (isMobileMenuOpen ? closeMenu() : setMenu('open'))}
+              className="-mr-2.5 flex h-11 w-11 items-center justify-center"
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileMenuOpen}
               aria-controls="site-menu"
             >
               <div className="w-6 h-5 relative flex flex-col justify-between">
-                <motion.span
-                  animate={{
-                    rotate: isMobileMenuOpen ? 45 : 0,
-                    y: isMobileMenuOpen ? 8 : 0,
-                  }}
-                  className="w-full h-0.5 origin-left"
-                  style={{ backgroundColor: inkPrimary }}
-                />
-                <motion.span
-                  animate={{ opacity: isMobileMenuOpen ? 0 : 1 }}
-                  className="w-full h-0.5"
-                  style={{ backgroundColor: inkPrimary }}
-                />
-                <motion.span
-                  animate={{
-                    rotate: isMobileMenuOpen ? -45 : 0,
-                    y: isMobileMenuOpen ? -8 : 0,
-                  }}
-                  className="w-full h-0.5 origin-left"
-                  style={{ backgroundColor: inkPrimary }}
-                />
+                {[
+                  { transform: isMobileMenuOpen ? 'translateY(8px) rotate(45deg)' : 'none' },
+                  { opacity: isMobileMenuOpen ? 0 : 1 },
+                  { transform: isMobileMenuOpen ? 'translateY(-8px) rotate(-45deg)' : 'none' },
+                ].map((bar, i) => (
+                  <span key={i} className="ms-nav-bar h-0.5 w-full origin-left" style={{ backgroundColor: inkPrimary, ...bar }} />
+                ))}
               </div>
             </button>
+            </div>
           </div>
         </nav>
-      </motion.header>
+      </header>
 
       {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <MobileMenu
-            links={navLinks}
-            pathname={pathname}
-            onClose={closeMenu}
-          />
-        )}
-      </AnimatePresence>
-    </MotionConfig>
+      {menu !== 'closed' && <MobileMenu groups={NAV_GROUPS} make={MAKE_LINK} pathname={pathname} onClose={closeMenu} closing={menu === 'closing'} />}
+    </>
   );
 }

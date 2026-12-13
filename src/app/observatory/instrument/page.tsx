@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Instrument } from '@/components/Observatory/Instrument';
+import { InstrumentWithRecords } from '@/components/Observatory/InstrumentWithRecords';
 
 export const metadata: Metadata = {
   title: 'Microseasons Observatory | Instrument',
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function InstrumentPage() {
-  return <Instrument />;
+  return <InstrumentWithRecords />;
 }

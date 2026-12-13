@@ -2,27 +2,27 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { UserMenu } from '@/components/Auth';
+import { useRouter } from 'next/navigation';
+import { isSupabaseConfigured } from '@/lib/supabase/client';
+import { signOut } from '@/components/Auth/session';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ACID, BLACK, INK, INK_2, LINE, monoLabel, navLabel } from '@/lib/design';
-import { REPO_URL } from '@/data/status';
-import { GitHubMark } from './GitHubMark';
 
-interface NavLink {
-  href: string;
-  label: string;
-  highlight?: boolean;
-}
+import { groupHolds, isOutside, type NavGroup } from './links';
 
 interface MobileMenuProps {
-  links: NavLink[];
+  groups: NavGroup[];
+  /** The one action the menu singles out; it leads the list. */
+  make: { href: string; label: string };
   pathname: string;
   onClose: () => void;
+  /** True for the moment the menu is sliding away. */
+  closing?: boolean;
 }
 
-export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
-  const { user, openAuthModal } = useAuthStore();
+export function MobileMenu({ groups, make, pathname, onClose, closing = false }: MobileMenuProps) {
+  const { user, isInitialized, openAuthModal } = useAuthStore();
+  const router = useRouter();
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // While the menu is open: Escape closes it, the page behind does not
@@ -44,26 +44,16 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
   return (
     <>
       {/* Backdrop */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm xl:hidden"
-        onClick={onClose}
-      />
+      <div className="ms-menu-backdrop fixed inset-0 z-40 bg-black/30 backdrop-blur-sm xl:hidden" data-closing={closing} onClick={onClose} />
 
       {/* Menu Panel */}
-      <motion.div
-        initial={{ x: '100%' }}
-        animate={{ x: 0 }}
-        exit={{ x: '100%' }}
-        transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+      <div
+        data-closing={closing}
         id="site-menu"
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"
-        className="obs-skin fixed top-0 right-0 bottom-0 z-50 w-[280px] max-w-full overflow-y-auto overscroll-contain xl:hidden"
+        className="obs-skin ms-menu-panel fixed top-0 right-0 bottom-0 z-50 w-[280px] max-w-full overflow-y-auto overscroll-contain xl:hidden"
         style={{ backgroundColor: '#fff', borderLeft: `1px solid ${LINE}` }}
       >
         <div
@@ -99,27 +89,26 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
 
           {/* Navigation Links */}
           <nav className="flex-1" aria-label="Site">
-            <ul className="space-y-1">
-              {links.map((link, index) => {
-                const isActive = pathname === link.href;
+            <Link
+              href={make.href}
+              onClick={onClose}
+              className="ms-menu-item mb-5 flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-full"
+              style={{ ...navLabel, fontSize: 14, color: BLACK, backgroundColor: ACID, border: `1px solid ${INK}`, ['--i' as string]: 0 }}
+              aria-current={pathname === make.href ? 'page' : undefined}
+            >
+              {make.label}
+            </Link>
+            <ul>
+              {groups.map((group, index) => {
+                const isActive = groupHolds(group, pathname);
                 return (
-                  <motion.li
-                    key={link.href}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.04 }}
-                  >
+                  <li key={group.href} className="ms-menu-item border-b pb-2" style={{ ['--i' as string]: index + 1, borderColor: LINE }}>
                     <Link
-                      href={link.href}
+                      href={group.href}
                       onClick={onClose}
-                      className="flex min-h-[48px] items-center whitespace-nowrap border-b transition-colors duration-300"
-                      style={{
-                        ...navLabel,
-                        fontSize: 14,
-                        color: INK,
-                        borderColor: LINE,
-                      }}
-                      aria-current={isActive ? 'page' : undefined}
+                      className="flex min-h-[48px] items-center whitespace-nowrap"
+                      style={{ ...navLabel, fontSize: 14, color: INK }}
+                      aria-current={pathname === group.href ? 'page' : undefined}
                     >
                       <span
                         style={{
@@ -130,67 +119,90 @@ export function MobileMenu({ links, pathname, onClose }: MobileMenuProps) {
                           marginLeft: -9,
                         }}
                       >
-                        {link.label}
+                        {group.label}
                       </span>
-                      {link.highlight && (
-                        <span className="ml-2" style={{ color: INK_2 }}>
-                          New
-                        </span>
-                      )}
                     </Link>
-                  </motion.li>
+                    <ul aria-label={`${group.label}: pages`}>
+                      {group.children.slice(1).map((c) => {
+                        const cls = 'flex min-h-[44px] items-center pl-4 text-[15px]';
+                        const style = { color: INK_2, lineHeight: 1.25 };
+                        return (
+                          <li key={c.href}>
+                            {isOutside(c.href) ? (
+                              <a href={c.href} className={cls} style={style}>
+                                {c.label}
+                              </a>
+                            ) : (
+                              <Link href={c.href} onClick={onClose} className={cls} style={style} aria-current={pathname === c.href ? 'page' : undefined}>
+                                {c.label}
+                              </Link>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </li>
                 );
               })}
             </ul>
-            <a
-              href={REPO_URL}
-              className="mt-4 flex min-h-[48px] items-center gap-3 whitespace-nowrap"
-              style={{ ...navLabel, color: INK }}
-            >
-              <GitHubMark />
-              Code and data on GitHub
-            </a>
           </nav>
 
-          {/* Auth Section */}
-          <div className="pt-6 border-t" style={{ borderColor: LINE }}>
-            {user ? (
-              <UserMenu />
-            ) : (
-              <button
-                onClick={() => {
-                  onClose();
-                  openAuthModal('login');
-                }}
-                className="min-h-[44px] w-full border py-3"
-                style={{
-                  ...navLabel,
-                  color: INK,
-                  borderColor: INK,
-                  borderRadius: 999,
-                  backgroundColor: 'transparent',
-                }}
-              >
-                Sign In
-              </button>
-            )}
-          </div>
+          {/* Sign in / account: only where the site has accounts set up */}
+          {isSupabaseConfigured() && (
+            <div className="border-t pt-6" style={{ borderColor: LINE }}>
+              {!isInitialized ? (
+                <div aria-hidden="true" className="min-h-[44px]" />
+              ) : user ? (
+                <div>
+                  <p className="truncate pb-2 text-sm" style={{ color: INK_2 }} title={user.email ?? undefined}>
+                    {user.email}
+                  </p>
+                  <Link href="/account" onClick={onClose} className="flex min-h-[48px] items-center whitespace-nowrap border-b" style={{ ...navLabel, fontSize: 14, color: INK, borderColor: LINE }}>
+                    My calendars
+                  </Link>
+                  <Link href="/generate" onClick={onClose} className="flex min-h-[48px] items-center whitespace-nowrap border-b" style={{ ...navLabel, fontSize: 14, color: INK, borderColor: LINE }}>
+                    Make a calendar
+                  </Link>
+                  <button
+                    type="button"
+                    className="flex min-h-[48px] w-full items-center whitespace-nowrap"
+                    style={{ ...navLabel, fontSize: 14, color: INK, borderRadius: 0 }}
+                    onClick={async () => {
+                      onClose();
+                      await signOut();
+                      router.push('/');
+                      router.refresh();
+                    }}
+                  >
+                    Sign out
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    openAuthModal();
+                  }}
+                  className="min-h-[44px] w-full whitespace-nowrap border py-3"
+                  style={{ ...navLabel, color: INK, borderColor: INK, borderRadius: 999, backgroundColor: 'transparent' }}
+                >
+                  Sign in
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Brand footer */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="pt-6 text-center"
-          >
+          <div className="ms-menu-item pt-6 text-center" style={{ ['--i' as string]: 10 }}>
             <span
               style={{ ...monoLabel, color: INK_2 }}
             >
               七十二候
             </span>
-          </motion.div>
+          </div>
         </div>
-      </motion.div>
+      </div>
     </>
   );
 }

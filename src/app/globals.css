@@ -557,6 +557,41 @@ html {
 .cal-wheel-ko:focus-visible path { stroke: #0b0b0b; stroke-width: 2.4; }
 @keyframes cal-wheel-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 .cal-wheel-today { animation: cal-wheel-pulse 2.4s ease-in-out infinite; }
+/* The site menu and the loading screen move with CSS alone ("ms-nav"), so no page needs an animation library for them. */
+@keyframes ms-nav-in { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ms-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ms-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ms-slide-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes ms-slide-out { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes ms-item-in { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+@keyframes ms-ripple { from { transform: scale(0); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.ms-nav-in { animation: ms-nav-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ms-nav-pill { animation: ms-fade-in 0.25s ease both; }
+.ms-nav-bar { transition: transform 0.2s ease, opacity 0.2s ease; }
+/* A menu group's pages: a small list under its link, shown while the group is hovered or holds keyboard focus. */
+.ms-nav-group { position: relative; }
+.ms-nav-sub { position: absolute; left: 0; top: 100%; z-index: 60; min-width: 232px; margin: 0; padding: 6px 0; list-style: none; overflow: hidden; visibility: hidden; opacity: 0; transform: translateY(-4px); transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s linear 0.15s; }
+.ms-nav-group:hover .ms-nav-sub, .ms-nav-group:focus-within .ms-nav-sub { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.ms-menu-backdrop { animation: ms-fade-in 0.2s ease both; }
+.ms-menu-backdrop[data-closing='true'] { animation: ms-fade-out 0.2s ease both; }
+.ms-menu-panel { animation: ms-slide-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ms-menu-panel[data-closing='true'] { animation: ms-slide-out 0.2s ease-in both; }
+.ms-menu-item { animation: ms-item-in 0.3s ease both; animation-delay: calc(var(--i) * 40ms); }
+.ms-ripple { animation: ms-ripple 2s ease-out infinite both; }
+@media (prefers-reduced-motion: reduce) {
+  .ms-nav-in, .ms-nav-pill, .ms-menu-backdrop, .ms-menu-panel, .ms-menu-item, .ms-ripple { animation: none !important; }
+  .ms-nav-bar, .ms-nav-sub { transition: none; }
+}
+/* A line of text that says the page is waiting for something. */
+.ms-wait { animation: cal-wheel-pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ms-wait { animation: none; } }
 @media (prefers-reduced-motion: reduce) {
   .cal-wheel-ko, .cal-wheel-today { animation: none; }
 }
+
+/* The light-box panel concept (/inspiration): bubbles rise through the culture, and the small light run by the mud breathes. */
+@keyframes ms-lightbox-rise { from { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } to { transform: translateY(-120px); opacity: 0; } }
+@keyframes ms-lightbox-glow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+.ms-lightbox-bubble { animation: ms-lightbox-rise 8s linear infinite; }
+.ms-lightbox-lamp { animation: ms-lightbox-glow 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ms-lightbox-bubble, .ms-lightbox-lamp { animation: none; } }

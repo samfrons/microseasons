@@ -7,7 +7,9 @@
  * its address and its dates.
  */
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { SeasonMark } from '@/components/Commons/SeasonMark';
 import { ACID, FONT_MONO, INK, INK_2, LINE } from '@/lib/design';
 
 export interface CalendarRow {
@@ -27,6 +29,17 @@ export interface CalendarTerm {
 }
 
 type Reading = 'berlin' | 'japan';
+
+/** Lets a link choose the reading: /calendar?reading=japan opens on the traditional names. */
+function ReadingFromAddress({ onReading }: { onReading: (r: Reading) => void }) {
+  const asked = useSearchParams().get('reading');
+  useEffect(() => {
+    if (asked === 'japan' || asked === 'berlin') onReading(asked);
+    // Only the address decides when this runs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked]);
+  return null;
+}
 const mono = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase' as const, lineHeight: 1.6 };
 const QUARTERS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 
@@ -54,6 +67,9 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <ReadingFromAddress onReading={choose} />
+      </Suspense>
       <div className="mx-auto w-full max-w-[1400px] px-5 pb-6 md:px-10 lg:px-14">
         <div role="group" aria-label="Read the calendar as" className="flex flex-wrap items-center gap-2">
           <span style={{ ...mono, color: INK_2, marginRight: 4 }}>Read it as</span>
@@ -80,11 +96,19 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
             ? 'Written for this site from one year at Tempelhofer Feld (February 2025 to February 2026): what people recorded within 3 km in each five days, and the weather a model gives for them. Each line says what it rests on. One year at one place, not a rule.'
             : 'The traditional names, written for Japan centuries ago. They describe Japan’s seasons, not Berlin’s.'}
         </p>
+        <nav aria-label="Jump to a part of the year" className="mt-3 flex flex-wrap items-center gap-x-5">
+          <span style={{ ...mono, color: INK_2 }}>Jump to</span>
+          {QUARTERS.map((q) => (
+            <a key={q} href={`#q-${q}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4" style={mono}>
+              {q}
+            </a>
+          ))}
+        </nav>
       </div>
 
       {QUARTERS.map((q, qi) => (
         <section key={q} aria-labelledby={`q-${q}`} className="mx-auto w-full max-w-[1400px] px-5 pb-12 md:px-10 lg:px-14">
-          <h2 id={`q-${q}`} className="text-[clamp(1.6rem,3vw,2.4rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', margin: 0, padding: '18px 0 12px', borderBottom: `1px solid ${INK}` }}>
+          <h2 id={`q-${q}`} className="scroll-mt-24 text-[clamp(1.6rem,3vw,2.4rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', margin: 0, padding: '18px 0 12px', borderBottom: `1px solid ${INK}` }}>
             {q}
           </h2>
           {terms.slice(qi * 6, qi * 6 + 6).map((t) => (
@@ -103,6 +127,8 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
                   >
                     <span className="tabular-nums" style={{ ...mono, color: INK_2, paddingTop: 4 }}>
                       {String(m.id).padStart(2, '0')}
+                      {/* The drawing is of the traditional name, so it leads the entry only on that reading; on the Berlin one it sits beside the traditional name below */}
+                      {!berlin && <SeasonMark id={m.id} size={34} title={`Drawing: ${m.nameEn}`} style={{ display: 'block', marginTop: 8, color: INK }} />}
                     </span>
                     <div className="min-w-0">
                       <p className="text-[clamp(1.2rem,2vw,1.6rem)]" style={{ margin: 0, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
@@ -113,7 +139,12 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
                         <>
                           <p style={{ margin: '6px 0 0', lineHeight: 1.5, maxWidth: '60ch' }}>{m.local.line}</p>
                           <p style={{ ...mono, fontSize: 10, margin: '6px 0 0', color: INK_2, textTransform: 'none', letterSpacing: '0.02em' }}>
-                            From the record: {m.local.basis} · Traditional: <span lang="ja">{m.nameJa}</span> {m.nameEn}
+                            <span style={{ color: INK }}>Our reading.</span> From the record: {m.local.basis} ·{' '}
+                            <span className="whitespace-nowrap">
+                              Traditional: <SeasonMark id={m.id} size={18} style={{ display: 'inline-block', verticalAlign: '-4px', margin: '0 3px 0 2px' }} />
+                              <span lang="ja">{m.nameJa}</span>
+                            </span>{' '}
+                            {m.nameEn}
                           </p>
                         </>
                       ) : (
@@ -133,6 +164,13 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
               </ol>
             </div>
           ))}
+          {/* After each quarter: the same question for the reader's own town */}
+          <p className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-2xl px-5 py-4" style={{ margin: '20px 0 0', background: '#f4f4f2' }}>
+            <span style={{ lineHeight: 1.4 }}>What would {q.toLowerCase()} be called where you live?</span>
+            <Link href="/generate" className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-5" style={{ ...mono, background: ACID, color: '#000', border: `1px solid ${INK}` }}>
+              Make a calendar for my town →
+            </Link>
+          </p>
         </section>
       ))}
     </>

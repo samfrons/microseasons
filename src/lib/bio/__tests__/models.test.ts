@@ -73,7 +73,7 @@ describe('priors and references', () => {
       if (p.evidence === 'literature') expect(p.refs.length).toBeGreaterThan(0);
     }
     expect(known.size).toBe(REFERENCES.length);
-    expect(reference('rosso1993').citation).toMatch(/Rosso/);
+    expect(reference('rosso1993')?.citation).toMatch(/Rosso/);
   });
 
   it('claims no measurement, since nothing has been built', () => {

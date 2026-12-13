@@ -376,8 +376,9 @@ export default function LasPage() {
           </div>
           <div className="col-span-12 flex flex-col gap-4 md:col-span-4 md:items-end">
             <figure className="hidden w-60 overflow-hidden rounded-2xl border md:block" style={{ borderColor: 'rgba(255,255,255,0.18)' }}>
+              {/* Hidden on phones; lazy, so phones do not download it at all. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/observatory/las/panel.jpg" alt="One panel, walked up: algae over braided mud, lit for its microseason" className="block aspect-square w-full object-cover" />
+              <img src="/images/observatory/las/panel.jpg" alt="One panel, walked up: algae over braided mud, lit for its microseason" width={480} height={480} loading="lazy" decoding="async" className="block aspect-square w-full object-cover" />
               <figcaption className="obs-label bg-[rgba(5,6,14,0.72)] px-3 py-2" style={{ color: '#b5b5b5' }}>
                 Panel 61 | Cold sets in, winter begins
               </figcaption>

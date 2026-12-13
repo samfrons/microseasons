@@ -9,7 +9,7 @@
  * drawn from the greenness; no microscope has looked at anything.
  */
 import { observatory, lookFor, type PlaceKey } from '@/lib/observatory';
-import { fine, fineLooks, fineSummary, pictureNear } from '@/lib/place';
+import { fine, fineLooks, fineSummary, pictureNear, pictureTiming } from '@/lib/fine';
 
 export const RING_VIEWS = ['both', 'satellite', 'microscope', 'living'] as const;
 export type RingView = (typeof RING_VIEWS)[number];
@@ -29,6 +29,9 @@ export interface RingPanel {
   picture: number;
   pictureDay: string;
   pictureGapDays: number;
+  /** Whether that picture was taken inside the microseason, and its day in words ("taken on 6 March 2025, 26 days after these days"). */
+  pictureWithin: boolean;
+  pictureText: string;
   /** 0 to 1, for drawing only: how dense the culture and the cells are drawn. */
   green: number;
   /** True when `green` rests on a look inside this microseason. */
@@ -48,6 +51,7 @@ export function ringPanels(place: PlaceKey): RingPanel[] {
     const coarse = lookFor(p.looks, s.from, s.to);
     const mid = new Date((Date.parse(s.from) + Date.parse(s.to)) / 2).toISOString().slice(0, 10);
     const pic = pictureNear(place, mid);
+    const when = pictureTiming(pic.picture.day, s.from, s.to);
     const inside = sum.ndvi ?? coarse.inSpan?.ndvi ?? null;
     const fallback = coarse.nearest?.look.ndvi ?? 0.3;
     return {
@@ -61,6 +65,8 @@ export function ringPanels(place: PlaceKey): RingPanel[] {
       picture: pic.index,
       pictureDay: pic.picture.day,
       pictureGapDays: Math.round(Math.abs(Date.parse(pic.picture.day) - Date.parse(mid)) / 86_400_000),
+      pictureWithin: when.within,
+      pictureText: when.text,
       green: density(inside ?? fallback),
       greenMeasured: inside !== null,
       soilT: s.soilT,

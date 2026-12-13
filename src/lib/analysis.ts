@@ -8,10 +8,9 @@
 import { awakeCount, calendarYear, mudYear, type CalendarYear, type MudYear, type Venue } from '@/lib/bio';
 import { history, mean, RECENT, theilSen } from '@/lib/history';
 import { observatory, type PlaceKey } from '@/lib/observatory';
+import { LEAF_KO, SOIL_EARLY, SOIL_LATE } from '@/lib/analysisSpans';
 
-/** The two ends of the soil record that are compared: its first twenty years and its last. */
-export const SOIL_EARLY: [number, number] = [1981, 2000];
-export const SOIL_LATE: [number, number] = [2006, 2025];
+export { LEAF_KO, SOIL_EARLY, SOIL_LATE };
 
 /** Soil temperature of each microseason in the one cycle the observatory follows (2025 to 2026), from the weather model. */
 export const cycleSoil = (place: PlaceKey): number[] => observatory.places[place].spans.map((s) => s.soilT);
@@ -89,8 +88,6 @@ export function calendarAnalysis(place: PlaceKey, venue: Venue): CalendarYear {
   return once(`cal:${place}:${venue}`, () => calendarYear(airClimate(place), venue, { seed: `calendar-${venue}` }));
 }
 
-/** Microseasons 18 to 48: early May to early October, when the ground is in leaf. */
-export const LEAF_KO: [number, number] = [18, 48];
 
 export interface ClosureRecord {
   closedYear: number;

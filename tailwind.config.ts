@@ -73,7 +73,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-geist-sans)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-eb-garamond)', 'Georgia', 'serif'],
+        // EB Garamond is no longer loaded; every visible font-serif already shows Hanken Grotesk through .ms and .obs-skin.
+        serif: ['var(--font-hanken)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-geist-mono)', 'monospace'],
       },
       spacing: {
