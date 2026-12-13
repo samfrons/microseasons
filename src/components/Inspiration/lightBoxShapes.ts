@@ -1,8 +1,6 @@
 /**
- * The shapes of the light-box panel, shared by its two drawings: the flat one
- * (`LightBox.tsx`, used for the small boxes) and the 3D one (`LightBoxScene.tsx`).
- * Everything is in the units of a 360 x 400 window, y downwards, as SVG paths,
- * so both drawings cut the same boards, leaf, wing and steps for a season.
+ * The light-box panel's data and cuts: what a season hands the box, and the
+ * outlines along which the ground is cut into layers of wood.
  */
 export interface LightBoxSeason {
   id: number;
@@ -14,37 +12,22 @@ export interface LightBoxSeason {
   deep: string;
   /** 0 thin and pale, 1 dense. */
   density: number;
-  /** Share of the vessel the culture fills, about 0.72 to 0.96. */
+  /** Share of the glass the culture fills, about 0.72 to 0.96. */
   level: number;
   /** 0 still, 1 busy. */
   bubbles: number;
   words: string;
 }
 
+/** The height of the ground on a square grid of `n` by `n` points, north-west first, each 0 (lowest) to 1 (highest). */
+export interface Ground {
+  n: number;
+  h: number[];
+}
 
+/** The window of the box, in the units the cuts are drawn in (y downwards). */
 export const W = 360;
 export const H = 400;
-/** The layers are drawn 6% larger than the window on every side, so they can slide without showing an edge. */
-export const BX = W * 0.06;
-export const BY = H * 0.06;
-
-/** The middle of the opening, and how far the boards stand in from the walls so the light shows round them. */
-export const HOLE: [number, number] = [218, 186];
-export const EDGE = 15;
-export const PEGS = ['#ff5d73', '#ffb03b', '#2bb6a8'];
-
-export type P = [number, number];
-
-/** A small repeatable random source, so a season's box is the same on the server and in the browser. */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export function mix(a: string, b: string, t: number): string {
   const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -53,117 +36,125 @@ export function mix(a: string, b: string, t: number): string {
   return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
 }
 
-export const f = (n: number) => n.toFixed(1);
-
-/** A smooth closed outline through the points. */
-export function closed(pts: P[]): string {
-  const n = pts.length;
-  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n];
-    const p1 = pts[i];
-    const p2 = pts[(i + 1) % n];
-    const p3 = pts[(i + 2) % n];
-    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
-  }
-  return `${d} Z`;
+/** The height below which the given share of the ground lies. */
+export function heightAt(ground: Ground, share: number): number {
+  const sorted = [...ground.h].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(share * (sorted.length - 1))))];
 }
 
-/** A board with an uneven hole: the same hole for a season at every scale `k`, so the three boards step back evenly. */
-export function ring(seed: number, k: number): string {
-  const r = rng(seed);
-  const n = 10;
-  const pts: P[] = Array.from({ length: n }, (_, i) => {
-    const a = (i / n) * Math.PI * 2 - 0.4;
-    const j = 0.86 + r() * 0.26;
-    return [HOLE[0] + Math.cos(a) * 100 * j * k, HOLE[1] + Math.sin(a) * 140 * j * k];
-  });
-  return `M${EDGE} ${EDGE} H${W - EDGE} V${H - EDGE} H${EDGE} Z ${closed(pts)}`;
-}
+type P = [number, number];
 
-// The leaf: a tall form leaning to the right, with a full belly on the left and a nearly straight right edge.
-export const LEAF: P[] = [
-  [84, 338], // base
-  [28, 262],
-  [88, 108],
-  [194, 58], // tip
-  [202, 150],
-  [170, 292],
-];
-export const pt = (p: P) => `${f(p[0])} ${f(p[1])}`;
-export const LEAF_D = `M${pt(LEAF[0])} C${pt(LEAF[1])} ${pt(LEAF[2])} ${pt(LEAF[3])} C${pt(LEAF[4])} ${pt(LEAF[5])} ${pt(LEAF[0])} Z`;
-export const LEAF_TOP = LEAF[3][1];
-export const LEAF_BASE = LEAF[0][1];
-
-export const cubic = (a: P, b: P, c: P, d: P, t: number): P => {
-  const u = 1 - t;
-  return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]];
-};
-
-/** The pale wing behind the leaf: the same form, larger, with its left edge cut in scallops like the barbs of a feather. */
-export function wing(scallops: number): string {
-  const big = ([x, y]: P): P => [122 + (x - 122) * 1.34 - 8, 210 + (y - 210) * 1.32 - 4];
-  const [b, c1, c2, t, c3, c4] = LEAF.map(big);
-  const at = (i: number) => cubic(b, c1, c2, t, 0.06 + (0.9 * i) / scallops);
-  let d = `M${pt(b)} L${pt(at(0))}`;
-  for (let i = 0; i < scallops; i++) {
-    const p = at(i);
-    const q = at(i + 1);
-    // Out from the edge and back to it, then a short cut inward before the next scallop.
-    const nx = -(q[1] - p[1]);
-    const ny = q[0] - p[0];
-    const len = Math.hypot(nx, ny) || 1;
-    const out: P = [(p[0] + q[0]) / 2 - (nx / len) * 15, (p[1] + q[1]) / 2 - (ny / len) * 15];
-    d += ` Q${pt(out)} ${pt(q)}`;
-    if (i < scallops - 1) d += ` l${f((nx / len) * 9)} ${f((ny / len) * 9)}`;
+/**
+ * The outline of all ground at or above height `t`, as one SVG path of closed
+ * loops (islands and the holes in them alike; fill it with the even-odd rule).
+ * The grid is walked square by square; where the height crosses `t` between
+ * two neighbouring points the outline passes between them, nearer the one
+ * closer to `t`. Outside the grid counts as low, so every loop closes. The
+ * loops are then rounded, as a cutter rounds a corner. `inset` keeps the cut
+ * clear of the walls of the box. With `outside` above every height the loops
+ * are instead the outlines of the low ground, closed just inside the walls.
+ */
+export function contourPath(ground: Ground, t: number, inset = 5, outside = -1): string {
+  const { n, h } = ground;
+  const N = n + 2;
+  const v = (i: number, j: number) => (i <= 0 || j <= 0 || i >= N - 1 || j >= N - 1 ? outside : h[(j - 1) * n + (i - 1)]);
+  const at = new Map<string, P>();
+  const link = new Map<string, string[]>();
+  const join = (a: string, b: string) => {
+    link.set(a, [...(link.get(a) ?? []), b]);
+    link.set(b, [...(link.get(b) ?? []), a]);
+  };
+  const cross = (a: number, b: number) => (t - a) / (b - a);
+  for (let j = 0; j < N - 1; j++) {
+    for (let i = 0; i < N - 1; i++) {
+      const a = v(i, j);
+      const b = v(i + 1, j);
+      const c = v(i + 1, j + 1);
+      const d = v(i, j + 1);
+      const kind = (a >= t ? 1 : 0) | (b >= t ? 2 : 0) | (c >= t ? 4 : 0) | (d >= t ? 8 : 0);
+      if (kind === 0 || kind === 15) continue;
+      // The four sides of this square, named so the neighbouring square finds the same point.
+      const T = `h${i},${j}`;
+      const R = `v${i + 1},${j}`;
+      const B = `h${i},${j + 1}`;
+      const L = `v${i},${j}`;
+      if ((a >= t) !== (b >= t)) at.set(T, [i + cross(a, b), j]);
+      if ((b >= t) !== (c >= t)) at.set(R, [i + 1, j + cross(b, c)]);
+      if ((d >= t) !== (c >= t)) at.set(B, [i + cross(d, c), j + 1]);
+      if ((a >= t) !== (d >= t)) at.set(L, [i, j + cross(a, d)]);
+      const pairs: [string, string][] =
+        kind === 1 || kind === 14 ? [[L, T]] : kind === 2 || kind === 13 ? [[T, R]] : kind === 3 || kind === 12 ? [[L, R]] : kind === 4 || kind === 11 ? [[R, B]] : kind === 6 || kind === 9 ? [[T, B]] : kind === 7 || kind === 8 ? [[L, B]] : kind === 5 ? [[L, T], [R, B]] : [[T, R], [B, L]];
+      pairs.forEach(([p, q]) => join(p, q));
+    }
   }
-  return `${d} L${pt(t)} C${pt(c3)} ${pt(c4)} ${pt(b)} Z`;
+  const place = ([gi, gj]: P): P => {
+    const u = Math.min(1, Math.max(0, (gi - 1) / (n - 1)));
+    const w = Math.min(1, Math.max(0, (gj - 1) / (n - 1)));
+    return [inset + u * (W - 2 * inset), inset + w * (H - 2 * inset)];
+  };
+  const seen = new Set<string>();
+  let d = '';
+  for (const start of at.keys()) {
+    if (seen.has(start)) continue;
+    let loop: P[] = [];
+    let prev = '';
+    let key = start;
+    while (key && !seen.has(key)) {
+      seen.add(key);
+      loop.push(place(at.get(key) as P));
+      const next = (link.get(key) ?? []).find((k) => k !== prev && !seen.has(k));
+      prev = key;
+      key = next ?? '';
+    }
+    if (loop.length < 14) continue;
+    // Round the corners twice: each corner is cut a quarter of the way along both of its sides.
+    for (let pass = 0; pass < 2; pass++) {
+      const out: P[] = [];
+      for (let k = 0; k < loop.length; k++) {
+        const p = loop[k];
+        const q = loop[(k + 1) % loop.length];
+        out.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25], [p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]);
+      }
+      loop = out;
+    }
+    d += `M${loop.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}Z`;
+  }
+  return d;
 }
 
 /**
- * The leaf as a stack of fins, base first: each a curved band from the right
- * edge down to the left, its end standing a little proud so the outline is
- * toothed. `edge` is the fin's upper edge, which catches the light.
+ * One board of the box: a full sheet with the ground below height `t` cut out
+ * of it, so the sheet keeps a rim all round and any higher ground standing in
+ * a hollow. One SVG path; fill it with the even-odd rule.
  */
-export function finStack(n: number): { d: string; edge: string; t: number }[] {
-  const [b, c1, c2, tip, c3, c4] = LEAF;
-  const tall = ((LEAF_BASE - LEAF_TOP) / n) * 1.6;
-  return Array.from({ length: n }, (_, i) => {
-    const t = (i + 0.35) / n;
-    const a = cubic(tip, c3, c4, b, 1 - t);
-    const e0 = cubic(b, c1, c2, tip, Math.max(0.02, t - 0.11));
-    const e: P = [e0[0] - 8, e0[1] + 5];
-    const m: P = [(a[0] + e[0]) / 2 + 6, (a[1] + e[1]) / 2 - 17 - 6 * t];
-    const k = 1 - 0.35 * t;
-    const edge = `M${pt(a)} Q${pt(m)} ${pt(e)}`;
-    return { d: `${edge} L${f(e[0] + 4)} ${f(e[1] + tall * 0.7 * k)} Q${f(m[0])} ${f(m[1] + tall * k)} ${f(a[0])} ${f(a[1] + tall * k)} Z`, edge, t };
-  });
+export function boardPath(ground: Ground, t: number, inset = 10): string {
+  return `M0 0H${W}V${H}H0Z${contourPath(ground, t, inset, 2)}`;
 }
 
-/** A step cut to the ground: the profile along the top, straight down to below the window. */
-export function step(profile: number[], base: number, relief: number, bleed = true): { d: string; y: (x: number) => number } {
-  const n = profile.length;
-  // The flat drawing lets the step run past the window so it can slide; the 3D one ends it at the walls and the floor.
-  const x0 = bleed ? -BX - 6 : 0;
-  const span = bleed ? W + 2 * BX + 12 : W;
-  const floor = bleed ? H + BY + 6 : H;
-  const top = profile.map((v, i) => `${f(x0 + (i * span) / (n - 1))} ${f(base - v * relief)}`);
-  const y = (x: number) => {
-    const i = Math.max(0, Math.min(n - 1, Math.round(((x - x0) / span) * (n - 1))));
-    return base - profile[i] * relief;
-  };
-  return { d: `M${top.join(' L')} L${f(x0 + span)} ${floor} L${f(x0)} ${floor} Z`, y };
-}
-
-/** Everything about one season's box that is worked out from its number: the cuts, the fins, the bubbles. */
-export function boxShapes(id: number, bubbles: number, ridges: number[][], bleed = true) {
-  const r = rng(id * 977 + 13);
-  const scallops = 5 + Math.floor(r() * 3);
-  const fins = finStack(10 + Math.floor(r() * 4));
-  const back = step(ridges[1] ?? ridges[0], 334, 34, bleed);
-  const front = step(ridges[3] ?? ridges[0], 366, 26, bleed);
-  const air = Array.from({ length: Math.round(3 + bubbles * 14) }, () => ({ x: r(), y: r(), s: r(), t: r() }));
-  const lamps = Array.from({ length: 7 }, () => ({ x: r(), y: r(), s: r() }));
-  const comb = Array.from({ length: 9 }, () => 14 + r() * 30);
-  return { rings: [0.68, 0.84, 1].map((k) => ring(id, k)), wing: wing(scallops), fins, back, front, air, lamps, comb };
+/** The middle of the widest stretch of low ground, kept away from the walls: where the deepest opening is. */
+export function lowPoint(ground: Ground, inset = 10): [number, number] {
+  const { n, h } = ground;
+  const r = Math.max(1, Math.round(n / 9));
+  let best = Infinity;
+  let at: [number, number] = [Math.floor(n / 2), Math.floor(n / 2)];
+  for (let j = Math.round(n * 0.3); j < n * 0.7; j++) {
+    for (let i = Math.round(n * 0.27); i < n * 0.73; i++) {
+      let sum = 0;
+      let count = 0;
+      for (let dj = -r; dj <= r; dj++) {
+        for (let di = -r; di <= r; di++) {
+          const x = i + di;
+          const y = j + dj;
+          if (x < 0 || y < 0 || x >= n || y >= n) continue;
+          sum += h[y * n + x];
+          count++;
+        }
+      }
+      if (sum / count < best) {
+        best = sum / count;
+        at = [i, j];
+      }
+    }
+  }
+  return [inset + (at[0] / (n - 1)) * (W - 2 * inset), inset + (at[1] / (n - 1)) * (H - 2 * inset)];
 }

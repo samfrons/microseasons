@@ -588,10 +588,3 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .cal-wheel-ko, .cal-wheel-today { animation: none; }
 }
-
-/* The light-box panel concept (/inspiration): bubbles rise through the culture, and the small light run by the mud breathes. */
-@keyframes ms-lightbox-rise { from { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } to { transform: translateY(-120px); opacity: 0; } }
-@keyframes ms-lightbox-glow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
-.ms-lightbox-bubble { animation: ms-lightbox-rise 8s linear infinite; }
-.ms-lightbox-lamp { animation: ms-lightbox-glow 3.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .ms-lightbox-bubble, .ms-lightbox-lamp { animation: none; } }
