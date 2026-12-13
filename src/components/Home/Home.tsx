@@ -115,6 +115,23 @@ const IN_FULL: [string, string, string][] = [
   ['About', 'Who is behind it, why, who it is for, where the project stands and what comes next.', '/about'],
 ];
 
+/**
+ * Every way the project can be looked at, each with a still: the 3D models, the
+ * satellite views, the earlier designs. The homepage shows a few of them; this
+ * index keeps all of them one step away. `at` is where the view lives; a view
+ * inside the Observatory opens on the season being read.
+ */
+const VIEWS: { img: string; kind: string; title: string; what: string; at: string; alt: string }[] = [
+  { img: '/images/models/hall.jpg', kind: '3D model', title: 'The hall', what: 'Seventy-two panels in three rings you can walk between, lit by season.', at: 'observatory:', alt: 'A hall of hanging glass panels in three rings' },
+  { img: '/images/models/standing-grid.jpg', kind: '3D model', title: 'The standing calendar', what: 'All 72 on one frame. Each panel’s water and drawing follow its season.', at: '/standing-calendar#model', alt: 'A grid of small glass panels on a steel stand' },
+  { img: '/images/models/table.jpg', kind: '3D model', title: 'One panel, built step by step', what: 'Algae over mud in an oak base, assembled in the order it would be made.', at: '/installation#build', alt: 'One glass panel of green algae above an oak base' },
+  { img: '/images/models/panel-apart.jpg', kind: '3D model', title: 'One panel, taken apart', what: 'Every part pulled apart in order, each with its material.', at: '/installation#parts', alt: 'The parts of one panel pulled apart in a line' },
+  { img: '/images/models/ring.jpg', kind: '3D model', title: 'Seventy-two in a ring', what: 'Each panel carrying a satellite picture of its own five days.', at: '/installation#whole', alt: 'Seventy-two panels hung in a ring' },
+  { img: 'field:', kind: '12 views', title: 'From orbit to a single cell', what: 'The same ground from an 11 km satellite square down to a microscope.', at: 'observatory:#scales', alt: 'The field seen from orbit' },
+  { img: '/images/observatory/decades/berlin-1985.jpg', kind: 'Satellite record', title: 'Forty years from orbit', what: 'The same place in pictures since 1985, beside its weather.', at: 'observatory:#time', alt: 'Berlin from orbit in 1985' },
+  { img: '/images/models/table-flat.jpg', kind: '12 designs', title: 'Earlier designs', what: 'Every version of the panel, from the first contour table to the current one.', at: '/installation#versions', alt: 'An early design: the ground laid flat as a table under glass' },
+];
+
 export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
   const [ko, setKo] = useState(initialKo);
   const [todayKo, setTodayKo] = useState(initialKo);
@@ -485,6 +502,56 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
               Walk the hall in the Observatory <Arrow />
             </Link>
           </div>
+        </section>
+
+        {/* ── Every view: one still for each way of looking at the project, so none is buried ── */}
+        <section aria-labelledby="views" className={`${wrap} pt-16 md:pt-24`}>
+          <p style={{ ...mono, color: INK_2, margin: 0 }}>Every way to see it</p>
+          <h2 id="views" className={sectionTitle} style={{ ...titleStyle, maxWidth: '22ch' }}>
+            Models you can turn, pictures from orbit, and every design so far.
+          </h2>
+          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6" style={{ listStyle: 'none', padding: 0 }}>
+            {VIEWS.map((v) => {
+              const href = v.at.startsWith('observatory:') ? observatoryHref + v.at.slice('observatory:'.length) : v.at;
+              const src = v.img === 'field:' ? field[0]?.src : v.img;
+              return (
+                <li key={v.title} className="min-w-0">
+                  <Link href={href} className="group block">
+                    <span className="relative block overflow-hidden" style={{ borderRadius: 12, border: `1px solid ${LINE}`, background: '#f4f4f2', aspectRatio: '4 / 3' }}>
+                      {src && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={src} alt={v.alt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+                      )}
+                      <span className="absolute left-2 top-2 rounded-full px-2 py-1" style={{ ...mono, fontSize: 10, background: '#fff', border: `1px solid ${INK}` }}>
+                        {v.kind}
+                      </span>
+                    </span>
+                    <span className="mt-3 block text-[clamp(1.05rem,1.4vw,1.25rem)] underline-offset-4 group-hover:underline" style={{ letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+                      {v.title}
+                    </span>
+                    <span className="mt-1 block text-[14px]" style={{ color: INK_2, lineHeight: 1.45 }}>
+                      {v.what}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-8" style={{ color: INK_2, lineHeight: 1.6, maxWidth: '70ch' }}>
+            Also drawn out in full: the{' '}
+            <Link href="/installation#drawings" className="underline underline-offset-4">
+              four engineering drawings
+            </Link>
+            , the{' '}
+            <Link href={`${observatoryHref}#analysis`} className="underline underline-offset-4">
+              year’s charts
+            </Link>
+            , and the{' '}
+            <Link href="/calendar" className="underline underline-offset-4">
+              72 season drawings
+            </Link>
+            .
+          </p>
         </section>
 
         {/* ── Everything in full: where each part of the project is written out ── */}
