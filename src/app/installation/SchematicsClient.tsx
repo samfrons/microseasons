@@ -29,7 +29,7 @@ import type { TwinAnalysis } from '@/components/DigitalTwin/YearSection';
 import { PALETTES, type TwinTheme } from '@/lib/twin/blueprint';
 import { ACID, BuildSequence, Explorer, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
 import { microseasons } from '@/data/microseasons';
-import { CONCEPT_PICTURES, PANEL_VERSIONS } from '@/data/panelVersions';
+import { PANEL_VERSIONS } from '@/data/panelVersions';
 import { buildCalendarTwin, panelForDate } from '@/lib/twin/build-calendar';
 import { PARTS, STEPS, buildTime } from '@/lib/twin/fabrication';
 import { formatLint, lintCalendarTwin, lintPid, lintVenuePlan, type LintResult } from '@/lib/twin/lint';
@@ -308,24 +308,6 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
                   </p>
                   <p style={{ margin: '4px 0 0', color: '#374151', lineHeight: 1.45, fontSize: 14 }}>{v.note}</p>
                 </Link>
-              </li>
-            ))}
-          </ul>
-          <h3 style={{ margin: '40px 0 4px', fontSize: 20, letterSpacing: '-0.01em' }}>Concept pictures</h3>
-          <p style={{ margin: '0 0 16px', color: '#374151', lineHeight: 1.5, maxWidth: '64ch', fontSize: 15 }}>
-            The first rounds of the idea, as a wall-hung form in oak. These were made with an image generator to find the look, before the models above. They are not photographs and nothing in them has been built.
-          </p>
-          <ul className="flex snap-x gap-4 overflow-x-auto" style={{ listStyle: 'none', margin: 0, padding: '0 0 12px' }} aria-label="Concept pictures">
-            {CONCEPT_PICTURES.map((c) => (
-              <li key={c.img} className="w-[240px] shrink-0 snap-start md:w-[320px]">
-                <a href={`/images/concepts/${c.img}.jpg`} target="_blank" rel="noreferrer" className="group block" style={{ color: INK, textDecoration: 'none' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/concepts/${c.img}.jpg`} alt={c.alt} width={640} height={640} loading="lazy" decoding="async" className="aspect-square h-auto w-full object-cover" style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 10 }} />
-                  <p style={{ margin: '12px 0 0', fontSize: 16, letterSpacing: '-0.01em', lineHeight: 1.25 }} className="underline-offset-4 group-hover:underline">
-                    {c.name}
-                  </p>
-                  <p style={{ ...mono, margin: '4px 0 0', color: '#6b7280', fontSize: 10 }}>Concept picture, not a photograph</p>
-                </a>
               </li>
             ))}
           </ul>
