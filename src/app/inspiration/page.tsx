@@ -41,6 +41,12 @@ function ridgeLines(): number[][] {
   });
 }
 
+/** How many days a season lasts, counted on a year of 365 days. */
+function daysIn(m: (typeof microseasons)[number]): number {
+  const of = (d: { month: number; day: number }) => Math.round((Date.UTC(2025, d.month - 1, d.day) - Date.UTC(2025, 0, 1)) / 86400000);
+  return ((of(m.endDate) - of(m.startDate) + 365) % 365) + 1;
+}
+
 function Picture({ src, alt, note, ratio = '16 / 10' }: { src: string; alt: string; note?: string; ratio?: string }) {
   return (
     <figure className="m-0 min-w-0">
@@ -90,7 +96,7 @@ export default function InspirationPage() {
   const ridges = ridgeLines();
   const seasons: LightBoxSeason[] = microseasons.slice(0, 72).map((m) => {
     const w = waterFor(m.id);
-    return { id: m.id, name: m.nameEn, dates: dateRange(m), colour: w.colour, deep: w.deep, density: w.density, level: w.level, bubbles: w.bubbles, words: w.words };
+    return { id: m.id, name: m.nameEn, dates: dateRange(m), days: daysIn(m), colour: w.colour, deep: w.deep, density: w.density, level: w.level, bubbles: w.bubbles, words: w.words };
   });
   const models = MODEL_ORDER.map((k) => PANEL_VERSIONS.find((v) => v.img === k)).filter((v): v is (typeof PANEL_VERSIONS)[number] => !!v);
 
@@ -207,14 +213,14 @@ export default function InspirationPage() {
         when="December 2026"
         kind="New concept, drawn live"
         title="The light-box panel."
-        lead="A new direction, taken from layered light-box collages of cut veneer and lucite. One season is a deep oak box. The light at the back is the culture itself, tinted and filled by that season’s weather. In front of it hang four ribbons of oak, each cut to the real height of the ground along a line through Tempelhofer Feld, the nearer hiding the farther; behind each stands a sheet of tinted lucite whose cut edge catches the light. The dark bands at the bottom are the mud and its fuel cell, which runs the one small light. The season’s drawing is etched on the front pane."
+        lead="A new direction, made the way the light-box collages of cut plywood and lucite are made, and shown as they are: two shallow pale boxes side by side on a shelf, this season and the next. Each box is a stack of plywood with an opening cut through it and light behind. The striped leaf is the vessel, a stack of lucite fins holding the culture, coloured and filled by that season’s weather. The dark figure standing in the opening is the season’s own drawing, cut out. The steps at the bottom are cut to the real height of the ground along two lines through Tempelhofer Feld, with a peg for each day; the dark strip under them is the mud and its fuel cell, which runs the one small light."
       >
         <LightBoxStage seasons={seasons} ridges={ridges} today={koOn(new Date())} />
         <ul className="mt-12 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-3" style={{ listStyle: 'none', padding: 0, margin: '48px 0 0', borderTop: `1px solid ${LINE}`, paddingTop: 20 }}>
           {[
-            ['What it keeps', 'Living culture over mud, the backlight, the etched drawing, and water that follows the season: everything the standing calendar has.'],
-            ['What it adds', 'Depth. The ground is no longer a relief in the base but layers hung through the culture, so the place and the season are read in one look.'],
-            ['What is not worked out', 'Whether cut oak can sit in a wet culture, or must be sealed between two dry panes with the culture in a thin cell behind. No part has been drawn for making.'],
+            ['What it keeps', 'Living culture over mud, the backlight, the season’s drawing, and water that follows the season: everything the standing calendar has.'],
+            ['What it adds', 'A figure. Each season is known by its own cut-out drawing before any word is read, and the box is an object to look into, not a window in a grid.'],
+            ['What is not worked out', 'How a leaf-shaped stack of fins holds water and is kept clean, and whether the plywood stays dry beside it. No part has been drawn for making.'],
           ].map(([k, v]) => (
             <li key={k} className="min-w-0">
               <p style={{ ...mono, margin: 0 }}>{k}</p>

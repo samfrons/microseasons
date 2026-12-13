@@ -1,21 +1,29 @@
 'use client';
 
 /**
- * The light-box panel: a CONCEPT, not a build. One microseason as a deep box
- * of cut layers, lit from behind.
+ * The light-box panel: a CONCEPT, not a build. One microseason as a shallow
+ * pale box, made the way the owner's light-box collages are made: stacked
+ * plywood with an opening cut through it, lit lucite behind, a striped leaf
+ * form, and a dark figure cut out and stood in the opening.
  *
- *  - the light is the culture: a translucent sheet tinted, filled and bubbling
- *    by that season's water (the same design rule the standing calendar uses);
- *  - the oak ribbons are the real ground: each is the height of the land along
- *    one west-to-east line through the site, cut as a contour and hung at its
- *    own depth, so the nearer ground hides the farther; behind each stands a
- *    sheet of tinted lucite whose cut edge catches the light;
- *  - the dark bands at the bottom are the mud, where the fuel cell sits;
- *  - the season's line drawing is etched on the front pane.
+ * What each part stands for:
+ *  - the light at the back takes the season's colour;
+ *  - the three boards with a hole are plywood, each hole a little larger than
+ *    the one behind, so the opening steps back like a contour model;
+ *  - the pale wing and the striped leaf in front of it are the vessel: the
+ *    leaf is a stack of lucite fins holding the culture, darker when the
+ *    culture is dense, filled to the season's level, with its bubbles;
+ *  - the dark figure is the season's own line drawing, cut as fretwork and
+ *    hung in the light of the opening;
+ *  - the two steps at the bottom are cut to the real height of the ground
+ *    along two lines through the site, and the pegs on the front step are the
+ *    days of the season;
+ *  - the dark strip at the base is the mud and its fuel cell, with the one
+ *    small light it runs.
  *
- * Moving the pointer shifts the layers by their depth, so the box reads as
- * deep. Nothing here needs WebGL. With reduced motion the layers stay still
- * and the bubbles do not rise.
+ * Every second season is mirrored, so two boxes side by side face each other.
+ * Moving the pointer shifts the layers by their depth. Nothing here needs
+ * WebGL. With reduced motion the layers stay still and the bubbles do not rise.
  */
 import { useId, useMemo, useRef, type CSSProperties, type PointerEvent } from 'react';
 import { seasonMarks } from '@/data/seasonMarks';
@@ -24,65 +32,202 @@ export interface LightBoxSeason {
   id: number;
   name: string;
   dates: string;
+  /** How many days the season lasts. */
+  days: number;
   colour: string;
   deep: string;
   /** 0 thin and pale, 1 dense. */
   density: number;
-  /** Share of the window the culture fills, about 0.72 to 0.96. */
+  /** Share of the vessel the culture fills, about 0.72 to 0.96. */
   level: number;
   /** 0 still, 1 busy. */
   bubbles: number;
   words: string;
 }
 
-const W = 300;
-const H = 420;
-/** Where the mud begins, and the room the culture has above it. */
-const MUD_Y = 344;
-const ROOM = 300;
-/** How far, in px of the drawing, the front layer travels against the back one. */
-const TRAVEL = 16;
+const W = 360;
+const H = 400;
+/** The layers are drawn 6% larger than the window on every side, so they can slide without showing an edge. */
+const BX = W * 0.06;
+const BY = H * 0.06;
+const VB = `${-BX} ${-BY} ${W + 2 * BX} ${H + 2 * BY}`;
+/** How far, in px, the front layer travels against the back one. */
+const TRAVEL = 18;
+
+const SIDE = '#b88e58';
+const TONE = {
+  rings: [
+    ['#d6b888', '#b08a57'],
+    ['#e8d2a9', '#cdab78'],
+    ['#f8ecd2', '#e4cb9f'],
+  ],
+  wing: ['#faf0da', '#ecd9b3'],
+  steps: [
+    ['#ecd3a8', '#d2ad7a'],
+    ['#c9955c', '#9a6835'],
+  ],
+} as const;
+/** The middle of the opening, and how far the boards stand in from the walls so the light shows round them. */
+const HOLE: [number, number] = [218, 186];
+const EDGE = 15;
+const PEGS = ['#ff5d73', '#ffb03b', '#2bb6a8'];
+
+type P = [number, number];
+
+/** A small repeatable random source, so a season's box is the same on the server and in the browser. */
+function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function mix(a: string, b: string, t: number): string {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const x = p(a);
+  const y = p(b);
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
+}
+
+const f = (n: number) => n.toFixed(1);
+
+/** A smooth closed outline through the points. */
+function closed(pts: P[]): string {
+  const n = pts.length;
+  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n];
+    const p1 = pts[i];
+    const p2 = pts[(i + 1) % n];
+    const p3 = pts[(i + 2) % n];
+    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return `${d} Z`;
+}
+
+/** A board with an uneven hole: the same hole for a season at every scale `k`, so the three boards step back evenly. */
+function ring(seed: number, k: number): string {
+  const r = rng(seed);
+  const n = 10;
+  const pts: P[] = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 - 0.4;
+    const j = 0.86 + r() * 0.26;
+    return [HOLE[0] + Math.cos(a) * 100 * j * k, HOLE[1] + Math.sin(a) * 140 * j * k];
+  });
+  return `M${EDGE} ${EDGE} H${W - EDGE} V${H - EDGE} H${EDGE} Z ${closed(pts)}`;
+}
+
+// The leaf: a tall form leaning to the right, with a full belly on the left and a nearly straight right edge.
+const LEAF: P[] = [
+  [84, 338], // base
+  [28, 262],
+  [88, 108],
+  [194, 58], // tip
+  [202, 150],
+  [170, 292],
+];
+const pt = (p: P) => `${f(p[0])} ${f(p[1])}`;
+const LEAF_D = `M${pt(LEAF[0])} C${pt(LEAF[1])} ${pt(LEAF[2])} ${pt(LEAF[3])} C${pt(LEAF[4])} ${pt(LEAF[5])} ${pt(LEAF[0])} Z`;
+const LEAF_TOP = LEAF[3][1];
+const LEAF_BASE = LEAF[0][1];
+
+const cubic = (a: P, b: P, c: P, d: P, t: number): P => {
+  const u = 1 - t;
+  return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]];
+};
+
+/** The pale wing behind the leaf: the same form, larger, with its left edge cut in scallops like the barbs of a feather. */
+function wing(scallops: number): string {
+  const big = ([x, y]: P): P => [122 + (x - 122) * 1.34 - 8, 210 + (y - 210) * 1.32 - 4];
+  const [b, c1, c2, t, c3, c4] = LEAF.map(big);
+  const at = (i: number) => cubic(b, c1, c2, t, 0.06 + (0.9 * i) / scallops);
+  let d = `M${pt(b)} L${pt(at(0))}`;
+  for (let i = 0; i < scallops; i++) {
+    const p = at(i);
+    const q = at(i + 1);
+    // Out from the edge and back to it, then a short cut inward before the next scallop.
+    const nx = -(q[1] - p[1]);
+    const ny = q[0] - p[0];
+    const len = Math.hypot(nx, ny) || 1;
+    const out: P = [(p[0] + q[0]) / 2 - (nx / len) * 15, (p[1] + q[1]) / 2 - (ny / len) * 15];
+    d += ` Q${pt(out)} ${pt(q)}`;
+    if (i < scallops - 1) d += ` l${f((nx / len) * 9)} ${f((ny / len) * 9)}`;
+  }
+  return `${d} L${pt(t)} C${pt(c3)} ${pt(c4)} ${pt(b)} Z`;
+}
 
 /**
- * Each pair of cut layers, the farthest first: a sheet of tinted lucite that
- * catches the light along its cut edge, and in front of it a thinner ribbon of
- * oak. `depth` is 0 at the back and 1 at the front; `base` is where the crest
- * sits; `relief` is how tall the ground is drawn; `thick` is the cut's height.
+ * The leaf as a stack of fins, base first: each a curved band from the right
+ * edge down to the left, its end standing a little proud so the outline is
+ * toothed. `edge` is the fin's upper edge, which catches the light.
  */
-const RIBBONS = [
-  { depth: 0.24, base: 176, relief: 44, thick: 13, light: '#f2e1bd', dark: '#dcc292' },
-  { depth: 0.44, base: 224, relief: 48, thick: 15, light: '#e4c794', dark: '#c6a067' },
-  { depth: 0.64, base: 270, relief: 50, thick: 17, light: '#cb9d62', dark: '#a97841' },
-  { depth: 0.84, base: 314, relief: 46, thick: 22, light: '#a9733f', dark: '#7c4e26' },
-] as const;
-/** How far above its oak ribbon each lucite sheet's edge stands, and how tall the sheet is. */
-const LUCITE = { lift: 17, thick: 24 };
-
-/** One ribbon as a closed path: the ground's profile along the top, the next line's profile (flattened) along the underside. */
-function ribbonPath(top: number[], under: number[], r: (typeof RIBBONS)[number]): string {
-  const n = top.length;
-  const x = (i: number) => -30 + (i * (W + 60)) / (n - 1);
-  const up = top.map((v, i) => `${x(i).toFixed(1)},${(r.base - v * r.relief).toFixed(1)}`);
-  const down = under
-    .map((v, i) => `${x(i).toFixed(1)},${(r.base + r.thick - v * r.relief * 0.35).toFixed(1)}`)
-    .reverse();
-  return `M${up.join(' L')} L${down.join(' L')} Z`;
+function finStack(n: number): { d: string; edge: string; t: number }[] {
+  const [b, c1, c2, tip, c3, c4] = LEAF;
+  const tall = ((LEAF_BASE - LEAF_TOP) / n) * 1.6;
+  return Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.35) / n;
+    const a = cubic(tip, c3, c4, b, 1 - t);
+    const e0 = cubic(b, c1, c2, tip, Math.max(0.02, t - 0.11));
+    const e: P = [e0[0] - 8, e0[1] + 5];
+    const m: P = [(a[0] + e[0]) / 2 + 6, (a[1] + e[1]) / 2 - 17 - 6 * t];
+    const k = 1 - 0.35 * t;
+    const edge = `M${pt(a)} Q${pt(m)} ${pt(e)}`;
+    return { d: `${edge} L${f(e[0] + 4)} ${f(e[1] + tall * 0.7 * k)} Q${f(m[0])} ${f(m[1] + tall * k)} ${f(a[0])} ${f(a[1] + tall * k)} Z`, edge, t };
+  });
 }
 
-/** One lucite sheet: the same kind of cut, standing a little above its oak ribbon and following the next line of ground. */
-function lucitePath(top: number[], r: (typeof RIBBONS)[number]): string {
-  const n = top.length;
-  const x = (i: number) => -30 + (i * (W + 60)) / (n - 1);
-  const y0 = r.base - LUCITE.lift;
-  const up = top.map((v, i) => `${x(i).toFixed(1)},${(y0 - v * r.relief * 0.8).toFixed(1)}`);
-  return `M${up.join(' L')} L${(W + 30).toFixed(1)},${y0 + LUCITE.thick} L-30,${y0 + LUCITE.thick} Z`;
+/** A step cut to the ground: the profile along the top, straight down to below the window. */
+function step(profile: number[], base: number, relief: number): { d: string; y: (x: number) => number } {
+  const n = profile.length;
+  const x0 = -BX - 6;
+  const span = W + 2 * BX + 12;
+  const top = profile.map((v, i) => `${f(x0 + (i * span) / (n - 1))} ${f(base - v * relief)}`);
+  const y = (x: number) => {
+    const i = Math.max(0, Math.min(n - 1, Math.round(((x - x0) / span) * (n - 1))));
+    return base - profile[i] * relief;
+  };
+  return { d: `M${top.join(' L')} L${f(x0 + span)} ${H + BY + 6} L${f(x0)} ${H + BY + 6} Z`, y };
 }
 
-/** A small repeatable scatter, so every box of a season looks the same on the server and in the browser. */
-function scatter(seed: number, n: number): { x: number; y: number; r: number; t: number }[] {
-  let s = seed * 9301 + 49297;
-  const next = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-  return Array.from({ length: n }, () => ({ x: next(), y: next(), r: next(), t: next() }));
+/** One piece of plywood: its cut edge seen below and to the right, its face with grain and the fine lines of the plies, and a lit rim. */
+function Sheet({ id, d, tone, angle = 0, seed, grain, thick = 4 }: { id: string; d: string; tone: readonly string[]; angle?: number; seed: number; grain: boolean; thick?: number }) {
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-t`} x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={tone[0]} />
+          <stop offset="100%" stopColor={tone[1]} />
+        </linearGradient>
+        <pattern id={`${id}-l`} width="9" height="3.2" patternUnits="userSpaceOnUse" patternTransform={`rotate(${angle})`}>
+          <path d="M0 1.6 H9" stroke="#6b4420" strokeWidth={0.55} />
+        </pattern>
+        {grain && (
+          <>
+            <filter id={`${id}-f`} x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.01 0.32" numOctaves={2} seed={seed} stitchTiles="stitch" />
+              <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.27  0 0 0 0 0.1  0 0 0 1.1 -0.42" />
+            </filter>
+            <pattern id={`${id}-g`} width="220" height="220" patternUnits="userSpaceOnUse" patternTransform={`rotate(${angle})`}>
+              <rect width="220" height="220" filter={`url(#${id}-f)`} />
+            </pattern>
+          </>
+        )}
+      </defs>
+      {thick > 0 && (
+        <g transform={`translate(${f(thick * 0.8)} ${f(thick)})`}>
+          <path d={d} fill={SIDE} fillRule="evenodd" />
+          <path d={d} fill={`url(#${id}-l)`} fillRule="evenodd" opacity={0.6} />
+        </g>
+      )}
+      <path d={d} fill={`url(#${id}-t)`} fillRule="evenodd" />
+      {grain && <path d={d} fill={`url(#${id}-g)`} fillRule="evenodd" />}
+      <path d={d} fill={`url(#${id}-l)`} fillRule="evenodd" opacity={0.2} />
+      <path d={d} fill="none" stroke="#fffdf2" strokeOpacity={0.9} strokeWidth={1.3} />
+    </>
+  );
 }
 
 export function LightBox({
@@ -102,11 +247,24 @@ export function LightBox({
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const box = useRef<HTMLDivElement>(null);
   const mark = seasonMarks[season.id - 1];
-  const waterY = MUD_Y - season.level * ROOM;
-  const paths = useMemo(() => RIBBONS.map((r, i) => ribbonPath(ridges[i] ?? ridges[0], ridges[i + 1] ?? ridges[i] ?? ridges[0], r)), [ridges]);
-  const sheets = useMemo(() => RIBBONS.map((r, i) => lucitePath(ridges[(i + 2) % ridges.length], r)), [ridges]);
-  const bubbles = useMemo(() => scatter(season.id, Math.round(4 + season.bubbles * 18)), [season.id, season.bubbles]);
-  const flecks = useMemo(() => scatter(season.id + 100, 46), [season.id]);
+  const flip = season.id % 2 === 0;
+
+  const g = useMemo(() => {
+    const r = rng(season.id * 977 + 13);
+    const scallops = 5 + Math.floor(r() * 3);
+    const fins = finStack(10 + Math.floor(r() * 4));
+    const back = step(ridges[1] ?? ridges[0], 334, 34);
+    const front = step(ridges[3] ?? ridges[0], 366, 26);
+    const air = Array.from({ length: Math.round(3 + season.bubbles * 14) }, () => ({ x: r(), y: r(), s: r(), t: r() }));
+    const lamps = Array.from({ length: 7 }, () => ({ x: r(), y: r(), s: r() }));
+    const comb = Array.from({ length: 9 }, () => 14 + r() * 30);
+    return { rings: [0.68, 0.84, 1].map((k) => ring(season.id, k)), wing: wing(scallops), fins, back, front, air, lamps, comb };
+  }, [season.id, season.bubbles, ridges]);
+
+  // The culture: paler and clearer when thin, dark and saturated when dense.
+  const body = mix(season.colour, mix(season.deep, '#06140f', 0.4), 0.3 + 0.65 * season.density);
+  const clear = mix(season.colour, '#ffffff', 0.62);
+  const levelY = LEAF_BASE - season.level * (LEAF_BASE - LEAF_TOP);
 
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const el = box.current;
@@ -121,19 +279,22 @@ export function LightBox({
     box.current?.style.setProperty('--py', '0');
   };
 
-  /** A layer at a depth: the nearer it is, the further it slides against the pointer. */
-  const layer = (depth: number, extra?: CSSProperties): CSSProperties => ({
+  /** A layer at a depth (0 back, 1 front): the nearer it is, the further it slides against the pointer. */
+  const layer = (depth: number, shadow?: string): CSSProperties => ({
     position: 'absolute',
-    inset: '-6%',
+    left: '-6%',
+    top: '-6%',
     width: '112%',
     height: '112%',
     transform: `translate3d(calc(var(--px, 0) * ${(-(depth - 0.5) * TRAVEL).toFixed(1)}px), calc(var(--py, 0) * ${(-(depth - 0.5) * TRAVEL * 0.6).toFixed(1)}px), 0)`,
     transition: 'transform 180ms ease-out',
     willChange: interactive ? 'transform' : undefined,
-    ...extra,
+    filter: shadow,
   });
-  const vb = `0 0 ${W} ${H}`;
-  const cut = 'drop-shadow(0 5px 5px rgba(30, 14, 0, 0.42))';
+  const cast = (px: number, a: number) => `drop-shadow(${(-px * 0.5).toFixed(1)}px ${px}px ${px}px rgba(40, 20, 0, ${a}))`;
+  /** Everything but the figure is mirrored on every second season. */
+  const turn = flip ? `translate(${W} 0) scale(-1 1)` : undefined;
+  const figureX = flip ? W - 198 - 137 : 198;
 
   return (
     <div
@@ -142,144 +303,195 @@ export function LightBox({
       onPointerMove={move}
       onPointerLeave={rest}
       role="img"
-      aria-label={`Concept drawing of a light-box panel for microseason ${season.id}, ${season.name}: oak ribbons cut to the shape of the ground, in front of a lit culture that is ${season.words}, over dark bands of mud.`}
+      aria-label={`Concept drawing of a light-box panel for microseason ${season.id}, ${season.name}: a pale box of stacked plywood with an opening cut through it and light behind, a striped leaf of lucite holding a culture that is ${season.words}, and the season’s drawing cut out as a dark figure.`}
       style={{
-        // The pale oak box, and the light spilling out of it onto the wall.
-        padding: '4.5%',
-        borderRadius: 6,
-        background: 'linear-gradient(135deg, #f0dfbd 0%, #dcc091 45%, #c9a871 100%)',
-        boxShadow: `0 1px 0 rgba(255,255,255,0.6) inset, 0 18px 40px rgba(20,12,0,0.28), 0 0 70px ${season.colour}55`,
+        // The pale box, the shadow it throws on the wall, and the light spilling out of it.
+        padding: '3.4%',
+        borderRadius: 3,
+        background: 'linear-gradient(140deg, #f6ead0 0%, #e6d0a6 48%, #d3b684 100%)',
+        boxShadow: `0 1px 0 rgba(255,255,255,0.8) inset, 0 -1px 0 rgba(120,80,30,0.35) inset, -10px 22px 34px rgba(30,18,4,0.3), 0 0 60px ${season.colour}66`,
         ...style,
       }}
     >
-      <div style={{ position: 'relative', overflow: 'hidden', aspectRatio: `${W} / ${H}`, borderRadius: 2, background: '#120d08', boxShadow: '0 0 0 1px rgba(60,35,10,0.55), inset 0 0 26px rgba(0,0,0,0.5)' }}>
-        {/* The light behind everything */}
-        <svg viewBox={vb} preserveAspectRatio="none" style={layer(0)} aria-hidden>
+      <div style={{ position: 'relative', overflow: 'hidden', aspectRatio: `${W} / ${H}`, background: '#fffdf4' }}>
+        {/* The light: white where the lamp is, the season's colour around it, with bright patches near the edges */}
+        <svg viewBox={VB} preserveAspectRatio="none" style={layer(0)} aria-hidden>
           <defs>
-            <radialGradient id={`${uid}-lamp`} cx="50%" cy="38%" r="75%">
-              <stop offset="0%" stopColor="#fffdf2" />
-              <stop offset="50%" stopColor={season.colour} stopOpacity={0.42} />
-              <stop offset="100%" stopColor={season.deep} stopOpacity={0.7} />
+            <radialGradient id={`${uid}-lamp`} gradientUnits="userSpaceOnUse" cx={HOLE[0] + 20} cy={HOLE[1] - 20} r="230">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="30%" stopColor="#ffffff" />
+              <stop offset="62%" stopColor={mix(season.colour, '#ffffff', 0.45)} />
+              <stop offset="100%" stopColor={mix(season.colour, '#ffffff', 0.15)} />
             </radialGradient>
-          </defs>
-          <rect x={-30} y={-30} width={W + 60} height={H + 60} fill="#fbf6e6" />
-          <rect x={-30} y={-30} width={W + 60} height={H + 60} fill={`url(#${uid}-lamp)`} />
-          {/* The strip of light along the top of the box */}
-          <rect x={-30} y={-30} width={W + 60} height={44} fill="#fffef6" opacity={0.75} />
-        </svg>
-
-        {/* The culture: a tinted sheet filled to this season's level, paler when thin */}
-        <svg viewBox={vb} preserveAspectRatio="none" style={layer(0.1)} aria-hidden>
-          <defs>
-            <linearGradient id={`${uid}-water`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={season.colour} stopOpacity={0.3 + 0.45 * season.density} />
-              <stop offset="100%" stopColor={season.deep} stopOpacity={0.6 + 0.38 * season.density} />
-            </linearGradient>
-            <filter id={`${uid}-cloud`} x="0" y="0" width="100%" height="100%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves={3} seed={season.id} />
-              <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 -0.28" />
+            <filter id={`${uid}-soft`} x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="13" />
             </filter>
           </defs>
-          <rect x={-30} y={waterY} width={W + 60} height={MUD_Y - waterY + 6} fill={`url(#${uid}-water)`} />
-          <rect x={-30} y={waterY} width={W + 60} height={MUD_Y - waterY} filter={`url(#${uid}-cloud)`} opacity={0.1 + 0.16 * season.density} />
-          {/* Where the culture meets the air: a lit edge, as the cut edge of a lucite sheet catches light */}
-          <rect x={-30} y={waterY - 1} width={W + 60} height={2.2} fill="#ffffff" opacity={0.85} />
-          <rect x={-30} y={waterY + 1.2} width={W + 60} height={5} fill={season.colour} opacity={0.5} />
-        </svg>
-
-        {/* Bubbles of oxygen rising in the culture */}
-        <svg viewBox={vb} preserveAspectRatio="none" style={layer(0.32)} aria-hidden>
-          <clipPath id={`${uid}-in`}>
-            <rect x={-30} y={waterY + 3} width={W + 60} height={MUD_Y - waterY - 3} />
-          </clipPath>
-          <g clipPath={`url(#${uid}-in)`}>
-            {bubbles.map((b, i) => (
-              <circle
-                key={i}
-                className="ms-lightbox-bubble"
-                cx={10 + b.x * (W - 20)}
-                cy={MUD_Y - 6 - b.y * (MUD_Y - waterY - 12)}
-                r={1.1 + b.r * 2.1}
-                fill="#ffffff"
-                fillOpacity={0.22}
-                stroke="#ffffff"
-                strokeOpacity={0.85}
-                strokeWidth={0.7}
-                style={{ animationDuration: `${(7 - season.bubbles * 3.5 + b.t * 4).toFixed(1)}s`, animationDelay: `${(-b.t * 9).toFixed(1)}s` }}
-              />
-            ))}
+          <g transform={turn}>
+            <rect x={-BX} y={-BY} width={W + 2 * BX} height={H + 2 * BY} fill={`url(#${uid}-lamp)`} />
+            <g filter={`url(#${uid}-soft)`}>
+              {g.lamps.map((l, i) => {
+                const edge = i % 3;
+                const along = 20 + l.x * ((edge === 0 ? W : H) - 60);
+                const [cx, cy] = edge === 0 ? [along, 6] : edge === 1 ? [6, along] : [W - 6, along];
+                return <circle key={i} cx={cx} cy={cy} r={14 + l.s * 14} fill="#ffffff" opacity={0.9} />;
+              })}
+            </g>
           </g>
         </svg>
 
-        {/* Lucite and oak in pairs, the farthest first: each sheet of tinted lucite glows along its cut edge, each oak ribbon is the real ground */}
-        {RIBBONS.map((r, i) => (
-          <svg key={r.depth} viewBox={vb} preserveAspectRatio="none" style={layer(r.depth)} aria-hidden>
-            <defs>
-              <linearGradient id={`${uid}-luc${i}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#ffffff" stopOpacity={0.7} />
-                <stop offset="22%" stopColor={season.colour} stopOpacity={0.8} />
-                <stop offset="100%" stopColor={season.deep} stopOpacity={0.42} />
-              </linearGradient>
-              <linearGradient id={`${uid}-oak${i}`} x1="0" y1="0" x2="1" y2="0.25">
-                <stop offset="0%" stopColor={r.light} />
-                <stop offset="100%" stopColor={r.dark} />
-              </linearGradient>
-              <pattern id={`${uid}-grain${i}`} width="46" height="7" patternUnits="userSpaceOnUse" patternTransform={`rotate(${-3 + i * 2})`}>
-                <path d="M0 2.2 C12 0.8 24 3.6 46 2.2 M0 5.4 C16 4.4 30 6.6 46 5.2" fill="none" stroke="#4a2c0f" strokeOpacity={0.16} strokeWidth={0.5} />
-              </pattern>
-            </defs>
-            <g style={{ filter: `drop-shadow(0 0 5px ${season.colour}) drop-shadow(0 3px 3px rgba(20, 10, 0, 0.22))` }}>
-              <path d={sheets[i]} fill={`url(#${uid}-luc${i})`} />
-            </g>
-            {/* The cut edge of the lucite, catching the light */}
-            <path d={sheets[i].slice(0, sheets[i].indexOf(` L${(W + 30).toFixed(1)}`))} fill="none" stroke="#ffffff" strokeOpacity={0.92} strokeWidth={1.3} strokeLinejoin="round" />
-            <g style={{ filter: cut }}>
-              <path d={paths[i]} fill={`url(#${uid}-oak${i})`} />
-              <path d={paths[i]} fill={`url(#${uid}-grain${i})`} />
-              {/* The lit top edge of the cut */}
-              <path d={paths[i]} fill="none" stroke="#fff6dc" strokeOpacity={0.5} strokeWidth={0.8} />
+        {/* Three boards of plywood, the hole in each a little larger than the one behind */}
+        {g.rings.map((d, i) => (
+          <svg key={i} viewBox={VB} preserveAspectRatio="none" style={layer(0.16 + i * 0.11, cast(7, 0.5))} aria-hidden>
+            <g transform={turn}>
+              <Sheet id={`${uid}-r${i}`} d={d} tone={TONE.rings[i]} angle={i === 1 ? 90 : 0} seed={season.id + i} grain={interactive} thick={4.5} />
             </g>
           </svg>
         ))}
 
-        {/* The mud, in bands, with the fuel cell's two electrodes and the small light it runs */}
-        <svg viewBox={vb} preserveAspectRatio="none" style={layer(0.92, { filter: 'drop-shadow(0 -3px 4px rgba(0,0,0,0.4))' })} aria-hidden>
-          <path d={`M-30 ${MUD_Y} C40 ${MUD_Y - 5} 110 ${MUD_Y + 5} 170 ${MUD_Y - 1} S280 ${MUD_Y - 4} 330 ${MUD_Y + 2} V${H + 30} H-30 Z`} fill="#4a3625" />
-          <path d={`M-30 ${MUD_Y + 30} C50 ${MUD_Y + 22} 120 ${MUD_Y + 38} 190 ${MUD_Y + 28} S290 ${MUD_Y + 34} 330 ${MUD_Y + 26} V${H + 30} H-30 Z`} fill="#33251a" />
-          <path d={`M-30 ${MUD_Y + 54} C60 ${MUD_Y + 60} 140 ${MUD_Y + 48} 210 ${MUD_Y + 56} S300 ${MUD_Y + 50} 330 ${MUD_Y + 58} V${H + 30} H-30 Z`} fill="#211812" />
-          {flecks.map((f, i) => (
-            <circle key={i} cx={f.x * W} cy={MUD_Y + 6 + f.y * (H - MUD_Y - 8)} r={0.5 + f.r * 0.9} fill={f.t > 0.5 ? '#8a6a4a' : '#0e0a07'} opacity={0.55} />
-          ))}
-          {/* Cathode at the top of the mud, anode buried in it */}
-          <line x1={24} x2={W - 24} y1={MUD_Y + 5} y2={MUD_Y + 5} stroke="#c9c2b6" strokeOpacity={0.7} strokeWidth={0.9} strokeDasharray="1.5 2.5" />
-          <line x1={24} x2={W - 26} y1={MUD_Y + 38} y2={MUD_Y + 38} stroke="#1b1b1b" strokeWidth={2.2} strokeDasharray="5 2" />
-          <path d={`M${W - 26} ${MUD_Y + 38} V${MUD_Y + 47} H${W - 38}`} fill="none" stroke="#b9862f" strokeWidth={0.9} />
-          <circle className="ms-lightbox-lamp" cx={W - 42} cy={MUD_Y + 47} r={2.6} fill="#f4ff9a" />
-          <circle cx={W - 42} cy={MUD_Y + 47} r={7} fill="#dfff3d" opacity={0.22} />
+        {/* Light spilling out of the opening over the edges of the boards */}
+        <svg viewBox={VB} preserveAspectRatio="none" style={{ ...layer(0.42), mixBlendMode: 'screen' }} aria-hidden>
+          <defs>
+            <radialGradient id={`${uid}-spill`} gradientUnits="userSpaceOnUse" cx={HOLE[0] + 14} cy={HOLE[1] - 10} r="190">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity={0.95} />
+              <stop offset="38%" stopColor={mix(season.colour, '#ffffff', 0.6)} stopOpacity={0.6} />
+              <stop offset="100%" stopColor={season.colour} stopOpacity={0} />
+            </radialGradient>
+          </defs>
+          <g transform={turn}>
+            <rect x={-BX} y={-BY} width={W + 2 * BX} height={H + 2 * BY} fill={`url(#${uid}-spill)`} />
+          </g>
         </svg>
 
-        {/* The front pane: the season's drawing etched in it, and the room reflected faintly */}
-        <svg viewBox={vb} preserveAspectRatio="none" style={layer(1)} aria-hidden>
+        {/* The pale wing */}
+        <svg viewBox={VB} preserveAspectRatio="none" style={layer(0.5, cast(6, 0.4))} aria-hidden>
+          <g transform={turn}>
+            <Sheet id={`${uid}-w`} d={g.wing} tone={TONE.wing} angle={-68} seed={season.id + 7} grain={interactive} thick={4} />
+          </g>
+        </svg>
+
+        {/* The leaf: a stack of lucite fins holding the culture */}
+        <svg viewBox={VB} preserveAspectRatio="none" style={layer(0.6, `${cast(5, 0.45)} drop-shadow(0 0 7px ${season.colour}aa)`)} aria-hidden>
           <defs>
-            <linearGradient id={`${uid}-shine`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fff" stopOpacity={0.2} />
-              <stop offset="32%" stopColor="#fff" stopOpacity={0} />
-              <stop offset="68%" stopColor="#fff" stopOpacity={0} />
-              <stop offset="100%" stopColor="#fff" stopOpacity={0.08} />
+            <clipPath id={`${uid}-leaf`}>
+              <path d={LEAF_D} />
+            </clipPath>
+            <linearGradient id={`${uid}-body`} gradientUnits="userSpaceOnUse" x1="200" y1="60" x2="60" y2="340">
+              <stop offset="0%" stopColor={mix(body, season.colour, 0.45)} />
+              <stop offset="100%" stopColor={body} />
             </linearGradient>
           </defs>
-          <rect x={-30} y={-30} width={W + 60} height={H + 60} fill={`url(#${uid}-shine)`} />
-          {mark && (
-            <g transform="translate(28 32) scale(1.4)" fill="none" strokeLinecap="round" strokeLinejoin="round">
-              {mark.paths.map((d, i) => (
-                <path key={`s${i}`} d={d} stroke="#1a1208" strokeOpacity={0.4} strokeWidth={3.6} />
-              ))}
-              {mark.paths.map((d, i) => (
-                <path key={i} d={d} stroke="#fffdf4" strokeOpacity={0.96} strokeWidth={1.7} />
+          <g transform={turn}>
+            <path d={LEAF_D} fill={mix(body, '#000000', 0.5)} transform="translate(4 5)" />
+            <path d={LEAF_D} fill={mix(body, '#000000', 0.25)} />
+            {/* Tip first, so each fin lies over the one above it and shows its lit upper edge */}
+            {[...g.fins].reverse().map((fin, i) => {
+              const full = fin.t <= season.level;
+              return (
+                <g key={i}>
+                  <path d={fin.d} fill={full ? `url(#${uid}-body)` : clear} fillOpacity={full ? 1 : 0.82} />
+                  <path d={fin.edge} fill="none" stroke="#1a0f06" strokeOpacity={0.3} strokeWidth={f(4.6 - 1.8 * fin.t)} strokeLinecap="round" transform="translate(0 2.2)" />
+                  <path d={fin.edge} fill="none" stroke="#fbf3dd" strokeWidth={f(4 - 1.8 * fin.t)} strokeLinecap="round" />
+                </g>
+              );
+            })}
+            <g clipPath={`url(#${uid}-leaf)`}>
+              {g.air.map((b, i) => (
+                <circle
+                  key={i}
+                  className="ms-lightbox-bubble"
+                  cx={58 + b.x * 130}
+                  cy={LEAF_BASE - 8 - b.y * (LEAF_BASE - levelY - 16)}
+                  r={1.4 + b.s * 2.2}
+                  fill="#ffffff"
+                  fillOpacity={0.25}
+                  stroke="#ffffff"
+                  strokeOpacity={0.9}
+                  strokeWidth={0.7}
+                  style={{ animationDuration: `${(7 - season.bubbles * 3.5 + b.t * 4).toFixed(1)}s`, animationDelay: `${(-b.t * 9).toFixed(1)}s` }}
+                />
               ))}
             </g>
-          )}
+          </g>
         </svg>
+
+        {/* The far step, cut to the ground */}
+        <svg viewBox={VB} preserveAspectRatio="none" style={layer(0.7, cast(5, 0.4))} aria-hidden>
+          <g transform={turn}>
+            <Sheet id={`${uid}-s0`} d={g.back.d} tone={TONE.steps[0]} angle={90} seed={season.id + 11} grain={interactive} thick={3} />
+            {/* A comb of thin sticks at the foot of the leaf */}
+            {g.comb.map((c, i) => (
+              <rect key={i} x={f(150 + i * 6.2)} y={f(g.back.y(150 + i * 6.2) - c)} width={2.6} height={f(c + 4)} rx={1} fill="#f4e3c0" stroke="#a9824f" strokeWidth={0.4} />
+            ))}
+          </g>
+        </svg>
+
+        {/* The season's drawing, cut out as a dark figure and stood in the opening */}
+        {mark && (
+          <svg viewBox={VB} preserveAspectRatio="none" style={layer(0.8, cast(6, 0.5))} aria-hidden>
+            <g transform={`translate(${figureX} 124) scale(2.86)`} fill="none" strokeLinecap="round" strokeLinejoin="round">
+              {mark.paths.map((d, i) => (
+                <path key={`e${i}`} d={d} stroke="#0c0704" strokeWidth={3.5} transform="translate(0.7 0.9)" />
+              ))}
+              {mark.paths.map((d, i) => (
+                <path key={i} d={d} stroke="#2f1d10" strokeWidth={3.5} />
+              ))}
+              {mark.paths.map((d, i) => (
+                <path key={`h${i}`} d={d} stroke="#9a6a3e" strokeOpacity={0.75} strokeWidth={0.55} transform="translate(-0.75 -0.8)" />
+              ))}
+            </g>
+          </svg>
+        )}
+
+        {/* The near step with a peg for each day, and the mud with its fuel cell and the small light it runs */}
+        <svg viewBox={VB} preserveAspectRatio="none" style={layer(0.9, cast(6, 0.45))} aria-hidden>
+          <g transform={turn}>
+            <Sheet id={`${uid}-s1`} d={g.front.d} tone={TONE.steps[1]} seed={season.id + 17} grain={interactive} thick={3} />
+            {Array.from({ length: season.days }, (_, i) => {
+              const x = 30 + i * 13;
+              return <rect key={i} x={x - 3.2} y={g.front.y(x) - 12} width={6.4} height={14} rx={2.2} fill={PEGS[i % PEGS.length]} stroke="rgba(60,20,0,0.35)" strokeWidth={0.5} />;
+            })}
+            <path d={`M${f(-BX - 6)} 380 C60 376 130 384 200 379 S310 377 ${f(W + BX + 6)} 381 V${f(H + BY + 6)} H${f(-BX - 6)} Z`} fill="#3a2718" />
+            <path d={`M${f(-BX - 6)} 380 C60 376 130 384 200 379 S310 377 ${f(W + BX + 6)} 381`} fill="none" stroke="#7d5a3a" strokeWidth={0.8} />
+            <line x1={20} x2={W - 56} y1={390} y2={390} stroke="#c9c2b6" strokeOpacity={0.6} strokeWidth={0.9} strokeDasharray="1.5 2.5" />
+            <circle cx={W - 34} cy={390} r={7.5} fill="#dfff3d" opacity={0.25} />
+            <circle className="ms-lightbox-lamp" cx={W - 34} cy={390} r={2.8} fill="#f4ff9a" />
+          </g>
+        </svg>
+
+        {/* The clear front pane: light falling from the upper right, a faint reflection, and the four fixings */}
+        <svg viewBox={VB} preserveAspectRatio="none" style={layer(1)} aria-hidden>
+          <defs>
+            <radialGradient id={`${uid}-sun`} cx="88%" cy="6%" r="80%">
+              <stop offset="0%" stopColor="#fff8e0" stopOpacity={0.5} />
+              <stop offset="55%" stopColor="#fff8e0" stopOpacity={0} />
+            </radialGradient>
+            <radialGradient id={`${uid}-shade`} cx="6%" cy="96%" r="75%">
+              <stop offset="0%" stopColor="#2a1606" stopOpacity={0.3} />
+              <stop offset="60%" stopColor="#2a1606" stopOpacity={0} />
+            </radialGradient>
+            <linearGradient id={`${uid}-shine`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fff" stopOpacity={0.16} />
+              <stop offset="30%" stopColor="#fff" stopOpacity={0} />
+              <stop offset="72%" stopColor="#fff" stopOpacity={0} />
+              <stop offset="100%" stopColor="#fff" stopOpacity={0.07} />
+            </linearGradient>
+          </defs>
+          {['sun', 'shade', 'shine'].map((k) => (
+            <rect key={k} x={-BX} y={-BY} width={W + 2 * BX} height={H + 2 * BY} fill={`url(#${uid}-${k})`} />
+          ))}
+          {[
+            [15, 15],
+            [W - 15, 15],
+            [15, H - 15],
+            [W - 15, H - 15],
+          ].map(([x, y]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r={3.2} fill="#e4dfd6" stroke="#8a8378" strokeWidth={0.7} />
+          ))}
+        </svg>
+
+        {/* The inside walls of the box */}
+        <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', boxShadow: 'inset 0 0 0 3px rgba(236,217,182,0.95), inset 0 8px 14px rgba(60,35,5,0.28), inset 0 0 0 4px rgba(120,80,30,0.3)' }} />
       </div>
     </div>
   );
