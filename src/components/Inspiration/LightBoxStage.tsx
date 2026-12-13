@@ -2,17 +2,21 @@
 
 /**
  * The light-box concept, shown the way the owner's light boxes are shown: two
- * boxes side by side on a shelf, this season and the one after it. Beside
- * them, the controls to walk the year, and a row of eight small boxes so the
- * change across the seasons can be seen at once.
+ * boxes side by side on a shelf, this season and the one after it, as a 3D
+ * scene with real light. Beside them, the controls to walk the year, and a row
+ * of eight small flat drawings of the same boxes, so the change across the
+ * seasons can be seen at once.
  */
+import dynamic from 'next/dynamic';
 import { useState, type CSSProperties } from 'react';
+import ModelFrame from '@/components/Model/ModelFrame';
 import { FONT_MONO, INK, INK_2, LINE } from '@/lib/design';
 import { LightBox, type LightBoxSeason } from './LightBox';
 
 const mono = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase' as const };
 const round: CSSProperties = { width: 44, height: 44, borderRadius: 999, border: `1px solid ${INK}`, background: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' };
-const PAD = 'clamp(14px, 4.5vw, 44px)';
+const loadScene = () => import('./LightBoxScene');
+const LightBoxScene = dynamic(() => import('./LightBoxScene'), { ssr: false });
 
 export function LightBoxStage({ seasons, ridges, today }: { seasons: LightBoxSeason[]; ridges: number[][]; today: number }) {
   const [ko, setKo] = useState(today);
@@ -24,20 +28,23 @@ export function LightBoxStage({ seasons, ridges, today }: { seasons: LightBoxSea
   const pct = (v: number) => `${Math.round(v * 100)}%`;
 
   return (
-    <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+    <div id="light-box" className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div className="min-w-0">
-        {/* A pale wall with light from the upper right, and a shelf */}
-        <div className="relative overflow-hidden" style={{ borderRadius: 14, background: 'linear-gradient(180deg, #efede9 0%, #e2ded8 100%)' }}>
-          <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'radial-gradient(110% 80% at 92% 0%, rgba(255,251,238,0.95), rgba(255,251,238,0) 58%), linear-gradient(100deg, rgba(120,110,100,0.16), rgba(120,110,100,0) 40%)' }} />
-          <div className="relative grid grid-cols-2 items-end" style={{ gap: '7%', padding: `${PAD} ${PAD} 0` }}>
-            <LightBox season={s} ridges={ridges} style={{ width: '100%' }} />
-            <LightBox season={next} ridges={ridges} style={{ width: '100%' }} />
-          </div>
-          <div aria-hidden className="relative" style={{ height: 26, background: 'linear-gradient(180deg, #f3e4c4 0, #e9d3a8 9px, #b98d55 9px, #a67a44 100%)', boxShadow: '0 -1px 0 rgba(255,255,255,0.7) inset' }} />
+        {/* The two boxes as a 3D scene: one box on an upright phone, the pair on anything wider */}
+        <div className="relative aspect-[4/5] w-full overflow-hidden sm:aspect-[16/10]" style={{ borderRadius: 14, background: '#ebe7e0' }}>
+          <ModelFrame
+            preload={loadScene}
+            poster="/images/models/light-box.jpg"
+            posterPortrait="/images/models/light-box-portrait.jpg"
+            alt="Two shallow pale boxes on a shelf. In each, light from a tank of living culture pours through an opening cut in stacked plywood, past a leaf of lucite fins and a dark cut-out figure."
+            style={{ position: 'absolute', inset: 0 }}
+          >
+            {(api) => <LightBoxScene {...api} now={s} next={next} ridges={ridges} />}
+          </ModelFrame>
         </div>
-        <div className="mt-3 grid grid-cols-2" style={{ gap: '7%', padding: `0 ${PAD}` }}>
+        <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
           {[s, next].map((m, i) => (
-            <p key={m.id} className="min-w-0" style={{ margin: 0, fontSize: 14, lineHeight: 1.35 }}>
+            <p key={m.id} className={`min-w-0 ${i === 1 ? 'hidden sm:block' : ''}`} style={{ margin: 0, fontSize: 14, lineHeight: 1.35 }}>
               <span className="tabular-nums" style={{ ...mono, color: INK_2, display: 'block' }}>
                 {String(m.id).padStart(2, '0')} · {m.dates}
                 {i === 1 ? ' · next' : ''}
@@ -47,7 +54,7 @@ export function LightBoxStage({ seasons, ridges, today }: { seasons: LightBoxSea
           ))}
         </div>
         <p className="mt-4" style={{ ...mono, color: INK_2 }}>
-          Move the pointer over a box to look into it
+          Move the pointer over the boxes to look into them
         </p>
       </div>
 
@@ -69,7 +76,7 @@ export function LightBoxStage({ seasons, ridges, today }: { seasons: LightBoxSea
           {s.name}
         </h3>
         <p className="mt-3" style={{ color: INK_2, lineHeight: 1.55, maxWidth: '52ch' }}>
-          The dark figure is this season’s drawing, cut out. In the striped leaf the culture is {s.words}. The pegs on the front step are its {s.days} days.
+          The dark figure is this season’s drawing, cut out. In the tank behind it the culture is {s.words}. The pegs on the front step are its {s.days} days.
         </p>
         <dl className="mt-6 grid grid-cols-3 gap-x-4" style={{ borderTop: `1px solid ${LINE}`, paddingTop: 12 }}>
           {[

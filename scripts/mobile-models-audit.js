@@ -20,6 +20,7 @@ const MODELS = [
   ['/', '#installation'],
   ['/observatory', '#hall'],
   ['/standing-calendar', '#model'],
+  ['/inspiration', '#light-box'],
 ];
 const env = (k, d) => Number(process.env[k] || d);
 

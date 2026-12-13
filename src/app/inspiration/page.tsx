@@ -211,16 +211,16 @@ export default function InspirationPage() {
       <Stage
         n="06"
         when="December 2026"
-        kind="New concept, drawn live"
+        kind="New concept, 3D model"
         title="The light-box panel."
-        lead="A new direction, made the way the light-box collages of cut plywood and lucite are made, and shown as they are: two shallow pale boxes side by side on a shelf, this season and the next. Each box is a stack of plywood with an opening cut through it and light behind. The striped leaf is the vessel, a stack of lucite fins holding the culture, coloured and filled by that season’s weather. The dark figure standing in the opening is the season’s own drawing, cut out. The steps at the bottom are cut to the real height of the ground along two lines through Tempelhofer Feld, with a peg for each day; the dark strip under them is the mud and its fuel cell, which runs the one small light."
+        lead="A new direction, made the way the light-box collages of cut plywood and lucite are made, and shown as they are: two shallow pale boxes side by side on a shelf, this season and the next. It is a 3D model, so the light and the shadows are real. The back of each box is our panel itself, a glass tank of living culture over mud, lit from behind in that season’s colour. In front of it, boards of plywood with an opening cut through them, loose sheets of tinted lucite bright along their cut edges, a leaf of lucite fins and the culture’s tube. The season’s own drawing is cut out dark and hung in the light of the opening. The steps at the bottom are cut to the real height of the ground along two lines through Tempelhofer Feld, with a peg for each day."
       >
         <LightBoxStage seasons={seasons} ridges={ridges} today={koOn(new Date())} />
         <ul className="mt-12 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-3" style={{ listStyle: 'none', padding: 0, margin: '48px 0 0', borderTop: `1px solid ${LINE}`, paddingTop: 20 }}>
           {[
             ['What it keeps', 'Living culture over mud, the backlight, the season’s drawing, and water that follows the season: everything the standing calendar has.'],
             ['What it adds', 'A figure. Each season is known by its own cut-out drawing before any word is read, and the box is an object to look into, not a window in a grid.'],
-            ['What is not worked out', 'How a leaf-shaped stack of fins holds water and is kept clean, and whether the plywood stays dry beside it. No part has been drawn for making.'],
+            ['What is not worked out', 'How deep the box must be for the tank, the lights and the layers, and how the plywood stays dry in front of the glass. No part has been drawn for making.'],
           ].map(([k, v]) => (
             <li key={k} className="min-w-0">
               <p style={{ ...mono, margin: 0 }}>{k}</p>
