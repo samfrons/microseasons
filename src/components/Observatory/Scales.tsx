@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, type Place, type PlaceKey } from '@/lib/observatory';
-import { PICTURE_ROOT, SOIL_PROPS, fine, soil, soilSpread, witnessedIn, type SoilProp } from '@/lib/place';
+import { PICTURE_ROOT, SOIL_PROPS, fine, pictureNear, pictureTiming, soil, soilSpread, witnessedIn, type SoilProp } from '@/lib/place';
 import { SCALES, TIERS, areas, daysToPlateau, elevationAt, startupVoltage, usableShare, type ScaleKey } from '@/lib/scales';
 import { SOUND_VIEWS, hasNoise, isSound, noise, type SoundKey } from '@/lib/noise';
 import { SoundPanel, SoundStage, soundCaption, type HearingMode } from './Sound';
@@ -297,6 +297,16 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
   const soilT = temp ?? span.soilT;
   const s2 = fine[placeKey];
   const pic = s2.pictures[look];
+  // Only four pictures are kept for a place, so most seasons have none of their own:
+  // open on the one nearest the days being read, and say how far away it is.
+  useEffect(() => {
+    const mid = new Date((Date.parse(span.from) + Date.parse(span.to)) / 2).toISOString().slice(0, 10);
+    setLook(pictureNear(placeKey, mid).index);
+  }, [placeKey, span.from, span.to]);
+  const picWhen = pictureTiming(pic.day, span.from, span.to);
+  const picNote = picWhen.within
+    ? `Picture ${picWhen.text}.`
+    : `Not a picture of these days: ${picWhen.text}. Four clear-day pictures are kept for the year.`;
   const seen = witnessedIn(placeKey, ko);
   const ground = soil[placeKey];
   // Views that are a photograph or a set of them, laid over the canvas.
@@ -584,10 +594,10 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
   const soundText = sound ? soundCaption(sound, noiseYear, place.name, noise[placeKey]?.years[String(noiseYear)]?.allFloor ?? 55) : '';
   const captions: Record<ScaleKey, string> = {
     satellite: colour
-      ? `The same 11 km square in true colour from ESA's Sentinel-2 on ${pic.day}, at 10 m: what the greenness pixels are averaging. Contains modified Copernicus Sentinel data.`
+      ? `The same 11 km square in true colour from ESA's Sentinel-2, at 10 m: what the greenness pixels are averaging. ${picNote} Contains modified Copernicus Sentinel data.`
       : `Every square is one ${area.pixelM} m pixel of NASA's MODIS instrument, ${area.n} across. Pale squares are cloud or snow: the satellite looked and the ground was hidden. The outlined pixel is the one this calendar follows.`,
     terrain: `The same ground as relief: ${relief.lo} to ${relief.hi} m above sea level, lit from the north-west, with contour lines. Surface heights, so buildings and treetops count. ${placeKey === 'kyoto' ? 'SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey' : 'Produced using Copernicus data and information funded by the European Union, EU-DEM layers'}, via Terrain Tiles.`,
-    field: `The same place through a finer instrument: ESA's Sentinel-2, 10 m pixels, in true colour on ${pic.day}. The white square is the single ${area.pixelM} m pixel the coarse satellite reports as one number. Everything inside it is averaged away up there. Contains modified Copernicus Sentinel data.`,
+    field: `The same place through a finer instrument: ESA's Sentinel-2, 10 m pixels, in true colour. ${picNote} The white square is the single ${area.pixelM} m pixel the coarse satellite reports as one number. Everything inside it is averaged away up there. Contains modified Copernicus Sentinel data.`,
     life: `What people photographed within ${3} km of the site in these five days and shared on iNaturalist. A record means someone was there, looked, and had a phone. It shows presence, never absence, and it follows where people walk.`,
     soil: `The soil under the site according to SoilGrids, a global map at ${ground.cellM} m predicted by machine learning from profiles dug elsewhere. Nobody sampled here. The band is the range the map itself gives: where it is wider than the dot's value, the map barely knows.`,
     tomography: 'What an X-ray CT scan of one cell would show: dense grains bright, water and galleries dark, the felt anode a fibrous band, the cathode mesh a row of bright dots. Drawn, not scanned: no cell exists yet.',
@@ -912,7 +922,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
                 })}
               </div>
               <p className="obs-label mt-4" style={{ color: '#fff' }}>
-                {Math.round(usableShare(area.looks[look]) * 100)}% of this square seen on {area.looks[look].date}
+                {Math.round(usableShare(area.looks[look]) * 100)}% of this square seen on {new Date(area.looks[look].date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
               </p>
             </div>
           )}

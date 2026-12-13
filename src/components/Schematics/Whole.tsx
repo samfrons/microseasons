@@ -206,7 +206,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
                     </dt>
                     <dd style={{ margin: '4px 0 0', lineHeight: 1.45, color: '#374151' }}>
                       Sentinel-2 passed {r.passes} {r.passes === 1 ? 'time' : 'times'} in these days and saw the ground {r.clear === 0 ? 'in none of them' : `${r.clear} ${r.clear === 1 ? 'time' : 'times'}`}
-                      {r.ndvi !== null ? `; mean greenness (NDVI) ${r.ndvi.toFixed(2)}` : ''}. The picture on the glass is from {dayMonth(r.pictureDay)}, {r.pictureGapDays} days from the middle of this microseason{r.clear === 0 ? ', and is shown veiled because no pass here was clear' : ''}.
+                      {r.ndvi !== null ? `; mean greenness (NDVI) ${r.ndvi.toFixed(2)}` : ''}. {r.pictureWithin ? 'The picture on the glass was' : 'The picture on the glass is not from these days: it is the nearest of the four kept for this place,'} {r.pictureText}{r.clear === 0 ? ', and is shown veiled because no pass in these days was clear' : ''}.
                     </dd>
                   </div>
                   <div>

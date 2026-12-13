@@ -152,6 +152,16 @@ export default function AboutPage() {
               intro="The Berlin calendar on this site was written by one person, from a year of weather data, satellite pictures and wildlife sightings at Tempelhofer Feld. It is a first draft of a local calendar, not a claim about what happens every year."
             />
           </Reveal>
+          {/* DRAFT from the owner's CV (August 2026), to be checked and reworded by the owner before the site goes out */}
+          <p className="mb-8 text-[18px] leading-[1.65] max-w-[62ch]">
+            Microseasons is made by{' '}
+            <a href="https://samfrons.com" className="link-u" target="_blank" rel="noreferrer">
+              Sam Frons
+            </a>
+            , a designer and product lead in Berlin, trained in industrial design at New York University and in sustainability in the urban environment at the City University of New York. The final project there was on
+            microbial fuel cells, the mud-powered cells the installation is designed around. Other work includes MESSAI, a research platform for those cells, a monitoring tool for insect biodiversity, and Storytime
+            Maps, a family of stories told on maps.
+          </p>
           <div className="grid md:grid-cols-2 gap-x-10 gap-y-6 text-[16px] leading-[1.75] max-w-[1000px]" style={{ color: 'var(--ink-2)' }}>
             <p>
               Everything it rests on is public: the records, the code, the drawings and the lessons are in{' '}

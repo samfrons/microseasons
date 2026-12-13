@@ -509,7 +509,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                   </p>
                   <p style={{ margin: '4px 0 0', color: INK_2, lineHeight: 1.45 }}>
                     The Sentinel-2 satellite passed {seen.passes} {seen.passes === 1 ? 'time' : 'times'} in these days and saw the ground {seen.clear === 0 ? 'in none of them' : `${seen.clear} ${seen.clear === 1 ? 'time' : 'times'}`}
-                    {seen.ndvi !== null ? `; greenness ${seen.ndvi.toFixed(2)}` : ''}. Picture from {new Date(`${seen.pictureDay}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}, {seen.pictureGapDays === 0 ? 'the middle day' : `${seen.pictureGapDays} ${seen.pictureGapDays === 1 ? 'day' : 'days'} from the middle`} of this microseason.
+                    {seen.ndvi !== null ? `; greenness ${seen.ndvi.toFixed(2)}` : ''}. {seen.pictureWithin ? `The picture was ${seen.pictureText}.` : `The picture beside this is not from these days: it is the nearest of the four kept for this place, ${seen.pictureText}.`}
                   </p>
                 </div>
               </div>

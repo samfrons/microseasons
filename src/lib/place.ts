@@ -11,7 +11,7 @@ import type { PlaceKey } from '@/lib/observatory';
 
 export type { PlaceKey };
 
-export { fine, PICTURE_ROOT, fineLooks, fineSummary, fineSeen, pictureNear, type FineLook, type Picture } from '@/lib/fine';
+export { fine, PICTURE_ROOT, fineLooks, fineSummary, fineSeen, pictureNear, pictureTiming, type FineLook, type Picture } from '@/lib/fine';
 
 /** A mapped soil property at one depth: the prediction and its 5 % to 95 % range. */
 export interface SoilDepth {

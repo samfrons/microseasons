@@ -127,8 +127,8 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
                   >
                     <span className="tabular-nums" style={{ ...mono, color: INK_2, paddingTop: 4 }}>
                       {String(m.id).padStart(2, '0')}
-                      {/* The season's mark, drawn for the traditional name: full ink beside that name, quieter beside the Berlin one */}
-                      <SeasonMark id={m.id} size={34} title={berlin ? undefined : `Drawing: ${m.nameEn}`} style={{ display: 'block', marginTop: 8, color: berlin ? '#b9b9b9' : INK }} />
+                      {/* The drawing is of the traditional name, so it leads the entry only on that reading; on the Berlin one it sits beside the traditional name below */}
+                      {!berlin && <SeasonMark id={m.id} size={34} title={`Drawing: ${m.nameEn}`} style={{ display: 'block', marginTop: 8, color: INK }} />}
                     </span>
                     <div className="min-w-0">
                       <p className="text-[clamp(1.2rem,2vw,1.6rem)]" style={{ margin: 0, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
@@ -139,7 +139,12 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
                         <>
                           <p style={{ margin: '6px 0 0', lineHeight: 1.5, maxWidth: '60ch' }}>{m.local.line}</p>
                           <p style={{ ...mono, fontSize: 10, margin: '6px 0 0', color: INK_2, textTransform: 'none', letterSpacing: '0.02em' }}>
-                            <span style={{ color: INK }}>Our reading.</span> From the record: {m.local.basis} · Traditional: <span lang="ja">{m.nameJa}</span> {m.nameEn}
+                            <span style={{ color: INK }}>Our reading.</span> From the record: {m.local.basis} ·{' '}
+                            <span className="whitespace-nowrap">
+                              Traditional: <SeasonMark id={m.id} size={18} style={{ display: 'inline-block', verticalAlign: '-4px', margin: '0 3px 0 2px' }} />
+                              <span lang="ja">{m.nameJa}</span>
+                            </span>{' '}
+                            {m.nameEn}
                           </p>
                         </>
                       ) : (

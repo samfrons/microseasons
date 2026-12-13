@@ -59,3 +59,19 @@ export function pictureNear(place: PlaceKey, day: string): { picture: Picture; i
   });
   return { picture: ps[index], index };
 }
+
+/**
+ * How a kept picture's day sits against a five-day season. Only four pictures
+ * are kept for each place (one clear day in spring, summer, autumn and early
+ * winter), so most seasons have no picture of their own: every caption says
+ * the picture's real day and how far it is from the days being read.
+ */
+export function pictureTiming(day: string, from: string, to: string): { within: boolean; days: number; date: string; text: string } {
+  const t = Date.parse(day);
+  const date = new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const before = Math.round((Date.parse(from) - t) / 86_400_000);
+  const after = Math.round((t - Date.parse(to)) / 86_400_000);
+  if (before <= 0 && after <= 0) return { within: true, days: 0, date, text: `taken on ${date}, within these days` };
+  const days = Math.max(before, after);
+  return { within: false, days, date, text: `taken on ${date}, ${days} ${days === 1 ? 'day' : 'days'} ${after > 0 ? 'after' : 'before'} these days` };
+}
