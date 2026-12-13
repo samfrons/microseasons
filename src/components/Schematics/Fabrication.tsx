@@ -69,7 +69,7 @@ export function Explorer() {
     <div className="grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-6">
       <div className="col-span-12 min-w-0 lg:col-span-7">
         <div style={stage}>
-          <ModelFrame preload={loadPanel} poster="/images/models/panel-apart.jpg" alt="One panel pulled apart into its seventeen parts" style={{ position: 'absolute', inset: 0 }}>
+          <ModelFrame preload={loadPanel} poster="/images/models/panel-apart.jpg" alt={`One panel pulled apart into its ${PARTS.length} parts`} style={{ position: 'absolute', inset: 0 }}>
             {(api) => <PanelModel {...api} present={all} explode={explode} cut={cut} selected={sel} onSelect={setSel} balloons={balloons} />}
           </ModelFrame>
           <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999, zIndex: 30, pointerEvents: 'none' }}>Design model | not built | {PANEL.w} × {PANEL.h} × {PANEL.d} mm</span>

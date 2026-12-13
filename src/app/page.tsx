@@ -1,8 +1,7 @@
 /**
- * Home: opens exactly as the Observatory does. Visitors land on the current
- * microseason, read it in a sentence, and see where to go next. The
- * installation is introduced after that, once they know what it brings to
- * life. Everything the page shows for the 72 seasons is gathered here on the
+ * Home: what the calendar is, what these five days are called in Japan and in
+ * Berlin, what the Berlin name rests on, and how to get a calendar of your
+ * own town. The installation is introduced after that. Everything the page shows for the 72 seasons is gathered here on the
  * server, so the reader's device gets a small list, not the data files.
  */
 import type { Metadata } from 'next';
@@ -12,11 +11,12 @@ import { observatory } from '@/lib/observatory';
 import { succession } from '@/lib/succession';
 import { SOLAR_TERM_EN, dateRange, koOn, slugOf } from '@/lib/seasons';
 import { Home, type HomeSeason } from '@/components/Home/Home';
+import { berlinSeasons } from '@/data/berlin';
 
 export const metadata: Metadata = {
   title: 'Microseasons | The year in 72 short seasons',
   description:
-    'Japan’s traditional calendar divides the year into 72 short seasons of about five days. See the one we are in now, then explore what is changing in the Observatory.',
+    'Japan’s traditional calendar names a new season about every five days. See what these days are called in Japan and in Berlin, then make a calendar of 72 seasons for your own town.',
 };
 
 // The season on the page changes every five days; rebuild the page at least every hour.
@@ -41,6 +41,7 @@ export default function HomePage() {
       sighting: top ? { name: top.common ?? top.name, latin: top.name, count: top.count } : null,
       species: spans[i]?.species ?? 0,
       seenYear: observatory.places[PLACE].spans[i].from.slice(0, 4),
+      local: { name: berlinSeasons[i].name, line: berlinSeasons[i].line, basis: berlinSeasons[i].basis },
     };
   });
   return (

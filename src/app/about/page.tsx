@@ -1,6 +1,7 @@
 /**
- * About: what Microseasons is for and where it stands. (This was the
- * homepage until the homepage became a preview of the Observatory.)
+ * About: who is behind Microseasons, where it stands, who it is for and
+ * what comes next; then the proposed school programme, kept together lower
+ * down with a link to the classroom page.
  * Microseasons as an open almanac of living ground. A class names its
  * own microseasons, reads living mud cells once per season and shares every
  * reading in an open scientific record. Illustrated with Anna
@@ -15,7 +16,9 @@ import { MudCell, mudCellParts } from '@/components/Commons/MudCell';
 import { Plate } from '@/components/Commons/Plate';
 import { Reveal } from '@/components/Commons/Reveal';
 import { Container, KoMarquee, PrimaryLink, SectionHead, SiteFooter, TextLink } from '@/components/Commons/ui';
-import { keepers, together, why } from '@/data/audience';
+import { comingUp, keepers, owned, together, why } from '@/data/audience';
+import { CONTACT_EMAIL } from '@/components/Navigation/links';
+import { REPO_URL } from '@/data/status';
 import { localSeasonExamples } from '@/data/classroom';
 import { plates } from '@/data/plates';
 
@@ -39,7 +42,7 @@ const moves = [
   {
     n: 'iii.',
     word: 'Share',
-    body: 'Readings go into an open record kept with this project, each with its conditions, so another school or a scientist can set your ground beside theirs.',
+    body: 'Readings would go into an open record kept with this project, each with its conditions, so another school or a scientist could set your ground beside theirs.',
   },
 ];
 
@@ -88,6 +91,7 @@ const ledger = [
         'Today the tool that drafts a place’s 72 seasons calls a hosted commercial model. Next it moves to an open one a school can run itself.',
         '/generate',
       ],
+      ['The fellowship application', 'What a fellowship year would be used for, written for its reviewers, with a path through the working parts of the site.', '/las'],
       [
         'Beyond the pilot',
         'Standing school programmes, a European research proposal, and residencies inside working science and media art.',
@@ -128,46 +132,114 @@ export default function AboutPage() {
                 the open.
               </p>
               <div className="col-span-12 md:col-span-6 lg:col-span-7 flex flex-wrap gap-x-8 gap-y-4 md:justify-end items-center">
-                <PrimaryLink href="/classroom" tone="bone">
-                  Read the classroom blueprint
+                <PrimaryLink href="/calendar" tone="bone">
+                  Read the Berlin calendar
                 </PrimaryLink>
-                <TextLink href="/installation">See the installation</TextLink>
+                <TextLink href="#who">Who is behind it</TextLink>
               </div>
             </div>
           </Container>
         </div>
       </section>
 
-      {/* LEDE */}
-      <section className="py-28 lg:py-44">
+      {/* WHO: the maker, the first draft, and how to reach them */}
+      <section id="who" className="py-28 lg:py-40 scroll-mt-24">
         <Container>
-          <div className="grid grid-cols-12 gap-x-6 gap-y-16">
-            <Reveal className="col-span-8 col-start-3 sm:col-span-5 sm:col-start-1 lg:col-span-3">
-              <Plate plate={plates.spiraea} no="2" sizes="(min-width: 1024px) 25vw, 60vw" />
-            </Reveal>
-            <div className="col-span-12 lg:col-span-8 lg:col-start-5">
-              <Reveal>
-                <p className="lead text-[clamp(1.7rem,3.3vw,3.1rem)]">
-                  In 1843 Anna Atkins laid seaweed on paper washed in iron salts and left it in the sun. The light did the drawing.
-                  Microseasons asks a class to do something like it with the ground under its school: let living things keep the record of
-                  the year, then read it together.
+          <Reveal>
+            <SectionHead
+              kicker="Who is behind it"
+              title="One person’s first draft, made in the open."
+              intro="The Berlin calendar on this site was written by one person, from a year of weather data, satellite pictures and wildlife sightings at Tempelhofer Feld. It is a first draft of a local calendar, not a claim about what happens every year."
+            />
+          </Reveal>
+          <div className="grid md:grid-cols-2 gap-x-10 gap-y-6 text-[16px] leading-[1.75] max-w-[1000px]" style={{ color: 'var(--ink-2)' }}>
+            <p>
+              Everything it rests on is public: the records, the code, the drawings and the lessons are in{' '}
+              <a href={REPO_URL} className="link-u">
+                one open repository
+              </a>
+              , and the{' '}
+              <Link href="/methodology" className="link-u">
+                sources and methods
+              </Link>{' '}
+              page says where each figure comes from and how far to trust it.
+            </p>
+            <p>
+              Questions, corrections, or a place you would like a calendar for: write to{' '}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="link-u">
+                {CONTACT_EMAIL}
+              </a>
+              . You can also{' '}
+              <Link href="/generate" className="link-u">
+                make a calendar for your own town
+              </Link>
+              .
+            </p>
+          </div>
+        </Container>
+      </section>
+
+      {/* WITH, NOT ABOUT */}
+      <section id="with" className="pb-28 lg:pb-40 scroll-mt-24">
+        <Container>
+          <Reveal>
+            <SectionHead
+              kicker="With, not about"
+              title="A calendar written with a place, not about it."
+              intro="The Berlin calendar on this site was drafted by one person from records other people shared online. That is a starting point, not the almanac."
+            />
+          </Reveal>
+          <div className="grid md:grid-cols-2 gap-x-10 gap-y-6 text-[16px] leading-[1.75] max-w-[1000px]" style={{ color: 'var(--ink-2)' }}>
+            <p>
+              The next year is for writing the rest with the people the records come from: those who use and look after Tempelhofer Feld,
+              urban ecologists, the naturalists who post their sightings, and visitors to public workshops. Together they decide how a season
+              is named, how a note is checked, and who may change what.
+            </p>
+            <p>
+              Their names sit beside the draft, never silently over it, and the rules they agree are published for any other place to copy. The
+              proposed starting rules are on the{' '}
+              <Link href="/methodology#review" className="link-u">
+                methodology page
+              </Link>
+              .
+            </p>
+          </div>
+        </Container>
+      </section>
+
+      {/* LEDGER */}
+      <section className="pb-28 lg:pb-40">
+        <Container>
+          <Reveal>
+            <SectionHead kicker="Where it stands" title="Built, drawn, next." intro="What exists today, what is only on paper, and what the next school year is for." />
+          </Reveal>
+          <div className="border-t" style={{ borderColor: 'var(--ink)' }}>
+            {ledger.map((g) => (
+              <div key={g.state} className="grid grid-cols-12 gap-x-6 border-b" style={{ borderColor: 'var(--rule)' }}>
+                <p className="col-span-12 lg:col-span-3 pt-6 lg:pt-9 label" style={{ color: g.color }}>
+                  {g.state}
                 </p>
-              </Reveal>
-              <Reveal delay={0.1}>
-                <div className="mt-14 grid md:grid-cols-2 gap-x-10 gap-y-6 text-[16px] leading-[1.75]" style={{ color: 'var(--ink-2)' }}>
-                  <p>
-                    Each panel of the calendar is a jar of local mud. Bacteria in it make a small electric current, and the current
-                    changes with the season: colder mud, slower bacteria. A class builds the cells, names its own microseasons, and reads
-                    every cell once each season.
-                  </p>
-                  <p>
-                    The readings go into an open scientific record, so a school in one valley can set its ground beside a
-                    school in another, and researchers get measurements from places no lab would study. Nothing has been built in a
-                    classroom yet. The first pilot is planned for 2027–28.
-                  </p>
-                </div>
-              </Reveal>
-            </div>
+                <ul className="col-span-12 lg:col-span-9">
+                  {g.items.map(([t, d, href], i) => (
+                    <li key={t} className={i > 0 ? 'border-t' : ''} style={{ borderColor: 'var(--rule)' }}>
+                      <a href={href} className="group grid md:grid-cols-[1fr_1.3fr_auto] gap-x-8 gap-y-1 py-6 lg:py-8 items-baseline">
+                        <span className="serif text-[clamp(1.4rem,2vw,1.75rem)] leading-tight transition-colors duration-300 group-hover:text-[color:var(--ink-2)]">
+                          {t}
+                        </span>
+                        <span className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                          {d}
+                        </span>
+                        <span className="hidden md:inline transition-transform duration-500 group-hover:translate-x-1">
+                          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                            <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                          </svg>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </Container>
       </section>
@@ -189,6 +261,129 @@ export default function AboutPage() {
         <div className="mt-20">
           <KoMarquee />
         </div>
+      </section>
+
+      {/* WHO IT IS FOR */}
+      <section className="pt-28 lg:pt-44">
+        <Container>
+          <Reveal>
+            <SectionHead kicker="Why, and for whom" title="One almanac, kept by many hands." intro={why} />
+          </Reveal>
+          <ul className="border-t" style={{ borderColor: 'var(--ink)' }}>
+            {keepers.map(([who, what], i) => (
+              <Reveal as="li" key={who} delay={i * 0.06} className="grid grid-cols-12 gap-x-4 lg:gap-x-6 gap-y-3 py-8 border-b border-[color:var(--rule)]">
+                <h3 className="col-span-12 md:col-span-5 serif text-[clamp(1.5rem,2.4vw,2.1rem)] leading-tight">{who}</h3>
+                <p className="col-span-12 md:col-span-6 md:col-start-7 text-[16px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
+                  {what}
+                </p>
+              </Reveal>
+            ))}
+          </ul>
+          <Reveal>
+            <p className="mt-10 max-w-[60ch] text-[17px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
+              {together}
+            </p>
+          </Reveal>
+          <div className="mt-14 grid gap-6 md:grid-cols-2">
+            <Reveal>
+              <article className="h-full p-7 lg:p-9" style={{ background: 'var(--ink)', color: 'var(--bone)' }}>
+                <p className="label" style={{ color: 'var(--bone-2)' }}>
+                  Who owns it
+                </p>
+                <h3 className="serif text-[clamp(1.5rem,2.4vw,2.1rem)] leading-tight mt-4">{owned.title}</h3>
+                <p className="mt-4 text-[16px] leading-[1.7]" style={{ color: '#dcdcdc' }}>
+                  {owned.body}
+                </p>
+              </article>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <article className="h-full border p-7 lg:p-9" style={{ borderColor: 'var(--ink)' }}>
+                <p className="label" style={{ color: 'var(--ink-3)' }}>
+                  What comes next
+                </p>
+                <ol className="mt-4">
+                  {comingUp.map(([when, what]) => (
+                    <li key={what} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 border-b border-[color:var(--rule)] py-3 text-[16px] leading-[1.55]">
+                      <span className="label pt-1" style={{ color: 'var(--ink-3)' }}>
+                        {when}
+                      </span>
+                      <span>{what}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-4 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                  Aims, not agreements. The installation and the mud cells are not built, so nothing has been measured by the project yet.
+                </p>
+              </article>
+            </Reveal>
+          </div>
+        </Container>
+      </section>
+
+      {/* COMMONS: a manifesto */}
+      <section className="py-28 lg:py-44">
+        <Container>
+          <Reveal>
+            <SectionHead
+              kicker="Open by design"
+              title="A commons, not a product."
+              intro="The calendar is only worth building if the readings belong to the places that made them, and anyone can check them."
+            />
+          </Reveal>
+          <ol className="border-t" style={{ borderColor: 'var(--ink)' }}>
+            {principles.map(([title, body], i) => (
+              <Reveal as="li" key={title} delay={i * 0.06} className="grid grid-cols-12 gap-x-6 gap-y-3 py-9 border-b border-[color:var(--rule)]">
+                <span className="col-span-12 md:col-span-1 label pt-3" style={{ color: 'var(--ink-3)' }}>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <p className="col-span-12 md:col-span-7 display text-[clamp(1.9rem,3.4vw,3.2rem)] !leading-[1.02]">{title}</p>
+                <p className="col-span-12 md:col-span-4 text-[16px] leading-[1.7] md:pt-2" style={{ color: 'var(--ink-2)' }}>
+                  {body}
+                </p>
+              </Reveal>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      {/* LEDE: where the school programme begins on this page */}
+      <section id="school" className="py-28 lg:py-44 scroll-mt-24">
+        <Container>
+          <div className="mb-16 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t pt-6" style={{ borderColor: 'var(--ink)' }}>
+            <p className="label">The classroom programme · proposed for 2027–28 · nothing has been built in a classroom yet</p>
+            <Link href="/classroom" className="link-u text-[15px]">
+              The full classroom programme
+            </Link>
+          </div>
+          <div className="grid grid-cols-12 gap-x-6 gap-y-16">
+            <Reveal className="col-span-8 col-start-3 sm:col-span-5 sm:col-start-1 lg:col-span-3">
+              <Plate plate={plates.spiraea} no="2" sizes="(min-width: 1024px) 25vw, 60vw" />
+            </Reveal>
+            <div className="col-span-12 lg:col-span-8 lg:col-start-5">
+              <Reveal>
+                <p className="lead text-[clamp(1.7rem,3.3vw,3.1rem)]">
+                  In 1843 Anna Atkins laid seaweed on paper washed in iron salts and left it in the sun. The light did the drawing.
+                  Microseasons asks a class to do something like it with the ground under its school: let living things keep the record of
+                  the year, then read it together.
+                </p>
+              </Reveal>
+              <Reveal delay={0.1}>
+                <div className="mt-14 grid md:grid-cols-2 gap-x-10 gap-y-6 text-[16px] leading-[1.75]" style={{ color: 'var(--ink-2)' }}>
+                  <p>
+                    Each panel of the calendar is a jar of local mud. Bacteria in it make a small electric current, and the current
+                    changes with the season: colder mud, slower bacteria. A class builds the cells, names its own microseasons, and reads
+                    every cell once each season.
+                  </p>
+                  <p>
+                    The readings would go into an open scientific record, so a school in one valley could set its ground beside a
+                    school in another, and researchers would get measurements from places no lab would study. Nothing has been built in a
+                    classroom yet. The first pilot is planned for 2027–28.
+                  </p>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </Container>
       </section>
 
       {/* HOW: a spread */}
@@ -326,56 +521,6 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      {/* WHO IT IS FOR */}
-      <section className="pt-28 lg:pt-44">
-        <Container>
-          <Reveal>
-            <SectionHead kicker="Why, and for whom" title="One almanac, kept by many hands." intro={why} />
-          </Reveal>
-          <ul className="border-t" style={{ borderColor: 'var(--ink)' }}>
-            {keepers.map(([who, what], i) => (
-              <Reveal as="li" key={who} delay={i * 0.06} className="grid grid-cols-12 gap-x-4 lg:gap-x-6 gap-y-3 py-8 border-b border-[color:var(--rule)]">
-                <h3 className="col-span-12 md:col-span-5 serif text-[clamp(1.5rem,2.4vw,2.1rem)] leading-tight">{who}</h3>
-                <p className="col-span-12 md:col-span-6 md:col-start-7 text-[16px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
-                  {what}
-                </p>
-              </Reveal>
-            ))}
-          </ul>
-          <Reveal>
-            <p className="mt-10 max-w-[60ch] text-[17px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
-              {together}
-            </p>
-          </Reveal>
-        </Container>
-      </section>
-
-      {/* COMMONS: a manifesto */}
-      <section className="py-28 lg:py-44">
-        <Container>
-          <Reveal>
-            <SectionHead
-              kicker="Open by design"
-              title="A commons, not a product."
-              intro="The calendar is only worth building if the readings belong to the places that made them, and anyone can check them."
-            />
-          </Reveal>
-          <ol className="border-t" style={{ borderColor: 'var(--ink)' }}>
-            {principles.map(([title, body], i) => (
-              <Reveal as="li" key={title} delay={i * 0.06} className="grid grid-cols-12 gap-x-6 gap-y-3 py-9 border-b border-[color:var(--rule)]">
-                <span className="col-span-12 md:col-span-1 label pt-3" style={{ color: 'var(--ink-3)' }}>
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <p className="col-span-12 md:col-span-7 display text-[clamp(1.9rem,3.4vw,3.2rem)] !leading-[1.02]">{title}</p>
-                <p className="col-span-12 md:col-span-4 text-[16px] leading-[1.7] md:pt-2" style={{ color: 'var(--ink-2)' }}>
-                  {body}
-                </p>
-              </Reveal>
-            ))}
-          </ol>
-        </Container>
-      </section>
-
       {/* DIPTYCH */}
       <section aria-label="Two plates by Anna Atkins" className="pb-28 lg:pb-44">
         <Container>
@@ -393,71 +538,6 @@ export default function AboutPage() {
                 Atkins printed every plate by hand and issued the book privately, in parts, over ten years. It was the first book illustrated with photographs.
               </p>
             </Reveal>
-          </div>
-        </Container>
-      </section>
-
-      {/* WITH, NOT ABOUT */}
-      <section id="with" className="pb-28 lg:pb-40 scroll-mt-24">
-        <Container>
-          <Reveal>
-            <SectionHead
-              kicker="With, not about"
-              title="A calendar written with a place, not about it."
-              intro="The Berlin calendar on this site was drafted by one person from records other people shared online. That is a starting point, not the almanac."
-            />
-          </Reveal>
-          <div className="grid md:grid-cols-2 gap-x-10 gap-y-6 text-[16px] leading-[1.75] max-w-[1000px]" style={{ color: 'var(--ink-2)' }}>
-            <p>
-              The next year is for writing the rest with the people the records come from: those who use and look after Tempelhofer Feld,
-              urban ecologists, the naturalists who post their sightings, and visitors to public workshops. Together they decide how a season
-              is named, how a note is checked, and who may change what.
-            </p>
-            <p>
-              Their names sit beside the draft, never silently over it, and the rules they agree are published for any other place to copy. The
-              proposed starting rules are on the{' '}
-              <Link href="/methodology#review" className="link-u">
-                methodology page
-              </Link>
-              .
-            </p>
-          </div>
-        </Container>
-      </section>
-
-      {/* LEDGER */}
-      <section className="pb-28 lg:pb-40">
-        <Container>
-          <Reveal>
-            <SectionHead kicker="Where it stands" title="Built, drawn, next." intro="What exists today, what is only on paper, and what the next school year is for." />
-          </Reveal>
-          <div className="border-t" style={{ borderColor: 'var(--ink)' }}>
-            {ledger.map((g) => (
-              <div key={g.state} className="grid grid-cols-12 gap-x-6 border-b" style={{ borderColor: 'var(--rule)' }}>
-                <p className="col-span-12 lg:col-span-3 pt-6 lg:pt-9 label" style={{ color: g.color }}>
-                  {g.state}
-                </p>
-                <ul className="col-span-12 lg:col-span-9">
-                  {g.items.map(([t, d, href], i) => (
-                    <li key={t} className={i > 0 ? 'border-t' : ''} style={{ borderColor: 'var(--rule)' }}>
-                      <a href={href} className="group grid md:grid-cols-[1fr_1.3fr_auto] gap-x-8 gap-y-1 py-6 lg:py-8 items-baseline">
-                        <span className="serif text-[clamp(1.4rem,2vw,1.75rem)] leading-tight transition-colors duration-300 group-hover:text-[color:var(--ink-2)]">
-                          {t}
-                        </span>
-                        <span className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-                          {d}
-                        </span>
-                        <span className="hidden md:inline transition-transform duration-500 group-hover:translate-x-1">
-                          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                            <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                          </svg>
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
           </div>
         </Container>
       </section>

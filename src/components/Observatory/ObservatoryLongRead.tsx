@@ -216,8 +216,7 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
             ['#time', 'Time'],
             ['#scales', 'Scales'],
             ['#sources', 'Sources'],
-            ['/las', 'LAS application'],
-            ['/standing-calendar', 'Standing calendar'],
+            ['/methodology', 'Sources and methods'],
           ] as [string, string][]
         ).map(([href, label]) => (
           <a key={href} href={href} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline-offset-4 hover:underline">

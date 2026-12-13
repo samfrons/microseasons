@@ -7,24 +7,20 @@ import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { signOut } from '@/components/Auth/session';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ACID, BLACK, INK, INK_2, LINE, monoLabel, navLabel } from '@/lib/design';
-import { REPO_URL } from '@/data/status';
-import { GitHubMark } from './GitHubMark';
 
-interface NavLink {
-  href: string;
-  label: string;
-  highlight?: boolean;
-}
+import { groupHolds, isOutside, type NavGroup } from './links';
 
 interface MobileMenuProps {
-  links: NavLink[];
+  groups: NavGroup[];
+  /** The one action the menu singles out; it leads the list. */
+  make: { href: string; label: string };
   pathname: string;
   onClose: () => void;
   /** True for the moment the menu is sliding away. */
   closing?: boolean;
 }
 
-export function MobileMenu({ links, pathname, onClose, closing = false }: MobileMenuProps) {
+export function MobileMenu({ groups, make, pathname, onClose, closing = false }: MobileMenuProps) {
   const { user, isInitialized, openAuthModal } = useAuthStore();
   const router = useRouter();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -93,22 +89,26 @@ export function MobileMenu({ links, pathname, onClose, closing = false }: Mobile
 
           {/* Navigation Links */}
           <nav className="flex-1" aria-label="Site">
-            <ul className="space-y-1">
-              {links.map((link, index) => {
-                const isActive = pathname === link.href;
+            <Link
+              href={make.href}
+              onClick={onClose}
+              className="ms-menu-item mb-5 flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-full"
+              style={{ ...navLabel, fontSize: 14, color: BLACK, backgroundColor: ACID, border: `1px solid ${INK}`, ['--i' as string]: 0 }}
+              aria-current={pathname === make.href ? 'page' : undefined}
+            >
+              {make.label}
+            </Link>
+            <ul>
+              {groups.map((group, index) => {
+                const isActive = groupHolds(group, pathname);
                 return (
-                  <li key={link.href} className="ms-menu-item" style={{ ['--i' as string]: index }}>
+                  <li key={group.href} className="ms-menu-item border-b pb-2" style={{ ['--i' as string]: index + 1, borderColor: LINE }}>
                     <Link
-                      href={link.href}
+                      href={group.href}
                       onClick={onClose}
-                      className="flex min-h-[48px] items-center whitespace-nowrap border-b transition-colors duration-300"
-                      style={{
-                        ...navLabel,
-                        fontSize: 14,
-                        color: INK,
-                        borderColor: LINE,
-                      }}
-                      aria-current={isActive ? 'page' : undefined}
+                      className="flex min-h-[48px] items-center whitespace-nowrap"
+                      style={{ ...navLabel, fontSize: 14, color: INK }}
+                      aria-current={pathname === group.href ? 'page' : undefined}
                     >
                       <span
                         style={{
@@ -119,26 +119,32 @@ export function MobileMenu({ links, pathname, onClose, closing = false }: Mobile
                           marginLeft: -9,
                         }}
                       >
-                        {link.label}
+                        {group.label}
                       </span>
-                      {link.highlight && (
-                        <span className="ml-2" style={{ color: INK_2 }}>
-                          New
-                        </span>
-                      )}
                     </Link>
+                    <ul aria-label={`${group.label}: pages`}>
+                      {group.children.slice(1).map((c) => {
+                        const cls = 'flex min-h-[44px] items-center pl-4 text-[15px]';
+                        const style = { color: INK_2, lineHeight: 1.25 };
+                        return (
+                          <li key={c.href}>
+                            {isOutside(c.href) ? (
+                              <a href={c.href} className={cls} style={style}>
+                                {c.label}
+                              </a>
+                            ) : (
+                              <Link href={c.href} onClick={onClose} className={cls} style={style} aria-current={pathname === c.href ? 'page' : undefined}>
+                                {c.label}
+                              </Link>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </li>
                 );
               })}
             </ul>
-            <a
-              href={REPO_URL}
-              className="mt-4 flex min-h-[48px] items-center gap-3 whitespace-nowrap"
-              style={{ ...navLabel, color: INK }}
-            >
-              <GitHubMark />
-              Code and data on GitHub
-            </a>
           </nav>
 
           {/* Sign in / account: only where the site has accounts set up */}

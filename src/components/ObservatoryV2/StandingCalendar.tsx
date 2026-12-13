@@ -55,6 +55,13 @@ export function StandingCalendar() {
           The year as one object you can walk round: seventy-two small panels of living culture over mud, one for each microseason, in a lit grid on an open
           steel stand.
         </p>
+        <p className="mt-4 max-w-[60ch] leading-[1.55]" style={{ color: 'var(--obs-2)' }}>
+          A freestanding version of the{' '}
+          <Link href="/installation" className="underline underline-offset-4">
+            living installation
+          </Link>
+          : the same 72 seasons shown in a smaller space than the hall of hanging panels. It is a digital concept, not a product and not something that has been made.
+        </p>
       </section>
 
       <section id="model" className="grid grid-cols-12 gap-x-4 gap-y-8 px-5 pb-24 md:px-10 lg:gap-x-8">

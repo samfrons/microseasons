@@ -1,9 +1,15 @@
 'use client';
 
 /**
- * /installation — how the object is built, and every drawing of it.
+ * /installation — what the installation would be, then how the object would
+ * be built, and every drawing of it.
  *
- * First the build, to explore: one panel taken apart (interactive model with
+ * The page has two levels. First, for any visitor: what you would see, what is
+ * alive, what changes through the year, what powers it and what exists today.
+ * Then the engineering study, for a reader who wants the detail, and at the
+ * end the panel's earlier designs.
+ *
+ * The study starts with the build, to explore: one panel taken apart (interactive model with
  * a numbered parts list), put together step by step (each step a protocol
  * with its own acceptance check), what the whole object takes, and what is
  * still unsettled. Then the four drawing sheets: MS-CAL-001 (elevations),
@@ -16,12 +22,14 @@
  * chip away on every sheet.
  */
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
 import { SideNav } from '@/components/Schematics/SideNav';
 import type { TwinAnalysis } from '@/components/DigitalTwin/YearSection';
 import { PALETTES, type TwinTheme } from '@/lib/twin/blueprint';
 import { ACID, BuildSequence, Explorer, INK, OpenQuestions, Requirements, Section, mono, span } from '@/components/Schematics/Fabrication';
 import { microseasons } from '@/data/microseasons';
+import { PANEL_VERSIONS } from '@/data/panelVersions';
 import { buildCalendarTwin, panelForDate } from '@/lib/twin/build-calendar';
 import { PARTS, STEPS, buildTime } from '@/lib/twin/fabrication';
 import { formatLint, lintCalendarTwin, lintPid, lintVenuePlan, type LintResult } from '@/lib/twin/lint';
@@ -83,6 +91,7 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
     <div className="lg:flex lg:items-start" style={{ minHeight: '100svh', background: '#fff', color: INK, paddingTop: 80 }}>
       <SideNav
         items={[
+          { id: 'installation', n: '00', label: 'The installation', note: 'what it would be' },
           { id: 'parts', n: '01', label: 'Take it apart', note: `${PARTS.length} parts` },
           { id: 'build', n: '02', label: 'Put it together', note: `${STEPS.length} steps, ${span(t.hands)}` },
           { id: 'whole', n: '03', label: 'Join seventy-two' },
@@ -101,18 +110,68 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
           },
           { id: 'parameters', n: '07', label: 'The numbers' },
           { id: 'through-a-year', n: '08', label: 'Through a year' },
+          { id: 'versions', n: '09', label: 'Earlier designs', note: `${PANEL_VERSIONS.length} versions` },
         ]}
       />
       <div className="min-w-0 flex-1">
-      <header style={{ padding: '40px 24px 28px' }}>
+      {/* Level one: what the installation would be, for any visitor */}
+      <header id="installation" style={{ padding: '40px 24px 8px', scrollMarginTop: 90 }}>
         <div style={{ maxWidth: 1240, margin: '0 auto' }}>
-          <p style={{ ...mono, color: INK, margin: 0 }}>Microseasons | installation | drawings MS-CAL-001 to 004</p>
-          <h1 style={{ fontSize: 'clamp(2.4rem, 6vw, 5rem)', lineHeight: 0.98, letterSpacing: '-0.03em', fontWeight: 500, margin: '10px 0 16px', maxWidth: '14ch' }}>How a panel is built.</h1>
-          <p style={{ maxWidth: 720, lineHeight: 1.55, margin: 0, color: '#374151' }}>
-            Each of the seventy-two panels is a small living cell between two panes of glass: microbes on an electrode buried in mud, and algae in the water above it. This page takes one apart, puts it together in {STEPS.length} steps, and says what the whole
-            object would take to make.
+          <p style={{ ...mono, color: INK, margin: 0 }}>Microseasons | the living installation | proposed</p>
+          <h1 style={{ fontSize: 'clamp(2.4rem, 6vw, 5rem)', lineHeight: 0.98, letterSpacing: '-0.03em', fontWeight: 500, margin: '10px 0 16px', maxWidth: '15ch' }}>A room of 72 living panels, one for each season.</h1>
+          <p style={{ maxWidth: 720, lineHeight: 1.55, margin: 0, color: '#374151', fontSize: 'clamp(1.05rem, 1.5vw, 1.2rem)' }}>
+            The installation would bring the calendar indoors: seventy-two glass panels of algae over mud, one for each five-day season, lit so that the year can be read across a room. It is a
+            design. Nothing has been built yet.
           </p>
           <p style={{ ...mono, margin: '16px 0 0', padding: '8px 10px', border: `1px dashed ${INK}`, display: 'inline-block' }}>A design, not a record | nothing has been cut or measured | every time is an estimate</p>
+
+          <div className="mt-8 grid min-w-0 gap-3 md:grid-cols-3">
+            {[
+              { img: 'hall-day', alt: 'Seventy-two glass panels of algae over mud hung in three rings in a pale room, with visitors standing among them', name: 'As a hall', text: 'The 72 panels at full size, hung in three rings you walk between.', href: '/observatory', cta: 'Walk the hall in the Observatory' },
+              { img: 'standing-grid', alt: 'The standing calendar: seventy-two small panels of green culture over mud in a lit grid, on an open black steel stand', name: 'As one object', text: 'The standing version: thirty-six small panels on each face of a lit grid on an open steel stand.', href: '/standing-calendar', cta: 'Open the standing version' },
+              { img: 'table-touch', alt: 'A hanging glass panel of green algae over a dark oak base of sediment channels, with a small screen on the glass', name: 'One panel', text: 'Five days of one place: green algae above a base of the ground itself, behind glass.', href: '#parts', cta: 'Take a panel apart' },
+            ].map((v) => (
+              <figure key={v.img} className="m-0 min-w-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/images/models/${v.img}.jpg`} alt={v.alt} width={560} height={420} decoding="async" className="aspect-[4/3] h-auto w-full object-cover" style={{ borderRadius: 16, border: '1px solid #e5e7eb', background: '#f4f4f2' }} />
+                <figcaption style={{ margin: '12px 0 0', lineHeight: 1.5, color: '#374151' }}>
+                  <strong style={{ color: INK, fontWeight: 500, display: 'block', fontSize: '1.15rem', letterSpacing: '-0.01em' }}>{v.name}</strong>
+                  {v.text}{' '}
+                  <Link href={v.href} className="inline-flex min-h-[44px] items-center" style={{ color: INK, textDecoration: 'underline', textUnderlineOffset: 4 }}>
+                    {v.cta}
+                  </Link>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+
+          <dl className="mt-8 grid min-w-0 gap-x-8 md:grid-cols-2" style={{ borderTop: `1px solid ${INK}` }}>
+            {[
+              ['What you would see', 'Seventy-two panels, one for each microseason, in the order of the year from 4 February. Today’s panel is the lit one. Each carries a small screen that moves through what was measured, seen and modelled in its five days.'],
+              ['What is alive', 'Each panel is a small living cell between two panes of glass: microbes on an electrode buried in mud, and algae in the water above it.'],
+              ['What changes through the year', 'The colour of each panel follows the organisms proposed to lead it at that time of year, from red snow algae in winter to blue-green blooms in the heat. This is a design proposal for a temperate pond, not a measured succession.'],
+              ['What powers it', 'The microbes in the mud make a small current: enough to measure, not enough to light the calendar. The panel lights would run from a battery or the mains.'],
+              ['What exists today', 'The models, the drawings and the numbers on this page, with the checks that show where the design breaks against the physics. The first thing to be built is smaller: a jar of mud, measured.'],
+              ['How long a panel would take', `About ${Math.round(t.hands / 60)} hours of work for one panel, estimated, in ${STEPS.length} steps.`],
+            ].map(([k, v]) => (
+              <div key={k} className="min-w-0 py-4" style={{ borderBottom: '1px solid #e5e7eb' }}>
+                <dt style={{ ...mono, color: INK }}>{k}</dt>
+                <dd style={{ margin: '6px 0 0', lineHeight: 1.55, color: '#374151', maxWidth: '60ch' }}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </header>
+
+      {/* Level two: the engineering study */}
+      <header id="study" style={{ padding: '56px 24px 28px', scrollMarginTop: 90 }}>
+        <div style={{ maxWidth: 1240, margin: '0 auto', borderTop: `2px solid ${INK}`, paddingTop: 20 }}>
+          <p style={{ ...mono, color: INK, margin: 0 }}>The engineering study | drawings MS-CAL-001 to 004</p>
+          <h2 style={{ fontSize: 'clamp(2rem, 4.6vw, 3.8rem)', lineHeight: 1, letterSpacing: '-0.03em', fontWeight: 500, margin: '10px 0 16px', maxWidth: '16ch' }}>How we would build a panel.</h2>
+          <p style={{ maxWidth: 720, lineHeight: 1.55, margin: 0, color: '#374151' }}>
+            For a reader who wants the detail. This part takes one panel apart, puts it together in {STEPS.length} steps, and says what the whole object would take to make. Then the drawings, the
+            numbers they rest on, and the design run through a year.
+          </p>
 
           {/* Two forms on one page: say which is which before the reader meets them */}
           <div className="mt-8 grid min-w-0 gap-3 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -235,6 +294,23 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
           <div style={{ background: dark ? plate.plateBottom : 'transparent', color: plate.ink, padding: dark ? 16 : 0, borderRadius: dark ? 14 : 0 }}>
             <YearSection analysis={analysis} theme={theme} />
           </div>
+        </Section>
+
+        <Section id="versions" n="09" title="Earlier designs" lead={`The panel, version by version: ${PANEL_VERSIONS.length} ways we have drawn it, from one panel to a hall of 72. Each opens as a model you can turn.`}>
+          <ul className="flex snap-x gap-4 overflow-x-auto" style={{ listStyle: 'none', margin: 0, padding: '0 0 12px' }} aria-label="Versions of the panel">
+            {PANEL_VERSIONS.map((v) => (
+              <li key={v.img} className="w-[240px] shrink-0 snap-start md:w-[280px]">
+                <Link href={v.href} className="group block" style={{ color: INK, textDecoration: 'none' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/images/models/${v.img}.jpg`} alt={v.alt} width={560} height={560} loading="lazy" decoding="async" className="aspect-square h-auto w-full object-cover" style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 16 }} />
+                  <p style={{ margin: '12px 0 0', fontSize: 17, letterSpacing: '-0.01em', lineHeight: 1.25 }} className="underline-offset-4 group-hover:underline">
+                    {v.name}
+                  </p>
+                  <p style={{ margin: '4px 0 0', color: '#374151', lineHeight: 1.45, fontSize: 14 }}>{v.note}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Section>
       </main>
       </div>

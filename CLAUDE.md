@@ -12,7 +12,7 @@ This applies to every page, nav, and component, new or changed. Not done until i
 - Use `svh`/`dvh` rather than `vh` for full-height sections; respect `env(safe-area-inset-*)` on fixed bars.
 
 **Navigation**
-- The main nav shows its full link row only where every label fits on one line (`xl`, 1280 px, with six links); below that, the hamburger and `MobileMenu`. When adding a link, recheck 1280 px and move the breakpoint up if it no longer fits.
+- The menu is four groups and one action, all listed in `src/components/Navigation/links.ts` (The calendar, Observatory, Living installation, About, and the "Make my calendar" button). A page that is not a group's own page goes in that group's `children`, not in the top row. The full row shows only where every label fits on one line (`xl`, 1280 px); below that, the hamburger and `MobileMenu`, with the button kept in the bar from 640 px. When adding a group, recheck 1280 px and move the breakpoint up if it no longer fits.
 - Labels never wrap (`whitespace-nowrap`). Tap targets are at least 44 × 44 px.
 - Menus: `aria-expanded`/`aria-controls` on the toggle, Escape closes, the page behind doesn't scroll, every control works (no dead buttons).
 - Page-local headers (e.g. the Observatory) wrap or stack on small screens rather than clip.

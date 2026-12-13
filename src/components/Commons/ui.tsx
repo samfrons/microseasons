@@ -135,14 +135,14 @@ export function SiteFooter() {
             </p>
             <ul className="space-y-2.5 text-[15px]">
               {[
+                ['/generate', 'Make my calendar'],
+                ['/calendar', 'The calendar'],
                 ['/observatory', 'Observatory'],
-                ['/calendar', '72-season calendar'],
-                ['/installation', 'Installation'],
-                ['/standing-calendar', 'Standing calendar'],
-                ['/methodology', 'Methodology'],
+                ['/methodology', 'Sources and methods'],
+                ['/installation', 'Living installation'],
+                ['/standing-calendar', 'Standing version'],
                 ['/about', 'About'],
-                ['/classroom', 'Classroom blueprint'],
-                ['/generate', 'Make your own'],
+                ['/classroom', 'Classroom programme'],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="hover:text-[color:var(--ink-2)] transition-colors">

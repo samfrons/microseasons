@@ -13,7 +13,7 @@
 const { chromium } = require('@playwright/test');
 
 const base = process.argv[2] || 'http://localhost:3100';
-const PAGES = ['/', '/observatory'];
+const PAGES = ['/observatory'];
 const SIZES = [[320, 640], [375, 760], [390, 844], [430, 932]];
 
 (async () => {

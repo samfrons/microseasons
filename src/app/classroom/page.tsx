@@ -80,7 +80,7 @@ export default function ClassroomPage() {
       <section className="pt-32 lg:pt-40">
         <Container>
           <div className="flex flex-wrap justify-between gap-4 label pb-10 border-b" style={{ color: 'var(--ink-3)', borderColor: 'var(--rule)' }}>
-            <span>Microseasons · classroom edition · blueprint v0</span>
+            <span>A proposed classroom programme · pilot planned for 2027–28 · blueprint v0</span>
             <span>Ages 11–18 · one school year · one jar per group</span>
           </div>
           <div className="grid grid-cols-12 gap-x-6 gap-y-10 pt-12 lg:pt-16">
@@ -89,11 +89,12 @@ export default function ClassroomPage() {
             </h1>
             <div className="col-span-12 md:col-span-7 lg:col-span-6">
               <p className="lead text-[clamp(1.3rem,2vw,1.7rem)]" style={{ color: 'var(--ink-2)' }}>
-                Each panel is a jar of local mud in which bacteria make a small, measurable current. The class names its own
-                microseasons, reads every cell once per season, and shares what it measured with the scientists who study these systems.
+                Each panel is a jar of local mud in which bacteria make a small, measurable current. The class would name its own
+                microseasons, read every cell once per season, and share what it measured with the scientists who study these systems.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-                <PrimaryLink href="#pilot">Pilot it with your class</PrimaryLink>
+                <PrimaryLink href="#pilot">Register interest in the pilot</PrimaryLink>
+                <TextLink href="#lessons">Read the sample lessons</TextLink>
                 <TextLink href="#kit">Jump to the kit</TextLink>
               </div>
             </div>

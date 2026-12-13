@@ -57,9 +57,12 @@ export function Annotate({ target, count, dark = false, onSave }: { target: stri
               maxLength={280}
             />
           </label>
-          <button className="obs-label mt-3 rounded-full border px-3 py-1.5" style={pill(true)}>
-            Save note
-          </button>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <button className="obs-label rounded-full border px-3 py-1.5" style={pill(true)}>
+              Save note
+            </button>
+            <span className="obs-label" style={{ textTransform: 'none', letterSpacing: '0.02em', opacity: 0.8 }}>Saved on this device only. Nobody else sees it yet.</span>
+          </div>
         </form>
       )}
     </div>
