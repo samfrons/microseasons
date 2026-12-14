@@ -53,6 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'About',
     children: [
       { href: '/about', label: 'The project' },
+      { href: '/living-rhythms', label: 'A world out of sync' },
       { href: '/classroom', label: 'Classroom programme' },
       { href: REPO_URL, label: 'Open source' },
       { href: `mailto:${CONTACT_EMAIL}`, label: 'Contact' },
