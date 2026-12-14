@@ -6,13 +6,13 @@
  * a calendar can still be written from the parts that arrived.
  */
 import { unstable_cache } from 'next/cache';
-import { summarise, powerUrl, type Daily } from './climate';
+import { PAST_FROM, PAST_YEARS, pastUrl, summarise, summarisePast, powerUrl, type Daily } from './climate';
 import { fetchHolidays } from './holidays';
 import { getJson } from './http';
 import { languageFor } from './language';
 import { fetchNature } from './nature';
 import { SPANS } from './spans';
-import type { Climate, Holiday, Nature, Place, Portrait } from './types';
+import type { Climate, Holiday, Nature, Past, Place, Portrait } from './types';
 
 const MONTH = 30 * 86400;
 /** One decimal of a degree is about 11 km: finer than the weather grid, coarse enough to share between neighbours. */
@@ -34,6 +34,24 @@ const cachedClimate = unstable_cache(
   { revalidate: MONTH },
 );
 
+interface TemperatureResponse {
+  properties: { parameter: { T2M: Record<string, number> } };
+}
+
+/** The first fifteen years NASA's record holds, and the last fifteen, asked for side by side: two small answers of about 90 kB. */
+const cachedPast = unstable_cache(
+  async (lat: string, lon: string, toYear: number): Promise<Past> => {
+    const thenYears: [number, number] = [PAST_FROM, PAST_FROM + PAST_YEARS - 1];
+    const nowYears: [number, number] = [toYear - PAST_YEARS + 1, toYear];
+    const [then, now] = await Promise.all(
+      [thenYears, nowYears].map((y) => getJson<TemperatureResponse>(pastUrl(Number(lat), Number(lon), y[0], y[1]), { timeoutMs: 30000, cacheSeconds: 0 })),
+    );
+    return summarisePast(then.properties.parameter.T2M, now.properties.parameter.T2M, thenYears, nowYears);
+  },
+  ['almanac-past-v1'],
+  { revalidate: MONTH },
+);
+
 const cachedNature = unstable_cache(
   async (lat: string, lon: string, locale: string): Promise<Nature> =>
     fetchNature({ name: '', region: '', country: '', countryCode: '', latitude: Number(lat), longitude: Number(lon) }, locale),
@@ -52,6 +70,10 @@ export function climateOf(place: Place): Promise<Climate> {
   return cachedClimate(key(place.latitude), key(place.longitude), lastYear());
 }
 
+export function pastOf(place: Place): Promise<Past> {
+  return cachedPast(key(place.latitude), key(place.longitude), lastYear());
+}
+
 export function natureOf(place: Place): Promise<Nature> {
   return cachedNature(key(place.latitude), key(place.longitude), languageFor(place.countryCode).code);
 }
@@ -64,10 +86,11 @@ const reason = (e: unknown) => (e instanceof Error ? e.message : 'no answer');
 
 /** Everything at once, for writing a calendar. */
 export async function gatherPortrait(place: Place): Promise<Portrait> {
-  const [climate, nature, holidays] = await Promise.allSettled([
+  const [climate, nature, holidays, past] = await Promise.allSettled([
     climateOf(place),
     natureOf(place),
     cachedHolidays(place.countryCode, new Date().getUTCFullYear()),
+    pastOf(place),
   ]);
   const gaps: string[] = [];
   if (climate.status === 'rejected') gaps.push(`The weather record could not be read (${reason(climate.reason)}).`);
@@ -80,6 +103,7 @@ export async function gatherPortrait(place: Place): Promise<Portrait> {
     nature: nature.status === 'fulfilled' ? nature.value : null,
     holidays: holidays.status === 'fulfilled' ? holidays.value : [],
     gaps,
+    past: past.status === 'fulfilled' ? past.value : null,
   };
 }
 

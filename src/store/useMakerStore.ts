@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { CalendarPlan, Climate, Holiday, Language, Nature, Place, Season, SpanInfo } from '@/lib/almanac/types';
+import type { CalendarPlan, Climate, Holiday, Language, Nature, Past, Place, Season, SpanInfo } from '@/lib/almanac/types';
 
 /**
  * Everything "make your own calendar" needs to remember while the visitor is
@@ -35,6 +35,8 @@ interface MakerState {
   basics: Basics | null | undefined;
   nature: Nature | null | undefined;
   natureNote?: string;
+  /** The same place's temperatures thirty years apart. undefined: still being read; null: could not be read. */
+  past: Past | null | undefined;
   run: Run;
   setPlace: (place: Place | null) => void;
   setLanguage: (language: string) => void;
@@ -45,7 +47,7 @@ interface MakerState {
 
 const keyOf = (p: Place) => `${p.latitude},${p.longitude}`;
 
-const ask = (place: Place, part: 'climate' | 'nature') =>
+const ask = (place: Place, part: 'climate' | 'nature' | 'past') =>
   fetch('/api/calendar/portrait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ place, part }) }).then((r) => r.json());
 
 export const useMakerStore = create<MakerState>()(
@@ -57,6 +59,7 @@ export const useMakerStore = create<MakerState>()(
       basics: undefined,
       nature: undefined,
       natureNote: undefined,
+      past: undefined,
       run: { status: 'idle' },
       setPlace: (place) => set({ place, language: '', run: { status: 'idle' } }),
       setLanguage: (language) => set({ language }),
@@ -66,12 +69,15 @@ export const useMakerStore = create<MakerState>()(
         if (!place) return;
         const key = keyOf(place);
         if (!again && recordsFor === key) return;
-        set({ recordsFor: key, basics: undefined, nature: undefined, natureNote: undefined });
+        set({ recordsFor: key, basics: undefined, nature: undefined, natureNote: undefined, past: undefined });
         // An answer for a place the visitor has since moved on from is dropped.
         const current = () => get().recordsFor === key;
         ask(place, 'climate')
           .then((d: Basics) => current() && set({ basics: d.spans ? d : null }))
           .catch(() => current() && set({ basics: null }));
+        ask(place, 'past')
+          .then((d: { past: Past | null }) => current() && set({ past: d.past ?? null }))
+          .catch(() => current() && set({ past: null }));
         ask(place, 'nature')
           .then((d: { nature: Nature | null; error?: string }) => current() && set({ nature: d.nature ?? null, natureNote: d.error }))
           .catch(() => current() && set({ nature: null, natureNote: 'Sightings of plants and animals could not be read just now.' }));

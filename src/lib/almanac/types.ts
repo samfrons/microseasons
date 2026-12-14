@@ -80,6 +80,20 @@ export interface Climate {
   markers: Marker[];
 }
 
+/**
+ * The same 72 spans in two fifteen-year periods, read from one source in one
+ * way so they can be set side by side: how warm each span was then, and now.
+ */
+export interface Past {
+  source: string;
+  /** First and last year of the earlier period, and of the recent one. */
+  thenYears: [number, number];
+  nowYears: [number, number];
+  /** Mean temperature of each span, °C. */
+  then: number[];
+  now: number[];
+}
+
 export interface Sighting {
   taxonId: number;
   /** Scientific name. */
@@ -137,6 +151,8 @@ export interface Portrait {
   holidays: Holiday[];
   /** Plain sentences about anything that could not be read. */
   gaps: string[];
+  /** Then and now, for "how far has this season moved". Missing on calendars made before it was gathered. */
+  past?: Past | null;
 }
 
 export type SubjectKind = 'weather' | 'light' | 'plant' | 'animal' | 'water' | 'sky' | 'people';
