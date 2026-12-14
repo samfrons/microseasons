@@ -15,6 +15,7 @@ import { PICTURE_ROOT, SOIL_PROPS, fine, pictureNear, pictureTiming, soil, soilS
 import { SCALES, TIERS, areas, daysToPlateau, elevationAt, startupVoltage, usableShare, type ScaleKey } from '@/lib/scales';
 import { SOUND_VIEWS, hasNoise, isSound, noise, type SoundKey } from '@/lib/noise';
 import { SoundPanel, SoundStage, soundCaption, type HearingMode } from './Sound';
+import { sized } from '@/lib/img';
 
 const ACID = '#dfff3d';
 /** How long each view holds while the zoom plays, and how long the zoom between two views takes. */
@@ -705,7 +706,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
             {photo && (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PICTURE_ROOT + photo} alt={caption} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+                <img {...sized(PICTURE_ROOT + photo, '(min-width: 1024px) 50vw, 100vw')} alt={caption} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                 {(() => {
                   // The coarse satellite's one pixel, drawn to scale on the finer picture.
                   const w = ((area.pixelM / 1000) / (scale === 'field' && near ? s2.nearKm : s2.wideKm)) * 100;

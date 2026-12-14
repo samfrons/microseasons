@@ -9,6 +9,7 @@
  */
 import dynamic from 'next/dynamic';
 import ModelFrame from '@/components/Model/ModelFrame';
+import { Fold, FoldList } from '@/components/Commons/Fold';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { MONO_CSS } from '@/lib/twin/blueprint';
 import { Basis, PartCard } from './PartCard';
@@ -91,12 +92,14 @@ export function Explorer() {
 
       <div className="col-span-12 min-w-0 lg:col-span-5">
         {chosen && <PartCard chosen={chosen} />}
-        <ol style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: `1px solid ${INK}` }} aria-label="Parts list">
+        {/* The model's numbers already choose a part, so the list is kept one tap away. */}
+        <Fold title="Parts list" note={`${PARTS.length} parts, with the material and number of each`}>
+        <ol style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: `1px solid ${RULE}` }} aria-label="Parts list">
           {PARTS.map((p) => {
             const on = sel === p.id;
             return (
               <li key={p.id}>
-                <button onClick={() => setSel(on ? null : p.id)} aria-pressed={on} style={{ display: 'grid', gridTemplateColumns: '30px 1fr auto', gap: 10, width: '100%', textAlign: 'left', padding: '7px 6px', border: 0, borderBottom: `1px solid ${RULE}`, background: on ? ACID : 'transparent', color: INK, cursor: 'pointer', alignItems: 'baseline' }}>
+                <button onClick={() => setSel(on ? null : p.id)} aria-pressed={on} style={{ display: 'grid', gridTemplateColumns: '30px 1fr auto', gap: 10, width: '100%', minHeight: 44, textAlign: 'left', padding: '7px 6px', border: 0, borderBottom: `1px solid ${RULE}`, background: on ? ACID : 'transparent', color: INK, cursor: 'pointer', alignItems: 'baseline' }}>
                   <span style={{ ...mono }}>{String(p.n).padStart(2, '0')}</span>
                   <span>
                     {p.name}
@@ -108,6 +111,7 @@ export function Explorer() {
             );
           })}
         </ol>
+        </Fold>
       </div>
     </div>
   );
@@ -243,17 +247,19 @@ export function Requirements() {
     [span(t.wait), 'of waiting per panel', 'Mostly the two to three weeks the microbes take to settle'],
     [`${order.reduce((a, r) => a + r.total, 0)}`, `parts to make or buy for ${PANELS} panels`, `${PARTS.length} different ones`],
   ];
-  const needs: [string, string[]][] = [
-    ['A workshop', ['Saw and drill press for aluminium', 'A flat, padded bench the size of a door for glazing', 'Somewhere a filled panel can stand and leak for 24 hours']],
-    ['A site', ['A pond, ditch or riverbank with dark mud, and permission to take about 6 L per panel', 'About 12 L of its water per panel', 'A note of where and when each bucket was taken']],
-    ['People', ['A structural engineer for the hanging and a glazing engineer for the glass', 'Two people for every lift of a filled panel', 'Someone who will read a voltage every day for three weeks']],
-    ['Safety', ['Pond mud and water: gloves, hand washing, no open cuts', 'Glass under water pressure and loads overhead', 'Gas from the mud: a filtered vent on each panel and a ventilated room', 'Only the 12 V lighting is powered; the cells cannot shock']],
+  // Each list, with one line that says what is in it while it is shut.
+  const needs: [string, string, string[]][] = [
+    ['A workshop', 'To cut aluminium, to glaze, and to let a filled panel stand for 24 hours', ['Saw and drill press for aluminium', 'A flat, padded bench the size of a door for glazing', 'Somewhere a filled panel can stand and leak for 24 hours']],
+    ['A site', 'Dark mud and water from a pond, ditch or riverbank, with permission', ['A pond, ditch or riverbank with dark mud, and permission to take about 6 L per panel', 'About 12 L of its water per panel', 'A note of where and when each bucket was taken']],
+    ['People', 'A structural and a glazing engineer, two for every lift, one daily reader', ['A structural engineer for the hanging and a glazing engineer for the glass', 'Two people for every lift of a filled panel', 'Someone who will read a voltage every day for three weeks']],
+    ['Safety', 'Pond mud, glass under water pressure, gas, and 12 V lighting', ['Pond mud and water: gloves, hand washing, no open cuts', 'Glass under water pressure and loads overhead', 'Gas from the mud: a filtered vent on each panel and a ventilated room', 'Only the 12 V lighting is powered; the cells cannot shock']],
   ];
+  const tools = allTools();
   return (
     <div>
       <div className="grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4">
         {big.map(([v, k, note]) => (
-          <div key={k} style={{ borderTop: `1px solid ${INK}`, paddingTop: 10 }}>
+          <div key={k} className="min-w-0" style={{ borderTop: `1px solid ${INK}`, paddingTop: 10 }}>
             <p style={{ fontSize: 'clamp(1.8rem, 3vw, 2.6rem)', letterSpacing: '-0.03em', lineHeight: 1, margin: 0 }}>{v}</p>
             <p style={{ margin: '6px 0 2px' }}>{k}</p>
             <p style={{ ...mono, color: MUTED, fontSize: 10, margin: 0 }}>{note}</p>
@@ -261,49 +267,50 @@ export function Requirements() {
         ))}
       </div>
 
-      <div className="mt-10 grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-8">
-        <div className="col-span-12 min-w-0 lg:col-span-7" style={{ overflowX: 'auto' }}>
-          <h3 style={{ ...mono, margin: '0 0 8px' }}>Bill of materials</h3>
-          <div role="table" aria-label="Bill of materials" style={{ minWidth: 560, borderTop: `1px solid ${INK}` }}>
-            <div role="row" style={{ ...mono, color: MUTED, fontSize: 10, display: 'grid', gridTemplateColumns: '30px 1.1fr 1.6fr 50px 56px', gap: 10, padding: '6px 0', borderBottom: `1px solid ${INK}` }}>
-              <span role="columnheader">No</span>
-              <span role="columnheader">Part</span>
-              <span role="columnheader">Material and size</span>
-              <span role="columnheader" style={{ textAlign: 'right' }}>One</span>
-              <span role="columnheader" style={{ textAlign: 'right' }}>{PANELS}</span>
-            </div>
-            {order.map(({ part: p, total }) => (
-              <div role="row" key={p.id} style={{ display: 'grid', gridTemplateColumns: '30px 1.1fr 1.6fr 50px 56px', gap: 10, padding: '6px 0', borderBottom: `1px solid ${RULE}`, alignItems: 'baseline', fontSize: 14 }}>
-                <span role="cell" style={mono}>{String(p.n).padStart(2, '0')}</span>
-                <span role="cell">{p.name}</span>
-                <span role="cell" style={{ color: '#374151' }}>
-                  {p.material}; {p.spec}
-                </span>
-                <span role="cell" style={{ ...mono, textAlign: 'right' }}>{p.qty}</span>
-                <span role="cell" style={{ ...mono, textAlign: 'right' }}>{total}</span>
+      {/* The figures above are the gist; the lists behind them open one at a time. */}
+      <FoldList className="mt-10">
+        <Fold title="Bill of materials" note="No prices: nothing has been quoted. Toughened low-iron glass and the hanging are likely to dominate the cost.">
+          <div className="min-w-0" style={{ overflowX: 'auto' }}>
+            <div role="table" aria-label="Bill of materials" style={{ minWidth: 560, borderTop: `1px solid ${INK}` }}>
+              <div role="row" style={{ ...mono, color: MUTED, fontSize: 10, display: 'grid', gridTemplateColumns: '30px 1.1fr 1.6fr 50px 56px', gap: 10, padding: '6px 0', borderBottom: `1px solid ${INK}` }}>
+                <span role="columnheader">No</span>
+                <span role="columnheader">Part</span>
+                <span role="columnheader">Material and size</span>
+                <span role="columnheader" style={{ textAlign: 'right' }}>One</span>
+                <span role="columnheader" style={{ textAlign: 'right' }}>{PANELS}</span>
               </div>
-            ))}
+              {order.map(({ part: p, total }) => (
+                <div role="row" key={p.id} style={{ display: 'grid', gridTemplateColumns: '30px 1.1fr 1.6fr 50px 56px', gap: 10, padding: '6px 0', borderBottom: `1px solid ${RULE}`, alignItems: 'baseline', fontSize: 14 }}>
+                  <span role="cell" style={mono}>{String(p.n).padStart(2, '0')}</span>
+                  <span role="cell">{p.name}</span>
+                  <span role="cell" style={{ color: '#374151' }}>
+                    {p.material}; {p.spec}
+                  </span>
+                  <span role="cell" style={{ ...mono, textAlign: 'right' }}>{p.qty}</span>
+                  <span role="cell" style={{ ...mono, textAlign: 'right' }}>{total}</span>
+                </div>
+              ))}
+            </div>
           </div>
-          <p style={{ ...mono, color: MUTED, fontSize: 10, marginTop: 10 }}>No prices: nothing has been quoted. Toughened low-iron glass and the hanging are likely to dominate the cost.</p>
-        </div>
+        </Fold>
 
-        <div className="col-span-12 min-w-0 lg:col-span-5">
+        <Fold title="Tools and consumables" note={`${tools.length} tools, ${consumables.length} consumables`}>
           <h3 style={{ ...mono, margin: '0 0 8px' }}>Tools</h3>
-          <p style={{ borderTop: `1px solid ${INK}`, paddingTop: 8, lineHeight: 1.6, margin: 0 }}>{allTools().join(' · ')}</p>
+          <p style={{ borderTop: `1px solid ${INK}`, paddingTop: 8, lineHeight: 1.6, margin: 0 }}>{tools.join(' · ')}</p>
           <h3 style={{ ...mono, margin: '22px 0 8px' }}>Consumables</h3>
           <p style={{ borderTop: `1px solid ${INK}`, paddingTop: 8, lineHeight: 1.6, margin: 0 }}>{consumables.join(' · ')}</p>
-          {needs.map(([k, v]) => (
-            <div key={k}>
-              <h3 style={{ ...mono, margin: '22px 0 8px' }}>{k}</h3>
-              <ul style={{ borderTop: `1px solid ${INK}`, paddingTop: 8, margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-                {v.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
+        </Fold>
+
+        {needs.map(([k, gist, v]) => (
+          <Fold key={k} title={k} note={gist}>
+            <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
+              {v.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </Fold>
+        ))}
+      </FoldList>
     </div>
   );
 }
@@ -311,29 +318,38 @@ export function Requirements() {
 /* ── 4. before anything is cut ────────────────────────────────────── */
 
 export function OpenQuestions() {
+  // The question and what this build has stay in view; where the drawings stand and why it matters open under it.
   return (
-    <div style={{ borderTop: `1px solid ${INK}` }}>
+    <FoldList>
       {OPEN_QUESTIONS.map((q, i) => (
-        <div key={q.id} className="grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-2" style={{ borderBottom: `1px solid ${RULE}`, padding: '16px 0' }}>
-          <p className="col-span-12 lg:col-span-4" style={{ fontSize: '1.2rem', letterSpacing: '-0.01em', lineHeight: 1.2, margin: 0 }}>
-            <span style={{ ...mono, color: INK, marginRight: 10 }}>Q{i + 1}</span>
-            {q.title}
-          </p>
-          <div className="col-span-6 lg:col-span-2">
-            <p style={{ ...mono, color: MUTED, fontSize: 10, margin: 0 }}>Where it stands</p>
-            <p style={{ margin: '4px 0 0', lineHeight: 1.45 }}>{q.sheet}</p>
+        <Fold
+          key={q.id}
+          title={
+            <>
+              <span style={{ ...mono, color: INK, marginRight: 10 }}>Q{i + 1}</span>
+              {q.title}
+            </>
+          }
+          note={
+            <>
+              <span style={{ ...mono, fontSize: 10, marginRight: 8 }}>This build has</span>
+              {q.here}
+            </>
+          }
+        >
+          <div className="grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-4">
+            <div className="col-span-12 min-w-0 lg:col-span-4">
+              <p style={{ ...mono, color: MUTED, fontSize: 10, margin: 0 }}>Where it stands</p>
+              <p style={{ margin: '4px 0 0', lineHeight: 1.45 }}>{q.sheet}</p>
+            </div>
+            <div className="col-span-12 min-w-0 lg:col-span-8">
+              <p style={{ ...mono, color: MUTED, fontSize: 10, margin: 0 }}>Why it matters</p>
+              <p style={{ margin: '4px 0 0', lineHeight: 1.45, maxWidth: 720 }}>{q.why}</p>
+            </div>
           </div>
-          <div className="col-span-6 lg:col-span-2">
-            <p style={{ ...mono, color: MUTED, fontSize: 10, margin: 0 }}>This build has</p>
-            <p style={{ margin: '4px 0 0', lineHeight: 1.45 }}>{q.here}</p>
-          </div>
-          <div className="col-span-12 lg:col-span-4">
-            <p style={{ ...mono, color: MUTED, fontSize: 10, margin: 0 }}>Why it matters</p>
-            <p style={{ margin: '4px 0 0', lineHeight: 1.45 }}>{q.why}</p>
-          </div>
-        </div>
+        </Fold>
       ))}
-    </div>
+    </FoldList>
   );
 }
 

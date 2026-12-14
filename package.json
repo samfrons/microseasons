@@ -18,7 +18,8 @@
     "type-check": "tsc --noEmit",
     "test:responsive": "node scripts/responsive-audit.js",
     "test:mobile-models": "node scripts/mobile-models-audit.js",
-    "test:hero-overlap": "node scripts/hero-overlap-audit.js"
+    "test:hero-overlap": "node scripts/hero-overlap-audit.js",
+    "test:load": "node scripts/load-audit.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
@@ -30,6 +31,7 @@
     "next": "14.2.35",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "sharp": "^0.33.5",
     "three": "^0.163.0",
     "zod": "^4.6.7",
     "zustand": "^4.5.0"

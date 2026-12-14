@@ -145,7 +145,7 @@ export function SiteFooter() {
                 ['/classroom', 'Classroom programme'],
               ].map(([href, label]) => (
                 <li key={href}>
-                  <Link href={href} className="hover:text-[color:var(--ink-2)] transition-colors">
+                  <Link href={href} prefetch={false} className="hover:text-[color:var(--ink-2)] transition-colors">
                     {label}
                   </Link>
                 </li>
@@ -162,7 +162,7 @@ export function SiteFooter() {
                 ['/classroom#pilot', 'Pilot it with your class'],
               ].map(([href, label]) => (
                 <li key={href}>
-                  <Link href={href} className="hover:text-[color:var(--ink-2)] transition-colors">
+                  <Link href={href} prefetch={false} className="hover:text-[color:var(--ink-2)] transition-colors">
                     {label}
                   </Link>
                 </li>

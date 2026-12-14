@@ -72,10 +72,11 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['var(--font-geist-sans)', 'system-ui', 'sans-serif'],
+        // One text face for the whole site. Inter used to sit here and was fetched (48 kB) only by pages that forgot to ask for Hanken.
+        sans: ['var(--font-hanken)', 'system-ui', 'sans-serif'],
         // EB Garamond is no longer loaded; every visible font-serif already shows Hanken Grotesk through .ms and .obs-skin.
         serif: ['var(--font-hanken)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-geist-mono)', 'monospace'],
+        mono: ['var(--font-plex-mono)', 'ui-monospace', 'monospace'],
       },
       spacing: {
         '18': '4.5rem',

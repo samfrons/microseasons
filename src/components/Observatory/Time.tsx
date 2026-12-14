@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { modelVoltage, type Place } from '@/lib/observatory';
 import type { PlaceKey } from '@/lib/place';
 import { BASE, DECADE_ROOT, RECENT, climate, history, moment, pictureFor, runningMean, seasonShift, tempSeries, theilSen } from '@/lib/history';
+import { sized } from '@/lib/img';
 
 const ACID = '#dfff3d';
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -176,7 +177,7 @@ export default function Time({ placeKey, place, ko, setKo, annotate }: { placeKe
             {picture ? (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={DECADE_ROOT + picture.file} alt={`${place.name} from orbit on ${picture.day}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+                <img {...sized(DECADE_ROOT + picture.file, '(min-width: 768px) 33vw, 100vw')} alt={`${place.name} from orbit on ${picture.day}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                 <span className="obs-label absolute left-3 top-3 rounded-full px-2.5 py-1" style={{ background: 'var(--obs-acid)', color: '#000' }}>
                   Measured | {picture.day.slice(0, 4)}
                 </span>

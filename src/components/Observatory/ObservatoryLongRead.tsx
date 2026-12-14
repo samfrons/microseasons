@@ -18,6 +18,8 @@ import { slugOf } from '@/lib/seasons';
 import { coverage, lookFor, modelVoltage, observatory, placeKeys, RELIABILITY, V_PLATEAU, voltageBand, type PlaceKey } from '@/lib/observatory';
 import type { PlaceAnalysis } from '@/lib/analysis';
 import Analysis from './Analysis';
+import { Fold, FoldList } from '@/components/Commons/Fold';
+import { NearView } from '@/components/Commons/NearView';
 
 import { Annotate } from './Annotate';
 import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear, soil, witnessedIn } from '@/lib/place';
@@ -26,6 +28,7 @@ import sourcesFile from '@/data/observatory/sources.json';
 import { berlinSeasons, type LocalSeason } from '@/data/berlin';
 import type { Note, NoteKind } from './Observatory';
 import { REPO_URL, status } from '@/data/status';
+import { sized } from '@/lib/img';
 
 const SOURCES = sourcesFile.sources as Source[];
 
@@ -234,11 +237,13 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
             72 spans of about five days and named each for something a person could notice. This observatory sets the two side by side,
             for one place and one span at a time, and keeps a fourth column for what nobody saw.
           </p>
-          <p className="col-span-12 text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
-            It is built for the people a satellite passes over. A neighbour, an ecologist, a scientist and an artist can each add what
-            they know, and every addition is labelled as what it is: a measurement, a model, something witnessed, or a guess. The data,
-            the code and the models are open, so a place can keep its own almanac on its own machines.
-          </p>
+          <Fold title="Who it is built for, and what is open" className="col-span-12 min-w-0 md:col-span-6 md:col-start-7">
+            <p className="text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
+              It is built for the people a satellite passes over. A neighbour, an ecologist, a scientist and an artist can each add what
+              they know, and every addition is labelled as what it is: a measurement, a model, something witnessed, or a guess. The data,
+              the code and the models are open, so a place can keep its own almanac on its own machines.
+            </p>
+          </Fold>
         </div>
 
         {/* One season, read four ways: the gap between the sources, in a glance */}
@@ -429,7 +434,7 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
                 <figure key={c[0]}>
                   <div className="relative aspect-[4/3] overflow-hidden" style={{ borderRadius: 10, background: 'var(--obs-ink)' }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={c[2]} alt={c[3]} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+                    <img {...(c[2].startsWith('/') ? sized(c[2], '(min-width: 768px) 34vw, 100vw') : { src: c[2] })} alt={c[3]} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                     <span className="obs-label absolute left-3 top-3 rounded-full px-2.5 py-1" style={{ background: c[6] === 'Measured' ? 'var(--obs-acid)' : '#fff', color: '#000' }}>
                       {c[0]} | {c[1]}
                     </span>
@@ -495,30 +500,29 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
                 {fineKo.ndvi === null ? 'No clear look' : num(fineKo.ndvi, 2)}
               </p>
               <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
-                Sentinel-2, 10 m pixels, averaged over the same {p.pixelM} m square. It passed {fineKo.passes} time{fineKo.passes === 1 ? '' : 's'} in these days and saw the
-                ground {fineKo.clear === 0 ? 'on none of them' : `on ${fineKo.clear}`}. Over the year it got a clear look in {fineYear} of 72 microseasons; the coarse
-                satellite's 16-day product in {coarseYear}.
+                Sentinel-2, 10 m pixels, averaged over the same {p.pixelM} m square: {fineKo.passes} pass{fineKo.passes === 1 ? '' : 'es'} in these days,{' '}
+                {fineKo.clear === 0 ? 'none' : fineKo.clear} clear. Over the year, a clear look in {fineYear} of 72 microseasons; the coarse satellite in {coarseYear}.
               </p>
               {annotate('satellite.fine')}
             </div>
             <div className="mt-8">
               <Chip>Model | weather model</Chip>
-              <div className="mt-3">
+              {p.model && (
+                <p className="mt-3" style={{ color: 'var(--obs-2)' }}>
+                  {p.model.note}
+                </p>
+              )}
+              <Fold className="mt-3" title="Air, rain, snow and cloud" note={`Mean ${num(span.tMean)} °C, for a grid cell about ${p.model?.gridKm ?? 9} km wide`}>
                 <Row k="Air, mean" v={num(span.tMean)} unit="°C" />
                 <Row k="Air, lowest" v={num(span.tMin)} unit="°C" />
                 <Row k="Rain and snow" v={num(span.precip)} unit="mm" />
                 <Row k="Snowfall" v={num(span.snow)} unit="cm" />
                 <Row k="Cloud cover" v={String(span.cloud)} unit="%" />
-              </div>
-              <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
-                {p.model ? `${p.model.label} | ` : ''}Grid cell at {coord(p.modelGrid.lat, p.modelGrid.lon)}, about {p.model?.gridKm ?? 9} km wide
-              </p>
-              {p.model && (
-                <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
-                  {p.model.note}
+                <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
+                  {p.model ? `${p.model.label} | ` : ''}Grid cell at {coord(p.modelGrid.lat, p.modelGrid.lon)}, about {p.model?.gridKm ?? 9} km wide
                 </p>
-              )}
-              {annotate('model.weather')}
+                {annotate('model.weather')}
+              </Fold>
             </div>
           </article>
 
@@ -555,23 +559,23 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
             </div>
             <div className="mt-8">
               <Chip>Model | soil map</Chip>
-              <div className="mt-3">
+              {ground.layers.sand.depths[0].mean === null && (
+                <p className="mt-3" style={{ color: 'var(--obs-2)' }}>
+                  The soil map makes no prediction for this cell: it leaves built-up and industrial ground blank.
+                </p>
+              )}
+              <Fold className="mt-3" title="Sand, clay, organic carbon and pH" note={`Top 5 cm, SoilGrids, ${ground.cellM} m cell, the same all year`}>
                 {(['sand', 'clay', 'soc', 'phh2o'] as const).map((k) => {
                   const d = ground.layers[k].depths[0];
                   const name = { sand: 'Sand', clay: 'Clay', soc: 'Organic carbon', phh2o: 'pH' }[k];
                   if (d.mean === null) return <Row key={k} k={name} v="Not mapped" />;
                   return <Row key={k} k={name} v={`${d.mean}`} unit={`${{ sand: '%', clay: '%', soc: 'g/kg', phh2o: '' }[k]} (${d.lo} to ${d.hi})`} />;
                 })}
-              </div>
-              <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
-                Top 5 cm, SoilGrids, {ground.cellM} m cell | in brackets the map's own 5% to 95% range | the same all year
-              </p>
-              {ground.layers.sand.depths[0].mean === null && (
-                <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
-                  The soil map makes no prediction for this cell: it leaves built-up and industrial ground blank.
+                <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
+                  Top 5 cm, SoilGrids, {ground.cellM} m cell | in brackets the map's own 5% to 95% range | the same all year
                 </p>
-              )}
-              {annotate('soil.map')}
+                {annotate('soil.map')}
+              </Fold>
             </div>
           </article>
 
@@ -777,10 +781,11 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
         </div>
         <p className="mt-6 max-w-[62ch] text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
           In the full observatory a note is public and signed, and moves through three states. It never changes the instrument data: a disputed
-          number keeps its value, with the dispute shown beside it. The three notes below are examples written by the project to show the path.
-          Nobody has reviewed them.
+          number keeps its value, with the dispute shown beside it.
         </p>
-        <ol className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <FoldList className="mt-8">
+        <Fold title="The three states a note moves through" note="Unreviewed, peer-checked, community-ratified">
+        <ol className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-3">
           {(Object.keys(REVIEW) as (keyof typeof REVIEW)[]).map((k, i) => (
             <li key={k} className="border-t pt-4" style={{ borderColor: 'var(--obs-line)' }}>
               <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
@@ -795,9 +800,11 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
             </li>
           ))}
         </ol>
-        <ul className="mt-10">
+        </Fold>
+        <Fold title="Three example notes" note="Written by the project to show the path. Nobody has reviewed them.">
+        <ul>
           {EXAMPLE_NOTES.map((n) => (
-            <li key={n.text} className="grid grid-cols-12 items-baseline gap-x-4 gap-y-3 border-b py-5" style={{ borderColor: 'var(--obs-line)' }}>
+            <li key={n.text} className="grid grid-cols-12 items-baseline gap-x-4 gap-y-3 border-b py-5 last:border-b-0" style={{ borderColor: 'var(--obs-line)' }}>
               <span className="col-span-12 flex flex-wrap gap-2 md:col-span-3">
                 <Chip tone="ghost">Example</Chip>
                 <Chip tone="acid">{GROUPS[n.group].label}</Chip>
@@ -827,13 +834,20 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
             </li>
           ))}
         </ul>
+        </Fold>
+        </FoldList>
       </section>
 
       <Analysis place={p} ko={ko} setKo={setKo} data={analysis[place]} />
 
-      <Time placeKey={place} place={p} ko={ko} setKo={setKo} annotate={(target) => annotate(target)} />
+      {/* These two bring the long station record and the scale maps (about 200 kB between them): fetched when the reader gets near. */}
+      <NearView anchor="time" label="The same five days, every year">
+        <Time placeKey={place} place={p} ko={ko} setKo={setKo} annotate={(target) => annotate(target)} />
+      </NearView>
 
-      <Scales placeKey={place} place={p} ko={ko} annotate={(target) => annotate(target, true)} />
+      <NearView anchor="scales" label="From orbit to a single cell">
+        <Scales placeKey={place} place={p} ko={ko} annotate={(target) => annotate(target, true)} />
+      </NearView>
 
       {/* ── Scales ── */}
       <section className="px-5 pb-24 md:px-10">
@@ -903,9 +917,11 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
             Every source, licence and raw data link →
           </Link>
         </div>
-        <p className="mt-4 max-w-[60ch]" style={{ color: 'var(--obs-2)' }}>
-          {SOURCES.map((src) => src.provider).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}. Citations and licences checked on {sourcesFile.accessed}.
-        </p>
+        <Fold className="mt-4" title="Who provides the data" note={`Citations and licences checked on ${sourcesFile.accessed}.`}>
+          <p className="max-w-[60ch]" style={{ color: 'var(--obs-2)' }}>
+            {SOURCES.map((src) => src.provider).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}.
+          </p>
+        </Fold>
       </section>
 
       {/* ── Colophon ── */}

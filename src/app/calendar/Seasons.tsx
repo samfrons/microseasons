@@ -5,12 +5,19 @@
  * Tempelhofer Feld written from one year's records) or as the traditional
  * Japanese entries. The switch only changes the words; each microseason keeps
  * its address and its dates.
+ *
+ * Each entry shows its number, name, dates and one line. What the line rests
+ * on, the name in the other reading and the link to the Observatory open when
+ * the entry is tapped; today's entry starts open. An entry is a plain
+ * <details> with the site's fold styles (`.fold` in globals.css), and its id
+ * is on the <details> so a link to /calendar#slug opens it (see FoldOpener).
  */
 import Link from 'next/link';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { SeasonMark } from '@/components/Commons/SeasonMark';
 import { ACID, FONT_MONO, INK, INK_2, LINE } from '@/lib/design';
+import { koOn } from '@/lib/seasons';
 
 export interface CalendarRow {
   id: number;
@@ -64,6 +71,9 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
     window.dispatchEvent(new Event('ms-calendar-reading'));
   };
   const berlin = reading === 'berlin';
+  // Today's microseason starts open. Worked out on the reader's device, after the page has loaded.
+  const [today, setToday] = useState<number | null>(null);
+  useEffect(() => setToday(koOn(new Date())), []);
 
   return (
     <>
@@ -93,8 +103,8 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
         </div>
         <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.55, maxWidth: '64ch' }}>
           {berlin
-            ? 'Written for this site from one year at Tempelhofer Feld (February 2025 to February 2026): what people recorded within 3 km in each five days, and the weather a model gives for them. Each line says what it rests on. One year at one place, not a rule.'
-            : 'The traditional names, written for Japan centuries ago. They describe Japan’s seasons, not Berlin’s.'}
+            ? 'Written for this site from one year at Tempelhofer Feld (February 2025 to February 2026): what people recorded within 3 km in each five days, and the weather a model gives for them. Open a season to see what its line rests on. One year at one place, not a rule.'
+            : 'The traditional names, written for Japan centuries ago. They describe Japan’s seasons, not Berlin’s. Open a season for its Berlin name.'}
         </p>
         <nav aria-label="Jump to a part of the year" className="mt-3 flex flex-wrap items-center gap-x-5">
           <span style={{ ...mono, color: INK_2 }}>Jump to</span>
@@ -119,26 +129,39 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
               </div>
               <ol className="min-w-0">
                 {t.rows.map((m) => (
-                  <li
-                    key={m.id}
-                    id={m.slug}
-                    className="cal-row grid scroll-mt-24 grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-1 py-5 sm:grid-cols-[3rem_minmax(0,1fr)_auto] lg:scroll-mt-28"
-                    style={{ borderTop: `1px solid ${LINE}` }}
-                  >
-                    <span className="tabular-nums" style={{ ...mono, color: INK_2, paddingTop: 4 }}>
-                      {String(m.id).padStart(2, '0')}
-                      {/* The drawing is of the traditional name, so it leads the entry only on that reading; on the Berlin one it sits beside the traditional name below */}
-                      {!berlin && <SeasonMark id={m.id} size={34} title={`Drawing: ${m.nameEn}`} style={{ display: 'block', marginTop: 8, color: INK }} />}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-[clamp(1.2rem,2vw,1.6rem)]" style={{ margin: 0, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-                        <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: m.colour }} aria-hidden />
-                        {berlin ? m.local.name : m.nameEn}
-                      </p>
-                      {berlin ? (
-                        <>
-                          <p style={{ margin: '6px 0 0', lineHeight: 1.5, maxWidth: '60ch' }}>{m.local.line}</p>
-                          <p style={{ ...mono, fontSize: 10, margin: '6px 0 0', color: INK_2, textTransform: 'none', letterSpacing: '0.02em' }}>
+                  <li key={m.id} style={{ borderTop: `1px solid ${LINE}` }}>
+                    <details id={m.slug} open={m.id === today || undefined} className="fold cal-row scroll-mt-24 lg:scroll-mt-28" style={{ border: 0 }}>
+                      <summary style={{ alignItems: 'flex-start', padding: '20px 0' }}>
+                        <span className="grid min-w-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-1 sm:grid-cols-[3rem_minmax(0,1fr)_auto]">
+                          <span className="row-span-3 tabular-nums sm:row-span-2" style={{ ...mono, color: INK_2, paddingTop: 4 }}>
+                            {String(m.id).padStart(2, '0')}
+                            {/* The drawing is of the traditional name, so it leads the entry only on that reading; on the Berlin one it sits beside the traditional name inside */}
+                            {!berlin && <SeasonMark id={m.id} size={34} title={`Drawing: ${m.nameEn}`} style={{ display: 'block', marginTop: 8, color: INK }} />}
+                          </span>
+                          <span className="fold-title col-start-2 min-w-0" style={{ fontSize: 'clamp(1.2rem, 2vw, 1.6rem)', fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+                            <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: m.colour }} aria-hidden />
+                            {berlin ? m.local.name : m.nameEn}
+                          </span>
+                          <span className="col-start-2 whitespace-nowrap sm:col-start-3 sm:row-start-1 sm:pt-1 sm:text-right" style={{ ...mono, color: INK_2 }}>
+                            {m.dates}
+                          </span>
+                          {berlin ? (
+                            <span className="col-start-2 block min-w-0" style={{ lineHeight: 1.5, maxWidth: '60ch' }}>
+                              {m.local.line}
+                            </span>
+                          ) : (
+                            <span className="col-start-2 block min-w-0" style={{ color: INK_2, lineHeight: 1.5 }}>
+                              <span lang="ja">{m.nameJa}</span> · {m.description}.
+                            </span>
+                          )}
+                        </span>
+                        <span className="fold-mark" aria-hidden="true" style={{ marginTop: 9 }} />
+                      </summary>
+                      {/* Inline styles here and on the summary: the .fold rules come after Tailwind's in globals.css, so a utility class would lose to them */}
+                      <div className="fold-body" style={{ padding: 0 }}>
+                        <div className="pb-3 pl-14 sm:pl-16">
+                        {berlin ? (
+                          <p style={{ ...mono, fontSize: 10, margin: 0, color: INK_2, textTransform: 'none', letterSpacing: '0.02em' }}>
                             <span style={{ color: INK }}>Our reading.</span> From the record: {m.local.basis} ·{' '}
                             <span className="whitespace-nowrap">
                               Traditional: <SeasonMark id={m.id} size={18} style={{ display: 'inline-block', verticalAlign: '-4px', margin: '0 3px 0 2px' }} />
@@ -146,19 +169,17 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
                             </span>{' '}
                             {m.nameEn}
                           </p>
-                        </>
-                      ) : (
-                        <p style={{ margin: '6px 0 0', color: INK_2, lineHeight: 1.5 }}>
-                          <span lang="ja">{m.nameJa}</span> · {m.description}.
-                        </p>
-                      )}
-                    </div>
-                    <div className="col-start-2 flex flex-wrap items-center gap-x-5 sm:col-start-auto sm:flex-col sm:items-end sm:gap-0">
-                      <span style={{ ...mono, color: INK_2 }}>{m.dates}</span>
-                      <Link href={`/observatory/${m.slug}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4" style={mono}>
-                        Open in the Observatory →
-                      </Link>
-                    </div>
+                        ) : (
+                          <p style={{ ...mono, fontSize: 10, margin: 0, color: INK_2, textTransform: 'none', letterSpacing: '0.02em' }}>
+                            <span style={{ color: INK }}>Our reading</span> for Berlin: {m.local.name}
+                          </p>
+                        )}
+                        <Link href={`/observatory/${m.slug}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4" style={mono}>
+                          Open in the Observatory →
+                        </Link>
+                        </div>
+                      </div>
+                    </details>
                   </li>
                 ))}
               </ol>

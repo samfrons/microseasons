@@ -588,3 +588,24 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .cal-wheel-ko, .cal-wheel-today { animation: none; }
 }
+
+/* ------------------------------------------------------------------
+   Fold: a part of a page that opens on a tap (Commons/Fold.tsx). A plain
+   <details>; the line colour and the type come from the page around it,
+   so it sits in the almanac, the Observatory and the installation alike.
+   ------------------------------------------------------------------ */
+.fold { border-block: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.fold + .fold, .fold-list > .fold + .fold { border-top: 0; }
+.fold > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 12px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.fold-title { display: block; font-size: 1.0625rem; line-height: 1.3; font-weight: 500; letter-spacing: -0.01em; }
+.fold-note { display: block; margin-top: 3px; font-size: 0.875rem; line-height: 1.45; opacity: 0.68; }
+.fold-mark { flex: none; position: relative; width: 14px; height: 14px; margin-right: 2px; }
+.fold-mark::before, .fold-mark::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: -0.75px; background: currentColor; transition: transform 0.2s ease; }
+.fold-mark::after { transform: rotate(90deg); }
+.fold[open] > summary .fold-mark::after { transform: rotate(0deg); }
+.fold-body { padding: 4px 0 28px; min-width: 0; }
+@media (hover: hover) { .fold > summary:hover .fold-title { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } }
+@media (prefers-reduced-motion: no-preference) { .fold[open] > .fold-body { animation: ms-fade-in 0.25s ease both; } }
+@media (prefers-reduced-motion: reduce) { .fold-mark::before, .fold-mark::after { transition: none; } }

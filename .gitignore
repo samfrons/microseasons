@@ -41,3 +41,6 @@ next-env.d.ts
 # Python bytecode from the data scripts
 __pycache__/
 scripts/observatory/cache/
+
+# a second build folder for checks (NEXT_DIST_DIR)
+/.next-audit/
