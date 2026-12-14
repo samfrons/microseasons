@@ -12,7 +12,7 @@ import { getJson } from './http';
 import { languageFor } from './language';
 import { fetchNature } from './nature';
 import { SPANS } from './spans';
-import type { Climate, Holiday, Nature, Past, Place, Portrait } from './types';
+import type { Climate, Holiday, Nature, Past, Place, Portrait, Ties } from './types';
 
 const MONTH = 30 * 86400;
 /** One decimal of a degree is about 11 km: finer than the weather grid, coarse enough to share between neighbours. */
@@ -72,6 +72,30 @@ export function climateOf(place: Place): Promise<Climate> {
 
 export function pastOf(place: Place): Promise<Past> {
   return cachedPast(key(place.latitude), key(place.longitude), lastYear());
+}
+
+const cachedTies = unstable_cache(
+  // The year is part of the key only: a new year's birds are read afresh.
+  async (lat: string, lon: string, countryCode: string, _year: number): Promise<Ties> => {
+    const place: Place = { name: '', region: '', country: '', countryCode, latitude: Number(lat), longitude: Number(lon) };
+    // Loaded only when asked for: it brings the map-drawing code, which nothing else here needs.
+    const { fetchTies } = await import('./tiesFetch');
+    return fetchTies(place);
+  },
+  ['almanac-ties-v8'],
+  { revalidate: MONTH },
+);
+
+/**
+ * The regions a place is tied to by birds recorded in each at opposite times of year, with how the weather has
+ * changed at both ends. The two are kept apart: the birds and the map for a month once read, each end's weather for
+ * a month once it has answered, so a day when the weather model is silent does not leave a month of empty figures.
+ */
+export async function tiesOf(place: Place): Promise<Ties> {
+  const year = lastYear();
+  const ties = await cachedTies(key(place.latitude), key(place.longitude), place.countryCode, year);
+  const { addChanges } = await import('./tiesFetch');
+  return addChanges(ties, (p) => cachedPast(key(p.latitude), key(p.longitude), year));
 }
 
 export function natureOf(place: Place): Promise<Nature> {

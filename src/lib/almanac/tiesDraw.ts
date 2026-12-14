@@ -1,0 +1,101 @@
+/**
+ * The few sums the drawing of "what ties this place to others" needs in the
+ * browser. Kept apart from the rest of the reckoning (ties.ts) so the page
+ * does not have to download the calendar's tables to draw a map.
+ */
+import type { Tie } from './types';
+
+const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+export const compass = (degrees: number) => POINTS[Math.round(degrees / 45) % 8];
+
+
+/** How unevenly the two ends of a tie have warmed, °C; null if either is unknown. */
+export const uneven = (t: Pick<Tie, 'here' | 'there'>) => (t.here && t.there ? Math.round(Math.abs(t.here.warming - t.there.warming) * 10) / 10 : null);
+
+/**
+ * Where to put each tie's number on the rim of the map: at its own bearing,
+ * moved apart where two would sit on top of each other.
+ */
+export function rimAngles(bearings: number[], gap = 14): number[] {
+  const n = bearings.length;
+  if (n < 2) return [...bearings];
+  const order = bearings.map((b, i) => ({ b, i })).sort((a, b) => a.b - b.b);
+  // Start just after the widest empty stretch of the rim, so no crowd of numbers straddles the starting point.
+  let start = 0;
+  let widest = -1;
+  for (let k = 0; k < n; k += 1) {
+    const between = (order[(k + 1) % n].b - order[k].b + 360) % 360;
+    if (between > widest) {
+      widest = between;
+      start = (k + 1) % n;
+    }
+  }
+  const seq = Array.from({ length: n }, (_, k) => order[(start + k) % n]);
+  const true_ = seq.map((o) => (o.b < seq[0].b ? o.b + 360 : o.b));
+  const out = [...true_];
+  const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+  for (let k = 0; k < n; ) {
+    // A run of numbers that would touch is spread out evenly, then moved back so its middle stays where it was.
+    let j = k;
+    while (j + 1 < n && true_[j + 1] - out[j] < gap) {
+      out[j + 1] = out[j] + gap;
+      j += 1;
+    }
+    const shift = mean(out.slice(k, j + 1)) - mean(true_.slice(k, j + 1));
+    for (let i = k; i <= j; i += 1) out[i] -= shift;
+    k = j + 1;
+  }
+  const placed = new Array<number>(n);
+  seq.forEach((o, k) => (placed[o.i] = ((out[k] % 360) + 360) % 360));
+  return placed;
+}
+
+/**
+ * The warming view is drawn in flat bands, one for each half degree, like the plates of an atlas: blue where the year
+ * has cooled, pale either side of no change, then rose and crimson to a dark wine red. No orange, ochre or brown (the
+ * owner does not want them, 2026-12-15). Blue against rose-red stays apart for readers who cannot tell red from
+ * green, and each side runs from light to dark, so it reads without telling the hues apart at all.
+ */
+export const WARMING_STEP = 0.5;
+/** The edges between bands, in °C. Below the first edge is band 0; at or above the last is the last band. */
+export const WARMING_EDGES = [-1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3];
+export const WARMING_COLOURS = ['#1f3f7d', '#4b7abb', '#a6c3ea', '#f2eef0', '#f8d2da', '#f3a0b3', '#e96887', '#d33962', '#a51847', '#620a2f'];
+/** Which band a warming in °C falls in: 0 to WARMING_COLOURS.length - 1. */
+export function warmingBand(c: number): number {
+  let band = 0;
+  while (band < WARMING_EDGES.length && c >= WARMING_EDGES[band]) band += 1;
+  return band;
+}
+
+/**
+ * The terrain view: the sea from a bright teal over the shallow shelves down to near black in the trenches, the land
+ * from deep green lowland through light green to lavender and pink highlands and white peaks. No yellow, orange or
+ * brown: under the shading they all turn muddy, and the owner does not want brown (2026-12-15). Heights in metres,
+ * depths as heights below zero.
+ */
+const SEA: [number, string][] = [[0, '#44b8aa'], [200, '#1f8286'], [1000, '#155c69'], [3000, '#0d3746'], [5000, '#08222d'], [8000, '#030d12']];
+const LAND: [number, string][] = [[0, '#0f6a43'], [200, '#1d9457'], [500, '#5fbd72'], [1000, '#93d08e'], [1500, '#b3c9e6'], [2000, '#c7b5ec'], [3000, '#e58fd0'], [4500, '#f7d3e8'], [6000, '#ffffff']];
+/** Ice sheets and glaciers, whatever their height. */
+export const ICE = '#e6f2f5';
+/** A fine line is drawn where the ground crosses each of these heights. */
+export const TERRAIN_LINES = [-6000, -5000, -4000, -3000, -2000, -1000, -200, 0, 200, 500, 1000, 2000, 3000, 4000, 5000];
+export const rgbOf = (hex: string): [number, number, number] => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+export function terrainColour(h: number): [number, number, number] {
+  const stops = h < 0 ? SEA : LAND;
+  const at = Math.abs(h);
+  for (let i = 1; i < stops.length; i += 1) {
+    if (at <= stops[i][0]) {
+      const f = (at - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]);
+      const a = rgbOf(stops[i - 1][1]);
+      const b = rgbOf(stops[i][1]);
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+    }
+  }
+  return rgbOf(stops[stops.length - 1][1]);
+}
+/** Which step of height the ground is on: the number of TERRAIN_LINES at or below it. */
+export function terrainBand(h: number): number {
+  let band = 0;
+  while (band < TERRAIN_LINES.length && h >= TERRAIN_LINES[band]) band += 1;
+  return band;
+}

@@ -101,7 +101,7 @@ export function Maker({
     if (!mounted || !place) return;
     loadRecords();
     // The address always names the place on show, so it can be copied or bookmarked.
-    window.history.replaceState(null, '', addressFor(place));
+    window.history.replaceState(null, '', addressFor(place) + window.location.hash);
     setCopied(false);
     if (justPicked.current) {
       justPicked.current = false;

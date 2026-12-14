@@ -1,15 +1,17 @@
 /**
- * POST /api/calendar/portrait   { place, part: 'climate' | 'nature' | 'past' }
+ * POST /api/calendar/portrait   { place, part: 'climate' | 'nature' | 'past' | 'ties' }
  * What the public record says about a place: its usual weather in each of the
  * 72 spans, or what has been seen living there and when. Open to everyone;
  * reads free services only and keeps each answer for a month. The two parts
  * are asked for separately because the weather arrives in about two seconds
  * and the sightings take closer to ten. A third part, 'past', is the same
- * place's temperatures thirty years apart, for "how far has it moved".
+ * place's temperatures thirty years apart, for "how far has it moved". A
+ * fourth, 'ties', is asked for only when a visitor reaches that part of the
+ * page: the regions its half-year birds are recorded in the rest of the year.
  */
 import { NextResponse, type NextRequest } from 'next/server';
 import { languageFor } from '@/lib/almanac/language';
-import { climateOf, holidaysOf, natureOf, pastOf, readPlace } from '@/lib/almanac/portrait';
+import { climateOf, holidaysOf, natureOf, pastOf, readPlace, tiesOf } from '@/lib/almanac/portrait';
 import { SPANS } from '@/lib/almanac/spans';
 
 export const dynamic = 'force-dynamic';
@@ -25,6 +27,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ past: await pastOf(place) });
     } catch (e) {
       return NextResponse.json({ past: null, error: `The earlier weather record could not be read for this place${why(e)}.` });
+    }
+  }
+  if (body?.part === 'ties') {
+    try {
+      return NextResponse.json({ ties: await tiesOf(place) });
+    } catch (e) {
+      return NextResponse.json({ ties: null, error: `The records that tie this place to others could not be read${why(e)}.` });
     }
   }
   if (body?.part === 'nature') {

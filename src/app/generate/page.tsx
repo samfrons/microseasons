@@ -23,12 +23,15 @@ const IDEA: [string, string][] = [
   ['The year in 72 parts', `Japan’s old almanac cuts the year into 72 seasons of about five days, each named for what happens then. The first, on 4 February: “${SPANS[0].classic}”.`],
   ['Named again for your place', 'Each of the 72 is renamed from what the records say happens where you live: its weather, its light, and the plants and animals people have recorded there.'],
   ['And how far each has moved', 'Every season is set against the same days thirty years ago, so you can see which have warmed and by how many days they now come earlier or later.'],
+  ['And what ties it to elsewhere', 'A map of the regions where the birds that spend half the year with you are recorded in the other half, and how the weather has changed at both ends.'],
 ];
 
 const SOURCES: [string, string, string][] = [
   ['Weather', 'NASA POWER daily values, 2016 to 2025 for the usual year and 1981 to 1995 against 2011 to 2025 for the change. A global weather model on a grid of about 50 km, so it describes the district, not one street.', 'https://power.larc.nasa.gov/'],
   ['Day length', 'Worked out from the latitude of the place.', ''],
   ['Plants and animals', 'iNaturalist records that two or more people agree on, within 15 km (wider where few have been made). They show where people looked and what they photographed.', 'https://www.inaturalist.org/'],
+  ['Ties to other places', 'Birds recorded within 40 km in June to August or December to February only (iNaturalist), and where the same species are recorded in the other of the two (GBIF, which gathers eBird, national bird atlases and museum records).', 'https://www.gbif.org/'],
+  ['The map under the ties', 'Land height and sea-floor depth from NOAA’s ETOPO1; NASA’s Blue Marble satellite picture of August 2004; and for the warming view the same weather model as above, read at points 10° apart.', 'https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/'],
   ['Public holidays', 'Nager.Date, for the current year.', 'https://date.nager.at/'],
   ['Finding the place', 'Photon, a search of OpenStreetMap.', 'https://photon.komoot.io/'],
 ];
@@ -47,7 +50,8 @@ const LIMITS = [
   'The weather is a model on a coarse grid. A valley, a coast or a city centre can differ from its square by a degree or more, and the model’s snow is not used unless the days are also at or below freezing.',
   'The change since 1981 to 1995 is the same model compared with itself. Checked against the weather station at Berlin-Tempelhof it reads about 0.2 °C high (1.6 °C against the station’s 1.4 °C), and the days by which spring has moved agree to within two. Elsewhere it has not been checked.',
   'Two periods of fifteen years differ by chance as well as by a changing climate, and a town that has grown is warmer for that reason too. The figures say how much has changed, not why.',
-  'It does not show what the change does to living things that depend on each other’s timing, here or in the places their travels connect. Sightings are too uneven from year to year to date a flowering or an arrival.',
+  'The lines to other places say that the same kinds of bird are recorded at both ends in opposite seasons. They do not follow single birds, they favour countries with many birdwatchers, and they miss birds that go where nobody records them (the Arctic, the open sea). Only birds are followed: not insects, fish, seeds or anything else that travels.',
+  'Nothing here shows what the change does to living things that depend on each other’s timing, at either end of a line. Sightings are too uneven from year to year to date a flowering or an arrival.',
 ];
 
 /** How a calendar made here differs from the Berlin one on this site, so nobody expects the wrong thing. */
@@ -56,6 +60,7 @@ const COMPARE: [string, string, string][] = [
   ['Weather', 'One year (2025 to 2026), from a weather model', 'The usual of the last ten years, from a weather model'],
   ['Living things', 'Sightings people recorded within 3 km', 'Sightings people recorded near your place, by their best weeks'],
   ['Change over time', 'Weather stations back to the 1800s, in the Observatory', 'A weather model, 1981 to 1995 against 2011 to 2025'],
+  ['Other places', 'Four sites compared, in the Observatory', 'Up to six regions its half-year birds are also recorded in'],
   ['What each name shows', 'The record it rests on', 'The record it rests on'],
   ['What it is', 'A first draft for one year', 'A first draft for you to read, rename and keep'],
 ];
@@ -77,7 +82,7 @@ export default function GeneratePage() {
                 The 72 seasons of where you live.
               </h1>
               <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '50ch' }}>
-                Name a place. Its year appears at once, in 72 seasons of five days, with how far each has moved in thirty years. No account, nothing to pay.
+                Name a place. Its year appears at once, in 72 seasons of five days, with how far each has moved in thirty years and which other places it is tied to. No account, nothing to pay.
               </p>
             </>
           }
@@ -106,7 +111,7 @@ export default function GeneratePage() {
             What you get is written by rules from public records, not by a person who lives there. The weather is modelled on a grid of about 50 km; the sightings show only where people looked. Read it against what you know and correct it.
           </p>
           <FoldList>
-            <Fold title="The five sources it is written from" note="NASA weather, the latitude, iNaturalist, public holidays, OpenStreetMap. All free; each answer is kept for a month.">
+            <Fold title="The six sources it is written from" note="NASA weather, the latitude, iNaturalist, GBIF, public holidays, OpenStreetMap. All free; each answer is kept for a month.">
               <ul style={list}>
                 {SOURCES.map(([what, text, url]) => (
                   <li key={what} className="grid grid-cols-1 gap-x-4 py-2.5 sm:grid-cols-[11rem_minmax(0,1fr)]" style={{ borderTop: `1px solid ${LINE}` }}>
@@ -130,14 +135,14 @@ export default function GeneratePage() {
                 ))}
               </ol>
             </Fold>
-            <Fold title="What it cannot tell you" note="Six limits of the records and of the rules.">
+            <Fold title="What it cannot tell you" note="Seven limits of the records and of the rules.">
               <ul style={list}>
                 {LIMITS.map((t) => (
                   <li key={t} className="py-2.5" style={{ borderTop: `1px solid ${LINE}` }}>{t}</li>
                 ))}
               </ul>
             </Fold>
-            <Fold title="How yours differs from the Berlin calendar on this site" note="Six differences, side by side.">
+            <Fold title="How yours differs from the Berlin calendar on this site" note="Seven differences, side by side.">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left" style={{ borderCollapse: 'collapse', lineHeight: 1.45 }}>
                   <thead>

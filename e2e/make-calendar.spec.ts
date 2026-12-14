@@ -37,6 +37,12 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
   await expect(page.locator('li[id^="s-"]')).toHaveCount(72);
   expect(new Set(await page.locator('li[id^="s-"] h4').allTextContents()).size).toBe(72);
 
+  // The regions its half-year birds are recorded in come when that part of the page is reached.
+  await page.getByRole('heading', { level: 3, name: 'How far the year has moved here' }).scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 600);
+  await expect(page.getByRole('heading', { level: 3, name: 'What ties this place to others' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Recorded, then modelled.')).toBeVisible({ timeout: 90_000 });
+
   // Its records are one fold away.
   await page.getByText(/^The records for Oaxaca/).click();
   await expect(page.getByText('Mean temperature of the year')).toBeVisible();

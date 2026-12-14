@@ -222,3 +222,64 @@ export type MakeEvent =
   | { type: 'season'; season: Season }
   | { type: 'done'; slug: string }
   | { type: 'error'; message: string };
+
+/** A bird recorded around the place in one half of the year only. */
+export interface Traveller {
+  /** Scientific name. */
+  name: string;
+  english: string | null;
+  /** Records around the place in its season there. */
+  here: number;
+  /** Of its records elsewhere in the other season, the share that fall in this region (0 to 1). */
+  share: number;
+}
+
+/** How the weeks of a journey have changed at one end of it, in the weather model. */
+export interface EndChange {
+  /** °C, now against then. */
+  warming: number;
+  /** Days by which those weeks' temperature now comes earlier (below zero) or later; null where the year is too even to say. */
+  days: number | null;
+}
+
+/** A region the place is tied to by birds recorded in each at opposite times of year. */
+export interface Tie {
+  /** ISO country code. */
+  code: string;
+  region: string;
+  /** The middle of those birds' records there. */
+  latitude: number;
+  longitude: number;
+  km: number;
+  /** Compass bearing from the place, in degrees. */
+  bearing: number;
+  /** When its birds are at the place; they are in the region in the other of the two. */
+  season: 'dec-feb' | 'jun-aug';
+  /** The travellers' shares added up: about how many species' worth of records the region holds. */
+  weight: number;
+  travellers: Traveller[];
+  here: EndChange | null;
+  there: EndChange | null;
+  /** Where it sits on the map, as fractions of the map's width and height. */
+  x: number;
+  y: number;
+}
+
+export interface Ties {
+  source: string;
+  /** Birds were counted within this distance of the place. */
+  radiusKm: number;
+  /** Degrees of longitude either side of the place that were searched for them. */
+  band: number;
+  /** How many birds are recorded here in one half of the year only, and how many of those were followed. */
+  found: number;
+  followed: number;
+  ties: Tie[];
+  thenYears: [number, number] | null;
+  nowYears: [number, number] | null;
+  /**
+   * A map centred on the place, true in direction from it: the land as one SVG path on a square of `size`. A place
+   * `km` away is drawn (km / reachKm) ^ power of the way to the edge; power is 1 where distance is drawn true.
+   */
+  map: { land: string; size: number; reachKm: number; power: number; /** The point the map is drawn around. */ centre: { latitude: number; longitude: number } };
+}

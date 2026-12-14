@@ -8,8 +8,10 @@
  * waits on a writing service or an account.
  */
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Fold } from '@/components/Commons/Fold';
+import { NearView } from '@/components/Commons/NearView';
 import { inkOn } from '@/lib/almanac/colour';
 import type { Made } from '@/lib/almanac/make';
 import { SPAN_LENGTH, daysText, shiftText, shifts, smooth, yearShift, type Shift } from '@/lib/almanac/shift';
@@ -18,6 +20,9 @@ import { measures, type Measures, type Units } from '@/lib/almanac/units';
 import { ACID, INK, INK_2, INK_3, LINE, SOFT } from '@/lib/design';
 import { YearWheel } from './YearWheel';
 import { MONTHS, fromFeb4, label, spanOn } from './ui';
+
+// Its code is fetched with its records, when the reader comes near it.
+const Ties = dynamic(() => import('./Ties').then((m) => m.Ties), { ssr: false });
 
 const years = (y: [number, number]) => `${y[0]}–${y[1]}`;
 
@@ -196,6 +201,11 @@ export function InstantCalendar({
           </>
         )}
       </section>
+
+      {/* About ninety requests to free services, so it is only asked for when the reader comes near. */}
+      <NearView anchor="ties" minHeight={320} margin="600px 0px" label="What ties this place to others">
+        <Ties placeName={placeName} units={units} />
+      </NearView>
 
       <section className="min-w-0" aria-labelledby="next">
         <p style={{ ...label, margin: 0, color: INK_2 }}>The year from here</p>
