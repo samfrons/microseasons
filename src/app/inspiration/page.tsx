@@ -10,7 +10,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LightBoxStage } from '@/components/Inspiration/LightBoxStage';
-import type { LightBoxSeason } from '@/components/Inspiration/LightBox';
+import type { Ground, LightBoxSeason } from '@/components/Inspiration/lightBoxShapes';
 import { SiteFooter } from '@/components/Commons/ui';
 import { microseasons } from '@/data/microseasons';
 import { CONCEPT_PICTURES, PANEL_VERSIONS } from '@/data/panelVersions';
@@ -28,17 +28,24 @@ export const metadata: Metadata = {
 const mono = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase' as const };
 const wrap = 'mx-auto w-full max-w-[1280px] px-5 md:px-10';
 
-/** The height of the ground along five west-to-east lines through the Berlin square, north to south, each scaled 0 to 1 and lightly smoothed. */
-function ridgeLines(): number[][] {
+/**
+ * The height of the ground over the Berlin square, 0 (lowest) to 1 (highest).
+ * Smoothed four times over, each point with its four neighbours, so a board
+ * cut along one height has broad, clean edges and no specks.
+ */
+function groundGrid(): Ground {
   const a = areas.berlin;
   const n = a.elevN;
   const lo = Math.min(...a.elev);
   const hi = Math.max(...a.elev);
-  return [0.12, 0.31, 0.5, 0.69, 0.88].map((v) => {
-    const row = Math.round(v * (n - 1));
-    const raw = Array.from({ length: n }, (_, i) => (a.elev[row * n + i] - lo) / (hi - lo || 1));
-    return raw.map((_, i) => (raw[Math.max(0, i - 1)] + raw[i] * 2 + raw[Math.min(n - 1, i + 1)]) / 4);
-  });
+  let h = a.elev.map((v) => (v - lo) / (hi - lo || 1));
+  for (let pass = 0; pass < 4; pass++) {
+    const at = (i: number, j: number) => h[Math.min(n - 1, Math.max(0, j)) * n + Math.min(n - 1, Math.max(0, i))];
+    const next: number[] = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) next.push((at(i, j) * 4 + at(i - 1, j) + at(i + 1, j) + at(i, j - 1) + at(i, j + 1)) / 8);
+    h = next;
+  }
+  return { n, h: h.map((v) => Math.round(v * 1000) / 1000) };
 }
 
 /** How many days a season lasts, counted on a year of 365 days. */
@@ -93,7 +100,7 @@ function Stage({ n, when, title, kind, children, lead }: { n: string; when: stri
 const MODEL_ORDER = ['table-flat', 'table-upright', 'table-beside', 'table-below', 'panel-built', 'panel-apart', 'table-touch', 'table', 'ring', 'hall', 'monolith', 'standing-grid'];
 
 export default function InspirationPage() {
-  const ridges = ridgeLines();
+  const ground = groundGrid();
   const seasons: LightBoxSeason[] = microseasons.slice(0, 72).map((m) => {
     const w = waterFor(m.id);
     return { id: m.id, name: m.nameEn, dates: dateRange(m), days: daysIn(m), colour: w.colour, deep: w.deep, density: w.density, level: w.level, bubbles: w.bubbles, words: w.words };
@@ -211,16 +218,16 @@ export default function InspirationPage() {
       <Stage
         n="06"
         when="December 2026"
-        kind="New concept, drawn live"
+        kind="New concept, 3D model"
         title="The light-box panel."
-        lead="A new direction, made the way the light-box collages of cut plywood and lucite are made, and shown as they are: two shallow pale boxes side by side on a shelf, this season and the next. Each box is a stack of plywood with an opening cut through it and light behind. The striped leaf is the vessel, a stack of lucite fins holding the culture, coloured and filled by that season’s weather. The dark figure standing in the opening is the season’s own drawing, cut out. The steps at the bottom are cut to the real height of the ground along two lines through Tempelhofer Feld, with a peg for each day; the dark strip under them is the mud and its fuel cell, which runs the one small light."
+        lead="Our panel and the light box, put together. The back of the box is the panel as it is now: glass holding living culture over mud, in that season’s colour, lit from behind. In front of it the ground of Tempelhofer Feld, which the panel already carries in oak, is cut into six layers of wood along its real contours and stacked, so the light comes up through the low ground. A sheet of clear lucite follows the lowest contour and glows along its cut edge. The season’s own drawing is cut out dark and stands in front. Two boxes sit side by side on a shelf, this season and the next. It is a 3D model, so the light and the shadows are real."
       >
-        <LightBoxStage seasons={seasons} ridges={ridges} today={koOn(new Date())} />
+        <LightBoxStage seasons={seasons} ground={ground} today={koOn(new Date())} />
         <ul className="mt-12 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-3" style={{ listStyle: 'none', padding: 0, margin: '48px 0 0', borderTop: `1px solid ${LINE}`, paddingTop: 20 }}>
           {[
             ['What it keeps', 'Living culture over mud, the backlight, the season’s drawing, and water that follows the season: everything the standing calendar has.'],
-            ['What it adds', 'A figure. Each season is known by its own cut-out drawing before any word is read, and the box is an object to look into, not a window in a grid.'],
-            ['What is not worked out', 'How a leaf-shaped stack of fins holds water and is kept clean, and whether the plywood stays dry beside it. No part has been drawn for making.'],
+            ['What it adds', 'Light through the ground. The culture is seen through the land it grows on, and each season is known by its own cut-out drawing before any word is read.'],
+            ['What is not worked out', 'How deep the box must be for the glass, the lights and the six layers, and how the wood stays dry in front of the glass. No part has been drawn for making.'],
           ].map(([k, v]) => (
             <li key={k} className="min-w-0">
               <p style={{ ...mono, margin: 0 }}>{k}</p>
