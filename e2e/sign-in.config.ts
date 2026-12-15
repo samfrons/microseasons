@@ -5,7 +5,7 @@ import base from '../playwright.config';
 export default defineConfig({
   ...base,
   testDir: '.',
-  testMatch: ['sign-in.spec.ts', 'make-calendar.spec.ts'],
+  testMatch: ['sign-in.spec.ts', 'make-calendar.spec.ts', 'rewrite-calendar.spec.ts'],
   fullyParallel: false,
   workers: 1,
   reporter: 'list',

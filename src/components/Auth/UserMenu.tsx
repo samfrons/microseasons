@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { usePathname, useRouter } from 'next/navigation';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAuthStore } from '@/store/useAuthStore';

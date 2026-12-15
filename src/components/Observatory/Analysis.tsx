@@ -7,8 +7,9 @@
  * satellite pixel has seen before and since. The numbers are worked out on
  * the server (src/lib/analysis.ts) and arrive here ready to draw.
  */
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { BandChart, SEASON_TICKS, YearChart } from '@/components/Analysis/charts';
+import { Fold, FoldList } from '@/components/Commons/Fold';
 import { OBS_CHART } from '@/components/Analysis/theme';
 import type { PlaceAnalysis } from '@/lib/analysis';
 import { SOIL_EARLY, SOIL_LATE, LEAF_KO } from '@/lib/analysisSpans';
@@ -62,9 +63,7 @@ export default function Analysis({ place, ko, setKo, data }: { place: Place; ko:
         microseasons. Give every assumption its range and that becomes {Math.round(c.awake.p05)} to {Math.round(c.awake.p95)}.
       </p>
       <p className="mt-6 max-w-[62ch]" style={{ color: 'var(--obs-2)' }}>
-        Awake means above half of its best voltage. The line is the single best guess for each microseason of this cycle; the grey is where
-        nine answers in ten fall when the plateau, the cold response and the optimum are each drawn from what published cells have done. No
-        cell has been built here.{' '}
+        Awake means above half of its best voltage. No cell has been built here.{' '}
         <Link href="/methodology#cell" className="border-b" style={{ color: 'var(--obs-ink)' }}>
           How this is worked out
         </Link>
@@ -83,7 +82,15 @@ export default function Analysis({ place, ko, setKo, data }: { place: Place; ko:
         />
       </div>
 
-      <div className="mt-10 grid grid-cols-1 md:grid-cols-4">
+      <FoldList className="mt-10">
+      <Fold title="What the line and the grey band mean">
+        <p className="max-w-[62ch]" style={{ color: 'var(--obs-2)' }}>
+          The line is the single best guess for each microseason of this cycle; the grey is where nine answers in ten fall when the plateau,
+          the cold response and the optimum are each drawn from what published cells have done.
+        </p>
+      </Fold>
+      <Fold title="The year in four figures" note="Mean voltage, awake then and now, the trend since 1981, and what to measure first">
+      <div className="grid grid-cols-1 md:grid-cols-4">
         <Stat k="Mean over the year" v={`${num(c.mean.p50)} V`} note={`Somewhere between ${num(c.mean.p05)} and ${num(c.mean.p95)} V.`} />
         <Stat
           k="Awake, then and now"
@@ -101,9 +108,10 @@ export default function Analysis({ place, ko, setKo, data }: { place: Place; ko:
           note={topPrior ? `${topPrior.label}: the spread in the yearly mean follows it most closely (rank correlation ${num(Math.abs(top.rho))}).` : ''}
         />
       </div>
+      </Fold>
 
-      <h3 className="mt-16 text-[1.35rem] tracking-[-0.02em]">How long the cell&apos;s season has been</h3>
-      <p className="mt-2 max-w-[62ch]" style={{ color: 'var(--obs-2)' }}>
+      <Fold title="How long the cell's season has been" note="Year by year. A model of the ground driving a model of the cell: two steps from anything measured.">
+      <p className="max-w-[62ch]" style={{ color: 'var(--obs-2)' }}>
         The same best-guess cell, given the soil temperature of every year the reanalysis holds. A model of the ground driving a model of
         the cell: two steps from anything measured.
         {off !== null && ` Run on one yearly mean temperature instead of 72 steps, this cycle's answer would be off by ${num(Math.abs(off), 0)}%.`}
@@ -120,11 +128,11 @@ export default function Analysis({ place, ko, setKo, data }: { place: Place; ko:
           ariaLabel={`Microseasons per year in which the modelled cell in ${place.name} is awake, ${mud.years[0]?.year} to ${mud.years[mud.years.length - 1]?.year}.${perDecade === null ? '' : ` Trend ${signed(perDecade)} per decade.`}`}
         />
       </div>
+      </Fold>
 
       {closure && (
-        <>
-          <h3 className="mt-16 text-[1.35rem] tracking-[-0.02em]">Since the pit closed</h3>
-          <p className="mt-2 max-w-[62ch]" style={{ color: 'var(--obs-2)' }}>
+        <Fold title="Since the pit closed" note="Measured: one satellite pixel, each year since 2000. It says the ground changed, not why.">
+          <p className="max-w-[62ch]" style={{ color: 'var(--obs-2)' }}>
             One satellite pixel, {place.pixelM} m wide, over the pit yard: its mean greenness from early May to early October (microseasons{' '}
             {LEAF_KO[0]} to {LEAF_KO[1]}), each year since 2000. It averaged{' '}
             <span style={{ color: 'var(--obs-ink)' }}>{closure.before === null ? 'no value' : num(closure.before)}</span> in the years before{' '}
@@ -150,8 +158,9 @@ export default function Analysis({ place, ko, setKo, data }: { place: Place; ko:
           <p className="obs-label mt-3" style={{ color: 'var(--obs-3)' }}>
             Measured | MODIS MOD13Q1, usable looks only | years with fewer than five usable looks left blank
           </p>
-        </>
+        </Fold>
       )}
+      </FoldList>
     </section>
   );
 }

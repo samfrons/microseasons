@@ -17,13 +17,18 @@
  * P&ID per panel). The sheets are declarative specs, linted before they are
  * drawn; each prints its lint result under itself.
  *
+ * Long lists, tables and all but the first drawing are shut until asked for
+ * (see Fold): each section shows its lead, its model or headline figures and
+ * its caveats. Every statement that nothing is built or measured stays in view.
+ *
  * White paper, black ink, one acid accent for whatever is live: the `classic` theme of
  * the sheets, carried through the whole page. The blueprint plate is one
  * chip away on every sheet.
  */
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
-import { useMemo, useState, type ReactNode } from 'react';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { Fold, FoldList } from '@/components/Commons/Fold';
 import { SideNav } from '@/components/Schematics/SideNav';
 import type { TwinAnalysis } from '@/components/DigitalTwin/YearSection';
 import { PALETTES, type TwinTheme } from '@/lib/twin/blueprint';
@@ -73,6 +78,30 @@ function Sheet({ id, drawing, title, blurb, lint, children }: { id: string; draw
   );
 }
 
+/**
+ * A sheet that stays shut until asked for. The id is on the fold itself, so the
+ * contents list can still find it and a link to it opens it.
+ */
+function FoldedSheet({ id, drawing, title, gist, blurb, lint, children }: { id: string; drawing: string; title: string; gist: string; blurb: string; lint: LintResult; children: ReactNode }) {
+  return (
+    <Fold
+      id={id}
+      className="scroll-mt-24"
+      title={
+        <>
+          {title}{' '}
+          <span style={{ ...mono, color: '#5c5c5c', fontWeight: 400, display: 'inline-block', marginLeft: 6 }}>Drawing {drawing}</span>
+        </>
+      }
+      note={gist}
+    >
+      <p style={{ lineHeight: 1.55, color: '#374151', margin: '0 0 14px', maxWidth: 720 }}>{blurb}</p>
+      {children}
+      <LintLine result={lint} />
+    </Fold>
+  );
+}
+
 export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis }) {
   // Paper or the dark plate, for every drawing and table from section 06 down.
   const [theme, setTheme] = useState<TwinTheme>('classic');
@@ -82,6 +111,12 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
   const today = useMemo(() => panelForDate(twin.panels, new Date())?.panel ?? twin.panels[0], [twin]);
   const venue = useMemo(() => buildVenuePlan(twin), [twin]);
   const [panel, setPanel] = useState<CalendarPanel>(today);
+  // A panel clicked on the layout sheet opens its own diagram, which is shut until then.
+  const openPanel = useCallback((p: CalendarPanel) => {
+    setPanel(p);
+    const sheet = document.getElementById('panel-diagram');
+    if (sheet instanceof HTMLDetailsElement) sheet.open = true;
+  }, []);
   const panelSheet = useMemo(() => buildPanelPid(panel), [panel]);
   const lint = useMemo(() => ({ twin: lintCalendarTwin(twin), venue: lintVenuePlan(venue), array: lintPid(arrayPid), panel: lintPid(panelSheet) }), [twin, venue, panelSheet]);
   const t = buildTime();
@@ -120,8 +155,8 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
           <p style={{ ...mono, color: INK, margin: 0 }}>Microseasons | the living installation | proposed</p>
           <h1 style={{ fontSize: 'clamp(2.4rem, 6vw, 5rem)', lineHeight: 0.98, letterSpacing: '-0.03em', fontWeight: 500, margin: '10px 0 16px', maxWidth: '15ch' }}>A room of 72 living panels, one for each season.</h1>
           <p style={{ maxWidth: 720, lineHeight: 1.55, margin: 0, color: '#374151', fontSize: 'clamp(1.05rem, 1.5vw, 1.2rem)' }}>
-            The installation would bring the calendar indoors: seventy-two glass panels of algae over mud, one for each five-day season, lit so that the year can be read across a room. It is a
-            design. Nothing has been built yet.
+            The calendar brought indoors: seventy-two glass panels of algae over mud, one for each five-day season, lit so the year can be read across a room. It is a design. Nothing has been
+            built yet.
           </p>
           <p style={{ ...mono, margin: '16px 0 0', padding: '8px 10px', border: `1px dashed ${INK}`, display: 'inline-block' }}>A design, not a record | nothing has been cut or measured | every time is an estimate</p>
 
@@ -149,7 +184,7 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
             {[
               ['What you would see', 'Seventy-two panels, one for each microseason, in the order of the year from 4 February. Today’s panel is the lit one. Each carries a small screen that moves through what was measured, seen and modelled in its five days.'],
               ['What is alive', 'Each panel is a small living cell between two panes of glass: microbes on an electrode buried in mud, and algae in the water above it.'],
-              ['What changes through the year', 'The colour of each panel follows the organisms proposed to lead it at that time of year, from red snow algae in winter to blue-green blooms in the heat. This is a design proposal for a temperate pond, not a measured succession.'],
+              ['What changes through the year', 'Each panel’s colour follows the organisms proposed to lead it at that time of year, from red snow algae in winter to blue-green blooms in the heat. A design proposal for a temperate pond, not a measured succession.'],
               ['What powers it', 'The microbes in the mud make a small current: enough to measure, not enough to light the calendar. The panel lights would run from a battery or the mains.'],
               ['What exists today', 'The models, the drawings and the numbers on this page, with the checks that show where the design breaks against the physics. The first thing to be built is smaller: a jar of mud, measured.'],
               ['How long a panel would take', `About ${Math.round(t.hands / 60)} hours of work for one panel, estimated, in ${STEPS.length} steps.`],
@@ -169,8 +204,8 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
           <p style={{ ...mono, color: INK, margin: 0 }}>The engineering study | drawings MS-CAL-001 to 004</p>
           <h2 style={{ fontSize: 'clamp(2rem, 4.6vw, 3.8rem)', lineHeight: 1, letterSpacing: '-0.03em', fontWeight: 500, margin: '10px 0 16px', maxWidth: '16ch' }}>How we would build a panel.</h2>
           <p style={{ maxWidth: 720, lineHeight: 1.55, margin: 0, color: '#374151' }}>
-            For a reader who wants the detail. This part takes one panel apart, puts it together in {STEPS.length} steps, and says what the whole object would take to make. Then the drawings, the
-            numbers they rest on, and the design run through a year.
+            For a reader who wants the detail: one panel taken apart and put together in {STEPS.length} steps, what the whole object would take to make, then the drawings, the numbers they rest
+            on, and the design run through a year.
           </p>
 
           {/* Two forms on one page: say which is which before the reader meets them */}
@@ -188,8 +223,8 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
                 </li>
               </ul>
               <p style={{ margin: '10px 0 0', lineHeight: 1.55, color: '#374151' }}>
-                Both stay public, with the checks that show where each one breaks against the physics, so the reasoning can be followed before anything is cut. The first thing to be
-                built is smaller than either: a jar of mud, measured, in the fellowship year.
+                Both stay public, with the checks that show where each breaks against the physics. The first thing to be built is smaller than either: a jar of mud, measured, in the
+                fellowship year.
               </p>
             </div>
             <a
@@ -210,23 +245,23 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
       </header>
 
       <main style={{ maxWidth: 1240, margin: '0 auto', padding: '24px 24px 96px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 72 }}>
-        <Section id="parts" n="01" title="Take it apart" lead="Pull the slider to separate the layers, cut the panel in half to see inside, and click any part or number. From the outside in: the glass coil, the outer pane, the frame, the mud with the anode in it and the green water with the cathode near its surface, the inner pane, and the film that catches a projection.">
+        <Section id="parts" n="01" title="Take it apart" lead="Pull the slider to separate the layers, cut the panel in half, and click any part or number. From the outside in: glass coil, outer pane, frame, mud with the anode in it, green water with the cathode near its surface, inner pane, and the film that catches a projection.">
           <Explorer />
         </Section>
 
-        <Section id="build" n="02" title="Put it together" lead="The same panel, in the order it would be made. Parts arriving in a step are highlighted. Every step lists what it needs, what to do, and the check that says it is done, with how far that check can be trusted.">
+        <Section id="build" n="02" title="Put it together" lead="The same panel in the order it would be made. Each step highlights the parts it adds and lists what it needs, what to do, and the check that says it is done, with how far that check can be trusted.">
           <BuildSequence />
         </Section>
 
-        <Section id="whole" n="03" title="Join seventy-two" lead="Two ways to join seventy-two panels, one for each microseason. The standing calendar is one object you can walk round: a lit grid of culture over mud on an open steel stand. The ring hangs them in a circle, each carrying a projection of its own five days. Click a panel to step up to it.">
+        <Section id="whole" n="03" title="Join seventy-two" lead="Two ways to join the seventy-two panels. The standing calendar is one object you can walk round: a lit grid of culture over mud on an open steel stand. The ring hangs them in a circle, each carrying a projection of its own five days. Click a panel to step up to it.">
           <Whole panels={twin.panels} today={today} />
         </Section>
 
-        <Section id="needs" n="04" title="What it takes" lead="One panel, then seventy-two of them: time, parts, tools, and the rooms and people the work assumes.">
+        <Section id="needs" n="04" title="What it takes" lead="One panel, then seventy-two: time and parts here, with the lists of materials, tools, rooms, people and safety under them.">
           <Requirements />
         </Section>
 
-        <Section id="open" n="05" title="Before anything is cut" lead="Working out the build showed what nobody has yet decided or checked: how heavy a panel is, what the glass must be, how little power it gives. These are open, not solved.">
+        <Section id="open" n="05" title="Before anything is cut" lead="Working out the build showed what nobody has yet decided or checked: how heavy a panel is, what the glass must be, how little power it gives. These are open, not solved. Open one to see why it matters.">
           <OpenQuestions />
         </Section>
 
@@ -236,8 +271,8 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
           title="The drawings"
           lead={
             <>
-              Nothing here is hand-drawn. Each sheet is generated from a written description of the object (its equipment, instruments, pipes and states), which is checked against the drawing standard ISA-5.1 and against the object&apos;s own
-              geometry before anything is drawn. The buttons under a sheet light one state of the object or switch to the blueprint version; the arrow downloads the drawing as shown.{' '}
+              Nothing here is hand-drawn: each sheet is generated from a written description of the object (equipment, instruments, pipes, states), checked first against the drawing standard ISA-5.1 and the object&apos;s own geometry. The
+              buttons under a sheet light one state or switch to the blueprint version; the arrow downloads the drawing as shown.{' '}
               <a href={DOC_URL} target="_blank" rel="noreferrer" style={{ color: INK, textDecoration: 'underline' }}>
                 How the sheets work
               </a>{' '}
@@ -258,41 +293,44 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
           </div>
 
           <Sheet id="panel-layout" drawing={twin.title.drawing} title="Panel layout: both faces" blurb="The object from both sides: thirty-six panels per face, the culture loop, the bus rails and the crossover through the plinth head. Click a panel to open its own sheet below." lint={lint.twin}>
-            <CalendarTwinSheet key={theme} spec={twin} initialState="today" theme={theme} onSelectPanel={setPanel} />
+            <CalendarTwinSheet key={theme} spec={twin} initialState="today" theme={theme} onSelectPanel={openPanel} />
           </Sheet>
 
-          <Sheet id="system-diagram" drawing={arrayPid.title.drawing} title="System diagram: water and power" blurb="Reservoir, pump and the seventy-two-panel loop, the return and drain, and the cells onto the bus, with the instrument loops and the interlocks." lint={lint.array}>
-            <PidSheet key={theme} spec={arrayPid} theme={theme} />
-          </Sheet>
+          {/* The other three sheets stay shut; a link to one, or a click on a panel above, opens it. */}
+          <FoldList className="mt-7">
+            <FoldedSheet id="system-diagram" drawing={arrayPid.title.drawing} title="System diagram: water and power" gist="Reservoir, pump and the seventy-two-panel loop, and the cells onto the bus." blurb="Reservoir, pump and the seventy-two-panel loop, the return and drain, and the cells onto the bus, with the instrument loops and the interlocks." lint={lint.array}>
+              <PidSheet key={theme} spec={arrayPid} theme={theme} />
+            </FoldedSheet>
 
-          <Sheet id="panel-diagram" drawing={panelSheet.title.drawing} title={`One panel’s diagram: #${panel.n} ${panel.nameEn}`} blurb="One panel as a process: the anode chamber, the membrane, the culture window and cathode, the light and the day strip. Seventy-two of these exist; pick one." lint={lint.panel}>
-            <div role="group" aria-label="Choose a panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 4, margin: '0 0 16px', maxHeight: 180, overflowY: 'auto', border: `1px solid ${INK}`, padding: 8 }}>
-              {twin.panels.map((p) => {
-                const on = p.id === panel.id;
-                return (
-                  <button key={p.id} type="button" aria-pressed={on} onClick={() => setPanel(p)} title={`${p.tag} · ${p.nameEn} · ${p.solarTerm}`} style={{ ...mono, fontSize: 10, textAlign: 'left', padding: '5px 7px', cursor: 'pointer', background: on ? ACID : 'transparent', color: INK, border: `1px solid ${on ? INK : '#d1d5db'}`, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    #{String(p.n).padStart(2, '0')} {p.nameEn}
-                  </button>
-                );
-              })}
-            </div>
-            <PidSheet key={panelSheet.id + theme} spec={panelSheet} theme={theme} />
-          </Sheet>
+            <FoldedSheet id="panel-diagram" drawing={panelSheet.title.drawing} title={`One panel’s diagram: #${panel.n} ${panel.nameEn}`} gist="One panel as a process. Seventy-two of these exist; pick one." blurb="One panel as a process: the anode chamber, the membrane, the culture window and cathode, the light and the day strip. Seventy-two of these exist; pick one." lint={lint.panel}>
+              <div role="group" aria-label="Choose a panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 4, margin: '0 0 16px', maxHeight: 180, overflowY: 'auto', border: `1px solid ${INK}`, padding: 8 }}>
+                {twin.panels.map((p) => {
+                  const on = p.id === panel.id;
+                  return (
+                    <button key={p.id} type="button" aria-pressed={on} onClick={() => setPanel(p)} title={`${p.tag} · ${p.nameEn} · ${p.solarTerm}`} style={{ ...mono, fontSize: 10, textAlign: 'left', padding: '5px 7px', cursor: 'pointer', background: on ? ACID : 'transparent', color: INK, border: `1px solid ${on ? INK : '#d1d5db'}`, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      #{String(p.n).padStart(2, '0')} {p.nameEn}
+                    </button>
+                  );
+                })}
+              </div>
+              <PidSheet key={panelSheet.id + theme} spec={panelSheet} theme={theme} />
+            </FoldedSheet>
 
-          <Sheet id="venue-plan" drawing={venue.title.drawing} title="Venue plan" blurb="Footprint, viewing and service clearances on a venue floor, a section through the plinth, and the datasheet block, each row carrying the basis of its number." lint={lint.venue}>
-            <VenuePlanSheet key={theme} spec={venue} theme={theme} />
-          </Sheet>
+            <FoldedSheet id="venue-plan" drawing={venue.title.drawing} title="Venue plan" gist="Footprint and clearances on a venue floor, a section through the plinth, and the datasheet block." blurb="Footprint, viewing and service clearances on a venue floor, a section through the plinth, and the datasheet block, each row carrying the basis of its number." lint={lint.venue}>
+              <VenuePlanSheet key={theme} spec={venue} theme={theme} />
+            </FoldedSheet>
+          </FoldList>
         </Section>
 
-        <Section id="parameters" n="07" title="The numbers" lead="Every figure the drawings rest on, with where it comes from. Nothing has been measured: each row says whether its number is a design choice, taken from published work, or an estimate.">
+        <Section id="parameters" n="07" title="The numbers" lead={`Every figure the drawings rest on, with where it comes from, in ${twin.parameters.length} groups. Nothing has been measured: each row says whether its number is a design choice, taken from published work, or an estimate.`}>
           <div style={{ background: dark ? plate.plateBottom : 'transparent', padding: dark ? 16 : 0, borderRadius: dark ? 14 : 0 }}>
-            <ParametersTable sections={twin.parameters} theme={theme} caption="parameters · installation design basis · MS-CAL-001 / 004" />
+            <ParametersTable fold sections={twin.parameters} theme={theme} caption="parameters · installation design basis · MS-CAL-001 / 004" />
           </div>
         </Section>
 
-        <Section id="through-a-year" n="08" title="Through a year" lead="The design run through a year at four places, with every uncertain figure given its range, and its claims checked against published cells.">
+        <Section id="through-a-year" n="08" title="Through a year" lead="The design run through a year at four places, and its claims checked against published cells.">
           <div style={{ background: dark ? plate.plateBottom : 'transparent', color: plate.ink, padding: dark ? 16 : 0, borderRadius: dark ? 14 : 0 }}>
-            <YearSection analysis={analysis} theme={theme} />
+            <YearSection fold analysis={analysis} theme={theme} />
           </div>
         </Section>
 

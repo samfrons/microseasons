@@ -7,8 +7,9 @@
  * the design's own claims checked by arithmetic and against published cells.
  * Numbers arrive from the server (src/app/twin/page.tsx).
  */
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { useState } from 'react';
+import { Fold, FoldList } from '@/components/Commons/Fold';
 import { BandChart, SEASON_TICKS } from '@/components/Analysis/charts';
 import { OBS_CHART, PLATE_CHART } from '@/components/Analysis/theme';
 import { microseasons } from '@/data/microseasons';
@@ -120,7 +121,12 @@ const VERDICT = (): Record<DesignCheck['verdict'], { mark: string; ink: string }
   open: { mark: '?', ink: B.muted },
 });
 
-export function YearSection({ analysis, theme = 'blueprint' }: { analysis: TwinAnalysis; theme?: TwinTheme }) {
+/**
+ * `fold` keeps the headline figures and the charts in view and shuts the rest:
+ * the list of unknowns, and the working under each design check (its verdict
+ * and the claim it tests stay in view).
+ */
+export function YearSection({ analysis, theme = 'blueprint', fold = false }: { analysis: TwinAnalysis; theme?: TwinTheme; fold?: boolean }) {
   B = PALETTES[theme] ?? PALETTES.blueprint;
   const chart = theme === 'classic' ? OBS_CHART : PLATE_CHART;
   const [place, setPlace] = useState(analysis.places[0].key);
@@ -130,6 +136,30 @@ export function YearSection({ analysis, theme = 'blueprint' }: { analysis: TwinA
   const [lo, hi] = CALENDAR_DESIGN.cultureWindowC;
   const drivers = y.drivers.filter((d) => Math.abs(d.rho) >= 0.1).slice(0, 4);
   const pct = (v: number) => (v * 100 < 1 ? (v * 100).toFixed(2) : (v * 100).toFixed(1));
+
+  const driverList = (
+    <>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
+        {drivers.map((d) => {
+          const prior = CALENDAR_PRIORS.find((x) => x.id === d.id);
+          return (
+            <li key={d.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4 }}>
+              <span style={{ fontSize: '.8rem', color: B.ink }}>
+                {prior?.label ?? d.id}
+                <span style={{ ...mono, fontSize: '.7rem', color: B.muted }}> · rank correlation {d.rho > 0 ? '+' : '−'}{Math.abs(d.rho).toFixed(2)}</span>
+              </span>
+              <span aria-hidden style={{ display: 'block', height: 8, borderRadius: 4, background: 'rgba(226,240,248,.12)' }}>
+                <span style={{ display: 'block', height: 8, borderRadius: 4, width: `${Math.abs(d.rho) * 100}%`, background: B.hi }} />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p style={{ ...body(), color: B.muted, marginTop: 10 }}>
+        How closely the yearly mean power follows each uncertain figure across the runs. A minus means more of it gives less power.
+      </p>
+    </>
+  );
 
   return (
     <section aria-labelledby="year" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20 }}>
@@ -205,31 +235,39 @@ export function YearSection({ analysis, theme = 'blueprint' }: { analysis: TwinA
         />
       </div>
 
-      <div>
-        <h3 style={{ ...eyebrow(), marginBottom: 10 }}>Which unknown moves the answer · measure in this order</h3>
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
-          {drivers.map((d) => {
-            const prior = CALENDAR_PRIORS.find((x) => x.id === d.id);
-            return (
-              <li key={d.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4 }}>
-                <span style={{ fontSize: '.8rem', color: B.ink }}>
-                  {prior?.label ?? d.id}
-                  <span style={{ ...mono, fontSize: '.7rem', color: B.muted }}> · rank correlation {d.rho > 0 ? '+' : '−'}{Math.abs(d.rho).toFixed(2)}</span>
-                </span>
-                <span aria-hidden style={{ display: 'block', height: 8, borderRadius: 4, background: 'rgba(226,240,248,.12)' }}>
-                  <span style={{ display: 'block', height: 8, borderRadius: 4, width: `${Math.abs(d.rho) * 100}%`, background: B.hi }} />
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <p style={{ ...body(), color: B.muted, marginTop: 10 }}>
-          How closely the yearly mean power follows each uncertain figure across the runs. A minus means more of it gives less power.
-        </p>
-      </div>
+      {fold ? (
+        <Fold title={<span style={{ ...eyebrow(), display: 'block', color: B.ink }}>Which unknown moves the answer</span>} note="Measure in this order">
+          {driverList}
+        </Fold>
+      ) : (
+        <div>
+          <h3 style={{ ...eyebrow(), marginBottom: 10 }}>Which unknown moves the answer · measure in this order</h3>
+          {driverList}
+        </div>
+      )}
 
       <div>
         <h3 id="checks" className="scroll-mt-24" style={{ ...eyebrow(), marginBottom: 10 }}>Design checks · the sheet&apos;s own figures, tested</h3>
+        {fold ? (
+          <FoldList>
+            {analysis.checks.map((c) => (
+              <Fold
+                key={c.id}
+                title={
+                  <>
+                    <span style={{ ...mono, display: 'block', fontSize: '.7rem', textTransform: 'uppercase', color: VERDICT()[c.verdict].ink }}>
+                      <span aria-hidden>{VERDICT()[c.verdict].mark} </span>
+                      {c.label}
+                    </span>
+                    <span style={{ display: 'block', fontSize: '.85rem', fontWeight: 400, letterSpacing: 0, color: B.hi, marginTop: 4 }}>{c.claim}</span>
+                  </>
+                }
+              >
+                <p style={{ fontSize: '.8rem', lineHeight: 1.5, color: B.ink, margin: 0, maxWidth: 760 }}>{c.finding}</p>
+              </Fold>
+            ))}
+          </FoldList>
+        ) : (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 1, background: B.border, border: `1px solid ${B.border}` }}>
           {analysis.checks.map((c) => (
             <li key={c.id} style={{ background: B.plateBottom, padding: '14px 16px', display: 'grid', gap: 6 }}>
@@ -242,6 +280,7 @@ export function YearSection({ analysis, theme = 'blueprint' }: { analysis: TwinA
             </li>
           ))}
         </ul>
+        )}
       </div>
     </section>
   );

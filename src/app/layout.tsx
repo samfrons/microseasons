@@ -1,16 +1,9 @@
 import type { Metadata } from 'next'
-import { Inter, IBM_Plex_Mono, Hanken_Grotesk } from 'next/font/google'
+import { IBM_Plex_Mono, Hanken_Grotesk } from 'next/font/google'
 import { Navigation } from '@/components/Navigation'
 import { AuthProvider } from '@/components/Auth'
+import { FoldOpener } from '@/components/Commons/FoldOpener'
 import './globals.css'
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-geist-sans',
-  display: 'swap',
-  preload: false,
-  adjustFontFallback: true,
-})
 
 const plexMono = IBM_Plex_Mono({
   subsets: ['latin'],
@@ -37,10 +30,11 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${plexMono.variable} ${hanken.variable}`}>
+    <html lang="en" className={`${plexMono.variable} ${hanken.variable}`}>
       <body className="antialiased">
         <AuthProvider>
           <Navigation />
+          <FoldOpener />
           {children}
         </AuthProvider>
       </body>

@@ -32,7 +32,7 @@ const NOW: Record<Stage, string> = {
 };
 const SHOWN = 7;
 
-export const WritingPanel = forwardRef<HTMLDivElement, { placeName: string; spans: SpanInfo[]; run: Running }>(function WritingPanel({ placeName, spans, run }, ref) {
+export const WritingPanel = forwardRef<HTMLDivElement, { placeName: string; spans: SpanInfo[]; run: Running; /** A language model is rewriting it; otherwise the rule-written calendar is being saved, which takes a second. */ model: boolean }>(function WritingPanel({ placeName, spans, run, model }, ref) {
   const written = run.seasons.filter(Boolean).length;
   const at = ORDER.indexOf(run.stage);
   const counted = at >= 2;
@@ -125,7 +125,7 @@ export const WritingPanel = forwardRef<HTMLDivElement, { placeName: string; span
 
       {/* Stays in view while the visitor reads the records above or below. */}
       <a href="#writing" className="fixed inset-x-0 bottom-0 z-40 flex min-h-[48px] items-center gap-x-4 px-5 md:px-10" style={{ background: INK, color: '#fff', paddingBottom: 'env(safe-area-inset-bottom)', textDecoration: 'none' }}>
-        <span className="min-w-0 truncate" style={{ fontSize: 15 }}>Writing {placeName}</span>
+        <span className="min-w-0 truncate" style={{ fontSize: 15 }}>{model ? 'Writing' : 'Saving'} {placeName}</span>
         <span className="flex-none tabular-nums" style={{ ...label, color: ACID }}>{counted ? `${written} of 72` : NOW[run.stage].split(' ')[0]}</span>
         <span aria-hidden className="h-1.5 min-w-[40px] flex-1 overflow-hidden rounded-full" style={{ background: '#444' }}>
           <span className="block h-full" style={{ width: `${share}%`, background: ACID, transition: 'width 400ms' }} />

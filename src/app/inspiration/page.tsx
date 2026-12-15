@@ -8,7 +8,7 @@
  * `main`). The last stage is a new concept, drawn live.
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { LightBoxStage } from '@/components/Inspiration/LightBoxStage';
 import type { Ground, LightBoxSeason } from '@/components/Inspiration/lightBoxShapes';
 import { SiteFooter } from '@/components/Commons/ui';
@@ -18,6 +18,7 @@ import { FONT_MONO, INK, INK_2, LINE, SOFT } from '@/lib/design';
 import { areas } from '@/lib/scales';
 import { dateRange, koOn } from '@/lib/seasons';
 import { waterFor } from '@/lib/twin/water';
+import { sized } from '@/lib/img';
 
 export const metadata: Metadata = {
   title: 'How the idea has looked | Microseasons',
@@ -63,12 +64,12 @@ function daysIn(m: (typeof microseasons)[number]): number {
   return ((of(m.endDate) - of(m.startDate) + 365) % 365) + 1;
 }
 
-function Picture({ src, alt, note, ratio = '16 / 10' }: { src: string; alt: string; note?: string; ratio?: string }) {
+function Picture({ src, alt, note, ratio = '16 / 10', sizes = '(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw' }: { src: string; alt: string; note?: string; ratio?: string; /** How wide it is shown; the link still opens the full-size picture. */ sizes?: string }) {
   return (
     <figure className="m-0 min-w-0">
       <a href={src} target="_blank" rel="noreferrer" className="block overflow-hidden" style={{ borderRadius: 12, border: `1px solid ${LINE}`, background: SOFT, aspectRatio: ratio }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={alt} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
+        <img {...sized(src, sizes)} alt={alt} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
       </a>
       {note && (
         <figcaption className="mt-2" style={{ color: INK_2, fontSize: 14, lineHeight: 1.45 }}>
@@ -158,7 +159,7 @@ export default function InspirationPage() {
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {CONCEPT_PICTURES.map((c) => (
             <li key={c.img} className="min-w-0">
-              <Picture src={`/images/concepts/${c.img}.jpg`} alt={c.alt} ratio="1 / 1" />
+              <Picture src={`/images/concepts/${c.img}.jpg`} alt={c.alt} ratio="1 / 1" sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, 50vw" />
               <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.3 }}>{c.name}</p>
               <p style={{ ...mono, fontSize: 10, color: INK_2, margin: '4px 0 0' }}>Concept picture, not a photograph</p>
             </li>
@@ -210,7 +211,7 @@ export default function InspirationPage() {
             <li key={v.img} className="min-w-0">
               <Link href={v.href} className="group block">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/images/models/${v.img}.jpg`} alt={v.alt} loading="lazy" decoding="async" className="aspect-square h-auto w-full object-cover" style={{ borderRadius: 12, border: `1px solid ${LINE}`, background: SOFT }} />
+                <img {...sized(`/images/models/${v.img}.jpg`, '(min-width: 1024px) 20vw, (min-width: 768px) 33vw, 50vw')} alt={v.alt} loading="lazy" decoding="async" className="aspect-square h-auto w-full object-cover" style={{ borderRadius: 12, border: `1px solid ${LINE}`, background: SOFT }} />
                 <p className="tabular-nums" style={{ ...mono, color: INK_2, margin: '10px 0 0' }}>
                   {String(i + 1).padStart(2, '0')}
                 </p>

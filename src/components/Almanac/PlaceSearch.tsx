@@ -12,7 +12,7 @@ import { button, field, label } from './ui';
 
 const describe = (p: Place) => [p.region, p.country].filter(Boolean).join(', ');
 
-export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) => void; /** Towns offered as one-tap examples. */ examples?: string[] }) {
+export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) => void; /** Places offered as one-tap buttons under the box. */ examples?: Place[] }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Place[]>([]);
   const [open, setOpen] = useState(false);
@@ -74,7 +74,7 @@ export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) 
     if (!open || !results.length) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        lookUp(query);
+        lookUp();
       }
       return;
     }
@@ -90,9 +90,9 @@ export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) 
     }
   };
 
-  /** Look a name up and take its first match: the button beside the box, and the example towns. */
-  const lookUp = async (name: string) => {
-    const q = name.trim();
+  /** The button beside the box, and Enter with no list open: look the name up and take its first match. */
+  const lookUp = async () => {
+    const q = query.trim();
     if (q.length < 2) {
       input.current?.focus();
       setNote('Type the name of your town first.');
@@ -111,7 +111,7 @@ export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) 
       setBusy(false);
     }
   };
-  const go = () => (open && results.length ? pick(results[active]) : lookUp(query));
+  const go = () => (open && results.length ? pick(results[active]) : lookUp());
 
   const here = () => {
     if (!navigator.geolocation) {
@@ -157,7 +157,7 @@ export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) 
           aria-activedescendant={open && results.length ? `${listId}-${active}` : undefined}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Type a town"
+          placeholder="Oaxaca, Reykjavik, Cape Town"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => results.length && setOpen(true)}
@@ -196,16 +196,18 @@ export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) 
           ))}
         </ul>
       )}
-      <p role="status" style={{ margin: '8px 0 0', minHeight: 22, fontSize: 14, color: INK_2 }}>
+      <p role="status" style={{ margin: '10px 0 0', minHeight: 22, fontSize: 14, color: INK_2 }}>
         {busy ? 'Looking…' : note}
       </p>
-      <div className="-mx-1 mt-1 flex min-w-0 items-center gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible [&>button]:flex-none">
+      {/* One row to swipe on a phone, so the box and its button stay in the first screen. */}
+      <div className="-mx-1 mt-1 flex min-w-0 items-center gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible [&>*]:flex-none">
         <button type="button" onClick={here} disabled={busy} style={{ ...button, opacity: busy ? 0.5 : 1 }}>
           Use where I am
         </button>
-        {examples.map((name) => (
-          <button key={name} type="button" onClick={() => lookUp(name)} disabled={busy} aria-label={`Try ${name}`} style={{ ...button, borderColor: LINE, textTransform: 'none', letterSpacing: 0, fontFamily: 'inherit', fontSize: 15, padding: '0 16px', opacity: busy ? 0.5 : 1 }}>
-            {name}
+        {examples.length > 0 && <span style={{ ...label, color: INK_2 }}>Or try</span>}
+        {examples.map((p) => (
+          <button key={p.name} type="button" onClick={() => pick(p)} style={{ ...button, background: '#fff' }}>
+            {p.name}
           </button>
         ))}
       </div>

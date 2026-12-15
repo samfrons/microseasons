@@ -9,7 +9,7 @@
  * script to be read.
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { Reveal } from '@/components/Commons/Reveal';
 import { Container, PrimaryLink, SectionHead, SiteFooter, TextLink } from '@/components/Commons/ui';
 import { microseasons } from '@/data/microseasons';
@@ -114,24 +114,30 @@ function PulledYear({ shifts }: { shifts: (number | null)[] }) {
   const W = 720;
   const cell = W / 72;
   const x = (i: number) => cell * (i + 0.5);
+  // Where each season's warmth now falls; null where no answer can be given. What all the marks share is said once on a group,
+  // because the page sends its markup twice (once to show, once for its script) and every repeated word counts double.
+  const to = shifts.map((d, i) => (d === null ? null : Math.round((x(i) + (d / KO_DAYS) * cell) * 100) / 100));
   return (
-    <svg viewBox={`0 -4 ${W} 108`} preserveAspectRatio="none" className="h-[120px] w-full md:h-[170px]" role="img" aria-label="Seventy-two lines, one for each five-day season of Berlin's year. Most lean: left in spring, where warmth now comes earlier, and right in autumn, where it now stays later." style={{ display: 'block' }}>
-      {shifts.map((d, i) => {
-        const to = d === null ? null : x(i) + (d / KO_DAYS) * cell;
-        return (
-          <g key={i} stroke={yearColour(i + 1)} strokeLinecap="round">
-            <line x1={x(i)} x2={x(i)} y1={0} y2={14} strokeWidth={2} vectorEffect="non-scaling-stroke" />
-            {to === null ? (
-              <line x1={x(i)} x2={x(i)} y1={86} y2={100} strokeWidth={1.4} strokeDasharray="1.5 3" opacity={0.6} vectorEffect="non-scaling-stroke" />
-            ) : (
-              <>
-                <line x1={x(i)} x2={to} y1={14} y2={86} strokeWidth={1} opacity={0.9} vectorEffect="non-scaling-stroke" />
-                <line x1={to} x2={to} y1={86} y2={100} strokeWidth={2} vectorEffect="non-scaling-stroke" />
-              </>
-            )}
-          </g>
-        );
-      })}
+    <svg viewBox={`0 -4 ${W} 108`} preserveAspectRatio="none" className="h-[120px] w-full md:h-[170px] [&_*]:[vector-effect:non-scaling-stroke]" fill="none" strokeLinecap="round" role="img" aria-label="Seventy-two lines, one for each five-day season of Berlin's year. Most lean: left in spring, where warmth now comes earlier, and right in autumn, where it now stays later." style={{ display: 'block' }}>
+      {/* Each season keeps its own colour of the year from top to bottom; widths and transparency are said once for each row. */}
+      <g strokeWidth={2}>
+        {shifts.map((_, i) => (
+          <line key={i} x1={x(i)} x2={x(i)} y1={0} y2={14} stroke={yearColour(i + 1)} />
+        ))}
+      </g>
+      <g strokeWidth={1} strokeOpacity={0.9}>
+        {to.map((t, i) => t !== null && <line key={i} x1={x(i)} x2={t} y1={14} y2={86} stroke={yearColour(i + 1)} />)}
+      </g>
+      {/* The bottom row stays in the order of the seasons, so where two marks land on one spot the later season lies on top. */}
+      <g strokeWidth={2}>
+        {to.map((t, i) =>
+          t === null ? (
+            <line key={i} x1={x(i)} x2={x(i)} y1={86} y2={100} stroke={yearColour(i + 1)} strokeWidth={1.4} strokeDasharray="1.5 3" strokeOpacity={0.6} />
+          ) : (
+            <line key={i} x1={t} x2={t} y1={86} y2={100} stroke={yearColour(i + 1)} />
+          ),
+        )}
+      </g>
     </svg>
   );
 }
@@ -185,9 +191,12 @@ function CherryChart({ drift }: { drift: SignDrift }) {
       ))}
       {span(drift.then)}
       {span(drift.now)}
-      {CHERRY_POINTS.map(([yr, d]) => (
-        <circle key={yr} cx={px(yr)} cy={py(d)} r={1.8} fill="#0b0b0b" opacity={0.5} />
-      ))}
+      {/* Colour and transparency are said once for all 785 dots; each dot is still see-through by itself, so years on top of one another show darker. */}
+      <g fill="#0b0b0b" fillOpacity={0.42}>
+        {CHERRY_POINTS.map(([yr, d]) => (
+          <circle key={yr} cx={Math.round(px(yr) * 10) / 10} cy={Math.round(py(d) * 10) / 10} r={1.7} />
+        ))}
+      </g>
       <path d={path} fill="none" stroke="#0b0b0b" strokeWidth={1.6} strokeLinejoin="round" />
     </svg>
   );
@@ -239,14 +248,9 @@ function Strip({ values, label, note, tone }: { values: number[]; label: string;
           {note}
         </p>
       </div>
-      <div className="col-span-12 grid min-w-0 grid-cols-[repeat(72,minmax(0,1fr))] gap-px md:col-span-9" aria-hidden="true">
+      <div className="col-span-12 grid min-w-0 grid-cols-[repeat(72,minmax(0,1fr))] gap-px md:col-span-9 [&>span]:block [&>span]:h-9 [&>span]:border [&>span]:border-transparent" aria-hidden="true">
         {values.map((v, i) => (
-          <span
-            key={i}
-            title={`${koDates(i + 1)}: ${v}`}
-            className="block h-9 border"
-            style={{ borderColor: v > 0 ? 'transparent' : 'var(--rule)', background: v > 0 ? `rgba(${r},${g},${b},${(0.2 + 0.8 * Math.sqrt(v / max)).toFixed(2)})` : 'transparent' }}
-          />
+          <span key={i} title={`${koDates(i + 1)}: ${v}`} style={v > 0 ? { background: `rgba(${r},${g},${b},${(0.2 + 0.8 * Math.sqrt(v / max)).toFixed(2)})` } : { borderColor: 'var(--rule)' }} />
         ))}
       </div>
     </div>
@@ -339,9 +343,9 @@ function FrostRow({ label, on }: { label: string; on: number[] }) {
       <p className="label col-span-12 md:col-span-3" style={{ color: 'var(--bone-2)' }}>
         {label}
       </p>
-      <div className="col-span-12 grid min-w-0 grid-cols-[repeat(72,minmax(0,1fr))] gap-px md:col-span-9" aria-hidden="true">
+      <div className="col-span-12 grid min-w-0 grid-cols-[repeat(72,minmax(0,1fr))] gap-px md:col-span-9 [&>span]:block [&>span]:h-8 [&>span]:border [&>span]:border-white/[0.28]" aria-hidden="true">
         {Array.from({ length: 72 }, (_, i) => (
-          <span key={i} className="block h-8 border" style={{ borderColor: on.includes(i + 1) ? TONE.ice : yearColour(i + 1, 0.9), background: on.includes(i + 1) ? TONE.ice : yearColour(i + 1, 0.38) }} />
+          <span key={i} style={{ borderColor: on.includes(i + 1) ? TONE.ice : yearColour(i + 1, 0.9), background: on.includes(i + 1) ? TONE.ice : yearColour(i + 1, 0.38) }} />
         ))}
       </div>
     </div>

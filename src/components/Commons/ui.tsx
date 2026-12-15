@@ -2,7 +2,7 @@
  * Shared layout pieces for the almanac pages (home, /classroom). Server
  * components; all colour comes from the .ms tokens in globals.css.
  */
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { microseasons } from '@/data/microseasons';
 import { plateCredit, plates } from '@/data/plates';
 import { REPO_URL, status } from '@/data/status';

@@ -4,6 +4,11 @@
  * account. The answer is a stream of JSON lines (MakeEvent), so the page can
  * show the plan and each entry as it is written.
  *
+ * Where no writing service is set up, or the week's budget is spent and no
+ * free service is set up either, the calendar is written by rules from the
+ * records (src/lib/almanac/rules.ts): the same one the page already shows,
+ * at no cost.
+ *
  * Writing costs money: an estimated 1 to 2 US cents per calendar with the
  * cheapest Anthropic model (prices and settings in src/lib/almanac/models.ts).
  * It therefore runs only for a signed-in person, at most DAILY_LIMIT times
@@ -13,10 +18,11 @@
  * in the `generations` table, which its owner cannot edit or delete.
  */
 import { NextResponse, type NextRequest } from 'next/server';
-import { BUDGET_MESSAGE, CALENDAR_ESTIMATE_USD } from '@/lib/almanac/budget';
+import { CALENDAR_ESTIMATE_USD } from '@/lib/almanac/budget';
 import { makeCalendar } from '@/lib/almanac/make';
 import { costOf } from '@/lib/almanac/models';
-import { canWrite, writersWithinBudget } from '@/lib/almanac/writers';
+import { rulesWriters } from '@/lib/almanac/rules';
+import { writersWithinBudget } from '@/lib/almanac/writers';
 import { gatherPortrait, readPlace } from '@/lib/almanac/portrait';
 import type { MakeEvent, Usage } from '@/lib/almanac/types';
 import { createClient } from '@/lib/supabase/server';
@@ -41,7 +47,6 @@ const slugify = (name: string) =>
 
 export async function POST(request: NextRequest) {
   const usage: Usage[] = [];
-  if (!canWrite()) return NextResponse.json({ error: 'The writing service is not set up on this site yet.' }, { status: 503 });
   const body = (await request.json().catch(() => null)) as { place?: unknown; language?: unknown } | null;
   const place = readPlace(body?.place);
   if (!place) return NextResponse.json({ error: 'Pick a place first.' }, { status: 400 });
@@ -64,10 +69,11 @@ export async function POST(request: NextRequest) {
   if (siteCount >= SITE_DAILY_LIMIT) {
     return NextResponse.json({ error: 'So many calendars were written today that the writing service is resting. Come back tomorrow.' }, { status: 429 });
   }
-  const chosen = await writersWithinBudget(supabase, usage, CALENDAR_ESTIMATE_USD);
-  if (chosen === 'none') return NextResponse.json({ error: 'The writing service is not set up on this site yet.' }, { status: 503 });
-  if (chosen === 'unknown') return NextResponse.json({ error: 'The writing service could not be reached. Try again in a moment.' }, { status: 500 });
-  if (chosen === 'over') return NextResponse.json({ error: BUDGET_MESSAGE }, { status: 429 });
+  const within = await writersWithinBudget(supabase, usage, CALENDAR_ESTIMATE_USD);
+  if (within === 'unknown') return NextResponse.json({ error: 'The writing service could not be reached. Try again in a moment.' }, { status: 500 });
+  // No writing service, or no room left in the week's budget: the rules write it, free and at once.
+  const rules = within === 'none' || within === 'over';
+  const chosen = rules ? { writers: rulesWriters(), local: false, paid: false } : within;
   const { data: run, error: runError } = await supabase.from('generations').insert({ user_id: user.id, place_name: place.name }).select('id').single();
   if (runError || !run) return NextResponse.json({ error: 'Your account could not be written to. Try again in a moment.' }, { status: 500 });
 
@@ -93,7 +99,7 @@ export async function POST(request: NextRequest) {
       };
       try {
         // The page says how long to expect: about two minutes with Anthropic's models, a quarter of an hour with a local one.
-        emit({ type: 'stage', stage: 'gather', minutes: chosen.local ? 15 : chosen.paid ? 2 : 4 });
+        emit({ type: 'stage', stage: 'gather', minutes: rules ? undefined : chosen.local ? 15 : chosen.paid ? 2 : 4 });
         const portrait = await gatherPortrait(place);
         if (!portrait.climate && !portrait.nature) throw new Error('Neither the weather record nor any sightings could be read for this place, so there is nothing to write from.');
         const language = typeof body?.language === 'string' && body.language.trim() ? body.language.trim().slice(0, 40) : portrait.language.name;

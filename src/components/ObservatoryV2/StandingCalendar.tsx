@@ -6,7 +6,7 @@
  * or the schematics pages do.
  */
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { useMemo, useState } from 'react';
 import ModelFrame from '@/components/Model/ModelFrame';
 import { microseasons } from '@/data/microseasons';

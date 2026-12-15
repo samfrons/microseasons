@@ -8,18 +8,24 @@
  * Atkins's cyanotypes (public domain, The Met): sunlight and time drawing
  * living things, which is the idea of the calendar. The page says what is
  * built, what is only drawn, and what is next.
+ *
+ * Each section shows its heading, a sentence or two and its picture. Lists and
+ * supporting detail open on a tap (Fold); the school part keeps a short
+ * version here and links to /classroom, where it is written out in full.
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { CoreStrip } from '@/components/Commons/CoreStrip';
+import { Fold, FoldList } from '@/components/Commons/Fold';
 import { MudCell, mudCellParts } from '@/components/Commons/MudCell';
 import { Plate } from '@/components/Commons/Plate';
 import { Reveal } from '@/components/Commons/Reveal';
-import { Container, KoMarquee, PrimaryLink, SectionHead, SiteFooter, TextLink } from '@/components/Commons/ui';
+import { Container, PrimaryLink, SectionHead, SiteFooter, TextLink } from '@/components/Commons/ui';
 import { comingUp, keepers, owned, together, why } from '@/data/audience';
 import { CONTACT_EMAIL } from '@/components/Navigation/links';
 import { REPO_URL } from '@/data/status';
 import { localSeasonExamples } from '@/data/classroom';
+import { microseasons } from '@/data/microseasons';
 import { plates } from '@/data/plates';
 
 export const metadata: Metadata = {
@@ -57,7 +63,10 @@ const principles = [
   ],
 ];
 
-const ledger = [
+type LedgerItem = [title: string, what: string, href: string];
+
+/** Where the project stands. `more` holds the rows of a group that open on a tap. */
+const ledger: { state: string; color: string; items: LedgerItem[]; more?: { title: string; note: string; items: LedgerItem[] } }[] = [
   {
     state: 'Live',
     color: 'var(--cyan)',
@@ -78,30 +87,53 @@ const ledger = [
     state: 'Next',
     color: 'var(--signal)',
     items: [
-      [
-        'Written with Berlin, not about it',
-        'The naming, the notes and the rules for checking them, worked out with the people who use and look after Tempelhofer Feld, field ecologists, naturalists and workshop visitors.',
-        '#with',
-      ],
       ['The first measured jars', 'A few jars of mud at Berlin sites, read through the year, with the calibration and every failure published.', '/observatory#entry'],
       ['Classroom pilot, 2027–28', 'A few schools build cells from their own mud and send the first measured readings.', '/classroom#pilot'],
-      ['Open blueprint, version 1', 'Revised with the teachers who used it, then published for anyone to build.', '/classroom'],
       [
         'A season-writing tool on an open model',
         'Today the tool that drafts a place’s 72 seasons calls a hosted commercial model. Next it moves to an open one a school can run itself.',
         '/generate',
       ],
-      ['The fellowship application', 'What a fellowship year would be used for, written for its reviewers, with a path through the working parts of the site.', '/las'],
-      [
-        'Beyond the pilot',
-        'Standing school programmes, a European research proposal, and residencies inside working science and media art.',
-        '/observatory',
-      ],
     ],
+    more: {
+      title: 'Four more next steps',
+      note: 'Writing with Berlin, the open blueprint, the fellowship application, and beyond the pilot.',
+      items: [
+        [
+          'Written with Berlin, not about it',
+          'The naming, the notes and the rules for checking them, worked out with the people who use and look after Tempelhofer Feld, field ecologists, naturalists and workshop visitors.',
+          '#with',
+        ],
+        ['Open blueprint, version 1', 'Revised with the teachers who used it, then published for anyone to build.', '/classroom'],
+        ['The fellowship application', 'What a fellowship year would be used for, written for its reviewers, with a path through the working parts of the site.', '/las'],
+        [
+          'Beyond the pilot',
+          'Standing school programmes, a European research proposal, and residencies inside working science and media art.',
+          '/observatory',
+        ],
+      ],
+    },
   },
 ];
 
 const tilt = ['-rotate-[1.2deg]', 'rotate-[0.8deg] md:translate-y-10', '-rotate-[0.4deg] md:translate-y-3'];
+
+/** One line of the ledger: what it is, one sentence on it, and where it lives. */
+function LedgerRow({ item: [t, d, href] }: { item: LedgerItem }) {
+  return (
+    <a href={href} className="group grid md:grid-cols-[1fr_1.3fr_auto] gap-x-8 gap-y-1 py-6 lg:py-8 items-baseline">
+      <span className="serif text-[clamp(1.4rem,2vw,1.75rem)] leading-tight transition-colors duration-300 group-hover:text-[color:var(--ink-2)]">{t}</span>
+      <span className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+        {d}
+      </span>
+      <span className="hidden md:inline transition-transform duration-500 group-hover:translate-x-1">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+        </svg>
+      </span>
+    </a>
+  );
+}
 
 export default function AboutPage() {
   return (
@@ -135,7 +167,9 @@ export default function AboutPage() {
                 <PrimaryLink href="/calendar" tone="bone">
                   Read the Berlin calendar
                 </PrimaryLink>
-                <TextLink href="#who">Who is behind it</TextLink>
+                <TextLink href="#who" className="min-h-[44px]">
+                  Who is behind it
+                </TextLink>
               </div>
             </div>
           </Container>
@@ -164,7 +198,7 @@ export default function AboutPage() {
           </p>
           <div className="grid md:grid-cols-2 gap-x-10 gap-y-6 text-[16px] leading-[1.75] max-w-[1000px]" style={{ color: 'var(--ink-2)' }}>
             <p>
-              Everything it rests on is public: the records, the code, the drawings and the lessons are in{' '}
+              Everything it rests on is in{' '}
               <a href={REPO_URL} className="link-u">
                 one open repository
               </a>
@@ -196,23 +230,25 @@ export default function AboutPage() {
             <SectionHead
               kicker="With, not about"
               title="A calendar written with a place, not about it."
-              intro="The Berlin calendar on this site was drafted by one person from records other people shared online. That is a starting point, not the almanac."
+              intro="The draft rests on records other people shared online. That is a starting point, not the almanac."
             />
           </Reveal>
-          <div className="grid md:grid-cols-2 gap-x-10 gap-y-6 text-[16px] leading-[1.75] max-w-[1000px]" style={{ color: 'var(--ink-2)' }}>
+          <div className="max-w-[62ch] text-[16px] leading-[1.75]" style={{ color: 'var(--ink-2)' }}>
             <p>
               The next year is for writing the rest with the people the records come from: those who use and look after Tempelhofer Feld,
-              urban ecologists, the naturalists who post their sightings, and visitors to public workshops. Together they decide how a season
-              is named, how a note is checked, and who may change what.
+              urban ecologists, the naturalists who post their sightings, and visitors to public workshops.
             </p>
-            <p>
-              Their names sit beside the draft, never silently over it, and the rules they agree are published for any other place to copy. The
-              proposed starting rules are on the{' '}
-              <Link href="/methodology#review" className="link-u">
-                methodology page
-              </Link>
-              .
-            </p>
+            <Fold className="mt-8" title="Who decides, and how names are credited" note="The rules are agreed together and published.">
+              <p>
+                Together they decide how a season is named, how a note is checked, and who may change what. Their names sit beside the draft,
+                never silently over it, and the rules they agree are published for any other place to copy. The proposed starting rules are on
+                the{' '}
+                <Link href="/methodology#review" className="link-u">
+                  methodology page
+                </Link>
+                .
+              </p>
+            </Fold>
           </div>
         </Container>
       </section>
@@ -230,23 +266,24 @@ export default function AboutPage() {
                   {g.state}
                 </p>
                 <ul className="col-span-12 lg:col-span-9">
-                  {g.items.map(([t, d, href], i) => (
-                    <li key={t} className={i > 0 ? 'border-t' : ''} style={{ borderColor: 'var(--rule)' }}>
-                      <a href={href} className="group grid md:grid-cols-[1fr_1.3fr_auto] gap-x-8 gap-y-1 py-6 lg:py-8 items-baseline">
-                        <span className="serif text-[clamp(1.4rem,2vw,1.75rem)] leading-tight transition-colors duration-300 group-hover:text-[color:var(--ink-2)]">
-                          {t}
-                        </span>
-                        <span className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-                          {d}
-                        </span>
-                        <span className="hidden md:inline transition-transform duration-500 group-hover:translate-x-1">
-                          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                            <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                          </svg>
-                        </span>
-                      </a>
+                  {g.items.map((item, i) => (
+                    <li key={item[0]} className={i > 0 ? 'border-t' : ''} style={{ borderColor: 'var(--rule)' }}>
+                      <LedgerRow item={item} />
                     </li>
                   ))}
+                  {g.more && (
+                    <li className="border-t" style={{ borderColor: 'var(--rule)' }}>
+                      <Fold title={g.more.title} note={g.more.note} className="!border-y-0" bodyClassName="!p-0">
+                        <ul>
+                          {g.more.items.map((item) => (
+                            <li key={item[0]} className="border-t" style={{ borderColor: 'var(--rule)' }}>
+                              <LedgerRow item={item} />
+                            </li>
+                          ))}
+                        </ul>
+                      </Fold>
+                    </li>
+                  )}
                 </ul>
               </div>
             ))}
@@ -268,9 +305,27 @@ export default function AboutPage() {
             <CoreStrip />
           </Reveal>
         </Container>
-        <div className="mt-20">
-          <KoMarquee />
-        </div>
+        <Container className="mt-14">
+          <Fold title="All 72 Japanese names, in order" note="Kō 1 to 72, in Japanese and in English.">
+            <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+              {microseasons.map((m) => (
+                <li key={m.id} className="grid min-w-0 grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-b py-3" style={{ borderColor: 'var(--rule)' }}>
+                  <span className="label pt-1.5" style={{ color: 'var(--ink-3)' }}>
+                    {m.id}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block serif text-[19px] leading-snug" lang="ja">
+                      {m.nameJa}
+                    </span>
+                    <span className="block text-[15px] leading-snug" style={{ color: 'var(--ink-2)' }}>
+                      {m.nameEn}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Fold>
+        </Container>
       </section>
 
       {/* WHO IT IS FOR */}
@@ -279,16 +334,17 @@ export default function AboutPage() {
           <Reveal>
             <SectionHead kicker="Why, and for whom" title="One almanac, kept by many hands." intro={why} />
           </Reveal>
-          <ul className="border-t" style={{ borderColor: 'var(--ink)' }}>
-            {keepers.map(([who, what], i) => (
-              <Reveal as="li" key={who} delay={i * 0.06} className="grid grid-cols-12 gap-x-4 lg:gap-x-6 gap-y-3 py-8 border-b border-[color:var(--rule)]">
-                <h3 className="col-span-12 md:col-span-5 serif text-[clamp(1.5rem,2.4vw,2.1rem)] leading-tight">{who}</h3>
-                <p className="col-span-12 md:col-span-6 md:col-start-7 text-[16px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
-                  {what}
-                </p>
-              </Reveal>
-            ))}
-          </ul>
+          <Reveal>
+            <FoldList>
+              {keepers.map(([who, what]) => (
+                <Fold key={who} title={<span className="serif block py-1 text-[clamp(1.4rem,2.2vw,1.9rem)] leading-tight">{who}</span>}>
+                  <p className="max-w-[60ch] text-[16px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
+                    {what}
+                  </p>
+                </Fold>
+              ))}
+            </FoldList>
+          </Reveal>
           <Reveal>
             <p className="mt-10 max-w-[60ch] text-[17px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
               {together}
@@ -311,19 +367,24 @@ export default function AboutPage() {
                 <p className="label" style={{ color: 'var(--ink-3)' }}>
                   What comes next
                 </p>
-                <ol className="mt-4">
-                  {comingUp.map(([when, what]) => (
-                    <li key={what} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 border-b border-[color:var(--rule)] py-3 text-[16px] leading-[1.55]">
-                      <span className="label pt-1" style={{ color: 'var(--ink-3)' }}>
-                        {when}
-                      </span>
-                      <span>{what}</span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="mt-4 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                <p className="mt-4 text-[16px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
                   Aims, not agreements. The installation and the mud cells are not built, so nothing has been measured by the project yet.
                 </p>
+                <Fold className="mt-6" title="The four steps, in order" note="A first classroom pilot in 2027–28, then three more." bodyClassName="!pb-2">
+                  <ol>
+                    {comingUp.map(([when, what], i) => (
+                      <li
+                        key={what}
+                        className={`grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 py-3 text-[16px] leading-[1.55] ${i > 0 ? 'border-t border-[color:var(--rule)]' : ''}`}
+                      >
+                        <span className="label pt-1" style={{ color: 'var(--ink-3)' }}>
+                          {when}
+                        </span>
+                        <span>{what}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </Fold>
               </article>
             </Reveal>
           </div>
@@ -340,19 +401,30 @@ export default function AboutPage() {
               intro="The calendar is only worth building if the readings belong to the places that made them, and anyone can check them."
             />
           </Reveal>
-          <ol className="border-t" style={{ borderColor: 'var(--ink)' }}>
-            {principles.map(([title, body], i) => (
-              <Reveal as="li" key={title} delay={i * 0.06} className="grid grid-cols-12 gap-x-6 gap-y-3 py-9 border-b border-[color:var(--rule)]">
-                <span className="col-span-12 md:col-span-1 label pt-3" style={{ color: 'var(--ink-3)' }}>
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <p className="col-span-12 md:col-span-7 display text-[clamp(1.9rem,3.4vw,3.2rem)] !leading-[1.02]">{title}</p>
-                <p className="col-span-12 md:col-span-4 text-[16px] leading-[1.7] md:pt-2" style={{ color: 'var(--ink-2)' }}>
-                  {body}
-                </p>
-              </Reveal>
-            ))}
-          </ol>
+          {/* Each principle is a full sentence; what it means in practice opens on a tap.
+              The fourth starts open: it says that nothing here is measured yet. */}
+          <Reveal>
+            <FoldList>
+              {principles.map(([title, body], i) => (
+                <Fold
+                  key={title}
+                  open={i === 3}
+                  title={
+                    <span className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline gap-x-3 py-3 md:grid-cols-[4rem_minmax(0,1fr)]">
+                      <span className="label" style={{ color: 'var(--ink-3)' }}>
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="display text-[clamp(1.7rem,3.4vw,3.2rem)] !leading-[1.02]">{title}</span>
+                    </span>
+                  }
+                >
+                  <p className="max-w-[60ch] pl-[3rem] text-[16px] leading-[1.7] md:pl-[4.75rem]" style={{ color: 'var(--ink-2)' }}>
+                    {body}
+                  </p>
+                </Fold>
+              ))}
+            </FoldList>
+          </Reveal>
         </Container>
       </section>
 
@@ -413,21 +485,32 @@ export default function AboutPage() {
               <Reveal>
                 <SectionHead kicker="How it works" title="Notice, measure, share." />
               </Reveal>
-              <ol>
-                {moves.map((m, i) => (
-                  <Reveal as="li" key={m.word} delay={i * 0.08} className="grid grid-cols-[4.5rem_1fr] gap-x-4 py-10 border-t border-[color:var(--rule)]">
-                    <span className="serif italic text-[30px] leading-none pt-2" style={{ color: 'var(--cyan)' }}>
-                      {m.n}
-                    </span>
-                    <div>
-                      <h3 className="display text-[clamp(2.4rem,3.6vw,3.4rem)] mb-5">{m.word}</h3>
+              <Reveal>
+                <FoldList>
+                  {moves.map((m) => (
+                    <Fold
+                      key={m.word}
+                      title={
+                        <span className="grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 py-2">
+                          <span className="serif text-[22px] leading-none" style={{ color: 'var(--cyan)' }}>
+                            {m.n}
+                          </span>
+                          <span className="display text-[clamp(2rem,3.2vw,3rem)]">{m.word}</span>
+                        </span>
+                      }
+                    >
                       <p className="text-[16px] leading-[1.75] max-w-[46ch]" style={{ color: 'var(--ink-2)' }}>
                         {m.body}
                       </p>
-                    </div>
-                  </Reveal>
-                ))}
-              </ol>
+                    </Fold>
+                  ))}
+                </FoldList>
+                <div className="mt-6">
+                  <TextLink href="/classroom#how" className="min-h-[44px]">
+                    The steps in full
+                  </TextLink>
+                </div>
+              </Reveal>
             </div>
           </div>
         </Container>
@@ -443,10 +526,10 @@ export default function AboutPage() {
               intro="A name, the sign that it has begun, and a prediction for the mud. These cards are examples of the worksheet, not a list to copy."
             />
           </Reveal>
-          <div className="grid md:grid-cols-3 gap-10 lg:gap-14 px-2">
-            {localSeasonExamples.map((e, i) => (
-              <Reveal key={e.name} delay={i * 0.1}>
-                <article className={`index-card ${tilt[i]} px-6 pb-7`}>
+          <Fold title="Three example cards" note={localSeasonExamples.map((e) => e.name).join(' · ')} bodyClassName="!pt-4">
+            <div className="grid md:grid-cols-3 gap-6 lg:gap-10">
+              {localSeasonExamples.map((e, i) => (
+                <article key={e.name} className={`index-card min-w-0 ${tilt[i]} px-6 pb-7`}>
                   <div className="h-12 flex items-center justify-between label" style={{ color: 'var(--ink-3)' }}>
                     <span>Microseason {String(i + 1).padStart(2, '0')}</span>
                     <span>Your school</span>
@@ -467,9 +550,9 @@ export default function AboutPage() {
                     </p>
                   </div>
                 </article>
-              </Reveal>
-            ))}
-          </div>
+              ))}
+            </div>
+          </Fold>
         </Container>
       </section>
 
@@ -491,43 +574,57 @@ export default function AboutPage() {
                 Drawn as a blueprint. Blueprints were cyanotypes too: the same iron salts, the same blue.
               </p>
             </Reveal>
-            <Reveal delay={0.1} className="col-span-12 lg:col-span-4 lg:col-start-9">
-              <ol className="border-t" style={{ borderColor: 'var(--bone)' }}>
-                {mudCellParts.map((p) => (
-                  <li key={p.n} className="grid grid-cols-[2rem_1fr] gap-4 py-4 border-b" style={{ borderColor: 'rgba(255,255,255,0.18)' }}>
-                    <span className="mono text-[13px]" style={{ color: 'var(--bone-2)' }}>
-                      {p.n}
-                    </span>
-                    <span>
-                      <span className="block serif text-[19px]">{p.part}</span>
-                      <span className="block text-[14px] leading-relaxed mt-1" style={{ color: '#cfcfcf' }}>
-                        {p.note}
+            <Reveal delay={0.1} className="col-span-12 min-w-0 lg:col-span-4 lg:col-start-9">
+              <Fold title="The seven numbered parts" note="Jar, water, cathode, mud, anode, resistor, voltmeter." bodyClassName="!pb-2">
+                <ol>
+                  {mudCellParts.map((p, i) => (
+                    <li key={p.n} className={`grid grid-cols-[2rem_minmax(0,1fr)] gap-4 py-4 ${i > 0 ? 'border-t' : ''}`} style={{ borderColor: 'rgba(255,255,255,0.18)' }}>
+                      <span className="mono text-[13px]" style={{ color: 'var(--bone-2)' }}>
+                        {p.n}
                       </span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
+                      <span>
+                        <span className="block serif text-[19px]">{p.part}</span>
+                        <span className="block text-[14px] leading-relaxed mt-1" style={{ color: '#cfcfcf' }}>
+                          {p.note}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </Fold>
             </Reveal>
           </div>
 
-          <dl className="mt-24 grid sm:grid-cols-2 lg:grid-cols-4 border-t" style={{ borderColor: 'var(--bone)' }}>
-            {[
-              ['≤ 1.1 V', 'per cell, ever. Chemistry sets the ceiling; a healthy cell reads about 0.6–0.8 V with no load.'],
-              ['µW – mW', 'of power. Enough to measure, not to light the calendar: the panel lights run from a battery or the mains.'],
-              ['Days – weeks', 'for the bacteria to settle on the electrode, so classes build before the first season they want to read.'],
-              ['30 – 37 °C', 'is where these bacteria work fastest. School mud is colder, so a frost is a fair test.'],
-            ].map(([n, t], i) => (
-              <div key={n} className={`py-8 pr-6 ${i > 0 ? 'lg:border-l lg:pl-6' : ''}`} style={{ borderColor: 'rgba(255,255,255,0.18)' }}>
-                <dt className="display text-[clamp(2.4rem,3.6vw,3.4rem)]">{n}</dt>
-                <dd className="mt-4 text-[14px] leading-relaxed" style={{ color: '#cfcfcf' }}>
-                  {t}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <Fold
+            className="mt-8 lg:mt-14"
+            title="What one jar can do, in four numbers"
+            note="≤ 1.1 V per cell, µW – mW of power: enough to measure, not to light the calendar."
+            bodyClassName="!pb-2"
+          >
+            <dl className="grid sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ['≤ 1.1 V', 'per cell, ever. Chemistry sets the ceiling; a healthy cell reads about 0.6–0.8 V with no load.'],
+                ['µW – mW', 'of power. Enough to measure, not to light the calendar: the panel lights run from a battery or the mains.'],
+                ['Days – weeks', 'for the bacteria to settle on the electrode, so classes build before the first season they want to read.'],
+                ['30 – 37 °C', 'is where these bacteria work fastest. School mud is colder, so a frost is a fair test.'],
+              ].map(([n, t], i) => (
+                <div key={n} className={`min-w-0 py-6 pr-6 ${i > 0 ? 'lg:border-l lg:pl-6' : ''}`} style={{ borderColor: 'rgba(255,255,255,0.18)' }}>
+                  <dt className="display text-[clamp(2.4rem,3.6vw,3.4rem)]">{n}</dt>
+                  <dd className="mt-4 text-[14px] leading-relaxed" style={{ color: '#cfcfcf' }}>
+                    {t}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Fold>
           <p className="mt-6 label" style={{ color: 'var(--bone-2)' }}>
             From published sediment-cell studies (Reimers 2001, Bond 2002, Logan 2006, Tender 2008). Not yet measured by us.
           </p>
+          <div className="mt-6">
+            <TextLink href="/classroom#cell" className="min-h-[44px]">
+              The kit and what to expect, in full
+            </TextLink>
+          </div>
         </Container>
       </section>
 
@@ -567,7 +664,9 @@ export default function AboutPage() {
             <PrimaryLink href="/classroom#pilot" tone="bone">
               Pilot it with your class
             </PrimaryLink>
-            <TextLink href="/classroom#lessons">Start with the free lessons</TextLink>
+            <TextLink href="/classroom#lessons" className="min-h-[44px]">
+              Start with the free lessons
+            </TextLink>
           </div>
           <a href={plates.ptilota.metUrl} className="label link-u inline-block mt-16" style={{ color: 'var(--bone-2)' }}>
             Pl. 6 — Ptilota plumosa, Anna Atkins, cyanotype, ca. 1853

@@ -27,8 +27,8 @@ const env = (k, d) => Number(process.env[k] || d);
 (async () => {
   const browser = await chromium.launch({
     ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
-    // A software GPU, so the check runs the same on any machine.
-    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    // A software GPU, so the check runs the same on any machine. GPU=real uses this machine's, for a fair read when it is busy.
+    args: process.env.GPU === 'real' ? [] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   });
   let failures = 0;
   for (const [path, anchor] of MODELS) {

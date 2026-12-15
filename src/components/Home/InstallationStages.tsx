@@ -10,7 +10,7 @@
  * All three are designs. Nothing here is built.
  */
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import ModelFrame from '@/components/Model/ModelFrame';
@@ -31,7 +31,7 @@ const HOLD = 8000;
 const fill: CSSProperties = { position: 'absolute', inset: 0 };
 
 const STEPS = [
-  { key: 'standing', tab: 'Standing calendar', kicker: 'The whole year as one object', title: 'Seventy-two panels on one stand you can walk round.', body: 'The standing calendar: thirty-six small panels of living culture over mud on each face, in a lit grid on an open steel stand, with the vessel and pump that feed them in view.', href: '/standing-calendar', cta: 'Open the standing calendar' },
+  { key: 'standing', tab: 'Standing calendar', kicker: 'The whole year as one object', title: 'Seventy-two panels on one stand you can walk round.', body: 'Thirty-six small panels of living culture over mud on each face, in a lit grid on an open steel stand, with the vessel and pump that feed them in view.', href: '/standing-calendar', cta: 'Open the standing calendar' },
   { key: 'hall', tab: 'The hall of 72', kicker: 'The same year, hung in a room', title: 'Spread out, the year becomes a hall you walk between.', body: 'The same 72 panels at full size, hung in three rings. Each carries a small screen showing a view of the place, from orbit down to one cell.', href: '/observatory', cta: 'Walk the hall in the Observatory' },
   { key: 'panel', tab: 'A single panel', kicker: 'One microseason', title: 'Each panel is five days of one place.', body: 'Green algae above a base of the ground itself, behind glass. Its small screen moves through what was measured, seen and modelled in those days.', href: '/installation', cta: 'See how a panel works' },
 ] as const;

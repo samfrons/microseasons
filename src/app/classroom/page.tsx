@@ -7,6 +7,7 @@
  * out, in the almanac design shared with the home page.
  */
 import type { Metadata } from 'next';
+import { Fold, FoldList } from '@/components/Commons/Fold';
 import { MudCell } from '@/components/Commons/MudCell';
 import { Plate } from '@/components/Commons/Plate';
 import { Reveal } from '@/components/Commons/Reveal';
@@ -94,8 +95,12 @@ export default function ClassroomPage() {
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
                 <PrimaryLink href="#pilot">Register interest in the pilot</PrimaryLink>
-                <TextLink href="#lessons">Read the sample lessons</TextLink>
-                <TextLink href="#kit">Jump to the kit</TextLink>
+                <TextLink href="#lessons" className="min-h-[44px]">
+                  Read the sample lessons
+                </TextLink>
+                <TextLink href="#kit" className="min-h-[44px]">
+                  Jump to the kit
+                </TextLink>
               </div>
             </div>
             <aside className="col-span-12 md:col-span-4 md:col-start-9 self-end border-t pt-5" style={{ borderColor: 'var(--ink)' }}>
@@ -142,15 +147,16 @@ export default function ClassroomPage() {
                 as="li"
                 key={s.title}
                 delay={i * 0.07}
-                className={`pt-8 pb-10 lg:pr-8 border-[color:var(--rule)] ${i > 0 ? 'lg:border-l lg:pl-8' : ''} ${i % 2 === 1 ? 'md:border-l md:pl-8' : ''}`}
+                className={`min-w-0 pt-8 pb-4 lg:pr-8 border-[color:var(--rule)] ${i > 0 ? 'lg:border-l lg:pl-8' : ''} ${i % 2 === 1 ? 'md:border-l md:pl-8' : ''}`}
               >
-                <p className="serif italic text-[44px] leading-none mb-10" style={{ color: 'var(--cyan)' }}>
+                <p className="serif italic text-[44px] leading-none mb-4 lg:mb-8" style={{ color: 'var(--cyan)' }}>
                   {['i.', 'ii.', 'iii.', 'iv.'][i]}
                 </p>
-                <h3 className="display text-[clamp(1.8rem,2.4vw,2.2rem)] !leading-[1.05] mb-5">{s.title}</h3>
-                <p className="text-[15px] leading-[1.75]" style={{ color: 'var(--ink-2)' }}>
-                  {s.body}
-                </p>
+                <Fold className="!border-y-0" title={<span className="display block py-1 text-[clamp(1.8rem,2.4vw,2.2rem)] !leading-[1.05]">{s.title}</span>}>
+                  <p className="text-[15px] leading-[1.75]" style={{ color: 'var(--ink-2)' }}>
+                    {s.body}
+                  </p>
+                </Fold>
               </Reveal>
             ))}
           </ol>
@@ -213,13 +219,16 @@ export default function ClassroomPage() {
                 Drawn as a blueprint. Blueprints were cyanotypes too.
               </p>
             </Reveal>
-            <Reveal delay={0.1} className="col-span-12 lg:col-span-6">
-              <div id="kit" className="scroll-mt-24">
-                <p className="label mb-6" style={{ color: 'var(--bone-2)' }}>
-                  The kit, per panel
-                </p>
+            <Reveal delay={0.1} className="col-span-12 min-w-0 lg:col-span-6">
+              <Fold
+                id="kit"
+                className="scroll-mt-24"
+                title="The kit, per panel"
+                note="Eight parts and what each does: jar, mud, two carbon electrodes, wire, one fixed resistor, a meter and a thermometer."
+                bodyClassName="!pt-4"
+              >
                 <Table head={['Part', 'What it does']} rows={kitParts.map((p) => [p.part, p.role])} />
-              </div>
+              </Fold>
             </Reveal>
           </div>
         </Container>
@@ -274,16 +283,11 @@ export default function ClassroomPage() {
                 </div>
                 <ol>
                   {readingRecord.map((f, i) => (
-                    <li key={f.field} className="grid grid-cols-[1.8rem_1fr_auto] gap-x-3 leading-[28px] pt-[28px] first:pt-0">
+                    <li key={f.field} className="grid grid-cols-[1.8rem_minmax(0,1fr)_auto] gap-x-3 leading-[28px] pt-[14px] first:pt-0">
                       <span className="mono text-[12px]" style={{ color: 'var(--ink-3)' }}>
                         {i + 1}
                       </span>
-                      <span>
-                        <span className="serif text-[19px]">{f.field}</span>
-                        <span className="block text-[14px] leading-[28px]" style={{ color: 'var(--ink-2)' }}>
-                          {f.why}
-                        </span>
-                      </span>
+                      <span className="serif text-[19px]">{f.field}</span>
                       <span className="mono text-[12px]" style={{ color: 'var(--cyan)' }}>
                         {f.unit || ''}
                       </span>
@@ -291,6 +295,26 @@ export default function ClassroomPage() {
                   ))}
                 </ol>
               </div>
+              <Fold className="mt-8" title="Why each of the eight is recorded" bodyClassName="!pb-2">
+                <ol>
+                  {readingRecord.map((f, i) => (
+                    <li
+                      key={f.field}
+                      className={`grid grid-cols-[1.8rem_minmax(0,1fr)] gap-x-3 py-3 ${i > 0 ? 'border-t border-[color:var(--rule)]' : ''}`}
+                    >
+                      <span className="mono text-[12px] pt-1" style={{ color: 'var(--ink-3)' }}>
+                        {i + 1}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block serif text-[17px] leading-snug">{f.field}</span>
+                        <span className="block text-[14px] leading-relaxed mt-1" style={{ color: 'var(--ink-2)' }}>
+                          {f.why}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </Fold>
             </Reveal>
           </div>
         </Container>
@@ -422,25 +446,30 @@ export default function ClassroomPage() {
           <Reveal>
             <SectionHead kicker="A term" title="From building to sharing." />
           </Reveal>
-          <ol>
-            {termPlan.map((r, i) => (
-              <Reveal
-                as="li"
-                key={r.when}
-                delay={i * 0.05}
-                className={`grid grid-cols-12 gap-x-6 gap-y-3 py-9 border-t ${i === 0 ? 'border-[color:var(--ink)]' : 'border-[color:var(--rule)]'}`}
-              >
-                <p className="col-span-12 md:col-span-2 label pt-2" style={{ color: 'var(--cyan)' }}>
-                  {r.when}
-                </p>
-                <h3 className="col-span-12 md:col-span-4 display text-[clamp(1.7rem,2.4vw,2.2rem)] !leading-[1.05]">{r.focus}</h3>
-                <p className="col-span-12 md:col-span-3 text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-                  {r.activity}
-                </p>
-                <p className="col-span-12 md:col-span-3 serif italic text-[17px] leading-snug">{r.outcome}</p>
-              </Reveal>
-            ))}
-          </ol>
+          <Reveal>
+            <FoldList>
+              {termPlan.map((r) => (
+                <Fold
+                  key={r.when}
+                  title={
+                    <span className="grid gap-x-6 gap-y-1 py-2 md:grid-cols-[11rem_minmax(0,1fr)] md:items-baseline">
+                      <span className="label" style={{ color: 'var(--cyan)' }}>
+                        {r.when}
+                      </span>
+                      <span className="display text-[clamp(1.7rem,2.4vw,2.2rem)] !leading-[1.05]">{r.focus}</span>
+                    </span>
+                  }
+                >
+                  <div className="grid gap-x-10 gap-y-4 md:grid-cols-2 md:pl-[12.5rem]">
+                    <p className="min-w-0 text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                      {r.activity}
+                    </p>
+                    <p className="min-w-0 serif italic text-[17px] leading-snug">{r.outcome}</p>
+                  </div>
+                </Fold>
+              ))}
+            </FoldList>
+          </Reveal>
         </Container>
       </section>
 
@@ -516,7 +545,9 @@ export default function ClassroomPage() {
               <a href={PILOT_MAIL} className="label normal-case tracking-normal link-u [overflow-wrap:anywhere]" style={{ color: 'var(--bone-2)' }}>
                 {CONTACT}
               </a>
-              <TextLink href="/installation">See the digital twin</TextLink>
+              <TextLink href="/installation" className="min-h-[44px]">
+                See the digital twin
+              </TextLink>
             </div>
           </div>
         </Container>
@@ -525,21 +556,18 @@ export default function ClassroomPage() {
       {/* SOURCES */}
       <section className="py-20">
         <Container>
-          <div className="grid grid-cols-12 gap-6">
-            <p className="col-span-12 lg:col-span-3 label" style={{ color: 'var(--ink-3)' }}>
-              Sources
-            </p>
-            <ol className="col-span-12 lg:col-span-9 space-y-3 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+          <Fold title="Sources" note="Four published studies: Reimers 2001, Bond 2002, Logan 2006, Tender 2008.">
+            <ol className="max-w-[80ch] space-y-3 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
               {sources.map((s) => (
                 <li key={s.doi}>
                   {s.cite}{' '}
-                  <a href={`https://doi.org/${s.doi}`} className="mono text-[12px] link-u">
+                  <a href={`https://doi.org/${s.doi}`} className="mono text-[12px] link-u [overflow-wrap:anywhere]">
                     doi:{s.doi}
                   </a>
                 </li>
               ))}
             </ol>
-          </div>
+          </Fold>
         </Container>
       </section>
 

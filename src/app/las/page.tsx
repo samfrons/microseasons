@@ -7,7 +7,7 @@
  * computed here from the same data the observatory runs on.
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { microseasons } from '@/data/microseasons';
 import { answers, application, bets, brief, call, rfp, judged, lasQuestions, layers, milestones, nextDoors, outputs, ownership, serves, words } from '@/data/las';
 import { lookFor, observatory, placeKeys, type PlaceKey } from '@/lib/observatory';
@@ -16,6 +16,8 @@ import { history, seasonShift, BASE, RECENT } from '@/lib/history';
 import sourcesFile from '@/data/observatory/sources.json';
 import { REPO_URL } from '@/data/status';
 import { StatusStrip } from '@/components/Commons/StatusStrip';
+import { Fold, FoldList } from '@/components/Commons/Fold';
+import { sized } from '@/lib/img';
 
 export const metadata: Metadata = {
   title: 'Microseasons × LAS | Mozilla Fellowship application',
@@ -290,14 +292,14 @@ function YearPlan() {
 function Meter({ n, limit }: { n: number; limit: number }) {
   const over = n > limit;
   return (
-    <div className="flex items-center gap-3">
-      <div className="relative h-1.5 w-28 overflow-hidden rounded-full" style={{ background: 'var(--obs-line)' }}>
-        <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, (n / limit) * 100)}%`, background: over ? '#d33' : 'var(--obs-ink)' }} />
-      </div>
+    <span className="inline-flex items-center gap-3">
+      <span className="relative inline-block h-1.5 w-28 overflow-hidden rounded-full" style={{ background: 'var(--obs-line)' }}>
+        <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, (n / limit) * 100)}%`, background: over ? '#d33' : 'var(--obs-ink)' }} />
+      </span>
       <span className="obs-label tabular-nums" style={{ color: over ? '#d33' : 'var(--obs-2)' }}>
         {n} / {limit} words
       </span>
-    </div>
+    </span>
   );
 }
 
@@ -333,7 +335,8 @@ export default function LasPage() {
         {/* The hall, rendered by the observatory itself */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/observatory/las/hall.jpg"
+          {...sized('/images/observatory/las/hall.jpg', '100vw')}
+          fetchPriority="high"
           alt="The hall: 72 hanging panels of algae and mud in a ring, each lit by its microseason, with the year's satellite record above"
           className="pointer-events-none relative mt-6 aspect-[4/3] w-full object-cover object-[62%_55%] md:absolute md:inset-0 md:mt-0 md:aspect-auto md:h-full md:object-[60%_45%]"
         />
@@ -378,7 +381,7 @@ export default function LasPage() {
             <figure className="hidden w-60 overflow-hidden rounded-2xl border md:block" style={{ borderColor: 'rgba(255,255,255,0.18)' }}>
               {/* Hidden on phones; lazy, so phones do not download it at all. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/observatory/las/panel.jpg" alt="One panel, walked up: algae over braided mud, lit for its microseason" width={480} height={480} loading="lazy" decoding="async" className="block aspect-square w-full object-cover" />
+              <img {...sized('/images/observatory/las/panel.jpg', '480px')} alt="One panel, walked up: algae over braided mud, lit for its microseason" width={480} height={480} loading="lazy" decoding="async" className="block aspect-square w-full object-cover" />
               <figcaption className="obs-label bg-[rgba(5,6,14,0.72)] px-3 py-2" style={{ color: '#b5b5b5' }}>
                 Panel 61 | Cold sets in, winter begins
               </figcaption>
@@ -470,18 +473,15 @@ export default function LasPage() {
             </article>
           ))}
         </div>
-        <div className="mt-10 grid grid-cols-12 gap-x-4 gap-y-4 lg:gap-x-6">
-          <p className="obs-label col-span-12 md:col-span-5" style={{ color: 'var(--obs-2)' }}>
-            What the RFP says will not fit
-          </p>
-          <ul className="col-span-12 min-w-0 border-t md:col-span-7" style={{ borderColor: 'var(--obs-ink)' }}>
+        <Fold className="mt-10" title="What the RFP says will not fit">
+          <ul className="min-w-0 max-w-[70ch]">
             {rfp.notFit.map((n) => (
-              <li key={n} className="border-b py-3 leading-[1.5]" style={{ borderColor: 'var(--obs-line)' }}>
+              <li key={n} className="border-b py-3 leading-[1.5] last:border-b-0" style={{ borderColor: 'var(--obs-line)' }}>
                 {n}
               </li>
             ))}
           </ul>
-        </div>
+        </Fold>
         <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
           Paraphrased from{' '}
           <a href={rfp.url} className="underline underline-offset-4">
@@ -520,28 +520,35 @@ export default function LasPage() {
           The call goes on to describe an experimental planetary observatory. Here is that description clause by clause, in its own words,
           with what the prototype does today and what the fellowship year would add.
         </p>
-        <div className="mt-8 border-t" style={{ borderColor: 'var(--obs-ink)' }}>
+        <FoldList className="mt-8">
           {brief.map((b, i) => (
-            <div key={b.asks} className="grid grid-cols-12 gap-x-4 gap-y-3 border-b py-6 lg:gap-x-6" style={{ borderColor: 'var(--obs-line)' }}>
-              <p className="obs-label col-span-12 md:col-span-1" style={{ color: 'var(--obs-2)' }}>
-                0{i + 1}
-              </p>
-              <p className="obs-title col-span-12 min-w-0 text-[1.35rem] md:col-span-4">&ldquo;{b.asks}&rdquo;</p>
-              <p className="col-span-12 min-w-0 leading-[1.5] md:col-span-4">
+            <Fold
+              key={b.asks}
+              title={
+                <span className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline gap-x-2">
+                  <span className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                    0{i + 1}
+                  </span>
+                  <span className="obs-title min-w-0 text-[1.35rem]">&ldquo;{b.asks}&rdquo;</span>
+                </span>
+              }
+              bodyClassName="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2"
+            >
+              <p className="min-w-0 leading-[1.5]">
                 <span className="obs-label block" style={{ color: 'var(--obs-2)' }}>
                   Today, in the prototype
                 </span>
                 {b.today}
               </p>
-              <p className="col-span-12 min-w-0 leading-[1.5] md:col-span-3">
+              <p className="min-w-0 leading-[1.5]">
                 <span className="obs-label block" style={{ color: 'var(--obs-2)' }}>
                   In the fellowship year
                 </span>
                 {b.year}
               </p>
-            </div>
+            </Fold>
           ))}
-        </div>
+        </FoldList>
         <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
           The call ends with four hard design questions.{' '}
           <a href="#questions" className="underline underline-offset-4">
@@ -860,29 +867,30 @@ export default function LasPage() {
           The form&apos;s questions about the project, in the order it asks them. The three about the applicant (experience, technical
           skills, role in the field) and the list of other funders are written by the applicant and are not shown here.
         </p>
-        <div className="mt-12 space-y-3">
+        <FoldList className="mt-12">
           {answers.map((a) => {
             const n = words(a.draft);
             return (
-              <article key={a.id} id={a.id} className="grid grid-cols-12 gap-6 border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
-                <div className="col-span-12 md:col-span-4">
-                  <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
-                    {a.section}
-                  </p>
-                  <h3 className="obs-title mt-2 text-[1.7rem]">{a.question}</h3>
-                  <div className="mt-4">
+              <Fold
+                key={a.id}
+                id={a.id}
+                className="scroll-mt-20"
+                title={<span className="obs-title text-[1.35rem]">{a.question}</span>}
+                note={
+                  <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span className="obs-label">{a.section}</span>
                     <Meter n={n} limit={a.limit} />
-                  </div>
-                </div>
-                <div className="col-span-12 space-y-4 pb-8 text-[1.08rem] leading-[1.6] md:col-span-7">
-                  {a.draft.split('\n\n').map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
-                </div>
-              </article>
+                  </span>
+                }
+                bodyClassName="max-w-[70ch] space-y-4 text-[1.08rem] leading-[1.6]"
+              >
+                {a.draft.split('\n\n').map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </Fold>
             );
           })}
-        </div>
+        </FoldList>
       </section>
 
       <footer className="obs-dark px-5 py-12 md:px-10">

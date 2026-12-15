@@ -4,12 +4,12 @@ import { mailTo } from './local-mail';
 
 /**
  * The whole calendar-maker journey against the local test database: name a
- * place, see its records, sign in, have the calendar written, reword an
- * entry, keep one, have one written again, change the voice, share it, make it private again, delete it.
+ * place, see its 72 seasons at once, open its records, sign in, save the
+ * calendar, reword an entry, share it, make it private again, delete it.
  *
- * Needs E2E_AUTH=1 and a development server (`next dev`) started with
- * CALENDAR_WRITER=sample, which fills the calendar with marked sample text
- * instead of calling the paid writing service:
+ * Needs E2E_AUTH=1 and a server with no writing service switched on (start it
+ * with CALENDAR_WRITER= and no ANTHROPIC_API_KEY), so that saving keeps the
+ * calendar the rules wrote:
  *
  *   E2E_AUTH=1 E2E_BASE_URL=http://localhost:3100 npx playwright test -c e2e/sign-in.config.ts make-calendar
  */
@@ -24,18 +24,42 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
-  // 1. Name a place and read its records.
+  // 1. Name a place: its calendar is on the page without signing in, and the address names the place.
   await page.goto('/generate');
   await page.getByRole('combobox').fill('Oaxaca');
   await page.getByRole('option').first().click();
   await expect(page.getByRole('heading', { level: 2, name: /Oaxaca/ })).toBeVisible();
-  await expect(page.getByText('Mean temperature of the year')).toBeVisible({ timeout: 45_000 });
+  await expect(page.locator('#now-name')).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('heading', { level: 3, name: 'How far the year has moved here' })).toBeVisible();
+  await expect(page.getByText('Modelled, not measured.')).toBeVisible({ timeout: 45_000 });
+  await expect(page).toHaveURL(/\/generate\?place=Oaxaca/);
+  await page.getByText(/^All 72 seasons of Oaxaca/).click();
+  await expect(page.locator('li[id^="s-"]')).toHaveCount(72);
+  expect(new Set(await page.locator('li[id^="s-"] h4').allTextContents()).size).toBe(72);
+
+  // The regions its half-year birds are recorded in come when that part of the page is reached.
+  await page.getByRole('heading', { level: 3, name: 'How far the year has moved here' }).scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 600);
+  await expect(page.getByRole('heading', { level: 3, name: 'What ties this place to others' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Recorded, then modelled.')).toBeVisible({ timeout: 90_000 });
+  // Each tie is laid out as link, cause, effect, and the list can be searched and narrowed.
+  const ties = page.locator('section[aria-labelledby="ties"]');
+  await expect(ties.getByText('Link · recorded').first()).toBeVisible();
+  const find = ties.getByLabel('Find a region or a bird, or narrow by kind');
+  await find.fill('no such bird or place');
+  await expect(ties.getByText('No tie fits that.')).toBeVisible();
+  await ties.getByRole('button', { name: 'Clear' }).click();
+  await expect(ties.getByText('No tie fits that.')).toBeHidden();
+
+  // Its records are one fold away.
+  await page.getByText(/^The records for Oaxaca/).click();
+  await expect(page.getByText('Mean temperature of the year')).toBeVisible();
   await expect(page.getByText(/Species recorded within \d+ km/)).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText('Rains begin')).toBeVisible();
+  await expect(page.getByText('Rains begin', { exact: true })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/place-1280.png`, fullPage: true });
 
   // 2. Sign in from the page; the place is still there afterwards.
-  await page.getByRole('button', { name: 'Sign in to write and save it' }).click();
+  await page.getByRole('button', { name: 'Sign in to save it' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill(address);
   await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
@@ -44,13 +68,12 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('heading', { level: 2, name: /Oaxaca/ })).toBeVisible();
 
-  // 3. Have it written; the page moves to the finished calendar.
-  await page.getByRole('button', { name: 'Write my calendar' }).click();
-  await expect(page.getByText(/of 72 written/)).toBeVisible();
-  await page.screenshot({ path: `${SHOTS}/writing-1280.png` });
+  // 3. Save it; the page moves to the saved calendar, which carries the change over thirty years as well.
+  await page.getByRole('button', { name: 'Save my calendar' }).click();
   await expect(page).toHaveURL(/\/c\/oaxaca[a-z0-9-]*$/, { timeout: 90_000 });
-  await expect(page.getByRole('heading', { level: 1, name: /Sample calendar for Oaxaca/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /The year in Oaxaca/ })).toBeVisible();
   await expect(page.locator('li[id^="s-"]')).toHaveCount(72);
+  await expect(page.getByText('Then and now ·').first()).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/calendar-1280.png`, fullPage: true });
   const address1280 = page.url();
 
@@ -63,43 +86,9 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
   await expect(page.getByRole('heading', { level: 3, name: 'Rain on the tin roof' })).toBeVisible();
   await expect(page.getByText('Reworded by its owner.')).toBeVisible();
 
-  // 4b. Keep the second entry. Ask for three other wordings of the third and take the middle one.
-  const second = page.locator('#s-2');
-  await second.getByRole('button', { name: 'Keep this one' }).click();
-  await expect(second.getByRole('button', { name: '✓ Kept' })).toBeVisible();
-  const third = page.locator('#s-3');
-  await third.getByRole('button', { name: /Write it again/ }).click();
-  await third.getByRole('button', { name: 'Three other wordings' }).click();
-  await expect(third.getByRole('button', { name: /^Use / })).toHaveCount(3);
-  await page.screenshot({ path: `${SHOTS}/wordings-1280.png` });
-  await third.getByRole('button', { name: /^Use / }).nth(1).click();
-  await expect(third.getByRole('heading', { level: 3, name: /\(sample 2\)$/ })).toBeVisible();
-  await expect(third.getByRole('button', { name: '✓ Kept' })).toBeVisible();
-
-  // 4c. Steer the fourth with a few words, and leave the offer untaken.
-  const fourth = page.locator('#s-4');
-  await fourth.getByRole('button', { name: /Write it again/ }).click();
-  await fourth.getByLabel('Steer it with a few words of your own').fill('the tin roofs');
-  await fourth.getByRole('button', { name: 'Write with this' }).click();
-  await expect(fourth.getByText('with "the tin roofs" in mind').first()).toBeVisible();
-  await fourth.getByRole('button', { name: /Write it again/ }).click();
-
-  // 4d. Another voice: the 69 entries not kept are written again, the three kept ones stay.
-  await page.getByRole('button', { name: /^Lyrical/ }).click();
-  await page.getByRole('button', { name: /Write the 69 unkept entries again/ }).click();
-  await page.getByRole('button', { name: 'Write them again' }).click();
-  await expect(page.locator('#s-72').getByText(/lyrical voice/)).toBeVisible({ timeout: 90_000 });
-  await expect(page.getByRole('button', { name: /^Lyrical · now/ })).toBeVisible({ timeout: 30_000 });
-  await page.reload();
-  await expect(page.locator('#s-10').getByText(/lyrical voice/)).toBeVisible();
-  await expect(page.getByRole('heading', { level: 3, name: 'Rain on the tin roof' })).toBeVisible();
-  await expect(second.getByText(/lyrical voice/)).toHaveCount(0);
-  await expect(third.getByRole('heading', { level: 3, name: /\(sample 2\)$/ })).toBeVisible();
-  await page.screenshot({ path: `${SHOTS}/calendar-voice-1280.png`, fullPage: true });
-
   // 5. A stranger cannot open it until it is shared, and again not once it is private.
   const stranger = await (await browser.newContext()).newPage();
-  const title = stranger.getByRole('heading', { level: 1, name: /Sample calendar for Oaxaca/ });
+  const title = stranger.getByRole('heading', { level: 1, name: /The year in Oaxaca/ });
   await stranger.goto(address1280);
   await expect(stranger.getByText('This page could not be found')).toBeVisible();
   await expect(title).toHaveCount(0);
@@ -108,7 +97,6 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
   await stranger.goto(address1280);
   await expect(title).toBeVisible();
   await expect(stranger.getByRole('button', { name: 'Reword by hand' })).toHaveCount(0);
-  await expect(stranger.getByRole('button', { name: 'Keep this one' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Make it private' }).click();
   await expect(page.getByText('Only you can see it.')).toBeVisible();
   await stranger.goto(address1280);
@@ -123,15 +111,15 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: `${SHOTS}/calendar-375.png`, fullPage: true });
   await page.goto('/generate');
-  await expect(page.getByText('Mean temperature of the year')).toBeVisible({ timeout: 45_000 });
+  await expect(page.locator('#now-name')).toBeVisible({ timeout: 45_000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: `${SHOTS}/place-375.png`, fullPage: true });
   await page.setViewportSize({ width: 1280, height: 800 });
 
   // 7. It is listed in the account, and deleting it removes it.
   await page.goto('/account');
-  await expect(page.getByRole('link', { name: /Sample calendar for Oaxaca/ })).toBeVisible();
-  await page.getByRole('link', { name: /Sample calendar for Oaxaca/ }).click();
+  await expect(page.getByRole('link', { name: /The year in Oaxaca/ })).toBeVisible();
+  await page.getByRole('link', { name: /The year in Oaxaca/ }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await page.getByRole('button', { name: 'Yes, delete it' }).click();
   await expect(page).toHaveURL(/\/account$/);

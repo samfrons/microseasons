@@ -4,18 +4,21 @@
  * Section 03 of the installation page, "Join seventy-two": the standing
  * calendar, the ring and the panel with its oak base, at four places. Kept
  * apart from Fabrication.tsx because it reads the elevation of each place
- * (in scales.json, about 50 kB compressed), so the page can load it after its
- * first screen; it is still drawn on the server.
+ * (data/observatory/scales, one file per place; Berlin's comes with this code
+ * and another place's is fetched when it is picked), so the page can load it
+ * after its first screen; it is still drawn on the server.
  */
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import ModelFrame from '@/components/Model/ModelFrame';
+import { Fold } from '@/components/Commons/Fold';
 import { envelopeOf } from '@/lib/twin/build-calendar';
 import type { CalendarPanel } from '@/lib/twin/spec';
 import { HALL } from '@/lib/hall';
 import { observatory, placeKeys, type PlaceKey } from '@/lib/observatory';
 import { BASE, SCREEN, SEDIMENTS, bandLitres, strata } from '@/lib/strata';
 import { areas } from '@/lib/scales';
+import { usePlace } from '@/components/Observatory/usePlace';
 import { RING_VIEWS, pictureFiles, ringPanels, type RingView } from '@/lib/ring';
 import { standingFacts } from '@/components/ObservatoryV2/standingFacts';
 import { PANEL } from '@/lib/twin/fabrication';
@@ -56,7 +59,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
   const [form, setForm] = useState<'standing' | 'ring' | 'table'>('standing');
   const [band, setBand] = useState<number | null>(null);
   const [view, setView] = useState<RingView>('both');
-  const [place, setPlace] = useState<PlaceKey>('berlin');
+  const [place, setPlace] = usePlace();
   const [sel, setSel] = useState<number | null>(null);
   const ring = useMemo(() => ringPanels(place), [place]);
   const [version, setVersion] = useState<Version>('fabric');
@@ -92,6 +95,34 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
   const r = sel ? ring[sel - 1] : null;
   const env = envelopeOf();
   const seen = ring.filter((x) => x.clear > 0).length;
+  // What each form is, in a few rows. Shown folded under the model.
+  const about: { title: string; note: string; facts: string[][] } =
+    form === 'ring'
+      ? {
+          title: 'The ring in detail',
+          note: 'Ring, panel, projection, coil and light. Backlight and projection are mains-fed.',
+          facts: [
+            ['Ring', `${panels.length} panels hung from a ring ${HALL.radius * 2} m across, four arcs of eighteen with a gateway between seasons. Panels alternate between two radii so a person can pass between them.`],
+            ['Panel', 'Two panes of glass about 7 cm apart: mud at the bottom with the anode buried in it, water and algae above with the cathode near the surface. No membrane; the mud itself keeps oxygen from the anode.'],
+            ['On the glass', `Each panel can carry a projection of its own five days. Above: the site from orbit, 1.2 km across. Below: the culture as a microscope would show it. In ${observatory.places[place].name} the satellite saw the ground in ${seen} of 72 microseasons; the others are veiled.`],
+            ['Coil', 'A glass coil on the outer face passes the culture three times across the light before it goes on to the next panel.'],
+            ['Light', 'Backlight and projection are mains-fed. A cell of this kind gives microwatts to a few milliwatts.'],
+          ],
+        }
+      : form === 'table'
+        ? {
+            title: 'The panel with an oak base in detail',
+            note: 'Idea, sediments, cell, screen, ground and current. Whether the channels share one cathode, and where the projector sits, are not decided.',
+            facts: [
+              ['Idea', `The hanging panel, same size, with its bottom ${BASE.h / 10} cm built as a dark oak cabinet. Where the plain panel has one bed of mud, this one has the ground around the site cut along its contours into five channels.`],
+              ['Sediments', `One kind to a channel, lowest ground first: ${SEDIMENTS.map((x) => x.name.toLowerCase()).join(', ')}. Under the same water, light and temperature, the base becomes a comparison of grounds.`],
+              ['Cell', 'Each channel has its own anode in its own sediment. Whether the channels open into the water above and share one cathode there, or are sealed with their own, is not decided: shared water is simpler and lets each anode be read against the same cathode, but the sediments would slowly mix.'],
+              ['Screen', `Not a display: a piece of semi-rigid fabric, ${SCREEN.w / 10} × ${SCREEN.h / 10} cm and about ${Math.round(SCREEN.opacity * 100)}% opaque, stretched in a thin metal frame and hung on two wires ${SCREEN.off / 10} cm in front of the glass. A projector throws the panel's microseason, its days, what the satellite saw and the chosen channel onto it; the culture shows faintly through. The projector is mains-fed, and where it sits is not decided. The voltage line reads "not built" because there is nothing to read.`],
+              ['Ground', `${observatory.places[place].name}: a strip through the middle of the ${areas[place].km} km square, ${Math.round(ground.lo)} to ${Math.round(ground.hi)} m above sea level. The bands are of equal area, so flat ground still gives five channels.`],
+              ['Current', 'Each channel is one cell, read on its own. Expect about half a volt each and microwatts to a few milliwatts; which sediment gives most is what the table would show, not something known here.'],
+            ],
+          }
+        : { title: 'The standing calendar in detail', note: 'Panels, light, culture and stand.', facts: standingFacts(panels.length) };
 
   return (
     <div className="grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-6">
@@ -224,52 +255,24 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
             <p style={{ margin: 0, color: MUTED }}>Click a panel to step up to it and see which five days it stands for.</p>
           )}
         </div>
-        {form === 'ring' ? (
-          <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
-            {[
-              ['Ring', `${panels.length} panels hung from a ring ${HALL.radius * 2} m across, four arcs of eighteen with a gateway between seasons. Panels alternate between two radii so a person can pass between them.`],
-              ['Panel', 'Two panes of glass about 7 cm apart: mud at the bottom with the anode buried in it, water and algae above with the cathode near the surface. No membrane; the mud itself keeps oxygen from the anode.'],
-              ['On the glass', `Each panel can carry a projection of its own five days. Above: the site from orbit, 1.2 km across. Below: the culture as a microscope would show it. In ${observatory.places[place].name} the satellite saw the ground in ${seen} of 72 microseasons; the others are veiled.`],
-              ['Coil', 'A glass coil on the outer face passes the culture three times across the light before it goes on to the next panel.'],
-              ['Light', 'Backlight and projection are mains-fed. A cell of this kind gives microwatts to a few milliwatts.'],
-            ].map(([k, v]) => (
-              <div key={k} style={{ display: 'contents' }}>
-                <dt style={{ ...mono, paddingTop: 3 }}>{k}</dt>
-                <dd style={{ margin: 0, color: '#374151' }}>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : form === 'table' && !now ? (
+        {form === 'table' && !now ? (
           <div style={{ lineHeight: 1.5, color: '#374151' }}>
             <p style={{ ...mono, color: INK, margin: '0 0 6px' }}>Earlier version | kept to compare</p>
             <p style={{ margin: 0 }}>{VERSIONS.find((v) => v.key === version)!.about}</p>
             <p style={{ margin: '10px 0 0' }}>The ground and the five sediments are the same in every version; only the form changes. Sizes, weights and seals were never worked out for this one.</p>
           </div>
-        ) : form === 'table' ? (
-          <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
-            {[
-              ['Idea', `The hanging panel, same size, with its bottom ${BASE.h / 10} cm built as a dark oak cabinet. Where the plain panel has one bed of mud, this one has the ground around the site cut along its contours into five channels.`],
-              ['Sediments', `One kind to a channel, lowest ground first: ${SEDIMENTS.map((x) => x.name.toLowerCase()).join(', ')}. Under the same water, light and temperature, the base becomes a comparison of grounds.`],
-              ['Cell', 'Each channel has its own anode in its own sediment. Whether the channels open into the water above and share one cathode there, or are sealed with their own, is not decided: shared water is simpler and lets each anode be read against the same cathode, but the sediments would slowly mix.'],
-              ['Screen', `Not a display: a piece of semi-rigid fabric, ${SCREEN.w / 10} × ${SCREEN.h / 10} cm and about ${Math.round(SCREEN.opacity * 100)}% opaque, stretched in a thin metal frame and hung on two wires ${SCREEN.off / 10} cm in front of the glass. A projector throws the panel's microseason, its days, what the satellite saw and the chosen channel onto it; the culture shows faintly through. The projector is mains-fed, and where it sits is not decided. The voltage line reads "not built" because there is nothing to read.`],
-              ['Ground', `${observatory.places[place].name}: a strip through the middle of the ${areas[place].km} km square, ${Math.round(ground.lo)} to ${Math.round(ground.hi)} m above sea level. The bands are of equal area, so flat ground still gives five channels.`],
-              ['Current', 'Each channel is one cell, read on its own. Expect about half a volt each and microwatts to a few milliwatts; which sediment gives most is what the table would show, not something known here.'],
-            ].map(([k, v]) => (
-              <div key={k} style={{ display: 'contents' }}>
-                <dt style={{ ...mono, paddingTop: 3 }}>{k}</dt>
-                <dd style={{ margin: 0, color: '#374151' }}>{v}</dd>
-              </div>
-            ))}
-          </dl>
         ) : (
-          <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
-            {standingFacts(panels.length).map(([k, v]) => (
-              <div key={k} style={{ display: 'contents' }}>
-                <dt style={{ ...mono, paddingTop: 3 }}>{k}</dt>
-                <dd style={{ margin: 0, color: '#374151' }}>{v}</dd>
-              </div>
-            ))}
-          </dl>
+          // The model and the note under it carry the gist; the description of the form opens on request.
+          <Fold title={about.title} note={about.note}>
+            <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', lineHeight: 1.45 }}>
+              {about.facts.map(([k, v]) => (
+                <div key={k} style={{ display: 'contents' }}>
+                  <dt style={{ ...mono, paddingTop: 3 }}>{k}</dt>
+                  <dd style={{ margin: 0, color: '#374151' }}>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </Fold>
         )}
         <p style={{ ...mono, color: MUTED, fontSize: 10, marginTop: 14, textTransform: 'none', letterSpacing: '.02em', lineHeight: 1.6 }}>
           {form === 'ring'

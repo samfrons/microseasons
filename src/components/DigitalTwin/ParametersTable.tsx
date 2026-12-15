@@ -8,6 +8,7 @@
  * person reads and copies, not a drawing. Colours come from a palette, so
  * it sits on either plate.
  */
+import { Fold, FoldList } from '@/components/Commons/Fold';
 import { MONO_CSS, PALETTES, type Palette, type TwinTheme } from '@/lib/twin/blueprint';
 import { allParameters, type EngBasis, type ParameterSection } from '@/lib/twin/spec';
 
@@ -15,6 +16,8 @@ export interface ParametersTableProps {
   sections: ParameterSection[];
   theme?: TwinTheme;
   caption?: string;
+  /** Show each group shut, under its name and row count, instead of one long table. The count line above stays in view. */
+  fold?: boolean;
 }
 
 /** How loudly a basis reads: an assumption is marked, a design figure is plain. */
@@ -30,7 +33,7 @@ function basisStyle(p: Palette, b: EngBasis): React.CSSProperties {
   };
 }
 
-export function ParametersTable({ sections, theme = 'blueprint', caption }: ParametersTableProps) {
+export function ParametersTable({ sections, theme = 'blueprint', caption, fold = false }: ParametersTableProps) {
   const p = PALETTES[theme] ?? PALETTES.blueprint;
   const rows = allParameters(sections);
   const count = (b: EngBasis) => rows.filter((r) => r.v.basis === b).length;
@@ -47,6 +50,29 @@ export function ParametersTable({ sections, theme = 'blueprint', caption }: Para
     borderBottom: `1px solid ${p.chipBorder}`,
   };
   const td: React.CSSProperties = { ...mono, fontSize: '.6875rem', color: p.ink, padding: '5px 8px 5px 0', verticalAlign: 'top' };
+  const head = (
+    <thead>
+      <tr>
+        <th style={{ ...th, width: '34%' }}>Parameter</th>
+        <th style={{ ...th, width: '30%' }}>Value</th>
+        <th style={{ ...th, width: '10%' }}>Unit</th>
+        <th style={{ ...th, width: '12%' }}>Basis</th>
+        <th style={{ ...th, width: '14%' }}>Note</th>
+      </tr>
+    </thead>
+  );
+  const rowsOf = (s: ParameterSection) =>
+    s.rows.map((r) => (
+      <tr key={r.id}>
+        <td style={{ ...td, color: p.muted }}>{r.label}</td>
+        <td style={{ ...td, color: p.hi }}>{r.v.value}</td>
+        <td style={td}>{r.v.unit ?? '—'}</td>
+        <td style={td}>
+          <span style={basisStyle(p, r.v.basis)}>{r.v.basis.toUpperCase()}</span>
+        </td>
+        <td style={{ ...td, fontSize: '.625rem', color: p.muted }}>{r.v.note ?? ''}</td>
+      </tr>
+    ));
 
   return (
     <section
@@ -65,17 +91,32 @@ export function ParametersTable({ sections, theme = 'blueprint', caption }: Para
         <span style={{ color: p.live }}>{count('assumed')} assumed</span> · {count('measured')} measured — nothing has been built, so
         nothing is measured.
       </p>
+      {fold ? (
+        <div style={{ color: p.ink }}>
+          <FoldList>
+            {sections.map((s) => {
+              const assumed = s.rows.filter((r) => r.v.basis === 'assumed').length;
+              return (
+                <Fold
+                  key={s.id}
+                  title={<span style={{ ...mono, fontSize: '.6875rem', textTransform: 'uppercase', letterSpacing: '.18em', color: p.hi, fontWeight: 600 }}>{s.label}</span>}
+                  note={`${s.rows.length} ${s.rows.length === 1 ? 'row' : 'rows'}${assumed ? `, ${assumed} assumed` : ''}`}
+                >
+                  <div style={{ overflowX: 'auto' }}>
+                    <table aria-label={s.label} style={{ width: '100%', minWidth: 560, borderCollapse: 'collapse' }}>
+                      {head}
+                      <tbody>{rowsOf(s)}</tbody>
+                    </table>
+                  </div>
+                </Fold>
+              );
+            })}
+          </FoldList>
+        </div>
+      ) : (
       <div style={{ overflowX: 'auto' }}>
       <table style={{ width: '100%', minWidth: 560, borderCollapse: 'collapse' }}>
-        <thead>
-          <tr>
-            <th style={{ ...th, width: '34%' }}>Parameter</th>
-            <th style={{ ...th, width: '30%' }}>Value</th>
-            <th style={{ ...th, width: '10%' }}>Unit</th>
-            <th style={{ ...th, width: '12%' }}>Basis</th>
-            <th style={{ ...th, width: '14%' }}>Note</th>
-          </tr>
-        </thead>
+        {head}
         {sections.map((s) => (
           <tbody key={s.id}>
             <tr>
@@ -87,21 +128,12 @@ export function ParametersTable({ sections, theme = 'blueprint', caption }: Para
                 {s.label}
               </th>
             </tr>
-            {s.rows.map((r) => (
-              <tr key={r.id}>
-                <td style={{ ...td, color: p.muted }}>{r.label}</td>
-                <td style={{ ...td, color: p.hi }}>{r.v.value}</td>
-                <td style={td}>{r.v.unit ?? '—'}</td>
-                <td style={td}>
-                  <span style={basisStyle(p, r.v.basis)}>{r.v.basis.toUpperCase()}</span>
-                </td>
-                <td style={{ ...td, fontSize: '.625rem', color: p.muted }}>{r.v.note ?? ''}</td>
-              </tr>
-            ))}
+            {rowsOf(s)}
           </tbody>
         ))}
       </table>
       </div>
+      )}
     </section>
   );
 }

@@ -56,6 +56,7 @@ export function Entries({
   seasons: initial,
   spans,
   temps,
+  changes,
   voice: initialVoice = 'plain',
   canWrite = false,
 }: {
@@ -68,6 +69,8 @@ export function Entries({
   spans: SpanInfo[];
   /** Mean temperature of each of the 72 spans, when the weather record was read. */
   temps: number[] | null;
+  /** For each of the 72, how its days have changed in thirty years, where the calendar was saved with that record. */
+  changes?: string[];
   voice?: Voice;
   /** The writing service is set up on this copy of the site. */
   canWrite?: boolean;
@@ -319,6 +322,12 @@ export function Entries({
                         <h3 className="text-[clamp(1.25rem,2.2vw,1.7rem)] [overflow-wrap:anywhere]" style={{ fontWeight: 400, letterSpacing: '-0.025em', lineHeight: 1.15, margin: 0 }}>{s.name}</h3>
                         {bilingual && s.english !== s.name && <p className="[overflow-wrap:anywhere]" style={{ margin: '4px 0 0', fontSize: 15, color: INK_2 }}>{s.english}</p>}
                         <p className="[overflow-wrap:anywhere]" style={{ margin: '10px 0 0', maxWidth: '62ch', fontSize: 17, lineHeight: 1.55 }}>{s.line}</p>
+                        {changes?.[s.id - 1] && (
+                          <p className="[overflow-wrap:anywhere]" style={{ margin: '8px 0 0', maxWidth: '62ch', fontSize: 15, lineHeight: 1.5 }}>
+                            <span style={{ ...label, color: INK_2 }}>Then and now · </span>
+                            {changes[s.id - 1]}
+                          </p>
+                        )}
                         <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" style={{ margin: '10px 0 0' }}>
                           <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5" style={{ ...label, fontSize: 10, background: '#fff', border: `1px solid ${LINE}` }}>
                             <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: kindTone }} />

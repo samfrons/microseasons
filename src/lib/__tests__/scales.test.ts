@@ -1,10 +1,25 @@
-import { areas, SCALES, usableShare, elevationAt, startupVoltage, daysToPlateau, pixelAt, groundAt, sitePixel, inSquare, settledShare } from '@/lib/scales';
-import { modelVoltage } from '@/lib/observatory';
+import { areas, areaLoaded, loadArea, SCALES, usableShare, elevationAt, startupVoltage, daysToPlateau, pixelAt, groundAt, sitePixel, inSquare, settledShare } from '@/lib/scales';
+import { modelVoltage, placeKeys } from '@/lib/observatory';
+
+describe('ground records, one file per place', () => {
+  it('has Berlin from the start and the others only once they are fetched', async () => {
+    expect(areaLoaded('berlin')).toBe(true);
+    expect(areas.berlin.km).toBeGreaterThan(10);
+    expect(areaLoaded('marl')).toBe(false);
+    expect(() => areas.marl).toThrow(/not loaded/);
+    const marl = await loadArea('marl');
+    expect(areaLoaded('marl')).toBe(true);
+    expect(areas.marl).toBe(marl);
+    // The order of the places does not depend on which were fetched first.
+    expect(Object.keys(areas)).toEqual([...placeKeys]);
+  });
+});
 
 describe('area grids', () => {
+  beforeAll(() => Promise.all(placeKeys.map(loadArea)));
   for (const key of ['berlin', 'leipzig', 'kyoto'] as const) {
-    const a = areas[key];
     it(`${key}: holds four satellite looks and an elevation grid`, () => {
+      const a = areas[key];
       expect(a.looks).toHaveLength(4);
       for (const l of a.looks) {
         expect(l.ndvi).toHaveLength(a.n * a.cols);
