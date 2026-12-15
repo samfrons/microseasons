@@ -9,6 +9,7 @@ import { Entries } from '@/components/Almanac/Entries';
 import { OwnerBar } from '@/components/Almanac/OwnerBar';
 import { shiftText, shifts } from '@/lib/almanac/shift';
 import { measures, unitsFor } from '@/lib/almanac/units';
+import { canWrite } from '@/lib/almanac/writers';
 import { PortraitView } from '@/components/Almanac/PortraitView';
 import { YearWheel } from '@/components/Almanac/YearWheel';
 import { SiteFooter } from '@/components/Commons/ui';
@@ -62,10 +63,11 @@ export default async function CalendarPage({ params }: { params: { slug: string 
   const paper = isHex(plan.design.paper) ? plan.design.paper : SOFT;
   const onPaper = inkOn(paper);
   const bilingual = plan.language.toLowerCase() !== 'english';
-  const swatches = [...plan.design.quarters, plan.design.accent].filter(isHex);
+  const temps = portrait.climate?.spans.length === 72 ? portrait.climate.spans.map((c) => c.t) : null;
   // Calendars saved since December 2026 carry the same place's temperatures thirty years apart.
   const past = portrait.past ?? null;
   const changes = past ? shifts(past).map((s) => shiftText(s, past, measures(unitsFor(portrait.place.countryCode)))) : undefined;
+  const swatches = [...plan.design.quarters, plan.design.accent].filter(isHex);
 
   return (
     <main className="obs overflow-x-clip" style={{ background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
@@ -90,7 +92,7 @@ export default async function CalendarPage({ params }: { params: { slug: string 
       {owner && <OwnerBar id={row.id} isPublic={row.is_public} />}
 
       <div className={owner ? 'pt-6' : 'pt-12'}>
-        <Entries calendarId={row.id} owner={owner} bilingual={bilingual} terms={plan.terms} seasons={seasons} spans={portrait.spans} changes={changes} />
+        <Entries calendarId={row.id} owner={owner} bilingual={bilingual} terms={plan.terms} seasons={seasons} spans={portrait.spans} temps={temps} changes={changes} voice={plan.voice} canWrite={owner && canWrite()} />
         {past && (
           <p className="mx-auto w-full max-w-[1400px] px-5 md:px-10 lg:px-14" style={{ margin: '24px auto 0', fontSize: 14, lineHeight: 1.5, color: INK_2 }}>
             <span className="block" style={{ maxWidth: '72ch' }}>

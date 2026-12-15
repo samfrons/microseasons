@@ -9,6 +9,9 @@ import { Fold, FoldList } from '@/components/Commons/Fold';
 import { SiteFooter } from '@/components/Commons/ui';
 import { Maker } from '@/components/Almanac/Maker';
 import { SPANS } from '@/lib/almanac/spans';
+import { canWrite } from '@/lib/almanac/writers';
+import { ExampleWheel } from '@/components/Almanac/ExampleWheel';
+import { EXAMPLE_CALENDAR } from '@/data/exampleCalendar';
 import { FONT_MONO, FONT_TITLE, INK, INK_2, LINE } from '@/lib/design';
 
 export const metadata: Metadata = {
@@ -69,7 +72,7 @@ const list = { listStyle: 'none', padding: 0, margin: 0, lineHeight: 1.55, maxWi
 
 export default function GeneratePage() {
   // Saving keeps the rule-written calendar unless the site's owner has switched on a writing service, which rewrites it first.
-  const model = Boolean(process.env.ANTHROPIC_API_KEY) || process.env.CALENDAR_WRITER === 'ollama' || (process.env.NODE_ENV !== 'production' && process.env.CALENDAR_WRITER === 'sample');
+  const model = canWrite();
   return (
     <main className="obs overflow-x-clip" style={{ background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
       <div className="mx-auto w-full max-w-[1400px] px-5 pb-24 pt-28 md:px-10 lg:px-14 lg:pt-36">
@@ -87,6 +90,8 @@ export default function GeneratePage() {
             </>
           }
           aside={
+            <div className="grid min-w-0 gap-y-8">
+            <ExampleWheel place={EXAMPLE_CALENDAR.place} rows={EXAMPLE_CALENDAR.rows} />
             <ol className="m-0 min-w-0 rounded-2xl p-5 md:p-7" style={{ listStyle: 'none', border: `1px solid ${INK}`, background: '#f4f4f2' }}>
               {IDEA.map(([title, text], i) => (
                 <li key={title} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 py-3" style={{ borderTop: i ? `1px solid ${LINE}` : undefined }}>
@@ -100,6 +105,7 @@ export default function GeneratePage() {
                 </li>
               ))}
             </ol>
+            </div>
           }
         />
 

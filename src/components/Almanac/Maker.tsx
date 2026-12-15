@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Fold } from '@/components/Commons/Fold';
-import { ACID, INK, INK_2, LINE, SOFT } from '@/lib/design';
+import { INK, INK_2, SOFT } from '@/lib/design';
 import { writeByRules } from '@/lib/almanac/rules';
 import type { MakeEvent, Place, Portrait } from '@/lib/almanac/types';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
@@ -21,7 +21,7 @@ import { InstantCalendar } from './InstantCalendar';
 import { PlaceSearch } from './PlaceSearch';
 import { unitsFor } from '@/lib/almanac/units';
 import { PortraitView } from './PortraitView';
-import { YearWheel } from './YearWheel';
+import { WritingPanel } from './WritingPanel';
 import { button, field, label, primary } from './ui';
 
 /** True while this tab is receiving a calendar; outlives a redraw of the page. */
@@ -149,7 +149,7 @@ export function Maker({
       return;
     }
     receiving = true;
-    setRun({ status: 'running', stage: 'gather', plan: null, seasons: [] });
+    setRun({ status: 'running', stage: 'gather', plan: null, seasons: [], order: [] });
     requestAnimationFrame(() => progress.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
     try {
       const res = await fetch('/api/calendar/make', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ place, language: chosen }) });
@@ -181,7 +181,7 @@ export function Maker({
             if (e.type === 'plan') return { ...r, plan: e.plan };
             const seasons = [...r.seasons];
             seasons[e.season.id - 1] = e.season;
-            return { ...r, seasons };
+            return { ...r, seasons, order: [...r.order, e.season.id] };
           });
         }
       };
@@ -200,20 +200,6 @@ export function Maker({
       receiving = false;
     }
   }
-
-  const written = run.status === 'running' ? run.seasons.filter(Boolean).length : 0;
-  const stageText =
-    run.status !== 'running'
-      ? ''
-      : run.stage === 'gather'
-        ? 'Reading the records for this place'
-        : run.stage === 'plan'
-          ? 'Planning the whole year'
-          : run.stage === 'save'
-            ? 'Saving your calendar'
-            : written < 72
-              ? 'Writing the 72 entries'
-              : 'Checking each entry against the records';
 
   return (
     <>
@@ -318,43 +304,7 @@ export function Maker({
             </div>
           )}
 
-          {basics && run.status === 'running' && (
-            <div ref={progress} className="grid min-w-0 scroll-mt-28 grid-cols-1 items-center gap-x-8 gap-y-8 lg:grid-cols-2" style={{ background: run.plan?.design.paper ?? SOFT, borderRadius: 16, padding: 'clamp(20px, 4vw, 40px)', transition: 'background 600ms' }}>
-              <div className="min-w-0">
-                <p role="status" className="tabular-nums" style={{ ...label, margin: 0, color: INK }}>
-                  <span className="ms-wait mr-2 inline-block h-2 w-2 rounded-full align-middle" style={{ background: INK }} />
-                  {stageText}
-                  {run.stage !== 'gather' && run.stage !== 'plan' ? ` · ${written} of 72` : ''}
-                </p>
-                <h3 className="text-[clamp(1.8rem,4vw,3rem)] [overflow-wrap:anywhere]" style={{ fontWeight: 400, letterSpacing: '-0.035em', lineHeight: 1.05, margin: '16px 0 0' }}>
-                  {run.plan?.title ?? `A calendar for ${place.name}`}
-                </h3>
-                {run.plan && <p style={{ margin: '14px 0 0', maxWidth: '56ch', fontSize: 17, lineHeight: 1.55, color: INK }}>{run.plan.character}</p>}
-                <div aria-hidden className="mt-6 h-1 w-full overflow-hidden rounded-full" style={{ background: LINE }}>
-                  <div className="h-full" style={{ width: `${Math.max(4, (written / 72) * 100)}%`, background: INK, transition: 'width 400ms' }} />
-                </div>
-                <p style={{ margin: '14px 0 0', fontSize: 14, lineHeight: 1.5, color: INK_2 }}>
-                  {run.minutes ? `This takes about ${run.minutes} minutes. ` : ''}You can leave this page. The calendar is saved to your account when it is finished.
-                </p>
-              </div>
-              <div className="min-w-0">
-                <YearWheel
-                  spans={basics.spans}
-                  entries={Array.from({ length: 72 }, (_, i) => run.seasons[i])}
-                  accent={run.plan?.design.accent ?? ACID}
-                  centre={
-                    <>
-                      <p className="text-[clamp(2rem,8vw,3.6rem)] tabular-nums" style={{ margin: 0, lineHeight: 1, letterSpacing: '-0.04em' }}>{written}</p>
-                      <p style={{ ...label, margin: '6px 0 0', color: INK_2 }}>of 72 written</p>
-                      <p className="text-[clamp(0.8rem,2.4vw,1.05rem)] [overflow-wrap:anywhere]" style={{ margin: '8px 0 0', lineHeight: 1.25, minHeight: '2.5em' }}>
-                        {[...run.seasons].reverse().find(Boolean)?.name ?? ''}
-                      </p>
-                    </>
-                  }
-                />
-              </div>
-            </div>
-          )}
+          {basics && run.status === 'running' && <WritingPanel ref={progress} placeName={place.name} spans={basics.spans} run={run} model={writer === 'model'} />}
 
           {basics && (
             <Fold

@@ -446,6 +446,10 @@ export function rulesWriters(): Writers {
       drafts.forEach(onDraft);
       return drafts;
     },
+    // Rules give one wording for a set of records; other wordings need a writing service.
+    async reword() {
+      return [];
+    },
     async check() {
       return [];
     },

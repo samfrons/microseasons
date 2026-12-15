@@ -3,13 +3,14 @@
  */
 import { dayLength, koppen, markers, summarise, type Daily } from '../climate';
 import { hexToLab, inkOn, isHex, labToHex, spanColours, FALLBACK_DESIGN } from '../colour';
-import { makeCalendar, PASSES } from '../make';
+import { makeCalendar, rewriteCalendar, PASSES } from '../make';
 import { costOf, entryScanner, type Draft, type Writers } from '../models';
 import { peakOf, seasonalFrom } from '../nature';
 import { readPlace } from '../portrait';
+import { rewordPrompt, writePrompt } from '../prompts';
 import { sheet } from '../sheet';
 import { SPANS, SPAN_DAYS, dayOfYear, monthDay, spanOfDate, spanRange } from '../spans';
-import type { CalendarPlan, MakeEvent, Portrait, Season, SpanClimate } from '../types';
+import { isKept, type CalendarPlan, type MakeEvent, type Portrait, type Season, type SpanClimate } from '../types';
 
 describe('the 72 spans', () => {
   it('cover every day of the year exactly once', () => {
@@ -231,6 +232,7 @@ describe('writing a calendar', () => {
         out.forEach(onDraft);
         return out;
       },
+      reword: async () => [],
       check: async (_p, ids) => (ids.includes(20) ? [{ id: 20, problem: 'frost the row does not show' }] : []),
     };
     const events: MakeEvent[] = [];
@@ -256,6 +258,7 @@ describe('writing a calendar', () => {
         out.forEach(onDraft);
         return out;
       },
+      reword: async () => [],
       check: async () => {
         throw new Error('check is down');
       },
@@ -264,6 +267,47 @@ describe('writing a calendar', () => {
 
     const short: Writers = { ...ok, write: async (_p, _plan, ids) => ids.filter((id) => id !== 40).map((id) => draft(id)) };
     await expect(makeCalendar(portrait, 'German', short, () => {})).rejects.toThrow(/could not be written/);
+  });
+
+  it('writes a calendar again in a voice and leaves kept and hand-reworded entries alone', async () => {
+    const asked: { ids: number[]; voice?: string }[] = [];
+    const writers: Writers = {
+      plan: async () => plan,
+      write: async (_p, _plan, ids, onDraft, _fixes, voice) => {
+        asked.push({ ids, voice });
+        const out = ids.map((id) => draft(id, `New ${id}`));
+        out.forEach(onDraft);
+        return out;
+      },
+      reword: async () => [],
+      check: async () => [],
+    };
+    const first = await makeCalendar(portrait, 'German', { ...writers, write: async (_p, _plan, ids, onDraft) => { const out = ids.map((id) => draft(id)); out.forEach(onDraft); return out; } }, () => {});
+    const current = first.seasons.map((s) => (s.id === 2 ? { ...s, kept: true } : s.id === 3 ? { ...s, edited: true } : s.id === 4 ? { ...s, edited: true, kept: false } : s));
+    expect(current.filter(isKept).map((s) => s.id)).toEqual([2, 3]);
+
+    const events: MakeEvent[] = [];
+    const made = await rewriteCalendar(portrait, plan, current, 'lyrical', writers, (e) => events.push(e));
+    expect(made.plan.voice).toBe('lyrical');
+    expect(asked.every((a) => a.voice === 'lyrical')).toBe(true);
+    expect(asked.flatMap((a) => a.ids).sort((a, b) => a - b)).toEqual(Array.from({ length: 72 }, (_, i) => i + 1).filter((id) => id !== 2 && id !== 3));
+    expect(made.seasons[0].name).toBe('New 1');
+    expect(made.seasons[1]).toEqual(current[1]);
+    expect(made.seasons[2]).toEqual(current[2]);
+    expect(made.seasons[3].name).toBe('New 4');
+    expect(made.seasons[0].colour).toBe(current[0].colour);
+    expect(events.filter((e) => e.type === 'season')).toHaveLength(70);
+  });
+
+  it('puts the voice and the owner’s hint into what the writer is asked', () => {
+    const season = { id: 5, name: 'Name 5', english: 'English 5', line: 'Line 5.', basis: 'record', kind: 'weather' as const, colour: '#778899' };
+    expect(writePrompt(portrait, plan, [1, 2, 3])).not.toMatch(/VOICE:/);
+    expect(writePrompt(portrait, plan, [1, 2, 3], undefined, 'seventeen')).toMatch(/VOICE: seventeen syllables/);
+    const steer = rewordPrompt(portrait, plan, season, 'steer', 'the fishermen at the pond', 'children');
+    expect(steer).toMatch(/"the fishermen at the pond"/);
+    expect(steer).toMatch(/Local knowledge \(owner's note\)/);
+    expect(steer).toMatch(/VOICE: for children/);
+    expect(rewordPrompt(portrait, plan, season, 'record')).toMatch(/DIFFERENT thing/);
   });
 });
 

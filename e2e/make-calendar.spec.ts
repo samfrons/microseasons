@@ -78,7 +78,7 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
   const address1280 = page.url();
 
   // 4. Reword the first entry; the new words survive a reload.
-  await page.getByRole('button', { name: 'Reword' }).first().click();
+  await page.getByRole('button', { name: 'Reword by hand' }).first().click();
   await page.getByLabel('Name', { exact: true }).fill('Rain on the tin roof');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('heading', { level: 3, name: 'Rain on the tin roof' })).toBeVisible();
@@ -96,7 +96,7 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
   await expect(page.getByText('Anyone with the link can read it.')).toBeVisible();
   await stranger.goto(address1280);
   await expect(title).toBeVisible();
-  await expect(stranger.getByRole('button', { name: 'Reword' })).toHaveCount(0);
+  await expect(stranger.getByRole('button', { name: 'Reword by hand' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Make it private' }).click();
   await expect(page.getByText('Only you can see it.')).toBeVisible();
   await stranger.goto(address1280);

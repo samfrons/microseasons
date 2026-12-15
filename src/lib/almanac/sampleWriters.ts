@@ -46,17 +46,26 @@ export function sampleWriters(): Writers {
         design: { ...FALLBACK_DESIGN, motif: 'Sample design.' },
       };
     },
-    async write(p, plan, ids, onDraft) {
+    async write(p, plan, ids, onDraft, _fixes, voice) {
       const drafts: Draft[] = [];
       for (const id of ids) {
         const s = subjectFor(p, id);
-        const draft: Draft = { id, name: plan.subjects[id - 1].subject, english: plan.subjects[id - 1].subject, line: `Sample entry for ${p.spans[id - 1].dates}.`, basis: s.basis };
+        const draft: Draft = { id, name: plan.subjects[id - 1].subject, english: plan.subjects[id - 1].subject, line: `Sample entry for ${p.spans[id - 1].dates}${voice && voice !== 'plain' ? `, ${voice} voice` : ''}.`, basis: s.basis };
         // A short pause, so the page shows entries arriving as it does with the real service.
         await new Promise((r) => setTimeout(r, 120));
         onDraft(draft);
         drafts.push(draft);
       }
       return drafts;
+    },
+    async reword(p, _plan, season, way, hint) {
+      const s = subjectFor(p, season.id);
+      return [1, 2, 3].map((n) => ({
+        name: `${way === 'record' ? s.subject : season.name.replace(/ \(sample \d\)$/, '')} (sample ${n})`,
+        english: `${season.english.replace(/ \(sample \d\)$/, '')} (sample ${n})`,
+        line: `Sample wording ${n} for ${p.spans[season.id - 1].dates}${hint ? `, with "${hint}" in mind` : ''}.`,
+        basis: hint ? `Local knowledge (owner's note); ${s.basis}` : s.basis,
+      }));
     },
     async check() {
       return [];
