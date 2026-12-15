@@ -12,7 +12,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { APART_DAYS, APART_WARMING, ICE, WARMING_COLOURS, WARMING_STEP, compass, drift, rimAngles, terrainColour, tieMatches, type Drift, type TieKind } from '@/lib/almanac/tiesDraw';
+import { APART_DAYS, APART_WARMING, ICE, MAX_ZOOM, WARMING_COLOURS, WARMING_STEP, WHOLE_MAP, compass, drift, isMoved, onPlate, panBy, rimAngles, terrainColour, tieMatches, zoomAbout, type Drift, type MapView, type TieKind } from '@/lib/almanac/tiesDraw';
 import type { EndChange, Tie } from '@/lib/almanac/types';
 import { measures, type Measures, type Units } from '@/lib/almanac/units';
 import { ACID, INK, INK_2, LINE, SOFT } from '@/lib/design';
@@ -51,9 +51,13 @@ const MOTION = `
 .ties-bar { transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms; }
 .ties-press { transition: background 150ms, transform 120ms; }
 .ties-press:active { transform: scale(0.97); }
+.ties-press[aria-disabled='true'] { opacity: 0.35; cursor: default; }
+[data-ties-drag], [data-ties-drag] * { cursor: grabbing !important; }
 @media (prefers-reduced-motion: reduce) {
   .ties-flow, .ties-grow, .ties-in, .ties-tip, .ties-sweep { animation: none; }
   .ties-bar, .ties-press { transition: none; }
+  /* The fades written on the elements themselves (rim numbers, dimming) too: nothing eases for a reader who asked for less motion. */
+  section[aria-labelledby="ties"] * { transition: none !important; }
 }
 `;
 /** Two columns from 1024 px: the map, and the list beside it. The waiting state uses the same, so nothing jumps. */
@@ -61,6 +65,25 @@ const COLUMNS = 'mt-8 grid min-w-0 grid-cols-1 items-start gap-x-10 gap-y-8 lg:g
 const calmly = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HERE_WHEN: Record<Tie['season'], string> = { 'jun-aug': 'June to August', 'dec-feb': 'December to February' };
 const THERE_WHEN: Record<Tie['season'], string> = { 'jun-aug': 'December to February', 'dec-feb': 'June to August' };
+/**
+ * Zooming and moving the map. Every part of the drawing that sits on the map (the painted ground, the land, the
+ * rings, the lines, their ends and the names on them) follows the same view; the compass ticks and the numbers stay
+ * on the rim. While the map is dragged or pinched the view is written straight onto those parts, once a frame,
+ * without redrawing the section.
+ */
+/** How far a press may move before it counts as a drag and no longer picks a line: pixels, for a mouse and for a finger. */
+const STILL = { mouse: 4, touch: 8 };
+/** One press of the + or − button zooms by this much; a double click by twice as much. */
+const ZOOM_STEP = 1.5;
+/** The zoomed map in the drawing's own measure: about the middle, scaled, then moved. Nothing at the whole map. */
+const zoomed = (v: MapView, size: number) => (isMoved(v) ? `translate(${size / 2 + v.x * size} ${size / 2 + v.y * size}) scale(${v.k}) translate(${-size / 2} ${-size / 2})` : undefined);
+/** Where the name at the far end of a tie goes, and whether it is shown: not when its end has been moved off the plate. */
+const tipAt = (v: MapView, x: number, y: number) => {
+  const [px, py] = onPlate(v, x, y);
+  const left = 50 + (px - 0.5) * 100 * PLATE;
+  const top = 50 + (py - 0.5) * 100 * PLATE;
+  return { left: `${left}%`, top: `${top}%`, transform: `translate(${-left}%, ${py > 0.5 ? 'calc(-100% - 14px)' : '14px'})`, visibility: Math.hypot(px - 0.5, py - 0.5) > 0.5 ? 'hidden' : 'visible' } as const;
+};
 const JOURNEY_WHEN: Record<Tie['season'], string> = { 'jun-aug': 'March to May', 'dec-feb': 'September to November' };
 
 const signed = (c: number, m: Measures) => {
@@ -176,6 +199,91 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
   // Which of the two is actually on show; null until one is painted, and the plain outline stays in view till then.
   const [painted, setPainted] = useState<Ground | null>(null);
   const onPainted = useCallback((g: Ground | null) => setPainted(g), []);
+  // How far the map is zoomed and moved. Kept out of React's state so a drag does not redraw the section; only
+  // whether it is zoomed at all (for the buttons) is state.
+  const view = useRef<MapView>(WHOLE_MAP);
+  const [moved, setMoved] = useState(false);
+  const [atMost, setAtMost] = useState(false);
+  const disc = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const labelsOn = useRef<HTMLDivElement>(null);
+  const tipEl = useRef<HTMLSpanElement>(null);
+  const zoomIn = useRef<HTMLButtonElement>(null);
+  const views = useRef<(SVGGElement | null)[]>([]);
+  const zooms = useRef<(SVGGElement | null)[]>([]);
+  const hairs = useRef<(SVGLineElement | null)[]>([]);
+  /** What a frame needs to know of the drawing: its size, each tie's far end, and the end of the tie that is named. */
+  const geo = useRef<{ size: number; ends: [number, number][]; tip: [number, number] | null } | null>(null);
+  const frame = useRef(0);
+  const glide = useRef(0);
+  /** The fingers or the mouse on the map, where each began and is now, the view when the gesture began, and whether it has moved far enough to be a drag. */
+  const touch = useRef<{ at: Map<number, [number, number]>; from: Map<number, [number, number]>; start: MapView; box: DOMRect | null; dragged: boolean; kind: string }>({ at: new Map(), from: new Map(), start: WHOLE_MAP, box: null, dragged: false, kind: 'mouse' });
+  /** Writes a view onto every part of the map that follows it. */
+  const paint = useCallback((v: MapView) => {
+    const g = geo.current;
+    if (!g) return;
+    const on = isMoved(v);
+    const move = zoomed(v, g.size);
+    for (const el of zooms.current) {
+      if (!el) continue;
+      if (move) el.setAttribute('transform', move);
+      else el.removeAttribute('transform');
+    }
+    for (const el of views.current) {
+      if (!el) continue;
+      if (on) el.setAttribute('clip-path', 'url(#ties-view)');
+      else el.removeAttribute('clip-path');
+    }
+    hairs.current.forEach((el, i) => {
+      const end = g.ends[i];
+      if (!el || !end) return;
+      const [x, y] = onPlate(v, end[0], end[1]);
+      el.setAttribute('x1', String(x * g.size));
+      el.setAttribute('y1', String(y * g.size));
+    });
+    if (stage.current) stage.current.style.transform = on ? `translate(${v.x * 100}%, ${v.y * 100}%) scale(${v.k})` : '';
+    if (labelsOn.current) {
+      labelsOn.current.style.setProperty('--k', String(v.k));
+      labelsOn.current.style.setProperty('--tx', String(v.x * 100));
+      labelsOn.current.style.setProperty('--ty', String(v.y * 100));
+      labelsOn.current.style.clipPath = on ? 'circle(50%)' : '';
+    }
+    if (tipEl.current && g.tip) Object.assign(tipEl.current.style, tipAt(v, g.tip[0], g.tip[1]));
+    if (plate.current) {
+      plate.current.style.touchAction = on ? 'none' : 'pan-y';
+      plate.current.style.cursor = on ? 'grab' : '';
+    }
+    setMoved(on);
+    setAtMost(v.k >= MAX_ZOOM - 1e-3);
+  }, []);
+  /** Shows a view at the next frame; many calls within one frame draw once. */
+  const show = useCallback((v: MapView) => {
+    view.current = v;
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      paint(view.current);
+    });
+  }, [paint]);
+  /** Moves to a view over a fifth of a second, or at once for a reader who has asked for no motion. */
+  const glideTo = useCallback((to: MapView) => {
+    cancelAnimationFrame(glide.current);
+    const from = view.current;
+    if (calmly()) return show(to);
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const f = Math.min(1, (now - t0) / 220);
+      const e = 1 - (1 - f) ** 3;
+      // The zoom is eased by ratio, so each step in looks the same size.
+      const k = from.k * (to.k / from.k) ** e;
+      view.current = { k, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
+      paint(view.current);
+      if (f < 1) glide.current = requestAnimationFrame(step);
+    };
+    glide.current = requestAnimationFrame(step);
+  }, [paint, show]);
+  /** A point on the screen as a share of the plate's width, from its top left. */
+  const onDisc = (x: number, y: number, box: DOMRect | null = disc.current?.getBoundingClientRect() ?? null): [number, number] => (box ? [(x - box.left) / box.width, (y - box.top) / box.height] : [0.5, 0.5]);
   // On wide screens the map stays in view while the list beside it is read: pinned under the menu bar, or higher
   // in a short window so that the whole plate still shows. Its key and notes come into view at the end of the list.
   const figure = useRef<HTMLElement>(null);
@@ -201,13 +309,45 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
   useEffect(() => {
     setPicked(null);
     setHover(null);
+    // A new place starts with the whole map.
+    cancelAnimationFrame(glide.current);
+    view.current = WHOLE_MAP;
+    paint(WHOLE_MAP);
     const el = plate.current;
     if (!shown || !el) return setSeen(false);
     if (!('IntersectionObserver' in window)) return setSeen(true);
     const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.35 });
     io.observe(el);
     return () => io.disconnect();
-  }, [shown, ties]);
+  }, [shown, ties, paint]);
+  // Zooming with the wheel is for Ctrl or Cmd and a wheel, or a pinch on a trackpad (which arrives as a wheel with
+  // Ctrl held). A plain wheel is left alone, so the page scrolls past the map as it always has. Two fingers on the
+  // map never scroll the page; nor does one once the map is zoomed.
+  useEffect(() => {
+    const el = plate.current;
+    if (!shown || !el) return;
+    const wheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      cancelAnimationFrame(glide.current);
+      const dy = Math.max(-60, Math.min(60, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY));
+      const q = onDisc(e.clientX, e.clientY);
+      show(zoomAbout(view.current, view.current.k * Math.exp(-dy * 0.01), q));
+    };
+    const fingers = (e: TouchEvent) => {
+      if (e.touches.length > 1 || isMoved(view.current)) e.preventDefault();
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    el.addEventListener('touchmove', fingers, { passive: false });
+    return () => {
+      el.removeEventListener('wheel', wheel);
+      el.removeEventListener('touchmove', fingers);
+      cancelAnimationFrame(frame.current);
+      cancelAnimationFrame(glide.current);
+      frame.current = 0;
+    };
+    // onDisc reads only refs, so it need not be listed.
+  }, [shown, show]);
   // After a press, bring its row (or the map) into view if it is not already; runs once the list has been redrawn.
   useEffect(() => {
     const j = jump.current;
@@ -357,10 +497,75 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
     jump.current = { to, i };
   };
   /** Hover is for a mouse only: on a touch screen it would stay stuck on the last thing touched. */
-  const over = (i: number | null) => (e: PointerEvent<Element>) => e.pointerType === 'mouse' && setHover(i);
+  const over = (i: number | null) => (e: PointerEvent<Element>) => e.pointerType === 'mouse' && !touch.current.dragged && setHover(i);
   // Names offered as the reader types in the search box: every region, and every bird of the ties.
   const names = [...new Set(ties.ties.flatMap((t) => [t.region, ...t.travellers.map(birdName)]))].sort((a, b) => a.localeCompare(b));
   const tip = active === null ? null : ties.ties[active];
+  geo.current = { size, ends: ties.ties.map((t) => [t.x, t.y]), tip: tip ? [tip.x, tip.y] : null };
+  const v = view.current;
+  const move = zoomed(v, size);
+  const clip = isMoved(v) ? 'url(#ties-view)' : undefined;
+  /** A gesture begins again from where it is whenever a finger is put down or lifted, so going from two fingers to one does not jump. */
+  const begin = () => {
+    const g = touch.current;
+    g.from = new Map(g.at);
+    g.start = view.current;
+    g.box = disc.current?.getBoundingClientRect() ?? null;
+  };
+  const down = (e: PointerEvent<HTMLDivElement>) => {
+    if ((e.pointerType === 'mouse' && e.button !== 0) || (e.target as Element).closest('button')) return;
+    const g = touch.current;
+    if (g.at.size === 0) {
+      // A press must begin on the round plate, not in the ring of ticks round it.
+      const [qx, qy] = onDisc(e.clientX, e.clientY);
+      if (Math.hypot(qx - 0.5, qy - 0.5) > 0.5) return;
+      g.dragged = false;
+      g.kind = e.pointerType;
+    }
+    cancelAnimationFrame(glide.current);
+    g.at.set(e.pointerId, [e.clientX, e.clientY]);
+    begin();
+  };
+  const move_ = (e: PointerEvent<HTMLDivElement>) => {
+    const g = touch.current;
+    if (!g.at.has(e.pointerId) || !g.box) return;
+    g.at.set(e.pointerId, [e.clientX, e.clientY]);
+    const ids = [...g.from.keys()].filter((id) => g.at.has(id)).slice(0, 2);
+    if (ids.length === 2) {
+      const [a0, b0] = ids.map((id) => g.from.get(id)!);
+      const [a1, b1] = ids.map((id) => g.at.get(id)!);
+      const d0 = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]);
+      if (d0 < 1) return;
+      g.dragged = true;
+      const mid = (a: [number, number], b: [number, number]) => onDisc((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, g.box);
+      show(zoomAbout(g.start, (g.start.k * Math.hypot(b1[0] - a1[0], b1[1] - a1[1])) / d0, mid(a0, b0), mid(a1, b1)));
+      return;
+    }
+    const from = g.from.get(e.pointerId);
+    if (!from) return;
+    const dx = e.clientX - from[0];
+    const dy = e.clientY - from[1];
+    if (!g.dragged) {
+      if (Math.hypot(dx, dy) < (e.pointerType === 'mouse' ? STILL.mouse : STILL.touch)) return;
+      g.dragged = true;
+      setHover(null);
+      // Held from here, so the drag goes on when the pointer leaves the plate.
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // A pointer that has already gone cannot be held; the drag simply ends with it.
+      }
+      if (isMoved(g.start)) e.currentTarget.setAttribute('data-ties-drag', '');
+    }
+    show(panBy(g.start, dx / g.box.width, dy / g.box.height));
+  };
+  const up = (e: PointerEvent<HTMLDivElement>) => {
+    const g = touch.current;
+    if (!g.at.delete(e.pointerId)) return;
+    if (g.at.size) begin();
+    else e.currentTarget.removeAttribute('data-ties-drag');
+  };
+  const zoomBy = (f: number, at: [number, number] = [0.5, 0.5]) => glideTo(zoomAbout(view.current, view.current.k * f, at));
   const period = ties.thenYears && ties.nowYears ? `${ties.nowYears[0]}–${ties.nowYears[1]} against ${ties.thenYears[0]}–${ties.thenYears[1]}` : null;
 
   return (
@@ -424,15 +629,39 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
               </li>
             )}
           </ul>
-          <div ref={plate} className="relative mx-auto w-full" style={{ maxWidth: 560, aspectRatio: '1 / 1' }}>
-            {/* The plate: black until (or unless) the Earth is painted on it. */}
-            <div className="absolute" style={{ inset: `${((1 - PLATE) / 2) * 100}%` }}>
+          <div
+            ref={plate}
+            className="relative mx-auto w-full select-none"
+            style={{ maxWidth: 560, aspectRatio: '1 / 1', touchAction: isMoved(v) ? 'none' : 'pan-y', cursor: isMoved(v) ? 'grab' : undefined }}
+            onPointerDown={down}
+            onPointerMove={move_}
+            onPointerUp={up}
+            onPointerCancel={up}
+            onClickCapture={(e) => {
+              // The end of a drag is not a press on a line.
+              if (!touch.current.dragged) return;
+              e.stopPropagation();
+              e.preventDefault();
+            }}
+            onDoubleClick={(e) => {
+              if ((e.target as Element).closest('button')) return;
+              zoomBy(ZOOM_STEP * ZOOM_STEP, onDisc(e.clientX, e.clientY));
+            }}
+          >
+            {/* The plate: black until (or unless) the Earth is painted on it. The painted ground zooms with the rest, cut to the round plate. */}
+            <div ref={disc} className="absolute" style={{ inset: `${((1 - PLATE) / 2) * 100}%`, clipPath: 'circle(50%)' }}>
               <div aria-hidden className="absolute inset-0" style={{ borderRadius: '50%', background: INK }} />
-              <EarthDisc centre={centre ?? { latitude: 0, longitude: 0 }} reachKm={reachKm} power={power} ground={ground} onPainted={onPainted} />
+              <div ref={stage} className="absolute inset-0" style={{ transform: isMoved(v) ? `translate(${v.x * 100}%, ${v.y * 100}%) scale(${v.k})` : undefined, transformOrigin: '50% 50%' }}>
+                <EarthDisc centre={centre ?? { latitude: 0, longitude: 0 }} reachKm={reachKm} power={power} ground={ground} onPainted={onPainted} />
+              </div>
             </div>
             <svg viewBox={`0 0 ${size} ${size}`} className="relative block h-full w-full" role="img" aria-label={`A map centred on ${placeName}, with lines to ${ties.ties.map((t) => t.region).join(', ')}. The list beside it gives the same in words.`}>
               <defs>
                 <clipPath id="ties-clip">
+                  <circle cx={c} cy={c} r={c} />
+                </clipPath>
+                {/* The round plate itself, which nothing zoomed may cross. Only used when zoomed: at the whole map an end dot near the edge may stand a little over it. */}
+                <clipPath id="ties-view">
                   <circle cx={c} cy={c} r={c} />
                 </clipPath>
               </defs>
@@ -448,6 +677,8 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
               </g>
               {/* Everything on the plate is in the map's own measure, shrunk to the plate. Widths stay in screen pixels, the same on a phone as on a desk. */}
               <g transform={`translate(${c} ${c}) scale(${PLATE}) translate(${-c} ${-c})`}>
+                <g ref={(el) => { views.current[0] = el; }} clipPath={clip}>
+                <g ref={(el) => { zooms.current[0] = el; }} transform={move}>
                 <g clipPath="url(#ties-clip)">
                   {/* Until the Earth is painted (or if it cannot be), the plain shape of the land. Over the warming bands, the coasts only. */}
                   {(painted === null || onWarming) && <path d={land} fill={onWarming ? 'none' : '#3a3a3a'} stroke={onWarming ? INK : 'none'} strokeWidth={0.75} vectorEffect="non-scaling-stroke" opacity={onWarming ? 0.6 : 1} />}
@@ -455,7 +686,10 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
                     <circle key={km} cx={c} cy={c} r={out(km) * c} fill="none" stroke={onWarming ? INK : '#fff'} strokeWidth={1} strokeDasharray="1 5" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity={0.45} />
                   ))}
                 </g>
+                </g>
+                </g>
                 <circle cx={c} cy={c} r={c} fill="none" stroke={INK} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+                <g ref={(el) => { views.current[1] = el; }} clipPath={clip}>
                 {ties.ties.map((t, i) => {
                   const a = ((rim[i] - 90) * Math.PI) / 180;
                   const dim = active !== null && active !== i;
@@ -477,10 +711,11 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
                       onPointerLeave={over(null)}
                       onClick={() => pick(i, 'row')}
                     >
+                      {/* A hairline from the region's position out to its number on the rim. The number stays on the rim when the map is zoomed, so the hairline is drawn afresh from wherever the end has moved to: it always joins the two, and where the end is off the plate it points the way. */}
+                      <line ref={(el) => { hairs.current[i] = el; }} x1={onPlate(v, t.x, t.y)[0] * size} y1={onPlate(v, t.x, t.y)[1] * size} x2={c + Math.cos(a) * c} y2={c + Math.sin(a) * c} stroke={tone} strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.75} />
+                      <g ref={(el) => { zooms.current[i + 2] = el; }} transform={move}>
                       {/* A wide unseen line under the tie, so it is easy to point at or press. */}
                       <line x1={c} y1={c} x2={x} y2={y} stroke="transparent" strokeWidth={26} strokeLinecap="round" vectorEffect="non-scaling-stroke" pointerEvents="stroke" />
-                      {/* A hairline from the region's true position out to its number on the rim. */}
-                      <line x1={x} y1={y} x2={c + Math.cos(a) * c} y2={c + Math.sin(a) * c} stroke={tone} strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.75} />
                       {/* The tie itself, with a thin edge in the plate's own tone so it reads over ice and over dark red alike. */}
                       <line x1={c} y1={c} x2={x} y2={y} stroke={edge} strokeWidth={w + 2} strokeLinecap="round" strokeDasharray={dots} vectorEffect="non-scaling-stroke" className={dots ? 'ties-flow' : undefined} style={flow(w + 5)} />
                       <line x1={c} y1={c} x2={x} y2={y} stroke={tone} strokeWidth={w} strokeLinecap="round" strokeDasharray={dots} vectorEffect="non-scaling-stroke" className={dots ? 'ties-flow' : undefined} style={flow(w + 5)} />
@@ -489,14 +724,18 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
                       {/* The far end: a dot drawn as a very short round-ended line, so it too keeps its size on a phone. */}
                       <line x1={x} y1={y} x2={x} y2={y + 0.01} stroke={edge} strokeWidth={13} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                       <line x1={x} y1={y} x2={x} y2={y + 0.01} stroke={tone} strokeWidth={9} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                      </g>
                     </g>
                   );
                 })}
                 {/* The place itself: a ring with a dot in it. */}
+                <g ref={(el) => { zooms.current[1] = el; }} transform={move}>
                 <line x1={c} y1={c} x2={c} y2={c + 0.01} stroke={under} strokeWidth={22} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                 <line x1={c} y1={c} x2={c} y2={c + 0.01} stroke={ink} strokeWidth={18} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                 <line x1={c} y1={c} x2={c} y2={c + 0.01} stroke={under} strokeWidth={12} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                 <line x1={c} y1={c} x2={c} y2={c + 0.01} stroke={ink} strokeWidth={5} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                </g>
+                </g>
               </g>
             </svg>
             {/* Numbers and labels are laid over the drawing as text, so they keep their size on a phone. */}
@@ -523,14 +762,13 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
             {tip && active !== null && (
               <span
                 key={active}
+                ref={tipEl}
                 aria-hidden
                 className="ties-tip pointer-events-none absolute tabular-nums"
                 style={{
                   ...label,
                   fontSize: 10,
-                  left: `${50 + (tip.x - 0.5) * 100 * PLATE}%`,
-                  top: `${50 + (tip.y - 0.5) * 100 * PLATE}%`,
-                  transform: `translate(${-(50 + (tip.x - 0.5) * 100 * PLATE)}%, ${tip.y > 0.5 ? 'calc(-100% - 14px)' : '14px'})`,
+                  ...tipAt(v, tip.x, tip.y),
                   maxWidth: '94%',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -546,18 +784,52 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
                 {tip.region} · {status(drifts[active])}
               </span>
             )}
-            <span aria-hidden className="absolute" style={{ ...label, fontSize: 10, left: '50%', top: '50%', transform: 'translate(16px, -50%)', background: INK, color: '#fff', border: '1px solid rgba(255,255,255,0.55)', borderRadius: 999, padding: '2px 9px', whiteSpace: 'nowrap' }}>
+            {/* The place's name and the distances, laid on the round plate and moved with the map (by the --k, --tx and --ty the zoom writes here), cut to the plate when zoomed. */}
+            <div
+              ref={labelsOn}
+              aria-hidden
+              className="pointer-events-none absolute"
+              style={{ inset: `${((1 - PLATE) / 2) * 100}%`, clipPath: isMoved(v) ? 'circle(50%)' : undefined, '--k': v.k, '--tx': v.x * 100, '--ty': v.y * 100 } as CSSProperties}
+            >
+            <span className="absolute" style={{ ...label, fontSize: 10, left: 'calc(50% + var(--tx, 0) * 1%)', top: 'calc(50% + var(--ty, 0) * 1%)', transform: 'translate(16px, -50%)', background: INK, color: '#fff', border: '1px solid rgba(255,255,255,0.55)', borderRadius: 999, padding: '2px 9px', whiteSpace: 'nowrap' }}>
               {placeName}
             </span>
             {rings.filter((_, i, all) => all.length <= 4 || i % 2 === 1).map((km) => (
-              <span key={km} aria-hidden className="absolute tabular-nums" style={{ ...label, fontSize: 9, left: `${50 + out(km) * 50 * PLATE * Math.SQRT1_2}%`, top: `${50 + out(km) * 50 * PLATE * Math.SQRT1_2}%`, transform: 'translate(-50%, -50%)', background: INK, color: '#fff', borderRadius: 999, padding: '0 6px', whiteSpace: 'nowrap' }}>
+              <span key={km} className="absolute tabular-nums" style={{ ...label, fontSize: 9, left: `calc(50% + ${out(km) * 50 * Math.SQRT1_2}% * var(--k, 1) + var(--tx, 0) * 1%)`, top: `calc(50% + ${out(km) * 50 * Math.SQRT1_2}% * var(--k, 1) + var(--ty, 0) * 1%)`, transform: 'translate(-50%, -50%)', background: INK, color: '#fff', borderRadius: 999, padding: '0 6px', whiteSpace: 'nowrap' }}>
                 {far(km, m)}
               </span>
             ))}
+            </div>
           </div>
-          <p aria-hidden className="mx-auto" style={{ ...label, fontSize: 10, color: INK_2, margin: '6px auto 0', maxWidth: 560, textAlign: 'center' }}>
-            Press a line or a number to find it in the list
-          </p>
+          {/* Under the plate: how to use it, and the zoom buttons, clear of the disc and the numbers on its rim. */}
+          <div className="mx-auto flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2" style={{ maxWidth: 560, marginTop: 6 }}>
+            <p aria-hidden className="min-w-0 flex-1" style={{ ...label, fontSize: 10, color: INK_2, margin: 0, minWidth: '12rem' }}>
+              Drag to move. Pinch, or hold Ctrl and scroll, to zoom. Press a line or a number to find it in the list
+            </p>
+            <div role="group" aria-label="Zoom the map" className="ml-auto flex shrink-0 items-center gap-2">
+              {moved && (
+                <button
+                  type="button"
+                  className="ties-press"
+                  style={{ ...button, fontSize: 11, padding: '0 14px' }}
+                  aria-label="Show the whole map again"
+                  onClick={() => {
+                    glideTo(WHOLE_MAP);
+                    // The button goes once the map is whole, so the keyboard is moved on to the next one.
+                    zoomIn.current?.focus();
+                  }}
+                >
+                  Reset
+                </button>
+              )}
+              <button type="button" className="ties-press" aria-label="Zoom out" aria-disabled={!moved} onClick={() => moved && zoomBy(1 / ZOOM_STEP)} style={{ ...button, width: 44, padding: 0, fontSize: 18 }}>
+                −
+              </button>
+              <button ref={zoomIn} type="button" className="ties-press" aria-label="Zoom in" aria-disabled={atMost} onClick={() => !atMost && zoomBy(ZOOM_STEP)} style={{ ...button, width: 44, padding: 0, fontSize: 18 }}>
+                +
+              </button>
+            </div>
+          </div>
           {onTerrain && (
             <div className="mx-auto mt-4 min-w-0" style={{ maxWidth: 560 }}>
               <p style={{ ...label, fontSize: 10, margin: '0 0 6px', color: INK_2 }}>Depth of the sea floor, height of the land</p>

@@ -151,3 +151,43 @@ export function terrainBand(h: number): number {
   while (band < TERRAIN_LINES.length && h >= TERRAIN_LINES[band]) band += 1;
   return band;
 }
+
+/**
+ * Zooming and moving the map. A view is how far in the map is zoomed (k, 1 is the whole map) and how far it has
+ * been moved (x, y), both as shares of the plate's width: a point at p on the map (0 to 1 across) is drawn at
+ * 0.5 + (p - 0.5) × k + x. The map is round, so it can be moved only as far as keeps the round plate covered.
+ */
+export interface MapView {
+  k: number;
+  x: number;
+  y: number;
+}
+export const WHOLE_MAP: MapView = { k: 1, x: 0, y: 0 };
+/** As far in as the painted ground stays readable: the terrain is drawn from a world picture 900 points wide, and past about 3 times it turns blocky and the satellite picture blurs (looked at on a phone and a desk screen). */
+export const MAX_ZOOM = 3;
+/** Where a point of the map (shares of its width) is drawn on the plate in a given view. */
+export const onPlate = (v: MapView, px: number, py: number): [number, number] => [0.5 + (px - 0.5) * v.k + v.x, 0.5 + (py - 0.5) * v.k + v.y];
+/** Keeps the zoom between the whole map and MAX_ZOOM, and the map over the whole plate. */
+export function clampView(v: MapView, max = MAX_ZOOM): MapView {
+  const k = Math.min(max, Math.max(1, Number.isFinite(v.k) ? v.k : 1));
+  // The zoomed map is a circle of radius k / 2; the plate, of radius 1 / 2, stays inside it while the centres are no further apart than (k - 1) / 2.
+  const reach = (k - 1) / 2;
+  const off = Math.hypot(v.x, v.y);
+  if (off <= reach) return { k, x: v.x, y: v.y };
+  if (reach === 0) return { k, x: 0, y: 0 };
+  const f = reach / off;
+  return { k, x: v.x * f, y: v.y * f };
+}
+/**
+ * Zooms to k about a point of the plate (shares of its width), keeping the part of the map under it there. Given a
+ * second point, the part of the map that was under the first is brought to the second: a pinch that also moves.
+ */
+export function zoomAbout(v: MapView, k: number, at: [number, number], to: [number, number] = at, max = MAX_ZOOM): MapView {
+  const next = Math.min(max, Math.max(1, k));
+  const f = next / v.k;
+  return clampView({ k: next, x: to[0] - 0.5 - (at[0] - 0.5 - v.x) * f, y: to[1] - 0.5 - (at[1] - 0.5 - v.y) * f }, max);
+}
+/** Moves the map by a share of the plate's width, no further than keeps the plate covered. */
+export const panBy = (v: MapView, dx: number, dy: number, max = MAX_ZOOM): MapView => clampView({ k: v.k, x: v.x + dx, y: v.y + dy }, max);
+/** Has the reader zoomed or moved the map at all? */
+export const isMoved = (v: MapView) => v.k > 1.001 || Math.abs(v.x) > 1e-4 || Math.abs(v.y) > 1e-4;

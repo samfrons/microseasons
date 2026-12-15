@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { TERRAIN_LINES, WARMING_COLOURS, WARMING_EDGES, drift, terrainBand, terrainColour, tieMatches, warmingBand } from '../tiesDraw';
+import { MAX_ZOOM, TERRAIN_LINES, WARMING_COLOURS, WARMING_EDGES, WHOLE_MAP, clampView, drift, isMoved, onPlate, panBy, terrainBand, terrainColour, tieMatches, warmingBand, zoomAbout } from '../tiesDraw';
 import { BAND, MIN_BIRDS, MIN_HERE, band, bearing, changeOver, compass, distanceKm, followsSummer, median, oneSeasonOnly, regionsOf, rimAngles, uneven, type Count, type Followed } from '../ties';
 
 const bird = (name: string, count: number): Count => ({ name, english: name, count });
@@ -228,5 +228,60 @@ describe('narrowing the ties to what a reader asks for', () => {
     expect(tieMatches(unread, '', ['apart'])).toBe(false);
     expect(tieMatches(unread, '', ['together'])).toBe(false);
     expect(tieMatches(unread, '', [])).toBe(true);
+  });
+});
+
+describe('zooming and moving the map', () => {
+  const near = (a: [number, number], b: [number, number]) => {
+    expect(a[0]).toBeCloseTo(b[0], 9);
+    expect(a[1]).toBeCloseTo(b[1], 9);
+  };
+  /** The part of the map drawn at a point of the plate. */
+  const under = (v: { k: number; x: number; y: number }, q: [number, number]): [number, number] => [0.5 + (q[0] - 0.5 - v.x) / v.k, 0.5 + (q[1] - 0.5 - v.y) / v.k];
+
+  it('draws the whole map unmoved at the start', () => {
+    near(onPlate(WHOLE_MAP, 0.2, 0.7), [0.2, 0.7]);
+    expect(isMoved(WHOLE_MAP)).toBe(false);
+  });
+
+  it('keeps the part of the map under the pointer in place while zooming in and out', () => {
+    const q: [number, number] = [0.62, 0.41];
+    const before = under(WHOLE_MAP, q);
+    const v = zoomAbout(WHOLE_MAP, 2.5, q);
+    expect(v.k).toBe(2.5);
+    near(onPlate(v, before[0], before[1]), q);
+    const back = zoomAbout(v, 1.7, q);
+    near(onPlate(back, before[0], before[1]), q);
+  });
+
+  it('brings the part of the map under one point to another in a pinch that moves', () => {
+    const from: [number, number] = [0.45, 0.5];
+    const to: [number, number] = [0.5, 0.55];
+    const p = under(WHOLE_MAP, from);
+    near(onPlate(zoomAbout(WHOLE_MAP, 3, from, to), p[0], p[1]), to);
+  });
+
+  it('never zooms out past the whole map or in past the limit', () => {
+    expect(zoomAbout(WHOLE_MAP, 0.3, [0.5, 0.5])).toEqual(WHOLE_MAP);
+    expect(zoomAbout(WHOLE_MAP, 40, [0.5, 0.5]).k).toBe(MAX_ZOOM);
+    expect(clampView({ k: NaN, x: 0, y: 0 }).k).toBe(1);
+  });
+
+  it('cannot be moved at all at the whole map, and zoomed in only as far as keeps the plate covered', () => {
+    expect(panBy(WHOLE_MAP, 0.3, -0.2)).toEqual({ k: 1, x: 0, y: 0 });
+    const v = panBy({ k: 2, x: 0, y: 0 }, 5, 5);
+    expect(Math.hypot(v.x, v.y)).toBeCloseTo(0.5, 9);
+    // Every point of the plate's edge still has map under it.
+    for (let a = 0; a < 360; a += 15) {
+      const q: [number, number] = [0.5 + 0.5 * Math.cos((a * Math.PI) / 180), 0.5 + 0.5 * Math.sin((a * Math.PI) / 180)];
+      const m = under(v, q);
+      expect(Math.hypot(m[0] - 0.5, m[1] - 0.5)).toBeLessThanOrEqual(0.5 + 1e-9);
+    }
+  });
+
+  it('pulls the map back over the plate when zooming out from a moved view', () => {
+    const v = zoomAbout({ k: 4, x: 1.4, y: 0 }, 1.5, [0.9, 0.5]);
+    expect(Math.hypot(v.x, v.y)).toBeLessThanOrEqual(0.25 + 1e-9);
+    expect(isMoved(zoomAbout(v, 1, [0.5, 0.5]))).toBe(false);
   });
 });
