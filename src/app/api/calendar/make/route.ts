@@ -11,6 +11,7 @@
  * its owner cannot edit or delete.
  */
 import { NextResponse, type NextRequest } from 'next/server';
+import { BUDGET_MESSAGE, CALENDAR_ESTIMATE_USD, roomFor } from '@/lib/almanac/budget';
 import { makeCalendar } from '@/lib/almanac/make';
 import { costOf } from '@/lib/almanac/models';
 import { chooseWriters } from '@/lib/almanac/writers';
@@ -62,6 +63,11 @@ export async function POST(request: NextRequest) {
   if (siteError || typeof siteCount !== 'number') return NextResponse.json({ error: 'The writing service could not be reached. Try again in a moment.' }, { status: 500 });
   if (siteCount >= SITE_DAILY_LIMIT) {
     return NextResponse.json({ error: 'So many calendars were written today that the writing service is resting. Come back tomorrow.' }, { status: 429 });
+  }
+  if (chosen.paid) {
+    const room = await roomFor(supabase, CALENDAR_ESTIMATE_USD);
+    if (room === 'unknown') return NextResponse.json({ error: 'The writing service could not be reached. Try again in a moment.' }, { status: 500 });
+    if (room === 'over') return NextResponse.json({ error: BUDGET_MESSAGE }, { status: 429 });
   }
   const { data: run, error: runError } = await supabase.from('generations').insert({ user_id: user.id, place_name: place.name }).select('id').single();
   if (runError || !run) return NextResponse.json({ error: 'Your account could not be written to. Try again in a moment.' }, { status: 500 });

@@ -10,6 +10,7 @@
  * REWORD_SITE_DAILY_LIMIT a day for everyone together (2,000 unless set).
  */
 import { NextResponse, type NextRequest } from 'next/server';
+import { BUDGET_MESSAGE, REWORD_ESTIMATE_USD, roomFor } from '@/lib/almanac/budget';
 import { costOf, type Option } from '@/lib/almanac/models';
 import type { RewordWay } from '@/lib/almanac/prompts';
 import type { CalendarPlan, Portrait, Season, Usage } from '@/lib/almanac/types';
@@ -58,6 +59,11 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   if (siteError || typeof siteCount !== 'number') return NextResponse.json({ error: 'The writing service could not be reached. Try again in a moment.' }, { status: 500 });
   if (siteCount >= SITE_DAILY_LIMIT) return NextResponse.json({ error: 'The writing service is resting for today. Come back tomorrow, or reword this one by hand.' }, { status: 429 });
 
+  if (chosen.paid) {
+    const room = await roomFor(supabase, REWORD_ESTIMATE_USD);
+    if (room === 'unknown') return NextResponse.json({ error: 'The writing service could not be reached. Try again in a moment.' }, { status: 500 });
+    if (room === 'over') return NextResponse.json({ error: BUDGET_MESSAGE }, { status: 429 });
+  }
   const { data: run, error: runError } = await supabase.from('rewordings').insert({ user_id: user.id, calendar_id: params.id, season_id: id }).select('id').single();
   if (runError || !run) return NextResponse.json({ error: 'Your account could not be written to. Try again in a moment.' }, { status: 500 });
 

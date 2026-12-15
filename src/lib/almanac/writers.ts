@@ -10,10 +10,10 @@ import { ollamaWriters } from './ollamaWriters';
 import { sampleWriters } from './sampleWriters';
 import type { Usage } from './types';
 
-export function chooseWriters(usage: Usage[]): { writers: Writers; local: boolean } | null {
-  if (process.env.NODE_ENV !== 'production' && process.env.CALENDAR_WRITER === 'sample') return { writers: sampleWriters(), local: false };
-  if (process.env.CALENDAR_WRITER === 'ollama') return { writers: ollamaWriters(usage), local: true };
-  if (process.env.ANTHROPIC_API_KEY) return { writers: anthropicWriters(usage), local: false };
+export function chooseWriters(usage: Usage[]): { writers: Writers; local: boolean; /** True when each run costs money, so the weekly budget applies. */ paid: boolean } | null {
+  if (process.env.NODE_ENV !== 'production' && process.env.CALENDAR_WRITER === 'sample') return { writers: sampleWriters(), local: false, paid: false };
+  if (process.env.CALENDAR_WRITER === 'ollama') return { writers: ollamaWriters(usage), local: true, paid: false };
+  if (process.env.ANTHROPIC_API_KEY) return { writers: anthropicWriters(usage), local: false, paid: true };
   return null;
 }
 
