@@ -27,6 +27,7 @@ This applies to every page, nav, and component, new or changed. Not done until i
 - Motion respects `prefers-reduced-motion` (framer: `MotionConfig reducedMotion="user"`; three.js: `useReducedMotion` in `SceneKit`).
 - Menu and footer links fetch their page when pointed at or touched, not when they scroll into view (`IntentLink` in `src/components/Navigation/`); the plain `Link` there made every desktop page download nine others.
 - Pictures from `/public/images` wider than about 700 px go through the resizer: `<img {...sized(src, sizes)} />` from `src/lib/img.ts`, or `next/image`. Model stills in `ModelFrame` stay as plain files.
+- Records that exist once per place (satellite pixels, elevation: `src/data/observatory/scales/<place>.json`) are one file per place. Berlin's come with the page; another place's are fetched when the reader picks it. A component that lets the reader pick a place holds it with `usePlace` (`src/components/Observatory/usePlace.ts`), not `useState`; a new place gets a line in `FILES` in `src/lib/scales.ts`. One file for all places made every page with a 3D view download every place.
 - A chart or tool that brings its own large records and sits well below the first screen goes in `NearView` (`src/components/Commons/NearView.tsx`), so the records are fetched when the reader gets near.
 
 **Long pages fold**

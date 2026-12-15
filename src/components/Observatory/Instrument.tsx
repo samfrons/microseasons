@@ -12,6 +12,7 @@ import dynamic from 'next/dynamic';
 import { AnimatePresence, motion, useReducedMotion as useStill } from 'framer-motion';
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { usePlace } from './usePlace';
 import { microseasons } from '@/data/microseasons';
 import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, INK_3, LINE, SOFT } from '@/lib/design';
 import type { DeepPlace, Lane } from '@/lib/deeptime';
@@ -121,7 +122,7 @@ interface InstrumentProps {
 
 
 export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, onPlace, written, home = false, records }: InstrumentProps = {}) {
-  const [placeOwn, setPlaceOwn] = useState<DeepPlace>('berlin');
+  const [placeOwn, setPlaceOwn] = usePlace<DeepPlace>();
   const place = placeIn && (PLACES as string[]).includes(placeIn) ? (placeIn as DeepPlace) : placeOwn;
   const setPlace = (k: DeepPlace) => {
     setPlaceOwn(k);
