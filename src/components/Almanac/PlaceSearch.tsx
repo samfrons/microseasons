@@ -7,11 +7,12 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { INK, INK_2, LINE, SOFT } from '@/lib/design';
 import type { Place } from '@/lib/almanac/types';
+import { ACID } from '@/lib/design';
 import { button, field, label } from './ui';
 
 const describe = (p: Place) => [p.region, p.country].filter(Boolean).join(', ');
 
-export function PlaceSearch({ onPick }: { onPick: (place: Place) => void }) {
+export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) => void; /** Towns offered as one-tap examples. */ examples?: string[] }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Place[]>([]);
   const [open, setOpen] = useState(false);
@@ -20,6 +21,7 @@ export function PlaceSearch({ onPick }: { onPick: (place: Place) => void }) {
   const [note, setNote] = useState<string | null>(null);
   const listId = useId();
   const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
 
   // Ask for matches a quarter of a second after the last keystroke.
   useEffect(() => {
@@ -69,7 +71,13 @@ export function PlaceSearch({ onPick }: { onPick: (place: Place) => void }) {
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') setOpen(false);
-    if (!open || !results.length) return;
+    if (!open || !results.length) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        lookUp(query);
+      }
+      return;
+    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActive((a) => (a + 1) % results.length);
@@ -81,6 +89,29 @@ export function PlaceSearch({ onPick }: { onPick: (place: Place) => void }) {
       pick(results[active]);
     }
   };
+
+  /** Look a name up and take its first match: the button beside the box, and the example towns. */
+  const lookUp = async (name: string) => {
+    const q = name.trim();
+    if (q.length < 2) {
+      input.current?.focus();
+      setNote('Type the name of your town first.');
+      return;
+    }
+    setBusy(true);
+    setNote(null);
+    try {
+      const res = await fetch(`/api/calendar/places?q=${encodeURIComponent(q)}`);
+      const data = (await res.json()) as { places: Place[]; error?: string };
+      if (data.places[0]) pick(data.places[0]);
+      else setNote(data.error ?? 'No town found by that name. Try the nearest larger one.');
+    } catch {
+      setNote('The place search did not answer. Try again in a moment.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const go = () => (open && results.length ? pick(results[active]) : lookUp(query));
 
   const here = () => {
     if (!navigator.geolocation) {
@@ -117,6 +148,7 @@ export function PlaceSearch({ onPick }: { onPick: (place: Place) => void }) {
       </label>
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
+          ref={input}
           id={`${listId}-input`}
           role="combobox"
           aria-expanded={open && results.length > 0}
@@ -125,16 +157,16 @@ export function PlaceSearch({ onPick }: { onPick: (place: Place) => void }) {
           aria-activedescendant={open && results.length ? `${listId}-${active}` : undefined}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Oaxaca, Reykjavik, Cape Town"
+          placeholder="Type a town"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => results.length && setOpen(true)}
           onKeyDown={onKey}
-          style={field}
+          style={{ ...field, borderColor: INK }}
           className="min-w-0 flex-1"
         />
-        <button type="button" onClick={here} disabled={busy} style={{ ...button, opacity: busy ? 0.5 : 1 }}>
-          Use where I am
+        <button type="button" onClick={go} disabled={busy} style={{ ...button, minHeight: 48, padding: '0 24px', background: ACID, opacity: busy ? 0.5 : 1 }}>
+          Show my place →
         </button>
       </div>
       {open && results.length > 0 && (
@@ -164,9 +196,19 @@ export function PlaceSearch({ onPick }: { onPick: (place: Place) => void }) {
           ))}
         </ul>
       )}
-      <p role="status" style={{ margin: '10px 0 0', minHeight: 22, fontSize: 14, color: INK_2 }}>
+      <p role="status" style={{ margin: '8px 0 0', minHeight: 22, fontSize: 14, color: INK_2 }}>
         {busy ? 'Looking…' : note}
       </p>
+      <div className="-mx-1 mt-1 flex min-w-0 items-center gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible [&>button]:flex-none">
+        <button type="button" onClick={here} disabled={busy} style={{ ...button, opacity: busy ? 0.5 : 1 }}>
+          Use where I am
+        </button>
+        {examples.map((name) => (
+          <button key={name} type="button" onClick={() => lookUp(name)} disabled={busy} aria-label={`Try ${name}`} style={{ ...button, borderColor: LINE, textTransform: 'none', letterSpacing: 0, fontFamily: 'inherit', fontSize: 15, padding: '0 16px', opacity: busy ? 0.5 : 1 }}>
+            {name}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

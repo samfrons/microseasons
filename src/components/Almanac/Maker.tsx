@@ -7,24 +7,57 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ACID, INK, INK_2, LINE, SOFT } from '@/lib/design';
+import { INK, INK_2, SOFT } from '@/lib/design';
 import type { MakeEvent } from '@/lib/almanac/types';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useMakerStore } from '@/store/useMakerStore';
 import { PlaceSearch } from './PlaceSearch';
+import { label as monoLabel } from './ui';
 import { unitsFor } from '@/lib/almanac/units';
 import { PortraitView } from './PortraitView';
-import { YearWheel } from './YearWheel';
+import { WritingPanel } from './WritingPanel';
 import { button, field, label, primary } from './ui';
 
 /** True while this tab is receiving a calendar; outlives a redraw of the page. */
 let receiving = false;
 
+const EXAMPLES = ['Wainscott', 'Oaxaca', 'Reykjavik', 'Cape Town'];
+
+/** The first thing on the page: the box for the place, and a way back down to a place already chosen. */
+export function MakerStart() {
+  const place = useMakerStore((s) => s.place);
+  const setPlace = useMakerStore((s) => s.setPlace);
+  const running = useMakerStore((s) => s.run.status === 'running');
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = () => requestAnimationFrame(() => document.getElementById('your-place')?.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }));
+
+  return (
+    <div className="min-w-0">
+      {/* While a calendar is being written the place stays as it is. */}
+      {!running && (
+        <PlaceSearch
+          examples={EXAMPLES}
+          onPick={(p) => {
+            setPlace(p);
+            show();
+          }}
+        />
+      )}
+      {mounted && place && (
+        <a href={running ? '#writing' : '#your-place'} className="mt-3 inline-flex min-h-[44px] items-center underline underline-offset-4 [overflow-wrap:anywhere]" style={{ ...monoLabel, color: INK }}>
+          {running ? `Writing ${place.name}: watch it ↓` : `Your place: ${place.name}. See its records ↓`}
+        </a>
+      )}
+    </div>
+  );
+}
+
 export function Maker() {
   const router = useRouter();
   const place = useMakerStore((s) => s.place);
-  const setPlace = useMakerStore((s) => s.setPlace);
   const language = useMakerStore((s) => s.language);
   const setLanguage = useMakerStore((s) => s.setLanguage);
   const user = useAuthStore((s) => s.user);
@@ -66,7 +99,7 @@ export function Maker() {
       return;
     }
     receiving = true;
-    setRun({ status: 'running', stage: 'gather', plan: null, seasons: [] });
+    setRun({ status: 'running', stage: 'gather', plan: null, seasons: [], order: [] });
     requestAnimationFrame(() => progress.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
     try {
       const res = await fetch('/api/calendar/make', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ place, language: chosen }) });
@@ -98,7 +131,7 @@ export function Maker() {
             if (e.type === 'plan') return { ...r, plan: e.plan };
             const seasons = [...r.seasons];
             seasons[e.season.id - 1] = e.season;
-            return { ...r, seasons };
+            return { ...r, seasons, order: [...r.order, e.season.id] };
           });
         }
       };
@@ -118,27 +151,10 @@ export function Maker() {
     }
   }
 
-  const written = run.status === 'running' ? run.seasons.filter(Boolean).length : 0;
-  const stageText =
-    run.status !== 'running'
-      ? ''
-      : run.stage === 'gather'
-        ? 'Reading the records for this place'
-        : run.stage === 'plan'
-          ? 'Planning the whole year'
-          : run.stage === 'save'
-            ? 'Saving your calendar'
-            : written < 72
-              ? 'Writing the 72 entries'
-              : 'Checking each entry against the records';
-
   return (
     <>
-      {/* While a calendar is being written the place stays as it is. */}
-      {run.status !== 'running' && <PlaceSearch onPick={setPlace} />}
-
       {mounted && place && (
-        <section className="mt-14 min-w-0 lg:mt-20" aria-labelledby="place-name">
+        <section id="your-place" className="mt-14 min-w-0 scroll-mt-24 lg:mt-20" aria-labelledby="place-name">
           <p style={{ ...label, margin: 0, color: INK_2 }}>
             {[place.region, place.country].filter(Boolean).join(', ')} · {Math.abs(place.latitude).toFixed(2)}° {place.latitude >= 0 ? 'N' : 'S'}, {Math.abs(place.longitude).toFixed(2)}° {place.longitude >= 0 ? 'E' : 'W'}
           </p>
@@ -221,43 +237,7 @@ export function Maker() {
             </div>
           )}
 
-          {basics && run.status === 'running' && (
-            <div ref={progress} className="mt-14 grid min-w-0 scroll-mt-28 grid-cols-1 items-center gap-x-8 gap-y-8 lg:grid-cols-2" style={{ background: run.plan?.design.paper ?? SOFT, borderRadius: 16, padding: 'clamp(20px, 4vw, 40px)', transition: 'background 600ms' }}>
-              <div className="min-w-0">
-                <p role="status" className="tabular-nums" style={{ ...label, margin: 0, color: INK }}>
-                  <span className="ms-wait mr-2 inline-block h-2 w-2 rounded-full align-middle" style={{ background: INK }} />
-                  {stageText}
-                  {run.stage !== 'gather' && run.stage !== 'plan' ? ` · ${written} of 72` : ''}
-                </p>
-                <h3 className="text-[clamp(1.8rem,4vw,3rem)] [overflow-wrap:anywhere]" style={{ fontWeight: 400, letterSpacing: '-0.035em', lineHeight: 1.05, margin: '16px 0 0' }}>
-                  {run.plan?.title ?? `A calendar for ${place.name}`}
-                </h3>
-                {run.plan && <p style={{ margin: '14px 0 0', maxWidth: '56ch', fontSize: 17, lineHeight: 1.55, color: INK }}>{run.plan.character}</p>}
-                <div aria-hidden className="mt-6 h-1 w-full overflow-hidden rounded-full" style={{ background: LINE }}>
-                  <div className="h-full" style={{ width: `${Math.max(4, (written / 72) * 100)}%`, background: INK, transition: 'width 400ms' }} />
-                </div>
-                <p style={{ margin: '14px 0 0', fontSize: 14, lineHeight: 1.5, color: INK_2 }}>
-                  {run.minutes ? `This takes about ${run.minutes} minutes. ` : ''}You can leave this page. The calendar is saved to your account when it is finished.
-                </p>
-              </div>
-              <div className="min-w-0">
-                <YearWheel
-                  spans={basics.spans}
-                  entries={Array.from({ length: 72 }, (_, i) => run.seasons[i])}
-                  accent={run.plan?.design.accent ?? ACID}
-                  centre={
-                    <>
-                      <p className="text-[clamp(2rem,8vw,3.6rem)] tabular-nums" style={{ margin: 0, lineHeight: 1, letterSpacing: '-0.04em' }}>{written}</p>
-                      <p style={{ ...label, margin: '6px 0 0', color: INK_2 }}>of 72 written</p>
-                      <p className="text-[clamp(0.8rem,2.4vw,1.05rem)] [overflow-wrap:anywhere]" style={{ margin: '8px 0 0', lineHeight: 1.25, minHeight: '2.5em' }}>
-                        {[...run.seasons].reverse().find(Boolean)?.name ?? ''}
-                      </p>
-                    </>
-                  }
-                />
-              </div>
-            </div>
-          )}
+          {basics && run.status === 'running' && <WritingPanel ref={progress} placeName={place.name} spans={basics.spans} run={run} />}
         </section>
       )}
     </>
