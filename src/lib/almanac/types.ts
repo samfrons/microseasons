@@ -4,6 +4,7 @@
  * and the calendar written from it. The same shapes travel from the server to
  * the page and into the database, so they hold plain JSON only.
  */
+import type { Voice } from './voices';
 
 export interface Place {
   /** Town or district, as the visitor picked it. */
@@ -139,6 +140,9 @@ export interface Portrait {
   gaps: string[];
 }
 
+/** An entry its owner would not want written over: kept on purpose, or reworded by hand and not let go since. */
+export const isKept = (s: Pick<Season, 'kept' | 'edited'>) => (s.kept === undefined ? Boolean(s.edited) : s.kept);
+
 export type SubjectKind = 'weather' | 'light' | 'plant' | 'animal' | 'water' | 'sky' | 'people';
 
 export interface Design {
@@ -164,6 +168,8 @@ export interface CalendarPlan {
   /** What each span is named after, before it is worded. */
   subjects: { id: number; kind: SubjectKind; subject: string }[];
   design: Design;
+  /** The voice it was last written in; plain when absent. */
+  voice?: Voice;
 }
 
 export interface Season {
@@ -179,6 +185,8 @@ export interface Season {
   colour: string;
   /** True once its owner has reworded it. */
   edited?: boolean;
+  /** True once its owner has chosen to keep it: it is left alone when the rest is written again. */
+  kept?: boolean;
 }
 
 export interface Usage {

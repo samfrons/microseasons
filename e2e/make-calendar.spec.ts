@@ -5,7 +5,7 @@ import { mailTo } from './local-mail';
 /**
  * The whole calendar-maker journey against the local test database: name a
  * place, see its records, sign in, have the calendar written, reword an
- * entry, share it, make it private again, delete it.
+ * entry, keep one, have one written again, change the voice, share it, make it private again, delete it.
  *
  * Needs E2E_AUTH=1 and a development server (`next dev`) started with
  * CALENDAR_WRITER=sample, which fills the calendar with marked sample text
@@ -55,13 +55,47 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
   const address1280 = page.url();
 
   // 4. Reword the first entry; the new words survive a reload.
-  await page.getByRole('button', { name: 'Reword' }).first().click();
+  await page.getByRole('button', { name: 'Reword by hand' }).first().click();
   await page.getByLabel('Name', { exact: true }).fill('Rain on the tin roof');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('heading', { level: 3, name: 'Rain on the tin roof' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { level: 3, name: 'Rain on the tin roof' })).toBeVisible();
   await expect(page.getByText('Reworded by its owner.')).toBeVisible();
+
+  // 4b. Keep the second entry. Ask for three other wordings of the third and take the middle one.
+  const second = page.locator('#s-2');
+  await second.getByRole('button', { name: 'Keep this one' }).click();
+  await expect(second.getByRole('button', { name: '✓ Kept' })).toBeVisible();
+  const third = page.locator('#s-3');
+  await third.getByRole('button', { name: /Write it again/ }).click();
+  await third.getByRole('button', { name: 'Three other wordings' }).click();
+  await expect(third.getByRole('button', { name: /^Use / })).toHaveCount(3);
+  await page.screenshot({ path: `${SHOTS}/wordings-1280.png` });
+  await third.getByRole('button', { name: /^Use / }).nth(1).click();
+  await expect(third.getByRole('heading', { level: 3, name: /\(sample 2\)$/ })).toBeVisible();
+  await expect(third.getByRole('button', { name: '✓ Kept' })).toBeVisible();
+
+  // 4c. Steer the fourth with a few words, and leave the offer untaken.
+  const fourth = page.locator('#s-4');
+  await fourth.getByRole('button', { name: /Write it again/ }).click();
+  await fourth.getByLabel('Steer it with a few words of your own').fill('the tin roofs');
+  await fourth.getByRole('button', { name: 'Write with this' }).click();
+  await expect(fourth.getByText('with "the tin roofs" in mind').first()).toBeVisible();
+  await fourth.getByRole('button', { name: /Write it again/ }).click();
+
+  // 4d. Another voice: the 69 entries not kept are written again, the three kept ones stay.
+  await page.getByRole('button', { name: /^Lyrical/ }).click();
+  await page.getByRole('button', { name: /Write the 69 unkept entries again/ }).click();
+  await page.getByRole('button', { name: 'Write them again' }).click();
+  await expect(page.locator('#s-72').getByText(/lyrical voice/)).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByRole('button', { name: /^Lyrical · now/ })).toBeVisible({ timeout: 30_000 });
+  await page.reload();
+  await expect(page.locator('#s-10').getByText(/lyrical voice/)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'Rain on the tin roof' })).toBeVisible();
+  await expect(second.getByText(/lyrical voice/)).toHaveCount(0);
+  await expect(third.getByRole('heading', { level: 3, name: /\(sample 2\)$/ })).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/calendar-voice-1280.png`, fullPage: true });
 
   // 5. A stranger cannot open it until it is shared, and again not once it is private.
   const stranger = await (await browser.newContext()).newPage();
@@ -73,7 +107,8 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
   await expect(page.getByText('Anyone with the link can read it.')).toBeVisible();
   await stranger.goto(address1280);
   await expect(title).toBeVisible();
-  await expect(stranger.getByRole('button', { name: 'Reword' })).toHaveCount(0);
+  await expect(stranger.getByRole('button', { name: 'Reword by hand' })).toHaveCount(0);
+  await expect(stranger.getByRole('button', { name: 'Keep this one' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Make it private' }).click();
   await expect(page.getByText('Only you can see it.')).toBeVisible();
   await stranger.goto(address1280);

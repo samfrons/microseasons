@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { Entries } from '@/components/Almanac/Entries';
 import { OwnerBar } from '@/components/Almanac/OwnerBar';
 import { unitsFor } from '@/lib/almanac/units';
+import { canWrite } from '@/lib/almanac/writers';
 import { PortraitView } from '@/components/Almanac/PortraitView';
 import { YearWheel } from '@/components/Almanac/YearWheel';
 import { SiteFooter } from '@/components/Commons/ui';
@@ -61,6 +62,7 @@ export default async function CalendarPage({ params }: { params: { slug: string 
   const paper = isHex(plan.design.paper) ? plan.design.paper : SOFT;
   const onPaper = inkOn(paper);
   const bilingual = plan.language.toLowerCase() !== 'english';
+  const temps = portrait.climate?.spans.length === 72 ? portrait.climate.spans.map((c) => c.t) : null;
   const swatches = [...plan.design.quarters, plan.design.accent].filter(isHex);
 
   return (
@@ -86,7 +88,7 @@ export default async function CalendarPage({ params }: { params: { slug: string 
       {owner && <OwnerBar id={row.id} isPublic={row.is_public} />}
 
       <div className={owner ? 'pt-6' : 'pt-12'}>
-        <Entries calendarId={row.id} owner={owner} bilingual={bilingual} terms={plan.terms} seasons={seasons} spans={portrait.spans} />
+        <Entries calendarId={row.id} owner={owner} bilingual={bilingual} terms={plan.terms} seasons={seasons} spans={portrait.spans} temps={temps} voice={plan.voice} canWrite={owner && canWrite()} />
       </div>
 
       <section className="mx-auto w-full max-w-[1400px] px-5 pb-16 pt-16 md:px-10 lg:px-14">

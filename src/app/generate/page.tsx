@@ -9,6 +9,7 @@ import { ExampleWheel } from '@/components/Almanac/ExampleWheel';
 import { Maker, MakerStart } from '@/components/Almanac/Maker';
 import { EXAMPLE_CALENDAR } from '@/data/exampleCalendar';
 import { FONT_MONO, FONT_TITLE, INK, INK_2, LINE } from '@/lib/design';
+import { canWrite } from '@/lib/almanac/writers';
 import { yearColour } from '@/lib/yearColour';
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ const COMPARE: [string, string, string][] = [
 
 export default function GeneratePage() {
   // The writing step needs a service the site's owner switches on. Until then the page says so before a visitor starts.
-  const canWrite = Boolean(process.env.ANTHROPIC_API_KEY) || process.env.CALENDAR_WRITER === 'ollama' || (process.env.NODE_ENV !== 'production' && process.env.CALENDAR_WRITER === 'sample');
+  const writing = canWrite();
   return (
     <main className="obs overflow-x-clip" style={{ background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
       <div className="mx-auto w-full max-w-[1400px] px-5 pb-24 pt-24 md:px-10 md:pt-28 lg:px-14 lg:pt-36">
@@ -56,7 +57,7 @@ export default function GeneratePage() {
           </ol>
         </div>
 
-        {!canWrite && (
+        {!writing && (
           <p className="mt-6" style={{ ...mono, textTransform: 'none', letterSpacing: '0.02em', fontSize: 13, padding: '12px 14px', border: `1px dashed ${INK}`, borderRadius: 12, maxWidth: '72ch' }}>
             Not switched on yet: you can already look up your place and see its records. Writing the 72 seasons from them opens soon.
           </p>

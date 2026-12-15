@@ -11,7 +11,7 @@
  */
 import { z } from 'zod';
 import { entryScanner, toPlan, type Draft, type Writers } from './models';
-import { CheckSchema, FrameSchema, SYSTEM, SeasonsSchema, SubjectsSchema, checkPrompt, framePrompt, subjectsPrompt, writePrompt } from './prompts';
+import { CheckSchema, FrameSchema, OptionsSchema, SYSTEM, SeasonsSchema, SubjectsSchema, checkPrompt, framePrompt, rewordPrompt, subjectsPrompt, writePrompt } from './prompts';
 import { PASSES } from './make';
 import { subjectFor } from './sampleWriters';
 import type { Usage } from './types';
@@ -123,7 +123,7 @@ export function ollamaWriters(usage: Usage[]): Writers {
       return toPlan({ ...frame, subjects }, language);
     },
 
-    async write(portrait, plan, ids, onDraft, fixes) {
+    async write(portrait, plan, ids, onDraft, fixes, voice) {
       const wanted = new Set(ids);
       const seen = new Set<number>();
       const scan = entryScanner((json) => {
@@ -137,10 +137,15 @@ export function ollamaWriters(usage: Usage[]): Writers {
           // Picked up from the finished answer below.
         }
       });
-      const out = await ask(writePrompt(portrait, plan, ids, fixes), exactly(SeasonsSchema, 'seasons', ids.length), { maxTokens: 3600, temperature: 0.8, onText: scan });
+      const out = await ask(writePrompt(portrait, plan, ids, fixes, voice), exactly(SeasonsSchema, 'seasons', ids.length), { maxTokens: 3600, temperature: 0.8, onText: scan });
       const drafts = out.seasons.filter((s) => wanted.has(s.id) && s.name && s.line);
       for (const d of drafts) if (!seen.has(d.id)) onDraft(d);
       return drafts;
+    },
+
+    async reword(portrait, plan, season, way, hint, voice) {
+      const out = await ask(rewordPrompt(portrait, plan, season, way, hint, voice), exactly(OptionsSchema, 'options', 3), { maxTokens: 700, temperature: 0.9 });
+      return out.options.filter((o) => o.name && o.line);
     },
 
     async check(portrait, ids, seasons) {

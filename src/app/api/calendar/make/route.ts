@@ -12,9 +12,8 @@
  */
 import { NextResponse, type NextRequest } from 'next/server';
 import { makeCalendar } from '@/lib/almanac/make';
-import { anthropicWriters, costOf } from '@/lib/almanac/models';
-import { ollamaWriters } from '@/lib/almanac/ollamaWriters';
-import { sampleWriters } from '@/lib/almanac/sampleWriters';
+import { costOf } from '@/lib/almanac/models';
+import { chooseWriters } from '@/lib/almanac/writers';
 import { gatherPortrait, readPlace } from '@/lib/almanac/portrait';
 import type { MakeEvent, Usage } from '@/lib/almanac/types';
 import { createClient } from '@/lib/supabase/server';
@@ -38,14 +37,10 @@ const slugify = (name: string) =>
     .slice(0, 40) || 'calendar';
 
 export async function POST(request: NextRequest) {
-  // Who writes: Anthropic's models (the default, needs ANTHROPIC_API_KEY and costs money), a model
-  // run under Ollama on the owner's own machine (CALENDAR_WRITER=ollama, free but slow), or, on a
-  // developer's machine only, plainly marked sample text (CALENDAR_WRITER=sample).
-  const sample = process.env.NODE_ENV !== 'production' && process.env.CALENDAR_WRITER === 'sample';
-  const local = process.env.CALENDAR_WRITER === 'ollama';
-  if (!sample && !local && !process.env.ANTHROPIC_API_KEY) {
-    return NextResponse.json({ error: 'The writing service is not set up on this site yet.' }, { status: 503 });
-  }
+  const usage: Usage[] = [];
+  const chosen = chooseWriters(usage);
+  if (!chosen) return NextResponse.json({ error: 'The writing service is not set up on this site yet.' }, { status: 503 });
+  const { writers, local } = chosen;
   const body = (await request.json().catch(() => null)) as { place?: unknown; language?: unknown } | null;
   const place = readPlace(body?.place);
   if (!place) return NextResponse.json({ error: 'Pick a place first.' }, { status: 400 });
@@ -71,7 +66,6 @@ export async function POST(request: NextRequest) {
   const { data: run, error: runError } = await supabase.from('generations').insert({ user_id: user.id, place_name: place.name }).select('id').single();
   if (runError || !run) return NextResponse.json({ error: 'Your account could not be written to. Try again in a moment.' }, { status: 500 });
 
-  const usage: Usage[] = [];
   const settle = (ok: boolean) =>
     supabase.rpc('finish_generation', {
       gen_id: run.id,
@@ -99,7 +93,7 @@ export async function POST(request: NextRequest) {
         if (!portrait.climate && !portrait.nature) throw new Error('Neither the weather record nor any sightings could be read for this place, so there is nothing to write from.');
         const language = typeof body?.language === 'string' && body.language.trim() ? body.language.trim().slice(0, 40) : portrait.language.name;
 
-        const made = await makeCalendar(portrait, language, sample ? sampleWriters() : local ? ollamaWriters(usage) : anthropicWriters(usage), emit);
+        const made = await makeCalendar(portrait, language, writers, emit);
 
         emit({ type: 'stage', stage: 'save' });
         const slug = `${slugify(place.name)}-${Math.random().toString(36).slice(2, 8)}`;
