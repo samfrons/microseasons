@@ -42,6 +42,14 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
   await page.mouse.wheel(0, 600);
   await expect(page.getByRole('heading', { level: 3, name: 'What ties this place to others' })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Recorded, then modelled.')).toBeVisible({ timeout: 90_000 });
+  // Each tie is laid out as link, cause, effect, and the list can be searched and narrowed.
+  const ties = page.locator('section[aria-labelledby="ties"]');
+  await expect(ties.getByText('Link · recorded').first()).toBeVisible();
+  const find = ties.getByLabel('Find a region or a bird, or narrow by kind');
+  await find.fill('no such bird or place');
+  await expect(ties.getByText('No tie fits that.')).toBeVisible();
+  await ties.getByRole('button', { name: 'Clear' }).click();
+  await expect(ties.getByText('No tie fits that.')).toBeHidden();
 
   // Its records are one fold away.
   await page.getByText(/^The records for Oaxaca/).click();

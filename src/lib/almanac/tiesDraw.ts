@@ -9,6 +9,58 @@ const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-wes
 export const compass = (degrees: number) => POINTS[Math.round(degrees / 45) % 8];
 
 
+/**
+ * Cause and effect along one tie. The cause is that the weeks of the journey have changed by different amounts at
+ * the two ends; the effect is the gap between them. It is counted in days where both ends have a turn of season
+ * clear enough to date, and otherwise in °C. Days: negative is earlier.
+ */
+export interface Drift {
+  by: 'days' | 'warming';
+  here: number;
+  there: number;
+  /** How far apart the two ends now are: whole days, or tenths of a °C. */
+  gap: number;
+  /** Out of step: at least APART_DAYS days, or APART_WARMING °C, between the two ends. */
+  apart: boolean;
+  /** By days: is the season at the place now ahead of the far end's (it has moved earlier by more) or behind it? By warming: which end has warmed more. Null when there is no gap. */
+  lead: 'here' | 'there' | null;
+}
+export const APART_DAYS = 5;
+export const APART_WARMING = 0.5;
+export function drift(t: Pick<Tie, 'here' | 'there'>): Drift | null {
+  if (!t.here || !t.there) return null;
+  if (t.here.days !== null && t.there.days !== null) {
+    const gap = Math.abs(t.here.days - t.there.days);
+    return { by: 'days', here: t.here.days, there: t.there.days, gap, apart: gap >= APART_DAYS, lead: gap === 0 ? null : t.here.days < t.there.days ? 'here' : 'there' };
+  }
+  const gap = Math.round(Math.abs(t.here.warming - t.there.warming) * 10) / 10;
+  return { by: 'warming', here: t.here.warming, there: t.there.warming, gap, apart: gap >= APART_WARMING, lead: gap === 0 ? null : t.here.warming > t.there.warming ? 'here' : 'there' };
+}
+
+/** The kinds a reader can narrow the ties to: when the birds are at the place, and whether the two ends are out of step. */
+export type TieKind = 'summer' | 'winter' | 'apart' | 'together';
+const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/**
+ * Does a tie fit what the reader typed and picked? Every word typed must be found in the region's name, its compass
+ * direction or one of its birds' names. Kinds of the same sort are alternatives (summer or winter); the two sorts
+ * must both hold (summer and out of step). A tie whose weather could not be read is neither in nor out of step.
+ */
+export function tieMatches(t: Pick<Tie, 'region' | 'bearing' | 'season' | 'travellers' | 'here' | 'there'>, query: string, kinds: TieKind[]): boolean {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  if (words.length) {
+    const text = plain([t.region, compass(t.bearing), ...t.travellers.flatMap((b) => [b.english ?? '', b.name])].join(' '));
+    if (!words.every((w) => text.includes(w))) return false;
+  }
+  const when = kinds.filter((k) => k === 'summer' || k === 'winter');
+  if (when.length === 1 && (when[0] === 'summer') !== (t.season === 'jun-aug')) return false;
+  const step = kinds.filter((k) => k === 'apart' || k === 'together');
+  if (step.length === 1) {
+    const d = drift(t);
+    if (!d || d.apart !== (step[0] === 'apart')) return false;
+  }
+  return true;
+}
+
 /** How unevenly the two ends of a tie have warmed, °C; null if either is unknown. */
 export const uneven = (t: Pick<Tie, 'here' | 'there'>) => (t.here && t.there ? Math.round(Math.abs(t.here.warming - t.there.warming) * 10) / 10 : null);
 

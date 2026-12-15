@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { TERRAIN_LINES, WARMING_COLOURS, WARMING_EDGES, terrainBand, terrainColour, warmingBand } from '../tiesDraw';
+import { TERRAIN_LINES, WARMING_COLOURS, WARMING_EDGES, drift, terrainBand, terrainColour, tieMatches, warmingBand } from '../tiesDraw';
 import { BAND, MIN_BIRDS, MIN_HERE, band, bearing, changeOver, compass, distanceKm, followsSummer, median, oneSeasonOnly, regionsOf, rimAngles, uneven, type Count, type Followed } from '../ties';
 
 const bird = (name: string, count: number): Count => ({ name, english: name, count });
@@ -173,5 +173,60 @@ describe('the colours of the terrain view', () => {
     expect(terrainBand(-1)).toBe(TERRAIN_LINES.indexOf(0));
     expect(terrainBand(0)).toBe(TERRAIN_LINES.indexOf(0) + 1);
     expect(terrainBand(9000)).toBe(TERRAIN_LINES.length);
+  });
+});
+
+describe('cause and effect along a tie', () => {
+  const end = (warming: number, days: number | null) => ({ warming, days });
+
+  it('counts the gap in days where both ends can be dated, and says which end runs ahead', () => {
+    // Spring 8 days earlier here, 3 days later there: 11 days apart, and the place is the one ahead.
+    expect(drift({ here: end(1.3, -8), there: end(0.3, 3) })).toEqual({ by: 'days', here: -8, there: 3, gap: 11, apart: true, lead: 'here' });
+    expect(drift({ here: end(1.6, 10), there: end(1.9, 10) })).toMatchObject({ by: 'days', gap: 0, apart: false, lead: null });
+    expect(drift({ here: end(1, 2), there: end(1, -2) })).toMatchObject({ gap: 4, apart: false, lead: 'there' });
+  });
+
+  it('falls back to the warming where one end has no season clear enough to date', () => {
+    expect(drift({ here: end(1.3, -8), there: end(0.7, null) })).toEqual({ by: 'warming', here: 1.3, there: 0.7, gap: 0.6, apart: true, lead: 'here' });
+    expect(drift({ here: end(0.4, null), there: end(0.7, null) })).toMatchObject({ by: 'warming', gap: 0.3, apart: false, lead: 'there' });
+  });
+
+  it('says nothing where the weather at an end could not be read', () => {
+    expect(drift({ here: null, there: end(1, 1) })).toBeNull();
+  });
+});
+
+describe('narrowing the ties to what a reader asks for', () => {
+  const bird = (english: string | null, name: string) => ({ english, name, here: 10, share: 0.5 });
+  const spain = { region: 'Spain', bearing: 225, season: 'jun-aug' as const, travellers: [bird('Osprey', 'Pandion haliaetus'), bird(null, 'Motacilla alba')], here: { warming: 1.3, days: -8 }, there: { warming: 1, days: -8 } };
+  const finland = { region: 'Finland', bearing: 45, season: 'dec-feb' as const, travellers: [bird('Brambling', 'Fringilla montifringilla')], here: { warming: 1.6, days: 10 }, there: { warming: 0.2, days: -2 } };
+  const unread = { ...spain, region: 'Côte d’Ivoire', here: null, there: null };
+
+  it('finds a tie by its region, its direction or a bird, in any case and without accents', () => {
+    expect(tieMatches(spain, 'SPAIN', [])).toBe(true);
+    expect(tieMatches(spain, 'osprey', [])).toBe(true);
+    expect(tieMatches(spain, 'motacilla', [])).toBe(true);
+    expect(tieMatches(spain, 'south-west', [])).toBe(true);
+    expect(tieMatches(spain, 'spain osprey', [])).toBe(true);
+    expect(tieMatches(spain, 'spain brambling', [])).toBe(false);
+    expect(tieMatches(unread, 'cote', [])).toBe(true);
+    expect(tieMatches(spain, '   ', [])).toBe(true);
+  });
+
+  it('narrows by when the birds are here and by whether the ends are out of step', () => {
+    expect(tieMatches(spain, '', ['summer'])).toBe(true);
+    expect(tieMatches(spain, '', ['winter'])).toBe(false);
+    expect(tieMatches(spain, '', ['summer', 'winter'])).toBe(true);
+    expect(tieMatches(finland, '', ['apart'])).toBe(true);
+    expect(tieMatches(spain, '', ['apart'])).toBe(false);
+    expect(tieMatches(spain, '', ['together'])).toBe(true);
+    expect(tieMatches(finland, '', ['winter', 'together'])).toBe(false);
+    expect(tieMatches(finland, 'brambling', ['winter', 'apart'])).toBe(true);
+  });
+
+  it('counts a tie whose weather was not read as neither in nor out of step', () => {
+    expect(tieMatches(unread, '', ['apart'])).toBe(false);
+    expect(tieMatches(unread, '', ['together'])).toBe(false);
+    expect(tieMatches(unread, '', [])).toBe(true);
   });
 });
