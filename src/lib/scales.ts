@@ -9,17 +9,30 @@ import { modelVoltage, type PlaceKey } from '@/lib/observatory';
 
 export interface AreaLook {
   date: string;
-  /** Greenness (NDVI) times 100 per pixel, row by row from the north-west; -1 where there is no value. */
+  /** Greenness (NDVI) times 100 per pixel, row by row from the north-west of the block. Below zero over open water. Where `rel` is -1 there is no value. */
   ndvi: number[];
   /** MOD13Q1 pixel reliability per pixel: -1 no data, 0 good, 1 marginal, 2 snow or ice, 3 cloud. */
   rel: number[];
 }
 export interface Area {
-  /** Width of the square, km. */
+  /** Width of the square on the ground, km. North is up. */
   km: number;
-  /** Pixels per side. */
+  /** Rows of satellite pixels in the block. */
   n: number;
+  /** Columns in the block: more than rows, because the columns lean and the block has to cover a north-up square. */
+  cols: number;
   pixelM: number;
+  /** Exact width of a pixel, m. */
+  cellM: number;
+  /**
+   * How far the satellite's columns lean: metres east for every metre north.
+   * NASA's grid is sinusoidal, so rows run east-west but columns lean by
+   * longitude (in radians) times the sine of latitude: 0.19 in Berlin, 1.36 in Kyoto.
+   */
+  lean: number;
+  /** Where the site is in the block: columns from its west edge, rows from its north edge. */
+  siteCol: number;
+  siteRow: number;
   looks: AreaLook[];
   elevN: number;
   /** Width of the elevation grid, km: slightly wider than the satellite square, same centre. */
@@ -39,15 +52,48 @@ export const SCALES = [
   { key: 'field', tier: 'Meso', name: 'The field', size: '1.2 KM', metres: 1200, kind: 'Measured' },
   { key: 'life', tier: 'Meso', name: 'Who was seen', size: 'WITHIN 3 KM', metres: 1, kind: 'Witnessed' },
   { key: 'soil', tier: 'Meso', name: 'Soil profile', size: '60 CM', metres: 0.6, kind: 'Model' },
-  { key: 'tomography', tier: 'Micro', name: 'Tomography', size: '10 CM', metres: 0.1, kind: 'Illustration' },
+  { key: 'tomography', tier: 'Micro', name: 'Tomography', size: '11 CM', metres: 0.11, kind: 'Illustration' },
   { key: 'kinetics', tier: 'Micro', name: 'Kinetics', size: '100 µm, 30 DAYS', metres: 1e-4, kind: 'Model' },
-  { key: 'microscopy', tier: 'Micro', name: 'Microscopy', size: '50 µm', metres: 5e-5, kind: 'Illustration' },
+  { key: 'microscopy', tier: 'Micro', name: 'Microscopy', size: '50 TO 200 µm', metres: 5e-5, kind: 'Illustration' },
 ] as const satisfies readonly { key: string; tier: Tier; name: string; size: string; metres: number; kind: Provenance }[];
 export type ScaleKey = (typeof SCALES)[number]['key'];
 
-/** Share of pixels in a look the satellite could use (reliability 0 or 1). */
-export function usableShare(look: AreaLook): number {
-  return look.rel.filter((r) => r === 0 || r === 1).length / look.rel.length;
+/** The satellite pixel under a point on the ground, given in metres east and north of the site; null outside the block. */
+export function pixelAt(a: Area, east: number, north: number): number | null {
+  const col = Math.floor(a.siteCol + (east - a.lean * north) / a.cellM);
+  const row = Math.floor(a.siteRow - north / a.cellM);
+  return col < 0 || col >= a.cols || row < 0 || row >= a.n ? null : row * a.cols + col;
+}
+
+/** A point of the block (columns from its west edge, rows from its north edge) on the ground: metres east and north of the site. */
+export function groundAt(a: Area, col: number, row: number): [number, number] {
+  const north = (a.siteRow - row) * a.cellM;
+  return [(col - a.siteCol) * a.cellM + a.lean * north, north];
+}
+
+/** The four corners of the pixel the site lies in, on the ground: metres east and north of the site, from the north-west round by the east. */
+export function sitePixel(a: Area): [number, number][] {
+  const c = Math.floor(a.siteCol);
+  const r = Math.floor(a.siteRow);
+  return [groundAt(a, c, r), groundAt(a, c + 1, r), groundAt(a, c + 1, r + 1), groundAt(a, c, r + 1)];
+}
+
+/** The pixels whose centres lie inside the north-up square. */
+export function inSquare(a: Area): number[] {
+  const half = a.km * 500;
+  const out: number[] = [];
+  for (let r = 0; r < a.n; r++)
+    for (let c = 0; c < a.cols; c++) {
+      const [e, n] = groundAt(a, c + 0.5, r + 0.5);
+      if (Math.abs(e) <= half && Math.abs(n) <= half) out.push(r * a.cols + c);
+    }
+  return out;
+}
+
+/** Share of the square's pixels in a look the satellite could use (reliability 0 or 1). */
+export function usableShare(a: Area, look: AreaLook): number {
+  const inside = inSquare(a);
+  return inside.filter((k) => look.rel[k] === 0 || look.rel[k] === 1).length / inside.length;
 }
 
 /** Elevation at a point of the square, u and v from 0 to 1 (north-west origin), bilinear. */
@@ -91,4 +137,14 @@ export function daysToPlateau(soilT: number): number | null {
   if (modelVoltage(soilT) <= 0) return null;
   const r = R25 * Math.pow(2, (soilT - 25) / 10);
   return Math.log(9 * (1 - V0_SHARE) / V0_SHARE) / r;
+}
+
+/**
+ * Share of the anode the microbes have settled by a given day: the same
+ * logistic curve as the voltage, read as colonisation. From the assumed start
+ * (2 %) to 1; stays at the start in frozen ground.
+ */
+export function settledShare(soilT: number, day: number): number {
+  const vMax = modelVoltage(soilT);
+  return vMax <= 0 ? V0_SHARE : startupVoltage(soilT, day) / vMax;
 }

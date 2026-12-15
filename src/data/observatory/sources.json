@@ -15,6 +15,7 @@
    "group": "measured",
    "caveats": [
     "One pixel mixes whatever land cover falls inside it.",
+    "The pixels lie on NASA's sinusoidal grid: rows run east to west, but columns lean away from north by the longitude (in radians) times the sine of the latitude, about 10° in Berlin and 54° in Kyoto. The viewer draws each pixel where its grid cell lies on the ground. What the instrument takes in on one pass is wider and blurrier than the cell.",
     "The wording of NASA's data-use policy could not be read on the day of checking; the catalogue record lists no access constraints."
    ],
    "accessed": "2026-12-08"
@@ -190,7 +191,7 @@
    "id": "drawn",
    "title": "CT slice and microscope view",
    "provider": "This project",
-   "citation": "Drawn by this project to show what an X-ray CT scanner and a microscope would be expected to show. No scan or photograph exists, because no cell has been built.",
+   "citation": "Drawn by this project to show what an X-ray CT scanner and a microscope would be expected to show. No scan or photograph exists, because no panel has been built. The CT slice follows the panel's own build sheet for sizes and positions, and takes each material's grey from how strongly it stops X-rays at 80 keV (Hubbell & Seltzer, NIST Standard Reference Database 126, doi:10.18434/T4D01F) times its density. The microscope views use published sizes: graphite felt fibres about 9 µm thick, rod-shaped anode bacteria about 0.5 by 2 µm, Chlorella cells 3 to 8 µm.",
    "doi": null,
    "url": "https://doi.org/10.1021/es0605016",
    "licence": "Not data",
@@ -199,9 +200,13 @@
    "resolution": null,
    "group": "illustration",
    "caveats": [
-    "To be replaced by real images once a cell exists."
+    "To be replaced by real images once a panel exists.",
+    "The mud in the CT slice is given the sand share, density and organic carbon that SoilGrids maps at the place. Pond or river mud from the site will differ from mapped topsoil.",
+    "A whole panel is too wide for a laboratory CT scanner: X-rays would have to cross half a metre of mud. A real scan would be of a narrow test piece, or need a much stronger machine.",
+    "How much of the anode fibre is covered by bacteria is read off the project's own start-up model, whose rate and starting point are assumed.",
+    "The water is drawn at 20 million algal cells per millilitre, a usual density for a green Chlorella culture. Nothing has been counted."
    ],
-   "accessed": "2026-12-08"
+   "accessed": "2026-12-15"
   },
   {
    "id": "ghcnd",
