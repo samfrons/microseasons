@@ -73,6 +73,11 @@ function loadPicture(src: string): Promise<Picture> {
 }
 
 let grid: Promise<WarmingGrid> | null = null;
+/** Fetches what a ground is painted from ahead of the switch to it, when a reader points at its button, so the switch is at once. */
+export function warmGround(ground: Ground): void {
+  loadPicture(ground === 'land' ? EARTH : HEIGHTS).catch(() => undefined);
+}
+
 export function loadWarming(): Promise<WarmingGrid> {
   grid ??= fetch(GRID)
     .then((r) => (r.ok ? (r.json() as Promise<WarmingGrid>) : Promise.reject(new Error('no grid'))))

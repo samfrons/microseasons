@@ -22,7 +22,8 @@ import { YearWheel } from './YearWheel';
 import { MONTHS, fromFeb4, label, spanOn } from './ui';
 
 // Its code is fetched with its records, when the reader comes near it.
-const Ties = dynamic(() => import('./Ties').then((m) => m.Ties), { ssr: false });
+// While its code is on the way the section's place and its id are held, so the page does not jump and a link to #ties still lands.
+const Ties = dynamic(() => import('./Ties').then((m) => m.Ties), { ssr: false, loading: () => <div id="ties" aria-busy="true" style={{ minHeight: 320, scrollMarginTop: 90 }} /> });
 
 const years = (y: [number, number]) => `${y[0]}–${y[1]}`;
 
@@ -203,7 +204,7 @@ export function InstantCalendar({
       </section>
 
       {/* About ninety requests to free services, so it is only asked for when the reader comes near. */}
-      <NearView anchor="ties" minHeight={320} margin="600px 0px" label="What ties this place to others">
+      <NearView anchor="ties" minHeight={320} margin="1600px 0px" label="What ties this place to others">
         <Ties placeName={placeName} units={units} />
       </NearView>
 

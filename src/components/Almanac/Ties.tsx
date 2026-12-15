@@ -10,14 +10,14 @@
  * the server (src/lib/almanac/tiesMap.ts); this file only lays lines and
  * numbers over it.
  */
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { APART_DAYS, APART_WARMING, ICE, WARMING_COLOURS, WARMING_STEP, compass, drift, rimAngles, terrainColour, tieMatches, type Drift, type TieKind } from '@/lib/almanac/tiesDraw';
 import type { EndChange, Tie } from '@/lib/almanac/types';
 import { measures, type Measures, type Units } from '@/lib/almanac/units';
 import { ACID, INK, INK_2, LINE, SOFT } from '@/lib/design';
 import { useMakerStore } from '@/store/useMakerStore';
-import { EarthDisc, loadWarming, type Ground, type WarmingGrid } from './EarthDisc';
+import { EarthDisc, loadWarming, warmGround, type Ground, type WarmingGrid } from './EarthDisc';
 import { button, label } from './ui';
 
 /**
@@ -32,14 +32,33 @@ const VIEW: Record<Ground, string> = { terrain: 'Terrain', land: 'Satellite', wa
 /** The heights shown in the key of the terrain view, deep sea to high peaks, in metres. */
 const KEY_HEIGHTS = [-6000, -3500, -1500, -500, -60, 60, 350, 750, 1500, 2500, 3600, 5200];
 /**
- * Small beads move along each line toward the place, the way the birds come. Speeds are the same on every line. Still
- * for a reader who has asked for no motion.
+ * The section's motion, all of it small and all of it off for a reader who has asked for none: beads that move along
+ * each line toward the place, the way the birds come (the same speed on every line); lines that grow out from the
+ * place when the map first comes into view; rows that settle in when the list is narrowed; the bar of a gap that
+ * opens when its row is reached; a sweep round the plate while the records are fetched; a pill that gives when pressed.
  */
-const FLOW = `
+const MOTION = `
 @keyframes ties-flow { to { stroke-dashoffset: var(--ties-period); } }
 .ties-flow { animation: ties-flow var(--ties-time) linear infinite; }
-@media (prefers-reduced-motion: reduce) { .ties-flow { animation: none; } }
+@keyframes ties-grow { from { transform: scale(0); } }
+.ties-grow { animation: ties-grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+@keyframes ties-in { from { opacity: 0; transform: translateY(6px); } }
+.ties-in { animation: ties-in 260ms ease-out backwards; }
+@keyframes ties-fade { from { opacity: 0; } }
+.ties-tip { animation: ties-fade 140ms ease-out backwards; }
+@keyframes ties-sweep { to { transform: rotate(360deg); } }
+.ties-sweep { animation: ties-sweep 3.2s linear infinite; }
+.ties-bar { transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms; }
+.ties-press { transition: background 150ms, transform 120ms; }
+.ties-press:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .ties-flow, .ties-grow, .ties-in, .ties-tip, .ties-sweep { animation: none; }
+  .ties-bar, .ties-press { transition: none; }
+}
 `;
+/** Two columns from 1024 px: the map, and the list beside it. The waiting state uses the same, so nothing jumps. */
+const COLUMNS = 'mt-8 grid min-w-0 grid-cols-1 items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]';
+const calmly = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HERE_WHEN: Record<Tie['season'], string> = { 'jun-aug': 'June to August', 'dec-feb': 'December to February' };
 const THERE_WHEN: Record<Tie['season'], string> = { 'jun-aug': 'December to February', 'dec-feb': 'June to August' };
 const JOURNEY_WHEN: Record<Tie['season'], string> = { 'jun-aug': 'March to May', 'dec-feb': 'September to November' };
@@ -86,6 +105,16 @@ function End({ where, change, m }: { where: string; change: EndChange | null; m:
  * The same figures are in words in the two cells under it, so this is hidden from screen readers.
  */
 function Moves({ d, lo, hi, step }: { d: Drift; lo: number; hi: number; step: number }) {
+  // The bar of the gap opens from the far end toward the place when the row is reached.
+  const box = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !('IntersectionObserver' in window)) return setSeen(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const at = (v: number) => ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * 100;
   const here = at(d.here);
   const there = at(d.there);
@@ -93,7 +122,7 @@ function Moves({ d, lo, hi, step }: { d: Drift; lo: number; hi: number; step: nu
   const edge = (pct: number) => (pct < 14 ? 'translateX(0)' : pct > 86 ? 'translateX(-100%)' : 'translateX(-50%)');
   const tag = { ...label, fontSize: 9, lineHeight: 1, position: 'absolute', whiteSpace: 'nowrap' } as const;
   return (
-    <div aria-hidden className="min-w-0" style={{ margin: '8px 8px 0' }}>
+    <div ref={box} aria-hidden className="min-w-0" style={{ margin: '8px 8px 0' }}>
       <div className="relative" style={{ height: 52 }}>
         <span style={{ ...tag, top: 0, left: `${here}%`, transform: edge(here), color: INK }}>Here</span>
         <span style={{ ...tag, bottom: 0, left: `${there}%`, transform: edge(there), color: INK_2 }}>There</span>
@@ -101,7 +130,7 @@ function Moves({ d, lo, hi, step }: { d: Drift; lo: number; hi: number; step: nu
         {ticks.map((v) => (
           <div key={v} className="absolute" style={{ left: `${at(v)}%`, top: Math.abs(v) < 1e-9 ? 17 : 23, width: 1, height: Math.abs(v) < 1e-9 ? 19 : 7, background: Math.abs(v) < 1e-9 ? INK : INK_2 }} />
         ))}
-        <div className="absolute" style={{ left: `${Math.min(here, there)}%`, width: `${Math.abs(here - there)}%`, top: 22, height: 9, background: d.apart ? ACID : SOFT, boxShadow: `inset 0 0 0 1px ${INK}` }} />
+        <div className="ties-bar absolute" style={{ left: `${Math.min(here, there)}%`, width: `${Math.abs(here - there)}%`, top: 22, height: 9, background: d.apart ? ACID : SOFT, boxShadow: `inset 0 0 0 1px ${INK}`, transform: seen ? undefined : 'scaleX(0)', transformOrigin: there <= here ? 'left' : 'right' }} />
         <div className="absolute" style={{ left: `${there}%`, top: 26, width: 17, height: 17, transform: 'translate(-50%, -50%)', borderRadius: 999, background: '#fff', border: `1.5px solid ${INK}` }} />
         <div className="absolute" style={{ left: `${here}%`, top: 26, width: 9, height: 9, transform: 'translate(-50%, -50%)', borderRadius: 999, background: INK }} />
       </div>
@@ -133,7 +162,15 @@ const KINDS: [TieKind, string][] = [
 export function Ties({ placeName, units }: { placeName: string; units: Units }) {
   const ties = useMakerStore((s) => s.ties);
   const loadTies = useMakerStore((s) => s.loadTies);
-  const [active, setActive] = useState<number | null>(null);
+  // The tie under the pointer or the keyboard, and the one a reader has picked by pressing it: picked, it stays lit.
+  const [hover, setHover] = useState<number | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  const active = hover ?? picked;
+  // Lines grow out from the place once the map has come into view.
+  const [seen, setSeen] = useState(false);
+  const rows = useRef<(HTMLLIElement | null)[]>([]);
+  /** Where to bring the reader after a press: to a row of the list, or back up to the map. */
+  const jump = useRef<{ to: 'row' | 'map'; i: number } | null>(null);
   // What the map is painted on: the satellite picture, or how much each part of the world has warmed.
   const [ground, setGround] = useState<Ground>('terrain');
   // Which of the two is actually on show; null until one is painted, and the plain outline stays in view till then.
@@ -161,6 +198,30 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
       window.removeEventListener('resize', place);
     };
   }, [shown]);
+  useEffect(() => {
+    setPicked(null);
+    setHover(null);
+    const el = plate.current;
+    if (!shown || !el) return setSeen(false);
+    if (!('IntersectionObserver' in window)) return setSeen(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown, ties]);
+  // After a press, bring its row (or the map) into view if it is not already; runs once the list has been redrawn.
+  useEffect(() => {
+    const j = jump.current;
+    if (!j) return;
+    jump.current = null;
+    const el = j.to === 'row' ? rows.current[j.i] : plate.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top >= 96 && r.bottom <= window.innerHeight) return;
+    // Beside the map (two columns) a row is moved no further than it must be, so the map stays pinned next to it;
+    // under the map (one column) it is brought to the top.
+    const beside = window.matchMedia('(min-width: 1024px)').matches;
+    el.scrollIntoView({ block: j.to === 'map' ? 'center' : beside ? 'nearest' : 'start', behavior: calmly() ? 'auto' : 'smooth' });
+  });
   const [grid, setGrid] = useState<WarmingGrid | null>(null);
   // What the reader has typed to find a region or a bird, and the kinds they have narrowed the ties to.
   const [query, setQuery] = useState('');
@@ -183,11 +244,36 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
 
   if (ties === undefined) {
     return (
-      <section className="min-w-0" aria-labelledby="ties" style={{ minHeight: 320 }}>
+      <section className="min-w-0" aria-labelledby="ties">
+        <style>{MOTION}</style>
         {heading}
-        <p role="status" className="ms-wait" style={{ margin: '16px 0 0', fontSize: 16, lineHeight: 1.5, color: INK_2, maxWidth: '60ch' }}>
-          Finding the birds that are here for only half the year, and where the same species are recorded in the other half. About fifteen seconds the first time…
+        <p role="status" style={{ margin: '14px 0 0', fontSize: 17, lineHeight: 1.55, color: INK_2, maxWidth: '66ch' }}>
+          Finding the birds that are here for only half the year, and where the same species are recorded in the other half. About fifteen seconds the first time for a place, at once after that.
         </p>
+        {/* The plate stands ready, with a hand sweeping round it, where the map will be; the list's place is held beside it. */}
+        <div aria-hidden className={COLUMNS}>
+          <div className="relative mx-auto w-full" style={{ maxWidth: 560, aspectRatio: '1 / 1' }}>
+            <svg viewBox="0 0 100 100" className="block h-full w-full">
+              <circle cx="50" cy="50" r={50 * PLATE} fill={INK} />
+              {[0.3, 0.55, 0.8].map((r) => (
+                <circle key={r} cx="50" cy="50" r={50 * PLATE * r} fill="none" stroke="#fff" strokeWidth={1} strokeDasharray="1 5" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity={0.4} />
+              ))}
+              <line className="ties-sweep" x1="50" y1="50" x2="50" y2={50 - 50 * PLATE} stroke={ACID} strokeWidth={2} strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ transformOrigin: '50px 50px' }} />
+              <line x1="50" y1="50" x2="50" y2="50.01" stroke={ACID} strokeWidth={18} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <line x1="50" y1="50" x2="50" y2="50.01" stroke={INK} strokeWidth={12} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <line x1="50" y1="50" x2="50" y2="50.01" stroke={ACID} strokeWidth={5} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </svg>
+          </div>
+          <div className="min-w-0">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="ms-wait" style={{ borderTop: `1px solid ${LINE}`, padding: '16px 0' }}>
+                <div style={{ height: 22, width: `${46 - i * 8}%`, borderRadius: 4, background: SOFT }} />
+                <div style={{ height: 12, width: '88%', borderRadius: 4, background: SOFT, marginTop: 14 }} />
+                <div style={{ height: 12, width: '64%', borderRadius: 4, background: SOFT, marginTop: 8 }} />
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
     );
   }
@@ -260,10 +346,26 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
     if (!d.apart) return `Little. The two ends have warmed within ${temp(d.gap)} of each other.`;
     return `The weeks of the journey have warmed ${temp(d.gap)} more ${d.lead === 'here' ? `at ${placeName}` : `in ${region}`} than at the other end. One end has no turn of season clear enough to date, so the gap cannot be put in days.`;
   };
+  /** A press on a tie, on the map or in the list: light it and keep it lit; a second press lets it go. */
+  const pick = (i: number, to?: 'row' | 'map') => {
+    if (to === undefined) return setPicked(picked === i ? null : i);
+    if (!fits[i]) {
+      setQuery('');
+      setKinds([]);
+    }
+    setPicked(i);
+    jump.current = { to, i };
+  };
+  /** Hover is for a mouse only: on a touch screen it would stay stuck on the last thing touched. */
+  const over = (i: number | null) => (e: PointerEvent<Element>) => e.pointerType === 'mouse' && setHover(i);
+  // Names offered as the reader types in the search box: every region, and every bird of the ties.
+  const names = [...new Set(ties.ties.flatMap((t) => [t.region, ...t.travellers.map(birdName)]))].sort((a, b) => a.localeCompare(b));
+  const tip = active === null ? null : ties.ties[active];
   const period = ties.thenYears && ties.nowYears ? `${ties.nowYears[0]}–${ties.nowYears[1]} against ${ties.thenYears[0]}–${ties.thenYears[1]}` : null;
 
   return (
     <section className="min-w-0" aria-labelledby="ties">
+      <style>{MOTION}</style>
       {heading}
       <p style={{ margin: '14px 0 0', fontSize: 17, lineHeight: 1.55, maxWidth: '66ch' }}>
         {ties.found} kinds of bird are recorded around {placeName} in one half of the year and hardly at all in the other. In that other half, the same species are recorded in the regions below.
@@ -289,12 +391,11 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
         ))}
       </ol>
 
-      <div className="mt-8 grid min-w-0 grid-cols-1 items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+      <div className={COLUMNS}>
         <figure ref={figure} className="m-0 min-w-0 lg:sticky" style={{ top: pinTop }}>
-          <style>{FLOW}</style>
           <div className="mb-4 flex min-w-0 flex-wrap items-center gap-2" role="group" aria-label="What the map is drawn on">
             {(grid ? (['terrain', 'land', 'warming'] as Ground[]) : (['terrain', 'land'] as Ground[])).map((g) => (
-              <button key={g} type="button" aria-pressed={ground === g} onClick={() => setGround(g)} style={{ ...button, padding: '0 16px', background: ground === g ? ACID : 'transparent', transition: 'background 150ms' }}>
+              <button key={g} type="button" aria-pressed={ground === g} onClick={() => setGround(g)} onPointerEnter={() => warmGround(g)} onFocus={() => warmGround(g)} className="ties-press" style={{ ...button, padding: '0 16px', background: ground === g ? ACID : 'transparent' }}>
                 {VIEW[g]}
               </button>
             ))}
@@ -367,7 +468,17 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
                   const tone = apart ? ink : calm;
                   const edge = apart ? under : INK;
                   return (
-                    <g key={`${t.code}${t.season}`} opacity={!fits[i] ? 0.1 : dim ? 0.25 : 1} style={{ transition: 'opacity 180ms' }} onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)}>
+                    <g
+                      key={`${t.code}${t.season}`}
+                      opacity={!fits[i] ? 0.1 : dim ? 0.25 : 1}
+                      className={seen ? 'ties-grow' : undefined}
+                      style={{ transition: 'opacity 180ms', cursor: 'pointer', transformOrigin: `${c}px ${c}px`, transform: seen ? undefined : 'scale(0)', animationDelay: `${i * 90}ms` }}
+                      onPointerEnter={over(i)}
+                      onPointerLeave={over(null)}
+                      onClick={() => pick(i, 'row')}
+                    >
+                      {/* A wide unseen line under the tie, so it is easy to point at or press. */}
+                      <line x1={c} y1={c} x2={x} y2={y} stroke="transparent" strokeWidth={26} strokeLinecap="round" vectorEffect="non-scaling-stroke" pointerEvents="stroke" />
                       {/* A hairline from the region's true position out to its number on the rim. */}
                       <line x1={x} y1={y} x2={c + Math.cos(a) * c} y2={c + Math.sin(a) * c} stroke={tone} strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.75} />
                       {/* The tie itself, with a thin edge in the plate's own tone so it reads over ice and over dark red alike. */}
@@ -391,12 +502,50 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
             {/* Numbers and labels are laid over the drawing as text, so they keep their size on a phone. */}
             {ties.ties.map((t, i) => {
               const a = ((rim[i] - 90) * Math.PI) / 180;
+              // A press on a number goes to its row. For the pointer only: the list gives the same to a keyboard and a screen reader.
               return (
-                <span key={`${t.code}${t.season}`} aria-hidden className="absolute" style={{ left: `${50 + Math.cos(a) * 50 * PLATE}%`, top: `${50 + Math.sin(a) * 50 * PLATE}%`, transform: 'translate(-50%, -50%)' }} onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)}>
+                <button
+                  key={`${t.code}${t.season}`}
+                  type="button"
+                  tabIndex={-1}
+                  aria-hidden
+                  className="absolute flex items-center justify-center"
+                  style={{ left: `${50 + Math.cos(a) * 50 * PLATE}%`, top: `${50 + Math.sin(a) * 50 * PLATE}%`, width: 44, height: 44, transform: 'translate(-50%, -50%)', background: 'none', border: 0, padding: 0, cursor: 'pointer', opacity: seen ? 1 : 0, transition: `opacity 300ms ${seen ? 350 + i * 90 : 0}ms` }}
+                  onPointerEnter={over(i)}
+                  onPointerLeave={over(null)}
+                  onClick={() => pick(i, 'row')}
+                >
                   <Badge n={i + 1} season={t.season} apart={drifts[i]?.apart} dim={!fits[i] || (active !== null && active !== i)} />
-                </span>
+                </button>
               );
             })}
+            {/* The tie being pointed at or picked, named at its far end, on the side toward the place. It is moved along by its own width as the end nears either edge, so it always stays on the plate. */}
+            {tip && active !== null && (
+              <span
+                key={active}
+                aria-hidden
+                className="ties-tip pointer-events-none absolute tabular-nums"
+                style={{
+                  ...label,
+                  fontSize: 10,
+                  left: `${50 + (tip.x - 0.5) * 100 * PLATE}%`,
+                  top: `${50 + (tip.y - 0.5) * 100 * PLATE}%`,
+                  transform: `translate(${-(50 + (tip.x - 0.5) * 100 * PLATE)}%, ${tip.y > 0.5 ? 'calc(-100% - 14px)' : '14px'})`,
+                  maxWidth: '94%',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  background: drifts[active]?.apart ? ACID : '#fff',
+                  color: INK,
+                  border: `1px solid ${INK}`,
+                  borderRadius: 999,
+                  padding: '3px 10px',
+                  zIndex: 2,
+                }}
+              >
+                {tip.region} · {status(drifts[active])}
+              </span>
+            )}
             <span aria-hidden className="absolute" style={{ ...label, fontSize: 10, left: '50%', top: '50%', transform: 'translate(16px, -50%)', background: INK, color: '#fff', border: '1px solid rgba(255,255,255,0.55)', borderRadius: 999, padding: '2px 9px', whiteSpace: 'nowrap' }}>
               {placeName}
             </span>
@@ -406,6 +555,9 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
               </span>
             ))}
           </div>
+          <p aria-hidden className="mx-auto" style={{ ...label, fontSize: 10, color: INK_2, margin: '6px auto 0', maxWidth: 560, textAlign: 'center' }}>
+            Press a line or a number to find it in the list
+          </p>
           {onTerrain && (
             <div className="mx-auto mt-4 min-w-0" style={{ maxWidth: 560 }}>
               <p style={{ ...label, fontSize: 10, margin: '0 0 6px', color: INK_2 }}>Depth of the sea floor, height of the land</p>
@@ -465,14 +617,20 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`${ties.ties[0].region}, ${birdName(ties.ties[0].travellers[0])}, ${compass(ties.ties[0].bearing)}…`}
             autoComplete="off"
+            list="ties-names"
             className="block w-full min-w-0"
             style={{ height: 44, borderRadius: 999, border: `1px solid ${INK}`, padding: '0 18px', fontSize: 16, background: '#fff', color: INK }}
           />
+          <datalist id="ties-names">
+            {names.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
           <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2" role="group" aria-label="Narrow the ties by kind">
             {KINDS.filter(([kind]) => count(kind) > 0).map(([kind, name]) => {
               const on = kinds.includes(kind);
               return (
-                <button key={kind} type="button" aria-pressed={on} onClick={() => setKinds(on ? kinds.filter((k) => k !== kind) : [...kinds, kind])} className="tabular-nums" style={{ ...button, fontSize: 11, padding: '0 14px', background: on ? ACID : 'transparent', transition: 'background 150ms' }}>
+                <button key={kind} type="button" aria-pressed={on} onClick={() => setKinds(on ? kinds.filter((k) => k !== kind) : [...kinds, kind])} className="ties-press tabular-nums" style={{ ...button, fontSize: 11, padding: '0 14px', background: on ? ACID : 'transparent' }}>
                   {name} · {count(kind)}
                 </button>
               );
@@ -506,20 +664,46 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
             return (
               <li
                 key={`${t.code}${t.season}`}
+                ref={(el) => { rows.current[i] = el; }}
                 tabIndex={0}
-                onMouseEnter={() => setActive(i)}
-                onMouseLeave={() => setActive(null)}
-                onFocus={() => setActive(i)}
-                onBlur={() => setActive(null)}
-                className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 py-4"
-                style={{ borderTop: `1px solid ${LINE}`, background: active === i ? SOFT : undefined, transition: 'background 150ms', outlineOffset: 2 }}
+                aria-current={picked === i ? 'true' : undefined}
+                onPointerEnter={over(i)}
+                onPointerLeave={over(null)}
+                onFocus={() => setHover(i)}
+                onBlur={() => setHover(null)}
+                onClick={(e) => {
+                  // A press anywhere on the row picks it, unless it was a press on a button in it or the end of selecting some text.
+                  if ((e.target as HTMLElement).closest('button, a') || window.getSelection()?.toString()) return;
+                  pick(i);
+                }}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    pick(i);
+                  }
+                  // Up and down move along the list.
+                  const next = e.key === 'ArrowDown' ? e.currentTarget.nextElementSibling : e.key === 'ArrowUp' ? e.currentTarget.previousElementSibling : null;
+                  if (next instanceof HTMLElement) {
+                    e.preventDefault();
+                    next.focus();
+                  }
+                }}
+                className="ties-in grid min-w-0 scroll-mt-24 grid-cols-[auto_minmax(0,1fr)] gap-x-3 py-4"
+                style={{ borderTop: `1px solid ${LINE}`, background: active === i ? SOFT : undefined, boxShadow: picked === i ? `inset 3px 0 0 ${INK}` : undefined, paddingLeft: 10, paddingRight: 10, marginLeft: -10, marginRight: -10, transition: 'background 150ms', outlineOffset: 2, cursor: 'pointer', animationDelay: `${Math.min(i, 6) * 40}ms` }}
               >
                 <span className="pt-0.5"><Badge n={i + 1} season={t.season} apart={d?.apart} /></span>
                 <div className="min-w-0">
                   <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
                     <h4 className="min-w-0 [overflow-wrap:anywhere]" style={{ fontWeight: 400, fontSize: 'clamp(1.15rem, 2vw, 1.4rem)', letterSpacing: '-0.02em', lineHeight: 1.2, margin: 0 }}>
                       {t.region}
-                      <span className="tabular-nums" style={{ ...label, color: INK_2, marginLeft: 10 }}>{far(t.km, m)} {compass(t.bearing)}</span>
+                      <span className="tabular-nums" style={{ ...label, color: INK_2, marginLeft: 10, whiteSpace: 'nowrap' }}>
+                        {/* An arrow in the tie's own direction, north up as on the map. */}
+                        <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden style={{ display: 'inline-block', verticalAlign: '-1px', marginRight: 5, transform: `rotate(${Math.round(t.bearing)}deg)` }}>
+                          <path d="M7 12.5V1.5M3 5.5l4-4 4 4" fill="none" stroke={INK} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        {far(t.km, m)} {compass(t.bearing)}
+                      </span>
                     </h4>
                     <span className="tabular-nums" style={{ ...label, fontSize: 10, padding: '3px 10px', borderRadius: 999, border: `1px solid ${d ? INK : LINE}`, background: d?.apart ? ACID : 'transparent', color: d ? INK : INK_2, whiteSpace: 'nowrap' }}>
                       {status(d)}
@@ -556,6 +740,12 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
                       </>
                     )}
                   </ol>
+                  {/* Below 1024 px the map is above the list, out of view: one press goes back up to it with this tie lit. */}
+                  <div className="lg:hidden">
+                    <button type="button" className="ties-press" onClick={() => pick(i, 'map')} style={{ ...button, fontSize: 11, padding: '0 14px', marginTop: 12 }}>
+                      Show on the map ↑
+                    </button>
+                  </div>
                 </div>
               </li>
             );
