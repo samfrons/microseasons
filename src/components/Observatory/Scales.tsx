@@ -21,6 +21,7 @@ import { MU_WHITE, mudMu } from '@/lib/xray';
 import { CT, CT_FOV, CT_RANGE, CT_START, CT_Z0, MICRO_FRAG, TOMO_FRAG, ctLabels, ctWhere } from './scaleShaders';
 import { SOUND_VIEWS, hasNoise, isSound, noise, type SoundKey } from '@/lib/noise';
 import { SoundPanel, SoundStage, soundCaption, type HearingMode } from './Sound';
+import { sized } from '@/lib/img';
 
 const ACID = '#dfff3d';
 /** A choice button: a pill tall enough for a thumb. */
@@ -771,7 +772,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
             {photo && (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PICTURE_ROOT + photo} alt={caption} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+                <img {...sized(PICTURE_ROOT + photo, '(min-width: 1024px) 50vw, 100vw')} alt={caption} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                 {(() => {
                   // The coarse satellite's one pixel, drawn to scale and in its true leaning shape on the finer picture.
                   const pts = sitePixel(area).map(([e, nn]) => `${50 + (e / fov) * 100},${50 - (nn / fov) * 100}`).join(' ');

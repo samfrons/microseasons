@@ -17,6 +17,7 @@ export function Entries({
   terms,
   seasons: initial,
   spans,
+  changes,
 }: {
   calendarId: string;
   owner: boolean;
@@ -25,6 +26,8 @@ export function Entries({
   terms: { name: string; english: string }[];
   seasons: Season[];
   spans: SpanInfo[];
+  /** For each of the 72, how its days have changed in thirty years, where the calendar was saved with that record. */
+  changes?: string[];
 }) {
   const [seasons, setSeasons] = useState(initial);
   const [editing, setEditing] = useState<number | null>(null);
@@ -99,6 +102,12 @@ export function Entries({
                       <h3 className="text-[clamp(1.25rem,2.2vw,1.7rem)] [overflow-wrap:anywhere]" style={{ fontWeight: 400, letterSpacing: '-0.025em', lineHeight: 1.15, margin: 0 }}>{s.name}</h3>
                       {bilingual && s.english !== s.name && <p className="[overflow-wrap:anywhere]" style={{ margin: '4px 0 0', fontSize: 15, color: INK_2 }}>{s.english}</p>}
                       <p className="[overflow-wrap:anywhere]" style={{ margin: '10px 0 0', maxWidth: '62ch', fontSize: 17, lineHeight: 1.55 }}>{s.line}</p>
+                      {changes?.[s.id - 1] && (
+                        <p className="[overflow-wrap:anywhere]" style={{ margin: '8px 0 0', maxWidth: '62ch', fontSize: 15, lineHeight: 1.5 }}>
+                          <span style={{ ...label, color: INK_2 }}>Then and now · </span>
+                          {changes[s.id - 1]}
+                        </p>
+                      )}
                       <p className="[overflow-wrap:anywhere]" style={{ margin: '10px 0 0', maxWidth: '70ch', fontSize: 13, lineHeight: 1.5, color: INK_2 }}>
                         {s.edited ? 'Reworded by its owner. ' : ''}From the record: {s.basis}. Same days in Japan: {spans[s.id - 1].classic}.
                       </p>

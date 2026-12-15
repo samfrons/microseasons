@@ -5,7 +5,7 @@
  * latitude. Coarse, so it describes the district, not one street.
  */
 import { SPAN_DAYS, dayOfYear, spanOfDate } from './spans';
-import type { Climate, Marker, SpanClimate } from './types';
+import type { Climate, Marker, Past, SpanClimate } from './types';
 
 const FIELDS = ['T2M', 'T2M_MAX', 'T2M_MIN', 'PRECTOTCORR', 'RH2M', 'WS2M', 'ALLSKY_SFC_SW_DWN', 'SNODP'] as const;
 type Field = (typeof FIELDS)[number];
@@ -129,8 +129,11 @@ export function markers(spans: SpanClimate[]): Marker[] {
     out.push({ key: 'first-frost', label: 'Frost returns', span: firstFrost.id, detail: `nights below 0 °C on ${Math.round(firstFrost.frost * 10)} days in 10` });
     out.push({ key: 'last-frost', label: 'Last frosts', span: lastFrost.id, detail: `nights below 0 °C on ${Math.round(lastFrost.frost * 10)} days in 10; rarer after this` });
   }
-  const firstSnow = forward.find((s) => s.snow >= 1);
-  const lastSnow = [...forward].reverse().find((s) => s.snow >= 1);
+  // The model gives the depth of snow where there is snow, even when most of its 50 km square is bare,
+  // so snow counts as lying only in spans that are also cold enough for it to stay (mean at or below freezing).
+  const lies = (s: SpanClimate) => s.snow >= 1 && s.t <= 0;
+  const firstSnow = forward.find(lies);
+  const lastSnow = [...forward].reverse().find(lies);
   if (firstSnow && lastSnow) {
     out.push({ key: 'first-snow', label: 'Snow starts to lie', span: firstSnow.id, detail: `${firstSnow.snow} cm on the ground on average` });
     out.push({ key: 'last-snow', label: 'Snow goes', span: lastSnow.id, detail: `${lastSnow.snow} cm left on average` });
@@ -174,7 +177,9 @@ export function markers(spans: SpanClimate[]): Marker[] {
     out.push({ key: 'shortest-day', label: 'Shortest days', span: shortest.id, detail: `${round(shortest.light)} h of daylight` });
   }
 
-  const step = (s: SpanClimate) => s.t - at(spans, s.id - 1).t;
+  // Steps are read off 25-day means: one five-day span over ten years jumps about too much to say where the year turns fastest.
+  const around = (id: number) => [-2, -1, 0, 1, 2].reduce((sum, k) => sum + at(spans, id + k).t, 0) / 5;
+  const step = (s: SpanClimate) => (around(s.id + 1) - around(s.id - 1)) / 2;
   const warming = by(step, 1);
   const cooling = by(step, -1);
   if (step(warming) >= 0.8) out.push({ key: 'warm-up', label: 'Fastest warming', span: warming.id, detail: `${round(step(warming))} °C warmer than the span before` });
@@ -244,4 +249,40 @@ export function summarise(daily: Daily, latitude: number, elevation: number, fro
     koppen: koppen(monthT, monthRain, latitude),
     markers: markers(spans),
   };
+}
+
+/** NASA POWER's daily record begins on 1 January 1981. */
+export const PAST_FROM = 1981;
+/** Years in each of the two periods that are compared. */
+export const PAST_YEARS = 15;
+
+/** Daily mean temperature only: a small answer (about 90 kB for fifteen years). */
+export function pastUrl(latitude: number, longitude: number, fromYear: number, toYear: number): string {
+  const q = new URLSearchParams({
+    parameters: 'T2M',
+    community: 'AG',
+    latitude: latitude.toFixed(2),
+    longitude: longitude.toFixed(2),
+    start: `${fromYear}0101`,
+    end: `${toYear}1231`,
+    format: 'JSON',
+  });
+  return `https://power.larc.nasa.gov/api/temporal/daily/point?${q}`;
+}
+
+/** Mean temperature of each of the 72 spans over some years of daily values. Fails if a span has no values at all. */
+export function spanMeans(t2m: Record<string, number>): number[] {
+  const byDay = Array.from({ length: 365 }, () => [] as number[]);
+  for (const [stamp, value] of Object.entries(t2m)) {
+    if (ok(value)) byDay[dayOfYear(Number(stamp.slice(4, 6)), Number(stamp.slice(6, 8)))].push(value);
+  }
+  return SPAN_DAYS.map((days) => {
+    const values = days.flatMap((d) => byDay[d]);
+    if (!values.length) throw new Error('the earlier weather record has gaps');
+    return round(mean(values), 2);
+  });
+}
+
+export function summarisePast(then: Record<string, number>, now: Record<string, number>, thenYears: [number, number], nowYears: [number, number]): Past {
+  return { source: 'NASA POWER daily values', thenYears, nowYears, then: spanMeans(then), now: spanMeans(now) };
 }

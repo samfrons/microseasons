@@ -11,7 +11,7 @@ import { button, field, label } from './ui';
 
 const describe = (p: Place) => [p.region, p.country].filter(Boolean).join(', ');
 
-export function PlaceSearch({ onPick }: { onPick: (place: Place) => void }) {
+export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) => void; /** Places offered as one-tap buttons under the box. */ examples?: Place[] }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Place[]>([]);
   const [open, setOpen] = useState(false);
@@ -167,6 +167,16 @@ export function PlaceSearch({ onPick }: { onPick: (place: Place) => void }) {
       <p role="status" style={{ margin: '10px 0 0', minHeight: 22, fontSize: 14, color: INK_2 }}>
         {busy ? 'Looking…' : note}
       </p>
+      {examples.length > 0 && (
+        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
+          <span style={{ ...label, color: INK_2 }}>Or try</span>
+          {examples.map((p) => (
+            <button key={p.name} type="button" onClick={() => pick(p)} style={{ ...button, background: '#fff' }}>
+              {p.name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

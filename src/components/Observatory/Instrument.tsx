@@ -24,6 +24,7 @@ import { PartCard } from '@/components/Schematics/PartCard';
 import { PanelSlider } from './PanelSlider';
 import PanelDetail from './PanelDetail';
 import { dateRange } from '@/lib/seasons';
+import { sized } from '@/lib/img';
 
 // ModelFrame shows a still while the hall loads, and fetches it early when the page is idle.
 const loadHall = () => import('./Hall');
@@ -502,7 +503,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
 
               <div style={{ display: 'flex', gap: 12, marginTop: 14, paddingTop: 12, borderTop: `1px solid ${LINE}` }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PICTURE_ROOT + pictures[seen.picture]} alt={`${observatory.places[place].name} from orbit on ${dm(seen.pictureDay)}`} loading="lazy" decoding="async" style={{ flex: '0 0 96px', width: 96, height: 96, objectFit: 'cover', borderRadius: 8, opacity: seen.clear === 0 ? 0.45 : 1 }} />
+                <img {...sized(PICTURE_ROOT + pictures[seen.picture], '96px')} alt={`${observatory.places[place].name} from orbit on ${dm(seen.pictureDay)}`} loading="lazy" decoding="async" style={{ flex: '0 0 96px', width: 96, height: 96, objectFit: 'cover', borderRadius: 8, opacity: seen.clear === 0 ? 0.45 : 1 }} />
                 <div style={{ minWidth: 0 }}>
                   <p style={{ ...mono, color: INK_2, margin: 0 }}>
                     On the glass, from orbit<span style={chip('Measured')}>Measured</span>

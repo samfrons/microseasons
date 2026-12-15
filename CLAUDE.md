@@ -25,6 +25,15 @@ This applies to every page, nav, and component, new or changed. Not done until i
 - Heavy client components load with `next/dynamic` (`ssr: false`) and never block first paint. Images below the fold get `loading="lazy" decoding="async"`.
 - Fonts: preload only the design system's faces (Hanken Grotesk, IBM Plex Mono); others `preload: false`. Don't add a font nothing uses.
 - Motion respects `prefers-reduced-motion` (framer: `MotionConfig reducedMotion="user"`; three.js: `useReducedMotion` in `SceneKit`).
+- Menu and footer links fetch their page when pointed at or touched, not when they scroll into view (`IntentLink` in `src/components/Navigation/`); the plain `Link` there made every desktop page download nine others.
+- Pictures from `/public/images` wider than about 700 px go through the resizer: `<img {...sized(src, sizes)} />` from `src/lib/img.ts`, or `next/image`. Model stills in `ModelFrame` stay as plain files.
+- A chart or tool that brings its own large records and sits well below the first screen goes in `NearView` (`src/components/Commons/NearView.tsx`), so the records are fetched when the reader gets near.
+
+**Long pages fold**
+- A section shows its heading, one or two sentences that give the answer, and its one key picture or figure. Tables, long lists, method notes and per-item detail go in a `Fold` (`src/components/Commons/Fold.tsx`, a plain `<details>`) whose title says what is inside ("All 24 sources", never "More").
+- What must stay in view, never folded: whether a thing is built, measured, modelled or only designed, and the limits of a figure.
+- Keep every `id`. A link to an id inside a shut fold opens it (`FoldOpener`, mounted in the layout); printing opens all folds.
+- A page over about 3,000 words on first view needs more folding. `npm run test:load` prints the count.
 
 **Check before you call it done**
 ```bash
@@ -32,6 +41,7 @@ npm run build && npx next start -p 3100 &
 npm run test:responsive        # fails on sideways scroll or page errors at every width
 npm run test:mobile-models     # every 3D model drawn on a throttled iPhone within 8 s of opening
 npm run test:hero-overlap      # on phones, no headline or button lies over the hall in the hero
+npm run test:load              # per page, phone and desktop: time to first picture, kB fetched, time frozen, words shown before anything is opened
 ```
 In a cloud session, prefix with `CHROMIUM_PATH=/opt/pw-browsers/chromium`. Look at screenshots of the nav at 375, 1024 and 1280 px when it changes.
 

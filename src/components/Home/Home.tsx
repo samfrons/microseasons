@@ -106,13 +106,13 @@ function Kind({ children, solid = false }: { children: React.ReactNode; solid?: 
 
 /** Where each part of the project is written out in full. */
 const IN_FULL: [string, string, string][] = [
-  ['Make your own', 'Name a town and get its 72 seasons, written from its own weather and wildlife records.', '/generate'],
-  ['The calendar', 'All 72 seasons named for Berlin, each with what it rests on, beside the traditional Japanese names.', '/calendar'],
-  ['The Observatory', 'Every season at Berlin, Leipzig and Kyoto: satellite, weather, soil, sightings, and what nobody saw.', '/observatory'],
-  ['Sources and methods', 'Where each figure comes from, how the models work and what they cannot say.', '/methodology'],
-  ['The living installation', 'What the room of panels would be, then parts, build steps, earlier designs, drawings and numbers.', '/installation'],
-  ['Classroom programme', 'Lessons, the kit, the reading record and how a school could pilot it.', '/classroom'],
-  ['About', 'Who is behind it, why, who it is for, where the project stands and what comes next.', '/about'],
+  ['Make your own', 'Name a town and get its 72 seasons.', '/generate'],
+  ['The calendar', 'All 72 seasons named for Berlin, beside the traditional Japanese names.', '/calendar'],
+  ['The Observatory', 'Every season at Berlin, Leipzig and Kyoto, and what nobody saw.', '/observatory'],
+  ['Sources and methods', 'Where each figure comes from, and what the models cannot say.', '/methodology'],
+  ['The living installation', 'What the room of panels would be, with parts, drawings and numbers.', '/installation'],
+  ['Classroom programme', 'Lessons, the kit and how a school could pilot it.', '/classroom'],
+  ['About', 'Who is behind it, who it is for and where the project stands.', '/about'],
 ];
 
 /**
@@ -122,14 +122,14 @@ const IN_FULL: [string, string, string][] = [
  * inside the Observatory opens on the season being read.
  */
 const VIEWS: { img: string; kind: string; title: string; what: string; at: string; alt: string }[] = [
-  { img: '/images/models/hall.jpg', kind: '3D model', title: 'The hall', what: 'Seventy-two panels in three rings you can walk between, lit by season.', at: 'observatory:', alt: 'A hall of hanging glass panels in three rings' },
-  { img: '/images/models/standing-grid.jpg', kind: '3D model', title: 'The standing calendar', what: 'All 72 on one frame. Each panel’s water and drawing follow its season.', at: '/standing-calendar#model', alt: 'A grid of small glass panels on a steel stand' },
-  { img: '/images/models/table.jpg', kind: '3D model', title: 'One panel, built step by step', what: 'Algae over mud in an oak base, assembled in the order it would be made.', at: '/installation#build', alt: 'One glass panel of green algae above an oak base' },
-  { img: '/images/models/panel-apart.jpg', kind: '3D model', title: 'One panel, taken apart', what: 'Every part pulled apart in order, each with its material.', at: '/installation#parts', alt: 'The parts of one panel pulled apart in a line' },
+  { img: '/images/models/hall.jpg', kind: '3D model', title: 'The hall', what: 'Three rings you can walk between, lit by season.', at: 'observatory:', alt: 'A hall of hanging glass panels in three rings' },
+  { img: '/images/models/standing-grid.jpg', kind: '3D model', title: 'The standing calendar', what: 'All 72 on one frame.', at: '/standing-calendar#model', alt: 'A grid of small glass panels on a steel stand' },
+  { img: '/images/models/table.jpg', kind: '3D model', title: 'One panel, built step by step', what: 'Assembled in the order it would be made.', at: '/installation#build', alt: 'One glass panel of green algae above an oak base' },
+  { img: '/images/models/panel-apart.jpg', kind: '3D model', title: 'One panel, taken apart', what: 'Every part, each with its material.', at: '/installation#parts', alt: 'The parts of one panel pulled apart in a line' },
   { img: '/images/models/ring.jpg', kind: '3D model', title: 'Seventy-two in a ring', what: 'Each panel carrying a satellite picture of its own five days.', at: '/installation#whole', alt: 'Seventy-two panels hung in a ring' },
-  { img: 'field:', kind: '12 views', title: 'From orbit to a single cell', what: 'The same ground from an 11 km satellite square down to a microscope.', at: 'observatory:#scales', alt: 'The field seen from orbit' },
-  { img: '/images/observatory/decades/berlin-1985.jpg', kind: 'Satellite record', title: 'Forty years from orbit', what: 'The same place in pictures since 1985, beside its weather.', at: 'observatory:#time', alt: 'Berlin from orbit in 1985' },
-  { img: '/images/models/table-flat.jpg', kind: '12 designs', title: 'Earlier designs', what: 'Every version of the panel, from the first contour table to the current one.', at: '/installation#versions', alt: 'An early design: the ground laid flat as a table under glass' },
+  { img: 'field:', kind: '12 views', title: 'From orbit to a single cell', what: 'From an 11 km satellite square down to a microscope.', at: 'observatory:#scales', alt: 'The field seen from orbit' },
+  { img: '/images/observatory/decades/berlin-1985.jpg', kind: 'Satellite record', title: 'Forty years from orbit', what: 'The same place since 1985, beside its weather.', at: 'observatory:#time', alt: 'Berlin from orbit in 1985' },
+  { img: '/images/models/table-flat.jpg', kind: '12 designs', title: 'Earlier designs', what: 'Every version of the panel, first to current.', at: '/installation#versions', alt: 'An early design: the ground laid flat as a table under glass' },
 ];
 
 export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
@@ -296,8 +296,8 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
               One year of records at one real place.
             </h2>
             <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '60ch' }}>
-              Each {place.name} name is written from what people recorded within {place.radiusKm} km of {place.site} in those five days, and from the weather a model gives for them. It is one
-              year at one place, not a rule for every year.
+              Each {place.name} name is written from what people recorded within {place.radiusKm} km of {place.site} in those five days, and from the weather a model gives for them. It is not a
+              rule for every year.
             </p>
             <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-2" aria-label="The four words this site uses for how far to trust a line">
               {KINDS.map(([k, what]) => (
@@ -325,8 +325,8 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                       Seen most often: {s.sighting.name}
                     </h3>
                     <p style={{ margin: '14px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '46ch' }}>
-                      In these days of {s.seenYear}, people recorded {s.species} species within {place.radiusKm} km of our {place.name} site. The one seen most often was{' '}
-                      {s.sighting.name} (<i>{s.sighting.latin}</i>), {s.sighting.count === 1 ? 'once' : `${s.sighting.count} times`}.
+                      Within {place.radiusKm} km of our {place.name} site, in these days of {s.seenYear}. <i>{s.sighting.latin}</i>, seen{' '}
+                      {s.sighting.count === 1 ? 'once' : `${s.sighting.count} times`}.
                     </p>
                   </>
                 ) : (
@@ -351,8 +351,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                   The same ground, four times in one year.
                 </h3>
                 <p style={{ margin: '10px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '56ch' }}>
-                  {place.site} in {place.name}, seen from orbit in {field.length} different seasons of {field[0]?.day.slice(0, 4)}. The Observatory sets pictures like these beside the
-                  weather, the soil and what people recorded on the ground.
+                  {place.site} in {place.name}, seen from orbit in {field.length} different seasons of {field[0]?.day.slice(0, 4)}.
                 </p>
                 <ol className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
                   {field.map((f) => (
@@ -382,14 +381,14 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 seasons from those records.
               </p>
               <ul className="mt-5 grid gap-2" style={{ listStyle: 'none', padding: 0, lineHeight: 1.5, maxWidth: '48ch' }}>
-                {['A page of your own with all 72 seasons, a chart of the year and the records behind it.', 'Every name comes with what it rests on, so you can check it.', 'A first draft written by a language model, for you to read and correct.'].map((t) => (
+                {['A page of your own with all 72 seasons, a chart of the year and the records each name rests on.', 'A first draft written by a language model, for you to read and correct.'].map((t) => (
                   <li key={t} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2">
                     <span aria-hidden>✓</span>
                     <span>{t}</span>
                   </li>
                 ))}
               </ul>
-              <Link href="/generate" className="mt-8 transition-colors hover:bg-white hover:text-black" style={{ ...round, background: '#000', color: '#fff', border: '1px solid #000' }}>
+              <Link href="/generate" className="mt-8 max-w-full transition-colors hover:bg-white hover:text-black" style={{ ...round, whiteSpace: 'normal', padding: '10px 22px', background: '#000', color: '#fff', border: '1px solid #000' }}>
                 Make a calendar for my town <Arrow />
               </Link>
             </div>
@@ -429,7 +428,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 n: '1',
                 title: 'A calendar',
                 state: 'Live',
-                body: 'Japan’s 72 microseasons, each about five days and named for something you can notice, and the same days named again for Berlin.',
+                body: 'Japan’s 72 microseasons, and the same days named again for Berlin.',
                 href: '/calendar',
                 cta: 'The calendar',
                 pic: (
@@ -442,7 +441,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 n: '2',
                 title: 'An observatory',
                 state: 'Live · open source',
-                body: `For each microseason, what satellites, weather records and people saw at real places (${place.name}, Leipzig, Kyoto), with every figure labelled as measured, witnessed or modelled.`,
+                body: `${place.name}, Leipzig and Kyoto, with every figure labelled as measured, witnessed or modelled.`,
                 href: observatoryHref,
                 cta: 'Open the Observatory',
                 pic: field[1] ? (
@@ -454,7 +453,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
                 n: '3',
                 title: 'An installation',
                 state: 'Design study, not built',
-                body: 'A room of 72 living panels of algae and mud, one for each microseason, that brings the calendar indoors. Designed, not yet built.',
+                body: 'A room of 72 living panels of algae and mud. Designed, not yet built.',
                 href: '#installation',
                 cta: 'How it works',
                 pic: (
@@ -497,9 +496,6 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
             </Link>
             <Link href="/installation#versions" className="inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4" style={mono}>
               Twelve earlier designs <Arrow />
-            </Link>
-            <Link href="/observatory" className="inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4" style={mono}>
-              Walk the hall in the Observatory <Arrow />
             </Link>
           </div>
         </section>

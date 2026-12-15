@@ -7,7 +7,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Entries } from '@/components/Almanac/Entries';
 import { OwnerBar } from '@/components/Almanac/OwnerBar';
-import { unitsFor } from '@/lib/almanac/units';
+import { shiftText, shifts } from '@/lib/almanac/shift';
+import { measures, unitsFor } from '@/lib/almanac/units';
 import { PortraitView } from '@/components/Almanac/PortraitView';
 import { YearWheel } from '@/components/Almanac/YearWheel';
 import { SiteFooter } from '@/components/Commons/ui';
@@ -62,6 +63,9 @@ export default async function CalendarPage({ params }: { params: { slug: string 
   const onPaper = inkOn(paper);
   const bilingual = plan.language.toLowerCase() !== 'english';
   const swatches = [...plan.design.quarters, plan.design.accent].filter(isHex);
+  // Calendars saved since December 2026 carry the same place's temperatures thirty years apart.
+  const past = portrait.past ?? null;
+  const changes = past ? shifts(past).map((s) => shiftText(s, past, measures(unitsFor(portrait.place.countryCode)))) : undefined;
 
   return (
     <main className="obs overflow-x-clip" style={{ background: '#fff', color: INK, fontFamily: FONT_TITLE }}>
@@ -86,7 +90,14 @@ export default async function CalendarPage({ params }: { params: { slug: string 
       {owner && <OwnerBar id={row.id} isPublic={row.is_public} />}
 
       <div className={owner ? 'pt-6' : 'pt-12'}>
-        <Entries calendarId={row.id} owner={owner} bilingual={bilingual} terms={plan.terms} seasons={seasons} spans={portrait.spans} />
+        <Entries calendarId={row.id} owner={owner} bilingual={bilingual} terms={plan.terms} seasons={seasons} spans={portrait.spans} changes={changes} />
+        {past && (
+          <p className="mx-auto w-full max-w-[1400px] px-5 md:px-10 lg:px-14" style={{ margin: '24px auto 0', fontSize: 14, lineHeight: 1.5, color: INK_2 }}>
+            <span className="block" style={{ maxWidth: '72ch' }}>
+              &ldquo;Then and now&rdquo; sets {past.nowYears[0]}&ndash;{past.nowYears[1]} beside {past.thenYears[0]}&ndash;{past.thenYears[1]} in NASA&rsquo;s weather model, on a grid of about 50 km. It is modelled, not measured at a weather station: good to about half a degree, and rougher on coasts and in mountains.
+            </span>
+          </p>
+        )}
       </div>
 
       <section className="mx-auto w-full max-w-[1400px] px-5 pb-16 pt-16 md:px-10 lg:px-14">
