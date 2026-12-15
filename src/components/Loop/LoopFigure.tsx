@@ -19,6 +19,9 @@ export interface LoopStep {
   body: string;
   /** How much is known about the arrow leaving this step. */
   next: LinkKind;
+  /** The step's colour, from the calendar's season colours, and the text that reads on it. */
+  colour: string;
+  ink: string;
 }
 
 export interface Lever {
@@ -88,26 +91,26 @@ export function LoopFigure({ steps, levers }: { steps: LoopStep[]; levers: Lever
           role="img"
           aria-label="Six numbered steps joined in a ring by arrows. The first three arrows are solid, the next two dashed, the last dotted. Four letters, A to D, mark where a person could step in."
         >
-          <g fill="none" stroke="var(--ink)" strokeLinecap="round" strokeLinejoin="round">
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
             {steps.map((s, i) => {
               const a = arc(i);
               const on = linkOn(i);
               return (
-                <g key={i} opacity={on ? 1 : 0.18} strokeWidth={lever && on ? 5 : 2.5} style={{ transition: 'opacity .3s' }}>
+                <g key={i} stroke={s.colour} opacity={on ? 1 : 0.22} strokeWidth={lever && on ? 6 : 3.5} style={{ transition: 'opacity .3s' }}>
                   <path d={a.line} strokeDasharray={DASH[s.next]} />
                   <path d={a.head} />
                 </g>
               );
             })}
           </g>
-          {steps.map((_, i) => {
+          {steps.map((s, i) => {
             const [x, y] = at(angle(i), R);
             const on = stepOn(i);
             const strong = lever !== null && lever.steps.includes(i);
             return (
-              <g key={i} opacity={on ? 1 : 0.25} style={{ transition: 'opacity .3s' }}>
-                <circle cx={f(x)} cy={f(y)} r={NODE} fill={strong ? 'var(--ink)' : 'var(--paper)'} stroke="var(--ink)" strokeWidth={2} />
-                <text x={f(x)} y={f(y + 7)} textAnchor="middle" fontSize={20} fill={strong ? '#fff' : 'var(--ink)'} style={{ fontFamily: 'var(--font-hanken), system-ui, sans-serif' }}>
+              <g key={i} opacity={on ? 1 : 0.3} style={{ transition: 'opacity .3s' }}>
+                <circle cx={f(x)} cy={f(y)} r={strong ? NODE + 4 : NODE} fill={s.colour} stroke={strong ? 'var(--ink)' : 'none'} strokeWidth={2} />
+                <text x={f(x)} y={f(y + 7)} textAnchor="middle" fontSize={20} fill={s.ink} style={{ fontFamily: 'var(--font-hanken), system-ui, sans-serif' }}>
                   {i + 1}
                 </text>
               </g>
@@ -131,7 +134,7 @@ export function LoopFigure({ steps, levers }: { steps: LoopStep[]; levers: Lever
           {(['published', 'guess', 'unknown'] as LinkKind[]).map((k) => (
             <li key={k} className="flex items-center gap-2 whitespace-nowrap">
               <svg viewBox="0 0 36 6" width="36" height="6" aria-hidden="true">
-                <line x1="1" x2="35" y1="3" y2="3" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={DASH[k]} />
+                <line x1="1" x2="35" y1="3" y2="3" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeDasharray={DASH[k]} />
               </svg>
               {KIND_WORD[k]}
             </li>
@@ -150,7 +153,10 @@ export function LoopFigure({ steps, levers }: { steps: LoopStep[]; levers: Lever
               className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-t py-3"
               style={{ borderColor: 'var(--rule)', opacity: stepOn(i) || linkOn(i) ? 1 : 0.4, transition: 'opacity .3s' }}
             >
-              <span className="label pt-1" style={{ color: 'var(--ink-3)' }}>
+              <span
+                className="label inline-flex h-7 w-7 items-center justify-center rounded-full"
+                style={{ background: s.colour, color: s.ink }}
+              >
                 {i + 1}
               </span>
               <span>
@@ -180,23 +186,23 @@ export function LoopFigure({ steps, levers }: { steps: LoopStep[]; levers: Lever
                   className="flex h-full min-h-[44px] w-full flex-col rounded-2xl border p-5 text-left transition-colors duration-300"
                   style={{
                     borderColor: 'var(--ink)',
-                    background: on ? 'var(--ink)' : 'transparent',
-                    color: on ? '#fff' : 'var(--ink)',
+                    background: on ? 'var(--acid)' : '#fff',
+                    color: 'var(--ink)',
                   }}
                 >
                   <span className="flex items-center gap-3">
                     <span
                       className="label inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md"
-                      style={{ background: 'var(--acid)', color: '#000', border: '1px solid #000' }}
+                      style={{ background: on ? '#fff' : 'var(--acid)', color: '#000', border: '1px solid #000' }}
                     >
                       {l.letter}
                     </span>
                     <span className="serif text-[20px] leading-[1.15]">{l.title}</span>
                   </span>
-                  <span className="mt-3 block text-[14px] leading-[1.6]" style={{ color: on ? '#d4d4d4' : 'var(--ink-2)' }}>
+                  <span className="mt-3 block text-[14px] leading-[1.6]" style={{ color: on ? 'var(--ink)' : 'var(--ink-2)' }}>
                     {l.body}
                   </span>
-                  <span className="label mt-auto block pt-4" style={{ color: on ? 'var(--bone-2)' : 'var(--ink-3)' }}>
+                  <span className="label mt-auto block pt-4" style={{ color: on ? 'var(--ink)' : 'var(--ink-3)' }}>
                     {l.scale}
                   </span>
                 </button>

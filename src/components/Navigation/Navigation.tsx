@@ -18,7 +18,7 @@ import { MAKE_LINK, NAV_GROUPS, groupHolds, isOutside } from './links';
  */
 const DARK_PLATE_ROUTES: string[] = [];
 /** Pages that open on a full-bleed cyanotype; exact match only. */
-const DARK_HERO_PAGES = ['/about', '/observatory', '/las', '/living-rhythms', '/loop'];
+const DARK_HERO_PAGES = ['/about', '/observatory', '/las', '/living-rhythms'];
 /** Season pages (/observatory/<season>) open on the same dark hall; the other sub-pages do not. */
 const isDarkHero = (p: string) => DARK_HERO_PAGES.includes(p) || (p.startsWith('/observatory/') && p !== '/observatory/instrument');
 
