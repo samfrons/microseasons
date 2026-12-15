@@ -11,7 +11,7 @@
  * stays in their browser.
  */
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { useMemo, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { slugOf } from '@/lib/seasons';

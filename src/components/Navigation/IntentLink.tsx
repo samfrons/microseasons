@@ -1,10 +1,14 @@
 'use client';
 
 /**
- * A menu link that fetches its page when the reader shows they are about to
- * go there (pointer over it, keyboard focus, finger down), not merely because
- * the link is on screen. The plain Link fetched all nine menu pages in the
- * background on every desktop page view, about 350 kB nobody had asked for.
+ * The site's link to one of its own pages. It fetches that page when the
+ * reader shows they are about to go there (pointer over it, keyboard focus,
+ * finger down), not merely because the link is on screen. The plain Link
+ * fetched all nine menu pages in the background on every desktop page view,
+ * about 350 kB nobody had asked for, and every page linked from the text as
+ * the reader scrolled past: seven pages, 370 kB, on one text-only page.
+ * Use it everywhere in place of next/link; `npm run test:load` fails if a page
+ * fetches another page without being asked.
  */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -14,7 +18,12 @@ type Props = Omit<ComponentProps<typeof Link>, 'href' | 'prefetch'> & { href: st
 
 export function IntentLink({ href, onMouseEnter, onFocus, onTouchStart, ...rest }: Props) {
   const router = useRouter();
-  const warm = () => router.prefetch(href);
+  const warm = () => {
+    // Only the site's own pages, and not the page the reader is already on (a link to a section of it).
+    if (!href.startsWith('/') || href.startsWith('//')) return;
+    if (href.split(/[?#]/)[0] === window.location.pathname) return;
+    router.prefetch(href);
+  };
   return (
     <Link
       href={href}

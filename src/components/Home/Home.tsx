@@ -11,7 +11,7 @@
  * exists and who it is for is on About.
  */
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { SeasonMark } from '@/components/Commons/SeasonMark';

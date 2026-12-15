@@ -8,7 +8,7 @@
  * `main`). The last stage is a new concept, drawn live.
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { LightBoxStage } from '@/components/Inspiration/LightBoxStage';
 import type { Ground, LightBoxSeason } from '@/components/Inspiration/lightBoxShapes';
 import { SiteFooter } from '@/components/Commons/ui';

@@ -7,7 +7,7 @@
  * satellite pixel has seen before and since. The numbers are worked out on
  * the server (src/lib/analysis.ts) and arrive here ready to draw.
  */
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { BandChart, SEASON_TICKS, YearChart } from '@/components/Analysis/charts';
 import { Fold, FoldList } from '@/components/Commons/Fold';
 import { OBS_CHART } from '@/components/Analysis/theme';

@@ -11,7 +11,7 @@
  * numbers over it.
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { APART_DAYS, APART_WARMING, ICE, MAX_ZOOM, WARMING_COLOURS, WARMING_STEP, WHOLE_MAP, compass, drift, isMoved, onPlate, panBy, rimAngles, terrainColour, tieMatches, zoomAbout, type Drift, type MapView, type TieKind } from '@/lib/almanac/tiesDraw';
 import type { EndChange, Tie } from '@/lib/almanac/types';
 import { measures, type Measures, type Units } from '@/lib/almanac/units';

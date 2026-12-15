@@ -26,7 +26,7 @@
  * chip away on every sheet.
  */
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Fold, FoldList } from '@/components/Commons/Fold';
 import { SideNav } from '@/components/Schematics/SideNav';

@@ -6,7 +6,7 @@
  * is built, so this page cannot drift from the pages it describes.
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { Fold, FoldList } from '@/components/Commons/Fold';
 import { Container, SectionHead, SiteFooter } from '@/components/Commons/ui';
 import sourcesFile from '@/data/observatory/sources.json';

@@ -10,7 +10,7 @@
  */
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion, useReducedMotion as useStill } from 'framer-motion';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { usePlace } from './usePlace';
 import { microseasons } from '@/data/microseasons';

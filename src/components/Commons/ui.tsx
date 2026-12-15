@@ -2,7 +2,7 @@
  * Shared layout pieces for the almanac pages (home, /classroom). Server
  * components; all colour comes from the .ms tokens in globals.css.
  */
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { microseasons } from '@/data/microseasons';
 import { plateCredit, plates } from '@/data/plates';
 import { REPO_URL, status } from '@/data/status';
@@ -146,7 +146,7 @@ export function SiteFooter() {
                 ['/classroom', 'Classroom programme'],
               ].map(([href, label]) => (
                 <li key={href}>
-                  <Link href={href} prefetch={false} className="hover:text-[color:var(--ink-2)] transition-colors">
+                  <Link href={href} className="hover:text-[color:var(--ink-2)] transition-colors">
                     {label}
                   </Link>
                 </li>
@@ -163,7 +163,7 @@ export function SiteFooter() {
                 ['/classroom#pilot', 'Pilot it with your class'],
               ].map(([href, label]) => (
                 <li key={href}>
-                  <Link href={href} prefetch={false} className="hover:text-[color:var(--ink-2)] transition-colors">
+                  <Link href={href} className="hover:text-[color:var(--ink-2)] transition-colors">
                     {label}
                   </Link>
                 </li>

@@ -7,7 +7,7 @@
  * sediment channels opens from here too.
  */
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { type CSSProperties } from 'react';
 import { usePanelLayer } from './panelLayer';
 import { ACID, FONT_MONO, INK, INK_2, LINE } from '@/lib/design';

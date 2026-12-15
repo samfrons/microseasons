@@ -25,7 +25,8 @@ This applies to every page, nav, and component, new or changed. Not done until i
 - Heavy client components load with `next/dynamic` (`ssr: false`) and never block first paint. Images below the fold get `loading="lazy" decoding="async"`.
 - Fonts: preload only the design system's faces (Hanken Grotesk, IBM Plex Mono); others `preload: false`. Don't add a font nothing uses.
 - Motion respects `prefers-reduced-motion` (framer: `MotionConfig reducedMotion="user"`; three.js: `useReducedMotion` in `SceneKit`).
-- Menu and footer links fetch their page when pointed at or touched, not when they scroll into view (`IntentLink` in `src/components/Navigation/`); the plain `Link` there made every desktop page download nine others.
+- Every link to one of the site's own pages is an `IntentLink` (`src/components/Navigation/IntentLink.tsx`), never `next/link`: it fetches the page when the reader points at it or touches it, not when it scrolls into view. The plain `Link` made every desktop page download the nine menu pages, and a text page download seven more as the reader scrolled (370 kB). `npm run test:load` fails if a page fetches another page unasked.
+- A page drawn on the server sends its markup twice (once to show, once for its script). In a chart with hundreds of marks, say what they share once on a group (`fill`, `fillOpacity`, `strokeWidth`, or a `[&>span]:` class on the row) and round coordinates to a tenth.
 - Pictures from `/public/images` wider than about 700 px go through the resizer: `<img {...sized(src, sizes)} />` from `src/lib/img.ts`, or `next/image`. Model stills in `ModelFrame` stay as plain files.
 - Records that exist once per place (satellite pixels, elevation: `src/data/observatory/scales/<place>.json`) are one file per place. Berlin's come with the page; another place's are fetched when the reader picks it. A component that lets the reader pick a place holds it with `usePlace` (`src/components/Observatory/usePlace.ts`), not `useState`; a new place gets a line in `FILES` in `src/lib/scales.ts`. One file for all places made every page with a 3D view download every place.
 - A chart or tool that brings its own large records and sits well below the first screen goes in `NearView` (`src/components/Commons/NearView.tsx`), so the records are fetched when the reader gets near.
@@ -42,7 +43,7 @@ npm run build && npx next start -p 3100 &
 npm run test:responsive        # fails on sideways scroll or page errors at every width
 npm run test:mobile-models     # every 3D model drawn on a throttled iPhone within 8 s of opening
 npm run test:hero-overlap      # on phones, no headline or button lies over the hall in the hero
-npm run test:load              # per page, phone and desktop: time to first picture, kB fetched, time frozen, words shown before anything is opened
+npm run test:load              # per page, phone and desktop: time to first picture, kB fetched, time frozen, words shown before anything is opened, kB by the end of the page; fails if a page fetches other pages unasked
 ```
 In a cloud session, prefix with `CHROMIUM_PATH=/opt/pw-browsers/chromium`. Look at screenshots of the nav at 375, 1024 and 1280 px when it changes.
 
