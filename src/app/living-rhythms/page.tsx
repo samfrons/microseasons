@@ -58,14 +58,14 @@ const list = (items: string[]) => (items.length < 2 ? items.join('') : `${items.
 
 /** One colour for each kind of knowing, used for the dot on every tag and in the key at the foot of the page. */
 const KIND_TONE: [string, string][] = [
-  ['Measured', TONE.slate],
+  ['Measured', TONE.deepTeal],
   ['Witnessed', TONE.green],
-  ['Interpretation', TONE.amber],
-  ['Published', TONE.rust],
-  ['Model', TONE.olive],
+  ['Interpretation', TONE.orange],
+  ['Published', TONE.lilac],
+  ['Model', TONE.periwinkle],
   ['Not recorded', TONE.ice],
 ];
-const toneOf = (label: string) => KIND_TONE.find(([k]) => label.startsWith(k))?.[1] ?? TONE.grey;
+const toneOf = (label: string) => KIND_TONE.find(([k]) => label.startsWith(k))?.[1] ?? TONE.ice;
 
 /** A small tag saying what kind of knowledge a figure is, in the Observatory's own words. */
 function Kind({ children, dark = false }: { children: string; dark?: boolean }) {
@@ -209,7 +209,7 @@ function DriftRow({ label, sub, kind, days, max }: { label: string; sub: string;
           <span className="absolute inset-y-0 left-1/2 w-px" style={{ background: 'var(--ink)' }} />
           <span
             className="absolute inset-y-1.5"
-            style={{ background: days < 0 ? TONE.rust : TONE.slate, width: `${w}%`, ...(days < 0 ? { right: '50%' } : { left: '50%' }) }}
+            style={{ background: days < 0 ? TONE.red : TONE.deepTeal, width: `${w}%`, ...(days < 0 ? { right: '50%' } : { left: '50%' }) }}
           />
         </div>
       </div>
@@ -296,7 +296,7 @@ function FieldRecord() {
         </g>
       ))}
       {THF_FLIGHTS.map((f) => (
-        <rect key={f.year} x={px(f.year) - bar / 2} width={bar} y={fBase - (f.movements / fMax) * (fBase - fTop)} height={(f.movements / fMax) * (fBase - fTop)} fill={TONE.slate} opacity={f.scan ? 0.55 : 1} />
+        <rect key={f.year} x={px(f.year) - bar / 2} width={bar} y={fBase - (f.movements / fMax) * (fBase - fTop)} height={(f.movements / fMax) * (fBase - fTop)} fill={TONE.navy} opacity={f.scan ? 0.55 : 1} />
       ))}
       <text x={L} y={lTop - 14} fontSize={11} fill="#767676" style={font}>
         SKYLARK TERRITORIES COUNTED ON THE FIELD
@@ -341,7 +341,7 @@ function FrostRow({ label, on }: { label: string; on: number[] }) {
       </p>
       <div className="col-span-12 grid min-w-0 grid-cols-[repeat(72,minmax(0,1fr))] gap-px md:col-span-9" aria-hidden="true">
         {Array.from({ length: 72 }, (_, i) => (
-          <span key={i} className="block h-8 border" style={{ borderColor: on.includes(i + 1) ? '#dff1f7' : yearColour(i + 1, 0.9), background: on.includes(i + 1) ? '#dff1f7' : yearColour(i + 1, 0.38) }} />
+          <span key={i} className="block h-8 border" style={{ borderColor: on.includes(i + 1) ? TONE.ice : yearColour(i + 1, 0.9), background: on.includes(i + 1) ? TONE.ice : yearColour(i + 1, 0.38) }} />
         ))}
       </div>
     </div>
@@ -349,13 +349,13 @@ function FrostRow({ label, on }: { label: string; on: number[] }) {
 }
 
 /** Plants, insects, birds, fungi, amphibians. */
-const LIFE_TONE = [TONE.green, TONE.amber, TONE.slate, TONE.rust, TONE.olive];
+const LIFE_TONE = [TONE.deepGreen, TONE.orange, TONE.deepTeal, TONE.red, TONE.teal];
 
 /** A colour and its pale wash for each of the three published findings. */
 const CARD_TONE = [
-  [TONE.amber, '#f5efe3'],
-  [TONE.green, '#e8f0e7'],
-  [TONE.rust, '#f4e9e4'],
+  [TONE.yellow, '#fdf6dd'],
+  [TONE.green, '#e7f3e6'],
+  [TONE.pink, '#f8e4ef'],
 ];
 
 const published = [
@@ -567,10 +567,10 @@ export default function LivingRhythmsPage() {
             <div className="grid grid-cols-12 gap-x-4 lg:gap-x-8">
               <div className="col-span-12 hidden grid-cols-2 label md:col-span-5 md:col-start-5 md:grid" style={{ color: 'var(--ink-3)' }}>
                 <span className="inline-flex items-center gap-2">
-                  <span aria-hidden="true" className="inline-block h-2.5 w-2.5" style={{ background: TONE.rust }} />← earlier
+                  <span aria-hidden="true" className="inline-block h-2.5 w-2.5" style={{ background: TONE.red }} />← earlier
                 </span>
                 <span className="inline-flex items-center justify-end gap-2">
-                  later →<span aria-hidden="true" className="inline-block h-2.5 w-2.5" style={{ background: TONE.slate }} />
+                  later →<span aria-hidden="true" className="inline-block h-2.5 w-2.5" style={{ background: TONE.deepTeal }} />
                 </span>
               </div>
             </div>
