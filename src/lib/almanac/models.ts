@@ -7,11 +7,22 @@
  *   claude-opus-5-5    $4.00 / $20.00
  *   claude-sonnet-5-5  $2.00 / $10.00
  *   claude-haiku-5-5   $0.10 / $0.50
- * One calendar is one plan (Opus), four writing passes (Sonnet), four checks
- * (Haiku) and at most one repair pass (Sonnet): about 25 to 35 US cents,
- * nearly all of it Opus and Sonnet output. Writing one entry again is one
- * short Sonnet call and three Haiku checks: well under one US cent. The route that calls this is
- * behind sign-in and a daily limit per person (src/app/api/calendar/make).
+ *
+ * Every step uses Haiku, the cheapest, unless the owner sets otherwise: one
+ * calendar is one plan, four writing passes, four checks and at most one
+ * repair pass, about 1 to 2 US cents by these prices (measure it on the first
+ * real run; each run's cost is recorded). Writing one entry again is one short
+ * call and three checks: a small fraction of a cent.
+ *
+ *   CALENDAR_PLAN_MODEL   the model that plans the year (default claude-haiku-5-5)
+ *   CALENDAR_WRITE_MODEL  the model that words the entries (default claude-haiku-5-5)
+ *
+ * Setting the plan to claude-sonnet-5-5 costs a few cents more per calendar
+ * and gives a more thought-through year; with Opus planning and Sonnet
+ * writing, as this was first built, a calendar costs about 25 to 35 cents.
+ * A model not in the price table below is refused, so a cost is always known.
+ * The routes that call this are behind sign-in, daily limits and a weekly
+ * budget (src/lib/almanac/budget.ts).
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
@@ -21,15 +32,18 @@ import { CheckSchema, OptionsSchema, PlanSchema, SYSTEM, SeasonsSchema, checkPro
 import type { CalendarPlan, Portrait, Season, SubjectKind, Usage } from './types';
 import type { Voice } from './voices';
 
-const PLAN_MODEL = 'claude-opus-5-5';
-const WRITE_MODEL = 'claude-sonnet-5-5';
 const CHECK_MODEL = 'claude-haiku-5-5';
 
 const PRICE: Record<string, [number, number]> = {
-  [PLAN_MODEL]: [4, 20],
-  [WRITE_MODEL]: [2, 10],
+  'claude-opus-5-5': [4, 20],
+  'claude-sonnet-5-5': [2, 10],
   [CHECK_MODEL]: [0.1, 0.5],
 };
+
+/** A model named in the settings, if its price is known; otherwise the cheapest. */
+export const pricedModel = (name: string | undefined) => (name && PRICE[name] ? name : CHECK_MODEL);
+const PLAN_MODEL = pricedModel(process.env.CALENDAR_PLAN_MODEL);
+const WRITE_MODEL = pricedModel(process.env.CALENDAR_WRITE_MODEL);
 
 /** US dollars for a list of calls. */
 export function costOf(usage: Usage[]): number {

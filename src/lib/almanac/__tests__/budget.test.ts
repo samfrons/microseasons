@@ -10,10 +10,10 @@ describe('the weekly writing budget', () => {
 
   it('lets a calendar start only while the week’s spend leaves room for it', async () => {
     expect(await roomFor(db(0), CALENDAR_ESTIMATE_USD)).toBe('ok');
-    expect(await roomFor(db(0.65), CALENDAR_ESTIMATE_USD)).toBe('ok');
-    expect(await roomFor(db(0.66), CALENDAR_ESTIMATE_USD)).toBe('over');
+    expect(await roomFor(db(WEEKLY_BUDGET_USD - CALENDAR_ESTIMATE_USD), CALENDAR_ESTIMATE_USD)).toBe('ok');
+    expect(await roomFor(db(WEEKLY_BUDGET_USD - CALENDAR_ESTIMATE_USD + 0.01), CALENDAR_ESTIMATE_USD)).toBe('over');
     // A single entry still fits where a whole calendar does not.
-    expect(await roomFor(db(0.66), REWORD_ESTIMATE_USD)).toBe('ok');
+    expect(await roomFor(db(WEEKLY_BUDGET_USD - CALENDAR_ESTIMATE_USD + 0.01), REWORD_ESTIMATE_USD)).toBe('ok');
     expect(await roomFor(db(1), REWORD_ESTIMATE_USD)).toBe('over');
     // The database hands numbers back as text.
     expect(await roomFor(db('0.9900'), REWORD_ESTIMATE_USD)).toBe('ok');

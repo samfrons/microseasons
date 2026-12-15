@@ -1,13 +1,14 @@
 /**
- * What each of the three models is asked, and the shape of its answer.
+ * What the model is asked at each of the three steps, and the shape of its
+ * answer. Which model does each step is set in models.ts.
  *
- *   plan   Claude Opus    reads the whole year for the place once and decides
+ *   plan   reads the whole year for the place once and decides
  *                         what each of the 72 spans is named after, the 24
  *                         term names and the calendar's colours. The one step
  *                         that needs the whole year in view at once.
- *   write  Claude Sonnet  words the entries, 18 spans at a time, four passes
+ *   write  words the entries, 18 spans at a time, four passes
  *                         side by side, each given only its own rows.
- *   check  Claude Haiku   reads each pass against its rows and lists entries
+ *   check  reads each pass against its rows and lists entries
  *                         that claim something the record does not show.
  *
  * A model run on the owner's own machine (ollamaWriters.ts) is given the same

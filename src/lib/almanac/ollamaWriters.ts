@@ -36,6 +36,9 @@ function exactly<K extends string, E extends z.ZodType>(schema: z.ZodObject<Reco
   return z.object({ [key]: z.array(schema.shape[key].element).length(count) } as Record<K, z.ZodArray<E>>);
 }
 
+/** Puts one question to a model and returns its answer in the given shape. */
+export type Ask = <S extends z.ZodType>(prompt: string, schema: S, opts: { maxTokens: number; temperature: number; onText?: (text: string) => void }) => Promise<z.infer<S>>;
+
 interface Chunk {
   message?: { content?: string };
   done?: boolean;
@@ -46,7 +49,7 @@ interface Chunk {
 }
 
 export function ollamaWriters(usage: Usage[]): Writers {
-  async function ask<S extends z.ZodType>(prompt: string, schema: S, opts: { maxTokens: number; temperature: number; onText?: (text: string) => void }): Promise<z.infer<S>> {
+  const ask: Ask = async (prompt, schema, opts) => {
     let res: Response;
     try {
       res = await fetch(`${BASE}/api/chat`, {
@@ -99,11 +102,20 @@ export function ollamaWriters(usage: Usage[]): Writers {
     }
     usage.push({ model: `ollama:${MODEL}`, input: last.prompt_eval_count ?? 0, output: last.eval_count ?? 0 });
     if (last.done_reason === 'length') throw new Error('The writing model ran out of room before it finished.');
-    return schema.parse(JSON.parse(text)) as z.infer<S>;
-  }
+    return schema.parse(JSON.parse(text));
+  };
 
+  return stepwiseWriters(ask);
+}
+
+/**
+ * The three steps for any model that is asked one small question at a time:
+ * the plan in five pieces, then each quarter written and checked in turn.
+ * Used for a model on the owner's own machine and for a free hosted service.
+ */
+export function stepwiseWriters(ask: Ask): Writers {
   return {
-    // One model in memory answers one question at a time.
+    // One question at a time: one model in memory, or a free service that allows few requests a minute.
     parallel: 1,
 
     async plan(portrait, language) {

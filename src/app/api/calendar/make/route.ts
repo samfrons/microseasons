@@ -4,17 +4,19 @@
  * account. The answer is a stream of JSON lines (MakeEvent), so the page can
  * show the plan and each entry as it is written.
  *
- * This is the one route that spends money: about 25 to 35 US cents of
- * Anthropic model use per calendar (prices in src/lib/almanac/models.ts). It
- * therefore runs only for a signed-in person, at most DAILY_LIMIT times per
- * person per day and SITE_DAILY_LIMIT times a day for everyone together; every run is recorded in the `generations` table, which
- * its owner cannot edit or delete.
+ * Writing costs money: an estimated 1 to 2 US cents per calendar with the
+ * cheapest Anthropic model (prices and settings in src/lib/almanac/models.ts).
+ * It therefore runs only for a signed-in person, at most DAILY_LIMIT times
+ * per person per day and SITE_DAILY_LIMIT times a day for everyone together,
+ * and within the weekly budget (src/lib/almanac/budget.ts); once that is
+ * spent, a free service takes over if one is set up. Every run is recorded
+ * in the `generations` table, which its owner cannot edit or delete.
  */
 import { NextResponse, type NextRequest } from 'next/server';
-import { BUDGET_MESSAGE, CALENDAR_ESTIMATE_USD, roomFor } from '@/lib/almanac/budget';
+import { BUDGET_MESSAGE, CALENDAR_ESTIMATE_USD } from '@/lib/almanac/budget';
 import { makeCalendar } from '@/lib/almanac/make';
 import { costOf } from '@/lib/almanac/models';
-import { chooseWriters } from '@/lib/almanac/writers';
+import { canWrite, writersWithinBudget } from '@/lib/almanac/writers';
 import { gatherPortrait, readPlace } from '@/lib/almanac/portrait';
 import type { MakeEvent, Usage } from '@/lib/almanac/types';
 import { createClient } from '@/lib/supabase/server';
@@ -25,7 +27,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 const DAILY_LIMIT = Number(process.env.CALENDAR_DAILY_LIMIT ?? 3);
-// Everyone together: at about 35 US cents a calendar, 100 a day is at most about 35 US dollars a day.
+// Everyone together, whoever does the writing. The weekly budget, not this, is what caps the cost.
 const SITE_DAILY_LIMIT = Number(process.env.CALENDAR_SITE_DAILY_LIMIT ?? 100);
 
 const slugify = (name: string) =>
@@ -39,9 +41,7 @@ const slugify = (name: string) =>
 
 export async function POST(request: NextRequest) {
   const usage: Usage[] = [];
-  const chosen = chooseWriters(usage);
-  if (!chosen) return NextResponse.json({ error: 'The writing service is not set up on this site yet.' }, { status: 503 });
-  const { writers, local } = chosen;
+  if (!canWrite()) return NextResponse.json({ error: 'The writing service is not set up on this site yet.' }, { status: 503 });
   const body = (await request.json().catch(() => null)) as { place?: unknown; language?: unknown } | null;
   const place = readPlace(body?.place);
   if (!place) return NextResponse.json({ error: 'Pick a place first.' }, { status: 400 });
@@ -64,11 +64,10 @@ export async function POST(request: NextRequest) {
   if (siteCount >= SITE_DAILY_LIMIT) {
     return NextResponse.json({ error: 'So many calendars were written today that the writing service is resting. Come back tomorrow.' }, { status: 429 });
   }
-  if (chosen.paid) {
-    const room = await roomFor(supabase, CALENDAR_ESTIMATE_USD);
-    if (room === 'unknown') return NextResponse.json({ error: 'The writing service could not be reached. Try again in a moment.' }, { status: 500 });
-    if (room === 'over') return NextResponse.json({ error: BUDGET_MESSAGE }, { status: 429 });
-  }
+  const chosen = await writersWithinBudget(supabase, usage, CALENDAR_ESTIMATE_USD);
+  if (chosen === 'none') return NextResponse.json({ error: 'The writing service is not set up on this site yet.' }, { status: 503 });
+  if (chosen === 'unknown') return NextResponse.json({ error: 'The writing service could not be reached. Try again in a moment.' }, { status: 500 });
+  if (chosen === 'over') return NextResponse.json({ error: BUDGET_MESSAGE }, { status: 429 });
   const { data: run, error: runError } = await supabase.from('generations').insert({ user_id: user.id, place_name: place.name }).select('id').single();
   if (runError || !run) return NextResponse.json({ error: 'Your account could not be written to. Try again in a moment.' }, { status: 500 });
 
@@ -94,12 +93,12 @@ export async function POST(request: NextRequest) {
       };
       try {
         // The page says how long to expect: about two minutes with Anthropic's models, a quarter of an hour with a local one.
-        emit({ type: 'stage', stage: 'gather', minutes: local ? 15 : 2 });
+        emit({ type: 'stage', stage: 'gather', minutes: chosen.local ? 15 : chosen.paid ? 2 : 4 });
         const portrait = await gatherPortrait(place);
         if (!portrait.climate && !portrait.nature) throw new Error('Neither the weather record nor any sightings could be read for this place, so there is nothing to write from.');
         const language = typeof body?.language === 'string' && body.language.trim() ? body.language.trim().slice(0, 40) : portrait.language.name;
 
-        const made = await makeCalendar(portrait, language, writers, emit);
+        const made = await makeCalendar(portrait, language, chosen.writers, emit);
 
         emit({ type: 'stage', stage: 'save' });
         const slug = `${slugify(place.name)}-${Math.random().toString(36).slice(2, 8)}`;

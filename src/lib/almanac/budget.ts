@@ -12,10 +12,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export const WEEKLY_BUDGET_USD = Number(process.env.WRITING_WEEKLY_BUDGET_USD ?? 1);
-/** A whole calendar, or all of one written again in another voice. */
-export const CALENDAR_ESTIMATE_USD = 0.35;
+/**
+ * A whole calendar, or all of one written again in another voice. Five cents
+ * is well above the 1 to 2 cents the cheapest model should cost; raise it
+ * (CALENDAR_ESTIMATE_USD) if a dearer model is set in models.ts: about 0.10
+ * with Sonnet planning, 0.35 with Opus planning and Sonnet writing.
+ */
+export const CALENDAR_ESTIMATE_USD = Number(process.env.CALENDAR_ESTIMATE_USD ?? 0.05);
 /** One entry written again and checked. */
-export const REWORD_ESTIMATE_USD = 0.01;
+export const REWORD_ESTIMATE_USD = 0.005;
 
 export const BUDGET_MESSAGE = 'This week’s writing budget is used up. Come back in a few days; your place and its records are still here.';
 
