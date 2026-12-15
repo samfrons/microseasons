@@ -4,8 +4,9 @@
  * Section 03 of the installation page, "Join seventy-two": the standing
  * calendar, the ring and the panel with its oak base, at four places. Kept
  * apart from Fabrication.tsx because it reads the elevation of each place
- * (in scales.json, about 50 kB compressed), so the page can load it after its
- * first screen; it is still drawn on the server.
+ * (data/observatory/scales, one file per place; Berlin's comes with this code
+ * and another place's is fetched when it is picked), so the page can load it
+ * after its first screen; it is still drawn on the server.
  */
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
@@ -17,6 +18,7 @@ import { HALL } from '@/lib/hall';
 import { observatory, placeKeys, type PlaceKey } from '@/lib/observatory';
 import { BASE, SCREEN, SEDIMENTS, bandLitres, strata } from '@/lib/strata';
 import { areas } from '@/lib/scales';
+import { usePlace } from '@/components/Observatory/usePlace';
 import { RING_VIEWS, pictureFiles, ringPanels, type RingView } from '@/lib/ring';
 import { standingFacts } from '@/components/ObservatoryV2/standingFacts';
 import { PANEL } from '@/lib/twin/fabrication';
@@ -57,7 +59,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
   const [form, setForm] = useState<'standing' | 'ring' | 'table'>('standing');
   const [band, setBand] = useState<number | null>(null);
   const [view, setView] = useState<RingView>('both');
-  const [place, setPlace] = useState<PlaceKey>('berlin');
+  const [place, setPlace] = usePlace();
   const [sel, setSel] = useState<number | null>(null);
   const ring = useMemo(() => ringPanels(place), [place]);
   const [version, setVersion] = useState<Version>('fabric');

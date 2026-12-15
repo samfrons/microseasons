@@ -9,7 +9,7 @@
  */
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { Fold } from '@/components/Commons/Fold';
 import { NearView } from '@/components/Commons/NearView';
 import { inkOn } from '@/lib/almanac/colour';

@@ -5,7 +5,7 @@
  * opens the Observatory on it.
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { microseasons } from '@/data/microseasons';
 import { SiteFooter } from '@/components/Commons/ui';
 import { FONT_MONO, FONT_TITLE, INK, INK_2 } from '@/lib/design';

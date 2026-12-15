@@ -7,7 +7,7 @@
  * the design's own claims checked by arithmetic and against published cells.
  * Numbers arrive from the server (src/app/twin/page.tsx).
  */
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { useState } from 'react';
 import { Fold, FoldList } from '@/components/Commons/Fold';
 import { BandChart, SEASON_TICKS } from '@/components/Analysis/charts';

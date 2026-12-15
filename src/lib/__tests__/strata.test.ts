@@ -1,8 +1,13 @@
-import { BASE, SEDIMENTS, bandLitres, strata } from '@/lib/strata';
+import { loadArea } from '@/lib/scales';
+import { BASE, SEDIMENTS, bandLitres, strata, type Strata } from '@/lib/strata';
 
 describe('contour base', () => {
   for (const place of ['berlin', 'leipzig', 'kyoto'] as const) {
-    const s = strata(place);
+    let s: Strata;
+    beforeAll(async () => {
+      await loadArea(place);
+      s = strata(place);
+    });
     it(`${place}: every band has a channel and the bands rise in order`, () => {
       expect(s.range).toHaveLength(SEDIMENTS.length);
       expect(s.band).toHaveLength(s.n * s.rows);

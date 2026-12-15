@@ -14,7 +14,7 @@
  * version here and links to /classroom, where it is written out in full.
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { CoreStrip } from '@/components/Commons/CoreStrip';
 import { Fold, FoldList } from '@/components/Commons/Fold';
 import { MudCell, mudCellParts } from '@/components/Commons/MudCell';

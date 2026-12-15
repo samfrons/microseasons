@@ -7,7 +7,7 @@
  * computed here from the same data the observatory runs on.
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { microseasons } from '@/data/microseasons';
 import { answers, application, bets, brief, call, rfp, judged, lasQuestions, layers, milestones, nextDoors, outputs, ownership, serves, words } from '@/data/las';
 import { lookFor, observatory, placeKeys, type PlaceKey } from '@/lib/observatory';

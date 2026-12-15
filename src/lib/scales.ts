@@ -4,7 +4,7 @@
  * one is witnessed by people, two are models and two are illustrations until a
  * real cell is scanned and put under a microscope. Every view says which it is.
  */
-import raw from '@/data/observatory/scales.json';
+import berlin from '@/data/observatory/scales/berlin.json';
 import { modelVoltage, type PlaceKey } from '@/lib/observatory';
 
 export interface AreaLook {
@@ -40,7 +40,55 @@ export interface Area {
   /** Elevation in metres on an elevN by elevN grid. */
   elev: number[];
 }
-export const areas = raw as unknown as Record<PlaceKey, Area>;
+
+/**
+ * The ground records are kept one file per place (28 to 48 kB compressed each).
+ * Berlin's come with the page, because every page opens on Berlin. Another
+ * place's are fetched when a reader chooses it: `usePlace` (in
+ * components/Observatory) does that for a component that lets the reader pick
+ * a place, and `loadArea` for anything else. This way a new place adds nothing
+ * to what every reader downloads.
+ */
+const FILES: Record<PlaceKey, () => Promise<{ default: unknown }>> = {
+  berlin: () => Promise.resolve({ default: berlin }),
+  leipzig: () => import('@/data/observatory/scales/leipzig.json'),
+  kyoto: () => import('@/data/observatory/scales/kyoto.json'),
+  marl: () => import('@/data/observatory/scales/marl.json'),
+};
+const loaded: Partial<Record<PlaceKey, Area>> = { berlin: berlin as unknown as Area };
+const loading: Partial<Record<PlaceKey, Promise<Area>>> = {};
+
+/** Whether a place's ground records are in memory. */
+export const areaLoaded = (place: PlaceKey): boolean => loaded[place] !== undefined;
+
+/** Fetch a place's ground records, once. A failed fetch is tried again the next time it is asked for. */
+export function loadArea(place: PlaceKey): Promise<Area> {
+  const have = loaded[place];
+  if (have) return Promise.resolve(have);
+  return (loading[place] ??= FILES[place]().then(
+    (file) => (loaded[place] = file.default as Area),
+    (error) => {
+      delete loading[place];
+      throw error;
+    },
+  ));
+}
+
+/**
+ * The ground records by place, in the order the places are kept. Reading a
+ * place that has not been loaded is a mistake in the code, never a reason to
+ * show another place's ground under its name, so it stops with an error.
+ */
+export const areas = {} as Record<PlaceKey, Area>;
+for (const place of Object.keys(FILES) as PlaceKey[])
+  Object.defineProperty(areas, place, {
+    enumerable: true,
+    get(): Area {
+      const a = loaded[place];
+      if (!a) throw new Error(`The ground records for ${place} are not loaded: call loadArea('${place}') or use usePlace before showing it.`);
+      return a;
+    },
+  });
 
 export type Provenance = 'Measured' | 'Witnessed' | 'Model' | 'Illustration';
 export type Tier = 'Macro' | 'Meso' | 'Micro';

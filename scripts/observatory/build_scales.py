@@ -1,15 +1,21 @@
-"""Turn scales-raw.json from fetch_scales.py into src/data/observatory/scales.json:
+"""Turn scales-raw.json from fetch_scales.py into one file per place in
+src/data/observatory/scales/ (berlin.json, kyoto.json, ...), so that the site
+sends a reader only the place being looked at (see src/lib/scales.ts):
 greenness as whole numbers (NDVI times 100, -1 where there is no value), the
 reliability flags as they come, elevation rounded to the metre, and where the
 block of satellite pixels lies on the ground: how far its columns lean from
 north, and where in the block the site is.
 
-usage: python3 scripts/observatory/build_scales.py <scales-raw.json> <out.json>"""
+A new place also needs a line in FILES in src/lib/scales.ts.
+
+usage: python3 scripts/observatory/build_scales.py <scales-raw.json> <out folder>"""
 import json, math, os, sys
 from places import ALL
 R = 6371007.181  # radius of the sphere NASA's sinusoidal grid is drawn on, m
 raw = json.load(open(sys.argv[1]))
-out = json.load(open(sys.argv[2])) if os.path.exists(sys.argv[2]) else {}
+assert not sys.argv[2].endswith('.json'), 'give the folder src/data/observatory/scales, not a file'
+os.makedirs(sys.argv[2], exist_ok=True)
+out = {}
 for key, r in raw.items():
     l0 = r['looks'][0]
     n, cols, cell = l0['rows'], l0['cols'], l0['cell']
@@ -30,4 +36,7 @@ for key, r in raw.items():
                     looks=[dict(date=l['date'], ndvi=[-1 if v <= -3000 else round(v / 100) for v in l['ndvi']], rel=l['rel']) for l in r['looks']],
                     elevN=r['elev']['n'], elev=[round(v) for v in r['elev']['values']], elevKm=r['km'])
     print(key, out[key]['km'], n, cols, out[key]['lean'], out[key]['siteCol'], out[key]['siteRow'], min(out[key]['elev']), max(out[key]['elev']), file=sys.stderr)
-json.dump({k: out[k] for k in ALL if k in out}, open(sys.argv[2], 'w'), separators=(',', ':'))
+# One file per place; a place that was not fetched this time keeps the file it has.
+for key in ALL:
+    if key in out:
+        json.dump(out[key], open(os.path.join(sys.argv[2], key + '.json'), 'w'), separators=(',', ':'))

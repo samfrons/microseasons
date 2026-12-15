@@ -12,7 +12,7 @@
  * <details> with the site's fold styles (`.fold` in globals.css), and its id
  * is on the <details> so a link to /calendar#slug opens it (see FoldOpener).
  */
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { SeasonMark } from '@/components/Commons/SeasonMark';

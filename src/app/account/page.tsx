@@ -4,7 +4,7 @@
  * are not signed in are sent home with the sign-in sheet open.
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { redirect } from 'next/navigation';
 import { Container, PrimaryLink, SiteFooter } from '@/components/Commons/ui';
 import { AccountActions } from '@/components/Auth/AccountActions';

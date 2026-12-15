@@ -15,6 +15,7 @@
  */
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePlace } from './usePlace';
 import { microseasons } from '@/data/microseasons';
 import { slugOf } from '@/lib/seasons';
 import type { PlaceKey } from '@/lib/observatory';
@@ -39,7 +40,7 @@ export interface Note {
 const STORE = NOTES_STORE;
 
 export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey, PlaceAnalysis>; initialKo?: number }) {
-  const [place, setPlace] = useState<PlaceKey>('berlin');
+  const [place, setPlace] = usePlace();
   const [ko, setKo] = useState(initialKo ?? 1);
   const [notes, setNotes] = useState<Note[]>([]);
 
