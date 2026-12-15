@@ -17,8 +17,8 @@ import { MAKE_LINK, NAV_GROUPS, groupHolds, isOutside } from './links';
  * use white ink instead until the white bar fades in.
  */
 const DARK_PLATE_ROUTES: string[] = [];
-/** Pages that open on a full-bleed cyanotype; exact match only. */
-const DARK_HERO_PAGES = ['/about', '/observatory', '/las', '/living-rhythms'];
+/** Pages that open on a dark picture (the hall, or a full-bleed cyanotype); exact match only. */
+const DARK_HERO_PAGES = ['/', '/about', '/observatory', '/las', '/living-rhythms'];
 /** Season pages (/observatory/<season>) open on the same dark hall; the other sub-pages do not. */
 const isDarkHero = (p: string) => DARK_HERO_PAGES.includes(p) || (p.startsWith('/observatory/') && p !== '/observatory/instrument');
 

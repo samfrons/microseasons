@@ -1,8 +1,10 @@
 /**
- * Home: what the calendar is, what these five days are called in Japan and in
- * Berlin, what the Berlin name rests on, and how to get a calendar of your
- * own town. The installation is introduced after that. Everything the page shows for the 72 seasons is gathered here on the
- * server, so the reader's device gets a small list, not the data files.
+ * Home: the hall of 72 panels and what the project is; what these five days
+ * are called in Japan and in Berlin; the whole idea in five steps; the
+ * installation; the records the Berlin names rest on; and how to get a
+ * calendar of your own town. Everything the page shows for the 72 seasons is
+ * gathered here on the server, so the reader's device gets a small list, not
+ * the data files.
  */
 import type { Metadata } from 'next';
 import { microseasons } from '@/data/microseasons';
