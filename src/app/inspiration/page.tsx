@@ -35,10 +35,19 @@ const wrap = 'mx-auto w-full max-w-[1280px] px-5 md:px-10';
  */
 function groundGrid(): Ground {
   const a = areas.berlin;
-  const n = a.elevN;
-  const lo = Math.min(...a.elev);
-  const hi = Math.max(...a.elev);
-  let h = a.elev.map((v) => (v - lo) / (hi - lo || 1));
+  // The board is cut from a grid of 64 points a side; the stored one is finer, so average it down.
+  const f = Math.max(1, Math.round(a.elevN / 64));
+  const n = Math.floor(a.elevN / f);
+  const coarse: number[] = [];
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      let sum = 0;
+      for (let y = 0; y < f; y++) for (let x = 0; x < f; x++) sum += a.elev[(j * f + y) * a.elevN + i * f + x];
+      coarse.push(sum / (f * f));
+    }
+  const lo = Math.min(...coarse);
+  const hi = Math.max(...coarse);
+  let h = coarse.map((v) => (v - lo) / (hi - lo || 1));
   for (let pass = 0; pass < 4; pass++) {
     const at = (i: number, j: number) => h[Math.min(n - 1, Math.max(0, j)) * n + Math.min(n - 1, Math.max(0, i))];
     const next: number[] = [];

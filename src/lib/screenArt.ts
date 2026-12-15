@@ -10,7 +10,7 @@
 import { microseasons } from '@/data/microseasons';
 import { observatory, type PlaceKey } from '@/lib/observatory';
 import { fineLooks, fineSummary, soil, witnessedIn } from '@/lib/place';
-import { SCALES, areas, daysToPlateau, startupVoltage, usableShare, type ScaleKey } from '@/lib/scales';
+import { SCALES, areas, daysToPlateau, inSquare, startupVoltage, usableShare, type ScaleKey } from '@/lib/scales';
 import { succession } from '@/lib/succession';
 
 export const SCREEN_KINDS: ScaleKey[] = SCALES.map((s) => s.key);
@@ -81,22 +81,30 @@ const ART: Record<ScaleKey, (g: G, place: PlaceKey, i: number) => string> = {
     const span = observatory.places[place].spans[i];
     const mid = (Date.parse(span.from) + Date.parse(span.to)) / 2;
     const look = a.looks.reduce((b, l) => (Math.abs(Date.parse(l.date) - mid) < Math.abs(Date.parse(b.date) - mid) ? l : b), a.looks[0]);
-    const s = 112 / a.n;
+    // Each pixel where it lies on the ground, north up: the satellite's columns lean, so the tiles do.
+    const s = (112 * a.cellM) / (a.km * 1000);
+    const inside = new Set(inSquare(a));
     let sum = 0;
     let n = 0;
+    g.save();
+    g.beginPath();
+    g.rect(10, 28, 112, 112);
+    g.clip();
+    g.transform(s, 0, -a.lean * s, s, 66 - s * a.siteCol + a.lean * s * a.siteRow, 84 - s * a.siteRow);
     look.ndvi.forEach((v, k) => {
       const ok = look.rel[k] === 0 || look.rel[k] === 1;
       g.fillStyle = ok && v >= 0 ? green(v / 100) : '#d9d9d9';
-      g.fillRect(10 + (k % a.n) * s, 28 + Math.floor(k / a.n) * s, s + 0.3, s + 0.3);
-      if (ok && v >= 0) {
+      g.fillRect(k % a.cols, Math.floor(k / a.cols), 1.04, 1.04);
+      if (ok && v >= 0 && inside.has(k)) {
         sum += v / 100;
         n++;
       }
     });
+    g.restore();
     g.strokeStyle = INK;
     g.lineWidth = 1.5;
     g.strokeRect(10 + 56 - 4, 28 + 56 - 4, 8, 8);
-    note(g, [n ? `NDVI ${(sum / n).toFixed(2)}` : 'No clear look', `${a.km} KM SQUARE`, `${Math.round(usableShare(look) * 100)} % USABLE`, `LOOK OF ${dm(look.date)}`]);
+    note(g, [n ? `NDVI ${(sum / n).toFixed(2)}` : 'No clear look', `${a.km} KM SQUARE`, `${Math.round(usableShare(a, look) * 100)} % USABLE`, `LOOK OF ${dm(look.date)}`]);
     return 'MEASURED FROM ORBIT';
   },
   terrain(g, place) {
@@ -204,34 +212,41 @@ const ART: Record<ScaleKey, (g: G, place: PlaceKey, i: number) => string> = {
     return 'SOIL TO 60 CM | MAPPED MODEL';
   },
   tomography(g, _place, i) {
+    // A cut through the thickness of the panel where mud meets water: two panes of glass, mud with the felt anode in it, water above.
     const r = seeded(i + 11);
-    const cx = 72;
-    const cy = 84;
-    const R = 54;
-    g.save();
-    g.beginPath();
-    g.arc(cx, cy, R, 0, Math.PI * 2);
-    g.clip();
-    g.fillStyle = '#8d8d8d';
-    g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-    g.fillStyle = '#d8d8d8';
-    g.fillRect(cx - R, cy + 8, 2 * R, R);
-    for (let k = 0; k < 70; k++) {
-      g.fillStyle = r() > 0.5 ? '#f4f4f4' : '#6f6f6f';
-      const s = 2 + r() * 6;
-      g.fillRect(cx - R + r() * 2 * R, cy + 10 + r() * (R - 10), s, s * 0.7);
+    const x0 = 22;
+    const y0 = 30;
+    const w = 100;
+    const h = 108;
+    const mm = w / 70;
+    const z = (v: number) => x0 + v * mm;
+    const mudTop = y0 + 34;
+    g.fillStyle = '#101010';
+    g.fillRect(x0, y0, w, h);
+    // Water: dark. Mud: mid-grey with bright grains.
+    g.fillStyle = '#4a4a4a';
+    g.fillRect(z(14), y0, 42 * mm, mudTop - y0);
+    g.fillStyle = '#8f8f8f';
+    g.fillRect(z(14), mudTop, 42 * mm, y0 + h - mudTop);
+    for (let k = 0; k < 90; k++) {
+      const big = r() > 0.85;
+      g.fillStyle = r() > 0.25 ? '#dcdcdc' : '#1c1c1c';
+      const sz = big ? 2.4 + r() * 2 : 0.8 + r() * 1.2;
+      g.fillRect(z(14) + r() * (42 * mm - sz), mudTop + 2 + r() * (y0 + h - mudTop - sz - 2), sz, sz * (0.6 + r() * 0.5));
     }
+    // The felt anode: nearly all pore, so darker than the mud; the wire through it shines.
+    g.fillStyle = '#505050';
+    g.fillRect(z(32), mudTop + 26, 6 * mm, y0 + h - mudTop - 26);
     g.fillStyle = '#ffffff';
-    for (let k = 0; k < 16; k++) g.fillRect(cx - 40 + k * 5.2, cy - 22, 3, 3);
-    g.fillStyle = '#bdbdbd';
-    g.fillRect(cx - 38, cy + 34, 76, 6);
-    g.restore();
+    for (let k = 0; k < 3; k++) g.fillRect(z(35) - 1.2 + (k % 2 ? 2 : -2), mudTop + 36 + k * 17, 2.6, 2.6);
+    // Glass: as bright as the grains.
+    g.fillStyle = '#d6d6d6';
+    g.fillRect(z(8), y0, 6 * mm, h);
+    g.fillRect(z(56), y0, 6 * mm, h);
     g.strokeStyle = INK;
     g.lineWidth = 1.5;
-    g.beginPath();
-    g.arc(cx, cy, R, 0, Math.PI * 2);
-    g.stroke();
-    note(g, ['One cell, sliced', 'WATER ABOVE, MUD BELOW', 'DOTS: CATHODE MESH', 'BAND: FELT ANODE'], 140);
+    g.strokeRect(x0, y0, w, h);
+    note(g, ['One panel, sliced', 'GLASS EACH SIDE', 'WATER OVER MUD', 'DARK BAND: FELT ANODE'], 140);
     return 'CT SLICE | DRAWN, NOT SCANNED';
   },
   kinetics(g, place, i) {
