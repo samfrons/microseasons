@@ -9,7 +9,10 @@
 import type { Metadata } from 'next';
 import { microseasons } from '@/data/microseasons';
 import { PICTURE_ROOT, fine, witnessed } from '@/lib/place';
-import { observatory } from '@/lib/observatory';
+import { coverage, observatory } from '@/lib/observatory';
+import { fineSeen } from '@/lib/fine';
+import { frostSeasons } from '@/lib/drift';
+import { BASE, RECENT, history } from '@/lib/history';
 import { yearColour } from '@/lib/yearColour';
 import { SOLAR_TERM_EN, dateRange, koOn, slugOf } from '@/lib/seasons';
 import { Home, type HomeSeason } from '@/components/Home/Home';
@@ -46,8 +49,17 @@ export default function HomePage() {
       local: { name: berlinSeasons[i].name, line: berlinSeasons[i].line, basis: berlinSeasons[i].basis },
     };
   });
+  const here = observatory.places[PLACE];
+  const frost = frostSeasons(PLACE);
   return (
     <Home
+      shown={{
+        coarse: coverage(here),
+        fine: fineSeen(PLACE, here.spans),
+        coarseM: here.pixelM,
+        year: here.spans[0].from.slice(0, 4),
+        frost: frost && { then: frost.then.length, now: frost.now.length, base: `${BASE[0]}–${BASE[1]}`, recent: `${RECENT[0]}–${RECENT[1]}`, station: history[PLACE].station.name },
+      }}
       seasons={seasons}
       initialKo={koOn(new Date())}
       place={{ key: PLACE, name: observatory.places[PLACE].name, site: observatory.places[PLACE].site, radiusKm: witnessed[PLACE].radiusKm }}

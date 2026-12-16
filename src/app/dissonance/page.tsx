@@ -71,7 +71,7 @@ export default function DissonancePage() {
             <div className="col-span-12 min-w-0 lg:col-span-7">
               <h1 className="display max-w-[13ch] text-[clamp(2.6rem,6.6vw,6.4rem)]">Where the living world falls out of step.</h1>
               <p className="lead mt-8 max-w-[34ch] text-[clamp(1.35rem,2.3vw,2rem)]">
-                {n} relationships that are coming apart, what follows from each, and{' '}
+                {n} records of change in the living world, {timing} of them a true mismatch of timing: what follows from each, and{' '}
                 <span className="rounded-md px-1.5" style={{ background: 'var(--acid)', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>
                   how firm the evidence is.
                 </span>
@@ -422,7 +422,7 @@ export default function DissonancePage() {
             </Fold>
           </FoldList>
           <p className="mt-10 max-w-[60ch] text-[15px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
-            <TextLink href="/dissonance/sources">All {refs.length} sources on one page</TextLink>. Each record’s page lists its own. The method these notes are meant to feed is drawn on <TextLink href="/loop">the Microseasons cycle</TextLink>. What the project has measured itself is in{' '}
+            <TextLink href="/dissonance/sources">All {refs.length} sources on one page</TextLink>. Each record’s page lists its own. The method these notes are meant to feed is drawn on <TextLink href="/loop">the Microseasons cycle</TextLink>. What the project has worked out itself from public records (it has measured nothing of its own) is in{' '}
             <TextLink href="/living-rhythms">A world out of sync</TextLink>.
           </p>
         </Container>

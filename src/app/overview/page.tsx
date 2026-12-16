@@ -93,7 +93,7 @@ const PARTS: Part[] = [
       {
         href: '/dissonance',
         title: 'Out of step: the research notes',
-        what: `${dissonances.length} records of living things losing their timing, each marked for how sure the evidence is.`,
+        what: `${dissonances.length} records of change in the living world, ${dissonances.filter((d) => d.kind === 'timing').length} of them a mismatch of timing in the strict sense, each marked for how sure the evidence is.`,
         img: `${O}dissonance.jpg`,
         alt: 'A chart of numbered discs, one per record, placed by how fast the change shows and how far it reaches',
       },
