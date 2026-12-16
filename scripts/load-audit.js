@@ -26,7 +26,7 @@ const { chromium, devices } = require('@playwright/test');
 const base = process.argv[2] || 'http://localhost:3100';
 const pages = process.argv[3]
   ? process.argv[3].split(',')
-  : ['/', '/about', '/calendar', '/observatory', '/observatory/instrument', '/standing-calendar', '/installation', '/classroom', '/methodology', '/generate', '/las', '/inspiration', '/living-rhythms', '/loop', '/dissonance', '/dissonance/migrant-birds-and-the-caterpillar-peak', '/dissonance/sources'];
+  : ['/', '/overview', '/about', '/calendar', '/observatory', '/observatory/instrument', '/standing-calendar', '/installation', '/classroom', '/methodology', '/generate', '/las', '/inspiration', '/living-rhythms', '/loop', '/dissonance', '/dissonance/migrant-birds-and-the-caterpillar-peak', '/dissonance/sources'];
 const env = (k, d) => Number(process.env[k] || d);
 const kB = (n) => Math.round(n / 1024);
 

@@ -106,6 +106,7 @@ function Kind({ children, solid = false }: { children: React.ReactNode; solid?: 
 
 /** Where each part of the project is written out in full. */
 const IN_FULL: [string, string, string][] = [
+  ['Overview', 'Every part of the project in two sentences, with a picture of each.', '/overview'],
   ['Make your own', 'Name a town and get its 72 seasons.', '/generate'],
   ['The calendar', 'All 72 seasons named for Berlin, beside the traditional Japanese names.', '/calendar'],
   ['The Observatory', 'Every season at five places from Berlin to Wainscott, and what nobody saw.', '/observatory'],
