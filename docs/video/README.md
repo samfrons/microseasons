@@ -1,87 +1,89 @@
-# Microseasons overview video: what the voice says
+# Microseasons overview video
 
-Three minutes, in the same five steps as the homepage. The voice is a computer voice (Kokoro, open source); the pictures are taken from the site as it stood on 15 December 2026. `microseasons-overview.vtt` holds the same words with their times, for captions.
+`microseasons-overview.mp4`, three minutes and six seconds, 1920 × 1080. It goes through the key parts of the project in order (the calendar, why it matters, the Observatory, the living installation, Make my calendar, the classroom programme and the cycle) and then says who each part is for. A label in the top right corner names the part on screen and says whether it is working now, a reading of published research, designed but not built, or planned.
 
-## Opening
+- **Pictures.** Every page is shown once, taken from the site as it stood on 16 December 2026. The hall, the standing calendar and the taken-apart panel are filmed from the site's own 3D models while they turn. The world map and the blue seaweed print (Anna Atkins, 1840s) are files already in this repository.
+- **Voice.** A computer voice (Kokoro, open source). `microseasons-overview.vtt` holds the same words with their times, for captions.
+- **Sound.** Field recordings from radio aporee, published on archive.org with the Public Domain Mark. They are listed at the end.
 
-In Japan's traditional calendar, the year does not have four seasons. It has seventy-two.
+## What the voice says
 
-Each one lasts about five days, and each has a name.
+### Opening: the old almanac (0:00)
+
+In Japan's old almanac, the year has seventy-two seasons. Each lasts about five days, and each is named for something you can notice outdoors.
 
 The east wind melts the ice. Frogs start singing. Bears hibernate in their dens.
 
-## The question
+Microseasons writes that almanac again, for one real place at a time.
 
-Microseasons asks what those same five days would be called somewhere else.
+### Why it matters (0:26)
 
-The idea is simple. Every five days, ask one place what changed.
+Why now? Because the seasons are moving, and not together.
 
-It works in five steps.
+In Kyoto, twelve centuries of records show the cherry trees flowering earlier.
 
-## 1. Rhythm: the calendar
+A season is a meeting: a flower and its bee, a nest and its caterpillars. Warming moves the two sides by different amounts.
 
-Step one is the rhythm.
+The site gathers the published research, and says how firm each claim is.
 
-The calendar keeps the old Japanese pace: seventy-two short seasons, each brief enough that you can notice a change.
+### The calendar (0:50)
 
-Its names were written for Japan centuries ago, and they do not quite fit anywhere else.
+So the project starts with a calendar. All seventy-two seasons, named again for one field in Berlin, beside the Japanese names.
 
-## 2. Evidence: the Observatory
+This week, Japan has bears going to their dens. Berlin has springtails in the frost.
 
-Step two is the evidence.
+### The Observatory (1:07)
 
-For one real field in Berlin, the Observatory gathers what happened in each five days.
+The names rest on evidence. The Observatory follows five places, from Berlin, to Kyoto, to a farming hamlet on the Atlantic shore.
 
-What satellites measured. What weather models estimate. And which plants and animals people actually recorded nearby.
+For every five days, it sets what satellites measured beside what people saw, and marks what nobody saw.
 
-It follows the same ground through one year, and back across forty years from orbit.
+Every figure says whether it was recorded, estimated, interpreted, or only proposed.
 
-You can step through the seasons, open any panel in the hall, and compare Berlin with Leipzig and Kyoto.
+### The living installation (1:31)
 
-It also shows where nobody was looking. And every figure is labelled: recorded, estimated, interpreted, or proposed.
+The calendar also has a body, at least on paper. Seventy-two glass panels of living algae over mud, one for each season.
 
-## 3. Name: Berlin’s 72 seasons
+Bacteria in the mud give off a small electric current, so each panel could report on its own ground.
 
-Step three is the name.
+This part is a design. No panel has been built, and the site says so wherever it appears.
 
-From those records, each five days in Berlin gets a name of its own, set beside the Japanese one.
+### Make my calendar (1:54)
 
-In the middle of December, Japan has bears going to their dens. Berlin has springtails in the frost.
+Then the method is handed to you. Type the name of any town, and its seventy-two seasons appear at once, drafted from public weather and wildlife records.
 
-It is a reading of one year, not a rule.
+It is a first draft. The people who live there correct it.
 
-## 4. Body: the installation
+### Classroom programme and the cycle (2:10)
 
-Step four gives the calendar a body.
+For schools, there are four lessons written out in full, in which a class builds a living calendar from its own mud. A first pilot is planned for twenty twenty-seven.
 
-Seventy-two glass panels, one for each season, each holding living algae above mud.
+And a cycle of eight small steps turns noticing into looking after a place.
 
-They could hang in a hall you walk between, or stand together on one frame.
+### Who it is for (2:27)
 
-Each carries a small screen that moves from a view from orbit down to a single cell.
+Who is it for? Teachers and pupils. Neighbours and naturalists. Scientists who need readings from places no laboratory would reach. Artists and museums. Engineers.
 
-The mud is meant to do more than sit there. Bacteria in it can give off a small electric current.
+Each can see what the others added, and how far to trust it.
 
-This part is a design. Nothing has been built yet, and the site says so wherever it appears.
+### Close (2:45)
 
-The parts, the drawings and the numbers are all published.
+It is one designer's first draft, made in the open. The code, the data, the drawings and the lessons are free to copy.
 
-## 5. Yours: make my calendar
+Microseasons. An open almanac of living ground, written by the places that keep it.
 
-Step five hands the method to you.
+## Sound recordings
 
-Name any town, and its own seventy-two seasons appear, drawn from its weather, its daylight, and the wildlife people have recorded there.
+All from radio aporee (aporee.org), each at `https://archive.org/details/<id>`, Public Domain Mark 1.0. None was recorded for this project, and apart from the two Berlin recordings none is from a place the site follows.
 
-You also see how far each season has shifted in thirty years.
-
-It is a first draft, for you to read and correct.
-
-There is a classroom programme too, still a proposal.
-
-## Close
-
-A rhythm, the evidence, a name, a body, and an invitation.
-
-The software is live and open source. The installation is waiting to be built.
-
-Microseasons. The year in seventy-two short seasons.
+| Where it is heard | Recording | Recorded by | archive.org id |
+|---|---|---|---|
+| Opening | Punnetts Town, UK - Gusty Wind, Icy Snow | named on archive.org | `aporee_34636_39813` |
+| Opening, the Japanese almanac | Tokyo, Chiyoda district, Imperial Palace East Garden - birds in damp air | maciej janasik | `aporee_17513_20390` |
+| “Frogs start singing” | Ubud, Gianyar, Bali, Indonesia - Balinese Tree Frogs in the Rain | named on archive.org | `aporee_20698_24025` |
+| Why it matters | Abbotsbury, Dorset, UK - wind moving branches in trees | named on archive.org | `aporee_21475_24982` |
+| Why it matters; classroom programme | Early spring birdsong, rain and city roar; 36hrs in the Prenzlauerberg Volkspark, GFQ6+2J Berlin, Germany… | Peter Cusack | `aporee_63516_73093` |
+| The calendar; who it is for; close | Fauler See audio stream for the Reveil worldwide streamed dawn chorus event, Berlin, Germany - Dawn is… | Peter Cusack | `aporee_70473_82170` |
+| The Observatory | Winkhauser Tal, Deutschland - essen, winkhauser tal, small stream at bridge | Frank Schulte | `aporee_23391_27158` |
+| The living installation | The Funny Farm, Meaford, ON, Canada - Late night summer insects | Matt Rogalsky | `aporee_32988_37901` |
+| Make my calendar (Wainscott is on the Atlantic shore; the recording is not from there) | Centro Comercial Oasis, P.º del Faro, 1, 35100 Maspalomas, Las Palmas, Spain - Waves on the beach | Felicity Ford | `aporee_56811_64980` |
