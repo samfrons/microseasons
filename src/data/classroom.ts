@@ -360,3 +360,113 @@ export const sources: Source[] = [
   { cite: 'Logan, B. E. et al. (2006). Microbial fuel cells: methodology and technology. Environmental Science & Technology.', doi: '10.1021/es0605016' },
   { cite: 'Tender, L. M. et al. (2008). The first demonstration of a microbial fuel cell as a viable power supply: powering a meteorological buoy. Journal of Power Sources.', doi: '10.1016/j.jpowsour.2007.12.123' },
 ];
+
+/* ---------- Sensors a class could add (ideas only) ---------- */
+
+export const sensorStatus =
+  'Ideas, none of them built or tested by us. The part names are examples of common hobby parts, not a kit list.';
+
+export interface SensorIdea {
+  id: string;
+  /** How much a class needs to know first. */
+  level: 'Start here' | 'Next' | 'Stretch';
+  title: string;
+  /** What it adds to the record. */
+  measures: string;
+  /** The kind of part, with one common example. */
+  part: string;
+  /** What the class can ask once it has it. */
+  why: string;
+  /** What to look out for. */
+  watch: string;
+  /** The column it adds to the logger's file, with one invented value to show the format. */
+  column?: { name: string; example: string };
+}
+
+export const sensorIdeas: SensorIdea[] = [
+  {
+    id: 'volts',
+    level: 'Start here',
+    title: 'The cell’s voltage, every hour',
+    measures: 'Voltage across the resistor, day and night',
+    part: 'A small computer board (micro:bit, Raspberry Pi Pico or ESP32) and a 16-bit converter such as the ADS1115, wired across the resistor',
+    why: 'One reading per microseason shows the season. An hourly log shows the days and nights inside it, and how quickly a cold snap reaches the jar.',
+    watch: 'A micro:bit’s own input pin reads in steps of about 3 mV, enough to begin with; the converter reads steps about a hundred times finer. Either way, measure across the resistor and leave the resistor in place.',
+    column: { name: 'volts', example: '0.312' },
+  },
+  {
+    id: 'mud',
+    level: 'Start here',
+    title: 'Mud temperature',
+    measures: 'Temperature beside the buried electrode',
+    part: 'A waterproof digital probe such as the DS18B20, pushed into the mud when the cell is built',
+    why: 'Temperature is the first thing to check when the voltage changes. Logged together, the class can see whether the voltage follows the mud, and how many hours behind.',
+    watch: 'Good to about half a degree. Seal the hole where the cable passes through the lid.',
+    column: { name: 'mud_c', example: '11.4' },
+  },
+  {
+    id: 'light',
+    level: 'Next',
+    title: 'Light at the jar',
+    measures: 'Brightness on the windowsill, in lux',
+    part: 'A light sensor such as the BH1750, beside the jar and facing the same way',
+    why: 'For the jar with algae: does the voltage rise and fall with the light, and how long after dusk does it start to drop?',
+    watch: 'It reads the light that reaches the glass, not the light the algae take in.',
+    column: { name: 'lux', example: '5400' },
+  },
+  {
+    id: 'air',
+    level: 'Next',
+    title: 'The air around it',
+    measures: 'Air temperature, humidity and pressure',
+    part: 'A combined sensor such as the BME280, in the room or in a sheltered spot outdoors',
+    why: 'Sets the jar beside the weather the class is naming its microseasons from. Does the mud follow the air, and how far behind?',
+    watch: 'Keep it out of direct sun and away from radiators, or it reads the sun and the radiator.',
+    column: { name: 'air_c', example: '9.8' },
+  },
+  {
+    id: 'ground',
+    level: 'Stretch',
+    title: 'The ground the mud came from',
+    measures: 'Soil temperature and moisture at the collecting place',
+    part: 'A second temperature probe and a capacitive soil-moisture sensor, in a weatherproof box with its own battery',
+    why: 'The jar is a sample of that ground. This shows how far the jar on the windowsill has drifted from the place it was dug.',
+    watch: 'Outdoor electronics need a sealed box and someone to change the battery. Ask whoever looks after the ground first.',
+    column: { name: 'soil_c', example: '8.1' },
+  },
+  {
+    id: 'camera',
+    level: 'Next',
+    title: 'One photograph a day',
+    measures: 'The same tree or patch of ground, at the same hour',
+    part: 'An old phone on a stand or a Raspberry Pi with a camera',
+    why: 'The sign that a microseason has begun, on record: the day the oak leafed out, the first frost on the field. Set beside the voltage, it is the calendar and the measurement in one picture.',
+    watch: 'Point it at a tree or the sky, never where people walk or sit, and agree it with the school first.',
+  },
+  {
+    id: 'display',
+    level: 'Stretch',
+    title: 'The calendar on the wall',
+    measures: 'Nothing new: it shows what the class already knows',
+    part: 'A small e-paper screen beside the jars',
+    why: 'Today’s microseason in the class’s own words, with the latest reading under it. The room’s version of the full calendar.',
+    watch: 'E-paper keeps its picture with the power off, so it only needs to wake when a reading changes.',
+  },
+  {
+    id: 'harvest',
+    level: 'Stretch',
+    title: 'A sensor that runs on mud',
+    measures: 'How long the cell takes to save up for one reading',
+    part: 'An energy-harvesting board that collects the cell’s trickle in a capacitor until there is enough to wake a sensor once',
+    why: 'In 2008 a fuel cell in sea-floor mud ran a weather buoy this way, with electrodes far larger than a jar’s. Whether a jar can do it at all, and how many hours one flash of a light takes to save up, is the experiment.',
+    watch: 'A jar may never store enough. That is a result worth recording, not a failure.',
+  },
+];
+
+/** Agreed before anything is wired. */
+export const sensorNotes: string[] = [
+  'The logger runs from a USB power bank or a USB supply. It does not run from the mud, and nobody wires anything to the mains.',
+  'No names, faces or home locations in the record. Cameras look at trees.',
+  'No school Wi-Fi? Log to a memory card and copy the file on reading day.',
+  'Keep taking the reading by hand each microseason. Sensors add to the eight facts; they don’t replace them.',
+];

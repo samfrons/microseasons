@@ -5,10 +5,18 @@
  * out in full here; the pilot contact is an email to the project. Every sentence and
  * number lives in src/data/classroom.ts (tested there); this file only lays it
  * out, in the almanac design shared with the home page.
+ *
+ * What moves is in src/components/Classroom: the jar as a 3D model, the
+ * lessons tried on screen with a made-up cell, a microseason card to fill in
+ * and a planner for a data logger.
  */
 import type { Metadata } from 'next';
+import { Activities } from '@/components/Classroom/Activities';
+import { PowerLadder, TemperatureCurve } from '@/components/Classroom/Diagrams';
+import { JarStage } from '@/components/Classroom/JarStage';
+import { LoggerPlanner, SeasonCardMaker } from '@/components/Classroom/Makers';
 import { Fold, FoldList } from '@/components/Commons/Fold';
-import { MudCell } from '@/components/Commons/MudCell';
+import { MudCell, mudCellParts } from '@/components/Commons/MudCell';
 import { Plate } from '@/components/Commons/Plate';
 import { Reveal } from '@/components/Commons/Reveal';
 import { Container, PrimaryLink, SectionHead, SiteFooter, TextLink } from '@/components/Commons/ui';
@@ -21,6 +29,9 @@ import {
   questions,
   readingRecord,
   safety,
+  sensorIdeas,
+  sensorNotes,
+  sensorStatus,
   sources,
   steps,
   termPlan,
@@ -62,17 +73,25 @@ function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
 }
 
 const toc = [
+  ['cell', 'The cell and kit'],
   ['how', 'How it works'],
   ['seasons', 'Your microseasons'],
-  ['cell', 'The cell and kit'],
   ['expect', 'What to expect'],
+  ['try', 'Try it on screen'],
   ['record', 'Each reading'],
   ['lessons', 'Lessons'],
+  ['sensors', 'Sensors'],
   ['term', 'A term'],
   ['safety', 'Safety'],
 ];
 
-const tilt = ['-rotate-[1deg]', 'rotate-[0.7deg] md:translate-y-8', '-rotate-[0.5deg] md:translate-y-2'];
+/** Where each lesson can be tried on the page: an activity, or a switch on the model. */
+const tryLinks: Record<string, [string, string]> = {
+  'lesson-mud-battery': ['#try-clip', 'Try it on screen: clip on the resistor'],
+  'lesson-sun-powered': ['#cell', 'Try it on the model: cover the jar'],
+  'lesson-best-load': ['#try-load', 'Try it on screen: find the best load'],
+  'lesson-uncertainty': ['#try-twins', 'Try it on screen: read twin cells'],
+};
 
 export default function ClassroomPage() {
   return (
@@ -95,8 +114,8 @@ export default function ClassroomPage() {
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
                 <PrimaryLink href="#pilot">Register interest in the pilot</PrimaryLink>
-                <TextLink href="#lessons" className="min-h-[44px]">
-                  Read the sample lessons
+                <TextLink href="#try" className="min-h-[44px]">
+                  Try a lesson on screen
                 </TextLink>
                 <TextLink href="#kit" className="min-h-[44px]">
                   Jump to the kit
@@ -113,15 +132,10 @@ export default function ClassroomPage() {
             </aside>
           </div>
         </Container>
-        <Container className="mt-20 lg:mt-24">
-          <div className="relative aspect-[4/3] md:aspect-[21/9] drift-wrap overflow-hidden">
-            <Plate plate={plates.cystoseira} no="7" cover priority sizes="(min-width: 1400px) 1320px, 100vw" />
-          </div>
-        </Container>
       </section>
 
       {/* CONTENTS */}
-      <nav aria-label="On this page" className="mt-20 border-y" style={{ borderColor: 'var(--ink)' }}>
+      <nav aria-label="On this page" className="mt-14 border-y" style={{ borderColor: 'var(--ink)' }}>
         <Container>
           <ol className="flex gap-8 overflow-x-auto py-4 label whitespace-nowrap" style={{ color: 'var(--ink-2)' }}>
             {toc.map(([id, t], i) => (
@@ -134,6 +148,59 @@ export default function ClassroomPage() {
           </ol>
         </Container>
       </nav>
+
+      {/* THE CELL: the model, then the drawing and the kit */}
+      <section id="cell" className="pt-16 lg:pt-24 pb-24 lg:pb-32 scroll-mt-20">
+        <Container>
+          <Reveal>
+            <SectionHead
+              kicker="The cell"
+              title="One panel: a jar of mud and two electrodes."
+              intro="Bacteria in the mud break down their food and pass the electrons to the buried electrode. The electrons travel through the wire to the electrode in the water, where oxygen takes them up. The energy comes from the food in the mud."
+            />
+          </Reveal>
+          <JarStage />
+        </Container>
+      </section>
+      <section className="ms-dark py-24 lg:py-32">
+        <Container>
+          <div className="grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-12">
+            <Reveal className="col-span-12 min-w-0 lg:col-span-6">
+              <p className="label mb-6 flex items-center gap-3" style={{ color: 'var(--bone-2)' }}>
+                <span className="inline-block w-8 h-px" style={{ background: 'currentColor' }} />
+                The same cell as a drawing
+              </p>
+              <MudCell />
+            </Reveal>
+            <Reveal delay={0.1} className="col-span-12 min-w-0 lg:col-span-5 lg:col-start-8 lg:self-center">
+              <ol className="mb-8">
+                {mudCellParts.map((p) => (
+                  <li key={p.n} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-t py-3" style={{ borderColor: 'rgba(255,255,255,.2)' }}>
+                    <span className="mono grid h-6 w-6 place-items-center rounded-full border text-[11px]" style={{ borderColor: '#fff' }}>
+                      {p.n}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[17px] leading-snug">{p.part}</span>
+                      <span className="block text-[14px] leading-relaxed" style={{ color: '#d4d4d4' }}>
+                        {p.note}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <Fold
+                id="kit"
+                className="scroll-mt-24"
+                title="The kit, per panel"
+                note="Eight parts and what each does: jar, mud, two carbon electrodes, wire, one fixed resistor, a meter and a thermometer."
+                bodyClassName="!pt-4"
+              >
+                <Table head={['Part', 'What it does']} rows={kitParts.map((p) => [p.part, p.role])} />
+              </Fold>
+            </Reveal>
+          </div>
+        </Container>
+      </section>
 
       {/* HOW */}
       <section id="how" className="py-28 lg:py-40 scroll-mt-20">
@@ -170,13 +237,13 @@ export default function ClassroomPage() {
             <SectionHead
               kicker="Your microseasons"
               title="Seasons named for what changes where you are."
-              intro="The 72 Japanese kō are the model, not the template. A class writes its own: a name, the sign that it has begun, and a prediction for the cells. These are examples of the worksheet, not a list to copy."
+              intro="The 72 Japanese kō are the model, not the template. A class writes its own: a name, the sign that it has begun, and a prediction for the cells. Three examples of the worksheet, and a blank one to try."
             />
           </Reveal>
-          <div className="grid md:grid-cols-3 gap-10 lg:gap-14 px-2">
+          <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6 lg:gap-8">
             {localSeasonExamples.map((e, i) => (
               <Reveal key={e.name} delay={i * 0.1}>
-                <article className={`index-card ${tilt[i]} px-6 pb-7`}>
+                <article className="index-card h-full px-6 pb-7">
                   <div className="h-12 flex items-center justify-between label" style={{ color: 'var(--ink-3)' }}>
                     <span>Microseason {String(i + 1).padStart(2, '0')}</span>
                     <span>Your school</span>
@@ -197,38 +264,8 @@ export default function ClassroomPage() {
                 </article>
               </Reveal>
             ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* CELL + KIT */}
-      <section id="cell" className="ms-dark py-28 lg:py-40 scroll-mt-20">
-        <Container>
-          <Reveal>
-            <SectionHead
-              dark
-              kicker="The cell"
-              title="One panel: a jar of mud and two electrodes."
-              intro="Bacteria in the mud break down their food and pass the electrons to the buried electrode. The electrons travel through the wire to the electrode in the water, where oxygen takes them up. The energy comes from the food in the mud."
-            />
-          </Reveal>
-          <div className="grid grid-cols-12 gap-x-6 gap-y-14">
-            <Reveal className="col-span-12 lg:col-span-6">
-              <MudCell />
-              <p className="label mt-4" style={{ color: 'var(--bone-2)' }}>
-                Drawn as a blueprint. Blueprints were cyanotypes too.
-              </p>
-            </Reveal>
-            <Reveal delay={0.1} className="col-span-12 min-w-0 lg:col-span-6">
-              <Fold
-                id="kit"
-                className="scroll-mt-24"
-                title="The kit, per panel"
-                note="Eight parts and what each does: jar, mud, two carbon electrodes, wire, one fixed resistor, a meter and a thermometer."
-                bodyClassName="!pt-4"
-              >
-                <Table head={['Part', 'What it does']} rows={kitParts.map((p) => [p.part, p.role])} />
-              </Fold>
+            <Reveal delay={0.3}>
+              <SeasonCardMaker />
             </Reveal>
           </div>
         </Container>
@@ -244,6 +281,20 @@ export default function ClassroomPage() {
               intro="From published sediment-cell studies. Your class's readings are the point: they will vary, and that variation is what you are measuring."
             />
           </Reveal>
+          <div className="mb-16 grid grid-cols-1 gap-x-12 gap-y-12 md:grid-cols-2">
+            <Reveal as="figure" className="min-w-0">
+              <PowerLadder />
+              <figcaption className="mt-4 max-w-[48ch] text-[15px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
+                How little it is. A mud cell sits at the bottom of the scale, hundreds of times short of keeping one small light on. A sketch from the published range, not our data.
+              </figcaption>
+            </Reveal>
+            <Reveal as="figure" delay={0.1} className="min-w-0">
+              <TemperatureCurve />
+              <figcaption className="mt-4 max-w-[48ch] text-[15px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
+                Warmer is better only up to a point. School mud sits on the rising side, so a cold week should show. The shape only, with no scale up the side.
+              </figcaption>
+            </Reveal>
+          </div>
           <div className="border-t" style={{ borderColor: 'var(--ink)' }}>
             {cellExpectations.map((e, i) => (
               <Reveal key={e.label} delay={i * 0.05} className="grid grid-cols-12 gap-x-6 gap-y-2 py-8 border-b border-[color:var(--rule)]">
@@ -257,6 +308,20 @@ export default function ClassroomPage() {
               </Reveal>
             ))}
           </div>
+        </Container>
+      </section>
+
+      {/* TRY: the lessons on screen */}
+      <section id="try" className="pb-28 lg:pb-40 scroll-mt-20">
+        <Container>
+          <Reveal>
+            <SectionHead
+              kicker="Try it on screen"
+              title="Predict first. Then measure."
+              intro="Four short activities from the lessons, with a made-up cell standing in for the jar. They show what the class will do, not what its mud will read."
+            />
+          </Reveal>
+          <Activities />
         </Container>
       </section>
 
@@ -327,7 +392,7 @@ export default function ClassroomPage() {
             <SectionHead
               kicker="Lessons"
               title="Four lessons, written out in full."
-              intro="Each has a goal, a materials list, timed steps, a prediction to make before measuring and a short quiz with answers. Open one to teach from it."
+              intro="Each has a goal, a materials list, timed steps, a prediction to make before measuring and a short quiz with answers. Open one to teach from it, or try it on screen first."
             />
           </Reveal>
           <ul className="border-t" style={{ borderColor: 'var(--ink)' }}>
@@ -362,6 +427,11 @@ export default function ClassroomPage() {
                           Goal
                         </p>
                         <p className="lead text-[clamp(1.15rem,1.6vw,1.35rem)]">{l.goal}</p>
+                        {tryLinks[l.slug] && (
+                          <a href={tryLinks[l.slug][0]} className="label mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-black" style={{ background: 'var(--acid)' }}>
+                            {tryLinks[l.slug][1]}
+                          </a>
+                        )}
                       </div>
                       <div>
                         <p className="label mb-3" style={{ color: 'var(--ink-3)' }}>
@@ -440,8 +510,78 @@ export default function ClassroomPage() {
         </Container>
       </section>
 
+      {/* SENSORS */}
+      <section id="sensors" className="ms-dark py-28 lg:py-40 scroll-mt-20">
+        <Container>
+          <Reveal>
+            <SectionHead
+              dark
+              kicker="Sensors a class could add"
+              title="Between reading days, let the jar keep its own diary."
+              intro="A meter and a thermometer are all the programme needs. For a class that wants more, a small computer beside the jar can note the voltage every hour, with the mud’s temperature and the light, and hand the class a file to explore."
+            />
+          </Reveal>
+          <p className="mb-14 max-w-[60ch] border-l-2 pl-4 text-[15px] leading-[1.7]" style={{ borderColor: 'var(--acid)', color: '#d4d4d4' }}>
+            {sensorStatus}
+          </p>
+          <LoggerPlanner sensors={sensorIdeas} />
+
+          <div className="mt-20 grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-12">
+            <div className="col-span-12 min-w-0 lg:col-span-7">
+              <p className="label mb-4" style={{ color: 'var(--bone-2)' }}>
+                {sensorIdeas.length} ideas, simplest first
+              </p>
+              <FoldList>
+                {sensorIdeas.map((s) => (
+                  <Fold
+                    key={s.id}
+                    id={`sensor-${s.id}`}
+                    className="scroll-mt-24"
+                    title={
+                      <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                        <span className="text-[clamp(1.25rem,1.8vw,1.5rem)] leading-tight" style={{ letterSpacing: '-0.02em' }}>
+                          {s.title}
+                        </span>
+                        <span className="label whitespace-nowrap" style={{ color: s.level === 'Start here' ? 'var(--acid)' : 'var(--bone-2)' }}>
+                          {s.level}
+                        </span>
+                      </span>
+                    }
+                    note={s.measures}
+                  >
+                    <dl className="grid gap-x-8 gap-y-4 text-[15px] leading-[1.7] md:grid-cols-[8rem_minmax(0,1fr)]" style={{ color: '#d4d4d4' }}>
+                      <dt className="label pt-1" style={{ color: 'var(--bone-2)' }}>The part</dt>
+                      <dd className="min-w-0">{s.part}</dd>
+                      <dt className="label pt-1" style={{ color: 'var(--bone-2)' }}>What it lets you ask</dt>
+                      <dd className="min-w-0">{s.why}</dd>
+                      <dt className="label pt-1" style={{ color: 'var(--bone-2)' }}>Watch out</dt>
+                      <dd className="min-w-0">{s.watch}</dd>
+                    </dl>
+                  </Fold>
+                ))}
+              </FoldList>
+            </div>
+            <div className="col-span-12 min-w-0 lg:col-span-4 lg:col-start-9">
+              <p className="label mb-4" style={{ color: 'var(--bone-2)' }}>
+                Before anything is wired
+              </p>
+              <ul>
+                {sensorNotes.map((n, i) => (
+                  <li key={n} className="grid grid-cols-[1.8rem_minmax(0,1fr)] gap-x-3 border-t py-4 text-[15px] leading-[1.7]" style={{ borderColor: 'rgba(255,255,255,.2)', color: '#d4d4d4' }}>
+                    <span className="mono text-[12px] pt-1" style={{ color: 'var(--bone-2)' }}>
+                      {i + 1}
+                    </span>
+                    <span>{n}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Container>
+      </section>
+
       {/* TERM */}
-      <section id="term" className="pb-28 lg:pb-40 scroll-mt-20">
+      <section id="term" className="pt-28 lg:pt-40 pb-28 lg:pb-40 scroll-mt-20">
         <Container>
           <Reveal>
             <SectionHead kicker="A term" title="From building to sharing." />
