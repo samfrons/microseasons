@@ -19,6 +19,7 @@ import type { Past, Season, SpanInfo } from '@/lib/almanac/types';
 import { measures, type Measures, type Units } from '@/lib/almanac/units';
 import { ACID, INK, INK_2, INK_3, LINE, SOFT } from '@/lib/design';
 import { YearWheel } from './YearWheel';
+import { ResearchLinks } from './ResearchLinks';
 import { MONTHS, fromFeb4, label, spanOn } from './ui';
 
 // Its code is fetched with its records, when the reader comes near it.
@@ -167,7 +168,7 @@ export function InstantCalendar({
 
       <section className="min-w-0" aria-labelledby="moved">
         <p style={{ ...label, margin: 0, color: INK_2 }}>Then and now</p>
-        <h3 id="moved" className="text-[clamp(1.6rem,3.6vw,2.6rem)]" style={{ fontWeight: 400, letterSpacing: '-0.035em', lineHeight: 1.05, margin: '8px 0 0', maxWidth: '22ch' }}>
+        <h3 id="moved" className="scroll-mt-28 text-[clamp(1.6rem,3.6vw,2.6rem)]" style={{ fontWeight: 400, letterSpacing: '-0.035em', lineHeight: 1.05, margin: '8px 0 0', maxWidth: '22ch' }}>
           How far the year has moved here
         </h3>
         {past === undefined && (
@@ -199,6 +200,7 @@ export function InstantCalendar({
               </Link>
               .
             </p>
+            <ResearchLinks part="moved" lead="What an earlier spring and a later autumn do to living things is not in this model. What published studies have found, and how firm each finding is, is in the research notes:" />
           </>
         )}
       </section>

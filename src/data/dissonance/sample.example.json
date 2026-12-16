@@ -1,0 +1,128 @@
+{
+  "entries": [
+    {
+      "slug": "birds-after-the-food-peak",
+      "name": "Migrant birds arriving after the food peak",
+      "system": "land",
+      "kind": "timing",
+      "oneLine": "Caterpillars in Dutch oak woods now peak earlier than pied flycatchers, which winter in West Africa, can bring forward their breeding.",
+      "figure": {
+        "value": "about 90%",
+        "label": "fall in pied flycatcher numbers over two decades in the Dutch woods with the earliest food peak",
+        "ref": "both2006",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Pied flycatchers leave West Africa by an inner calendar set by day length, arrive in Dutch woods in April and feed their chicks on a short peak of caterpillars in oak. For as long as records run, the chicks hatched close to that peak.",
+      "keptBy": "Day length in Africa set departure; spring warmth in Europe set the caterpillars. The two happened to agree. Year-to-year scatter of a week or more was normal.",
+      "outOfStep": "Warmer springs have brought the caterpillar peak forward faster than the birds have advanced laying. The birds lay sooner after arriving, yet arrival itself has moved little, because nothing in West Africa tells them that spring in Europe has come early.",
+      "drivers": [
+        "Warmer European springs",
+        "Departure cue fixed by day length"
+      ],
+      "tempo": "seasonal",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Chicks hatch after the caterpillar peak and are fed less; late broods fledge fewer and lighter young.",
+          "level": "observed",
+          "refs": [
+            "both2001"
+          ]
+        },
+        "second": {
+          "text": "Numbers fell most in the woods where the food peak is earliest.",
+          "level": "correlation",
+          "refs": [
+            "both2006"
+          ]
+        },
+        "third": {
+          "text": "Fewer insect-eating birds in spring could let leaf-eating caterpillars do more damage to oak. Nobody has measured this here.",
+          "level": "plausible",
+          "refs": []
+        }
+      },
+      "affected": "Long-distance migrants that breed in seasonal forests; resident tits adjust more easily. People are touched only indirectly.",
+      "travels": "The cause is in Europe and the constraint is 4,500 km away in West Africa. Each generation carries the lag forward by a year.",
+      "amplifies": "Earlier residents take the best nest holes before the migrants arrive.",
+      "dampens": "Birds can lay sooner after arrival, skip second broods, and switch to other prey.",
+      "tipping": null,
+      "surprise": "The birds did respond: laying moved earlier by about ten days. It was not enough, because the food moved further.",
+      "claims": [
+        {
+          "text": "Laying date advanced over two decades while arrival date did not.",
+          "level": "observed",
+          "refs": [
+            "both2001"
+          ]
+        },
+        {
+          "text": "Population decline was strongest where the caterpillar peak was earliest.",
+          "level": "correlation",
+          "refs": [
+            "both2006"
+          ]
+        },
+        {
+          "text": "In the woods with the latest food peak, numbers fell by only about a tenth over the same years.",
+          "level": "observed",
+          "refs": [
+            "both2006"
+          ]
+        }
+      ],
+      "evidenceEnds": "The link from mistiming to falling numbers rests on a comparison of nine Dutch sites, not an experiment. Whether it holds for other migrants and other forests is open.",
+      "weakFit": "This is the case the idea of dissonance fits best. Even so, the past was never perfectly in step: the match varied by a week or more from year to year.",
+      "berlin": {
+        "visible": true,
+        "note": "Pied flycatchers breed in Berlin's parks and nest boxes; arrival dates are in eBird and ornitho.de."
+      },
+      "distant": [
+        {
+          "place": "West Africa",
+          "text": "Conditions on the wintering grounds and at stopovers affect when birds can leave and in what state they arrive.",
+          "level": "correlation"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "eBird",
+          "measures": "Dated sightings of birds, from which arrival dates can be read",
+          "url": "https://ebird.org/science/use-ebird-data",
+          "access": "Free on request, for non-commercial use",
+          "api": "https://documenter.getpostman.com/view/664302/S1ENwy59"
+        }
+      ],
+      "lead": {
+        "text": "Nest-box recording by volunteers, with the dates of first egg and of leaf-out noted side by side.",
+        "actor": 2
+      },
+      "perceptible": "The gap itself: two dated curves, hatching and food, sliding apart by a few days a decade, with the birds' winter 4,500 km away shown as the part that cannot move."
+    }
+  ],
+  "references": [
+    {
+      "key": "both2001",
+      "authors": "Both & Visser",
+      "year": 2001,
+      "title": "Adjustment to climate change is constrained by arrival date in a long-distance migrant bird",
+      "venue": "Nature 411",
+      "doi": "10.1038/35077063",
+      "url": "https://doi.org/10.1038/35077063",
+      "verified": false
+    },
+    {
+      "key": "both2006",
+      "authors": "Both, Bouwhuis, Lessells & Visser",
+      "year": 2006,
+      "title": "Climate change and population declines in a long-distance migratory bird",
+      "venue": "Nature 441",
+      "doi": "10.1038/nature04539",
+      "url": "https://doi.org/10.1038/nature04539",
+      "verified": false
+    }
+  ]
+}

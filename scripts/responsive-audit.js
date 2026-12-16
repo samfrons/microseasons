@@ -14,7 +14,7 @@ const { chromium } = require('@playwright/test');
 const base = process.argv[2] || 'http://localhost:3100';
 const pages = process.argv[3]
   ? process.argv[3].split(',')
-  : ['/', '/about', '/calendar', '/observatory', '/standing-calendar', '/classroom', '/installation', '/methodology', '/generate', '/observatory/instrument', '/las', '/inspiration', '/living-rhythms', '/loop'];
+  : ['/', '/about', '/calendar', '/observatory', '/standing-calendar', '/classroom', '/installation', '/methodology', '/generate', '/observatory/instrument', '/las', '/inspiration', '/living-rhythms', '/loop', '/dissonance', '/dissonance/migrant-birds-and-the-caterpillar-peak', '/dissonance/sources'];
 const widths = [320, 375, 768, 1024, 1280, 1440];
 
 (async () => {

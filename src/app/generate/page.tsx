@@ -85,7 +85,7 @@ export default function GeneratePage() {
                 The 72 seasons of where you live.
               </h1>
               <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '50ch' }}>
-                Name a place. Its year appears at once, in 72 seasons of five days, with how far each has moved in thirty years and which other places it is tied to. No account, nothing to pay.
+                Name a place. Its year appears at once, in 72 seasons of five days, with how far each has moved in thirty years and which other places it is tied to. Berlin is shown until you do. No account, nothing to pay.
               </p>
             </>
           }

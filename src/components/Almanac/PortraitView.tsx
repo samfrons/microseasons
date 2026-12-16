@@ -12,6 +12,7 @@ import { INK, INK_2, LINE, SOFT } from '@/lib/design';
 import type { Climate, Holiday, Nature, SpanInfo } from '@/lib/almanac/types';
 import { localise, measures, type Units } from '@/lib/almanac/units';
 import { YearChart } from './YearChart';
+import { ResearchLinks } from './ResearchLinks';
 import { label } from './ui';
 
 function Figure({ value, unit, what }: { value: string; unit?: string; what: string }) {
@@ -116,6 +117,10 @@ export function PortraitView({
                 </li>
               ))}
           </ul>
+          {/* Only where the place has frosts: the note is about growth caught by a late one. */}
+          {climate.markers.some((mark) => mark.key === 'last-frost') && (
+            <ResearchLinks part="records" lead="These are dates of an average recent year. What happens when growth starts early and a frost still comes late is in the research notes:" />
+          )}
         </section>
       )}
 

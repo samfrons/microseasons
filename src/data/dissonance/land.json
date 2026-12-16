@@ -1,0 +1,1298 @@
+{
+  "entries": [
+    {
+      "slug": "migrant-birds-and-the-caterpillar-peak",
+      "name": "Migrant birds and the moved caterpillar peak",
+      "system": "land",
+      "kind": "timing",
+      "oneLine": "In Dutch oak woods the short spring peak of caterpillars has moved earlier than pied flycatchers, long-distance migrants that travel by an inner clock, have moved their breeding.",
+      "figure": {
+        "value": "about 90%",
+        "label": "fall in pied flycatcher numbers over two decades in Dutch areas where the food peak comes early",
+        "ref": "both2006",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Oak buds open, winter moth eggs hatch on the young leaves, and for a short time in spring the wood is full of caterpillars. Great tits, blue tits and pied flycatchers raise their chicks on that peak. Oak and moth are described as a system under strong pressure to stay together.",
+      "keptBy": "Resident tits start breeding by spring temperature. Pied flycatchers set off on spring migration by an inner yearly rhythm that warming does not alter. How far the food peak used to wander from year to year was not found.",
+      "outOfStep": "In the Netherlands, great tit laying dates did not advance over 23 years while the pressure to lay earlier grew, and oak and winter moth lost step in warm springs. Pied flycatchers laid earlier over 20 years, but not by enough, because their arrival date had not moved. Across 117 European migrant species, birds now arrive at a later stage of spring warmth, most of all those wintering south of the Sahara.",
+      "drivers": [
+        "Warmer European springs",
+        "Migration timed by an inner rhythm",
+        "Weather at African and Mediterranean stopovers"
+      ],
+      "tempo": "seasonal",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "In years when Dutch great tits bred late relative to the caterpillar peak, the average female fledged fewer chicks and raised fewer second broods.",
+          "level": "observed",
+          "refs": [
+            "reed2013b"
+          ]
+        },
+        "second": {
+          "text": "Across nine Dutch pied flycatcher populations, numbers fell by about 90% over two decades where the food peak was early, and weakly at most where it was late.",
+          "level": "correlation",
+          "refs": [
+            "both2006"
+          ]
+        },
+        "third": {
+          "text": "When flycatchers arrive during peak great tit laying, tits kill them in nest boxes, up to 8.9% of males in some years. No effect on flycatcher numbers was detected.",
+          "level": "observed",
+          "refs": [
+            "samplonius2019"
+          ]
+        }
+      },
+      "affected": "Long-distance migrants that breed in forests with a short food peak. In the Netherlands such migrants declined in forests but not in marshes between 1984 and 2004. People are not directly affected.",
+      "travels": "Along the flyway. In 2011 several songbirds reached north-west Europe among the latest dates since 1950, after tracked birds lingered in the drought-hit Horn of Africa. The inner clock also changes across generations: in flycatchers it advanced nine days in 21 years.",
+      "amplifies": "A short food peak, as in forests; late arrival; and wintering south of the Sahara, where the delay against spring warmth is greatest.",
+      "dampens": "With fewer fledglings there is less competition, which kept Dutch great tit numbers steady through almost four decades of mistiming. Second broods and evolution of the birds' inner clock also help.",
+      "tipping": null,
+      "surprise": "The best-studied mistimed bird has not declined. Dutch great tits bred increasingly late relative to their food for almost four decades and their population growth was unaffected.",
+      "claims": [
+        {
+          "text": "Pied flycatchers in the Netherlands advanced laying over 20 years while their arrival date did not advance.",
+          "level": "observed",
+          "refs": [
+            "both2001"
+          ]
+        },
+        {
+          "text": "Flycatcher numbers fell by about 90% in Dutch areas with an early food peak and little where it was late. This compares nine populations; it is not an experiment.",
+          "level": "correlation",
+          "refs": [
+            "both2006"
+          ]
+        },
+        {
+          "text": "Mistiming has not affected population growth in Dutch great tits over almost four decades.",
+          "level": "observed",
+          "refs": [
+            "reed2013a"
+          ]
+        },
+        {
+          "text": "Across 54 pairs of interacting species, relative timing changed by 6.1 days per decade, with no consistent direction. The IPCC concludes that a general rise in mistiming is not supported.",
+          "level": "observed",
+          "refs": [
+            "kharouba2018",
+            "parmesan2022"
+          ]
+        },
+        {
+          "text": "A review of 109 papers on 129 kinds of animal found that all five tests needed to show a growing risk had been applied to only two.",
+          "level": "observed",
+          "refs": [
+            "samplonius2021"
+          ]
+        },
+        {
+          "text": "Weather at wintering and stopover grounds explains about 80% of year-to-year variation in the spring passage of six trans-Saharan species over 55 years.",
+          "level": "correlation",
+          "refs": [
+            "haest2020"
+          ]
+        }
+      ],
+      "evidenceEnds": "The Dutch flycatcher decline is a comparison of nine populations. For British songbirds, falling numbers could not be directly attributed to mistiming. No study follows one chain from African weather through arrival and breeding to population size, and no German or Berlin study links mistiming to bird numbers.",
+      "weakFit": "This is the case the idea fits best, and it rests on a few long studies in the Netherlands and Britain. At Wytham in England great tits tracked the change closely. Nearly all the evidence comes from Europe and North America.",
+      "berlin": {
+        "visible": true,
+        "note": "The base of the chain can be measured: oak leaf-out at Berlin stations came about 11 days earlier in 1991 to 2020 than in 1961 to 1990, by an unreviewed calculation made for this project from German weather service files."
+      },
+      "distant": [
+        {
+          "place": "Horn of Africa",
+          "text": "In 2011 tracked red-backed shrikes and thrush nightingales prolonged a stopover in the drought-hit Horn of Africa and reached northern Europe late.",
+          "level": "observed"
+        },
+        {
+          "place": "Maghreb and Mediterranean",
+          "text": "Better winds on this stretch allowed six trans-Saharan species to advance their spring passage by more than warmer temperatures alone would have.",
+          "level": "correlation"
+        },
+        {
+          "place": "African wintering grounds",
+          "text": "Barn swallows arrive earlier in Italy, and raise more second broods, after winters when their African quarters were greener.",
+          "level": "correlation"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "German weather service phenology files",
+          "measures": "Dates of oak leaf-out and other plant stages, by station and year",
+          "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/",
+          "access": "Open file server, no login",
+          "api": null
+        },
+        {
+          "name": "GBIF",
+          "measures": "Dated records of where species were seen, from which arrival dates can be read",
+          "url": "https://techdocs.gbif.org/en/openapi/",
+          "access": "Free; most use needs no login",
+          "api": "https://techdocs.gbif.org/en/openapi/"
+        },
+        {
+          "name": "MODIS land-surface phenology (MCD12Q2)",
+          "measures": "Dates of green-up and leaf ageing seen from satellite, yearly, at 500 metres, from 2001",
+          "url": "https://cmr.earthdata.nasa.gov/search/collections.json?short_name=MCD12Q2",
+          "access": "Free from NASA",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Protect stopover and wintering places along the flyway; nearer home, nest-box schemes that write down laying dates beside the date of oak leaf-out.",
+        "actor": 6
+      },
+      "perceptible": "The short caterpillar peak that nobody sees, drawn against the day a bird that left Africa by its inner clock reaches a Berlin wood."
+    },
+    {
+      "slug": "fixed-birth-and-coat-dates",
+      "name": "Fixed birth and coat dates, moving seasons",
+      "system": "land",
+      "kind": "timing",
+      "oneLine": "In one French forest roe deer fawns are still born in mid-May while the spring flush of plants has moved earlier, a gap that reached 36 days by 2011.",
+      "figure": {
+        "value": "36 days",
+        "label": "gap between roe deer births and spring plant growth by 2011, counted from none in 1985, at one French forest",
+        "ref": "plard2014",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Roe deer and caribou give birth so that the mother's milk coincides with the first flush of young plants. In one French forest roe deer births centre on 16 May. In 21 species of bird and mammal, some animals moult from summer brown to winter white, which hides them on snow.",
+      "keptBy": "In snowshoe hares the moult began on the same dates through three years of very different snow, which fits a day-length signal. Caribou migration to the calving grounds is cued by day length; plant growth there follows local temperature.",
+      "outOfStep": "At Trois Fontaines in north-east France, from 1985 to 2011, a marker of plant growth advanced by 0.6 days a year, births did not move, and the gap grew by about half a day a year. In Scotland mountain hares moult as they did in the 1950s, which gives 35 more days of white hares on snowless ground. In West Greenland spring warmed by more than 4 °C and caribou did not keep pace with the plants.",
+      "drivers": [
+        "Earlier spring plant growth",
+        "Shorter snow season",
+        "Birth and moult dates fixed"
+      ],
+      "tempo": "seasonal",
+      "reach": "site",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "At the French site a one-month rise in the gap went with a 40% fall in the early survival of fawns.",
+          "level": "correlation",
+          "refs": [
+            "plard2014"
+          ]
+        },
+        "second": {
+          "text": "Population growth there slowed from 1.23 in 1985 to 1.06 in 2011: still growing, but more slowly.",
+          "level": "correlation",
+          "refs": [
+            "plard2014"
+          ]
+        },
+        "third": {
+          "text": "Changes in deer numbers alter how young trees are browsed, and fewer hares change what their predators eat. Neither was measured in the studies read.",
+          "level": "plausible",
+          "refs": []
+        }
+      },
+      "affected": "Roe deer at one enclosed French forest, caribou in West Greenland, snowshoe hares in North America, mountain hares in Scotland and white weasels in Białowieża Forest. No effect on people was reported.",
+      "travels": "In West Greenland the timing of plant growth inland follows the decline of Arctic sea ice, and calf production falls with it: a statistical chain from sea to tundra, shown at one site.",
+      "amplifies": "Shrinking snow seasons. In the snowshoe hare study area snow is projected to last 29 to 35 days less by mid-century, which would multiply white-on-brown days four to eight times by 2100 if hares do not change.",
+      "dampens": "Mothers that breed on stored body reserves. Evolution may help where brown and white winter forms of a species live side by side.",
+      "tipping": null,
+      "surprise": "In Yukon, white hares on snowless ground in autumn had an 86.5% lower risk of dying. The winter coat saved them 17 to 77 minutes of feeding a day in the cold.",
+      "claims": [
+        {
+          "text": "Roe deer birth dates at Trois Fontaines did not shift over 27 years while plant growth advanced; the gap reached 36 days.",
+          "level": "observed",
+          "refs": [
+            "plard2014"
+          ]
+        },
+        {
+          "text": "Snowshoe hares whose coat did not match the ground had weekly survival up to 7% lower, at one site with radio-collared animals.",
+          "level": "observed",
+          "refs": [
+            "zimova2016"
+          ]
+        },
+        {
+          "text": "The opposite was found in Yukon, where white hares on snowless ground survived autumn better than matched brown ones.",
+          "level": "observed",
+          "refs": [
+            "kennah2023"
+          ]
+        },
+        {
+          "text": "In West Greenland caribou offspring production dropped fourfold as plant growth advanced.",
+          "level": "correlation",
+          "refs": [
+            "post2008"
+          ]
+        },
+        {
+          "text": "In Alaska, with thaw 7 to 12 days earlier and calving dates unchanged, no mistiming with the quality of caribou forage was found between 1977 and 2011 to 2013.",
+          "level": "observed",
+          "refs": [
+            "gustine2017"
+          ]
+        },
+        {
+          "text": "Scottish mountain hares had 35 more days of coat mismatch in 2016 than in 1950, with little sign that the moult has shifted.",
+          "level": "observed",
+          "refs": [
+            "zimova2020"
+          ]
+        }
+      ],
+      "evidenceEnds": "Each result comes from one site. Population decline from coat mismatch is a projection, not a measurement. No German study of roe deer birth dates against spring plant growth was found.",
+      "weakFit": "The roe deer case fits well but is one enclosed forest. The hare and caribou cases each have a contrary study, so being out of step does not mean being worse off everywhere.",
+      "berlin": {
+        "visible": false,
+        "note": "No German study of roe deer birth dates against spring plant growth was found, and no colour-changing mammal lives in the Berlin lowland."
+      },
+      "distant": [
+        {
+          "place": "Arctic sea ice",
+          "text": "Plant emergence at an inland tundra site in West Greenland tracks the Arctic-wide decline of sea ice, and contributes to lower caribou calf production there.",
+          "level": "correlation"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "GBIF",
+          "measures": "Dated, located records and photographs, which have been used to score winter coat colour",
+          "url": "https://techdocs.gbif.org/en/openapi/",
+          "access": "Free; most use needs no login",
+          "api": "https://techdocs.gbif.org/en/openapi/"
+        },
+        {
+          "name": "MODIS land-surface phenology (MCD12Q2)",
+          "measures": "Date of spring green-up seen from satellite, yearly, at 500 metres, from 2001",
+          "url": "https://cmr.earthdata.nasa.gov/search/collections.json?short_name=MCD12Q2",
+          "access": "Free from NASA",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Protect the zones where brown and white winter forms of the same species live together, since those are where adaptation can start.",
+        "actor": 5
+      },
+      "perceptible": "A white animal on brown ground, and the count of such days each winter, 1950 beside now."
+    },
+    {
+      "slug": "beech-trees-no-longer-seeding-together",
+      "name": "Beech trees no longer seeding together",
+      "system": "land",
+      "kind": "timing",
+      "oneLine": "European beech used to seed heavily in the same few years and barely in between; as summers warm, trees seed more often and less in unison.",
+      "figure": {
+        "value": "five times",
+        "label": "as often as before: the weather signal for heavy seeding, at one English beech wood over 39 years",
+        "ref": "bogdziewicz2021",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Beech, oak and spruce drop very large seed crops in the same years across wide areas, with near-failures in between. Seeding together improves pollination by wind, and the lean years starve seed-eating animals so that the big years overwhelm them.",
+      "keptBy": "In beech the signal is weather: a cold summer followed by a warm one is the signal for a heavy seed crop. Wide swings from year to year are the point of the strategy.",
+      "outOfStep": "At one English wood, 139 beech trees followed for 39 years produced more seed overall, but with smaller swings between years and less agreement among trees. The weather signal came five times as often, and trees stopped responding to it. Across 50 long records from the whole range of European beech, year-to-year variation fell most where June and July maximum temperatures rose fastest, and crop failures became rarer over four decades.",
+      "drivers": [
+        "Warmer summers",
+        "Weather signal no longer followed"
+      ],
+      "tempo": "cumulative",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "At the English site pollination became less effective and more seed was lost to seed eaters, so the gain in seed numbers did not benefit the trees.",
+          "level": "observed",
+          "refs": [
+            "bogdziewicz2020"
+          ]
+        },
+        "second": {
+          "text": "Seed able to grow declined there over 40 years even as raw seed counts rose, most of all in large trees.",
+          "level": "observed",
+          "refs": [
+            "bogdziewicz2023"
+          ]
+        },
+        "third": {
+          "text": "A steadier seed supply could mean steadier numbers of voles and mice, and with them ticks and hantavirus cases. Nobody has measured whether this has happened.",
+          "level": "plausible",
+          "refs": []
+        }
+      },
+      "affected": "Beech forests across Europe, the animals that eat beech seed, and through them people: in Germany hantavirus infections follow bank vole numbers, which follow the beech seed crop of the year before.",
+      "travels": "Through time more than space. In southern Germany tick numbers follow the beech seed crop of two years earlier; human hantavirus infections in Germany follow that of one year earlier.",
+      "amplifies": "The rate of local warming. Breakdown was greatest where summer temperatures rose fastest, whatever the site's average climate, so cool sites are not protected.",
+      "dampens": "None was identified in the studies read.",
+      "tipping": null,
+      "surprise": "More seeds, fewer seedlings. The main beneficiaries of the larger seed crops are the animals that eat the seed, not the trees.",
+      "claims": [
+        {
+          "text": "Seed production of English beech became less variable between years and less synchronised among trees over 39 years.",
+          "level": "observed",
+          "refs": [
+            "bogdziewicz2020"
+          ]
+        },
+        {
+          "text": "Across 50 long-term records, the decline in variability was greatest where summer maximum temperatures rose fastest.",
+          "level": "correlation",
+          "refs": [
+            "foest2024"
+          ]
+        },
+        {
+          "text": "In other tree species that seed in this way the pattern is changing too, but the direction of change varies.",
+          "level": "observed",
+          "refs": [
+            "hacketpain2021"
+          ]
+        },
+        {
+          "text": "In seven German federal states, 2001 to 2012, human hantavirus infections were highly correlated with bank vole numbers in the same year and beech seed crops the year before.",
+          "level": "correlation",
+          "refs": [
+            "reil2015"
+          ]
+        },
+        {
+          "text": "A forecast of young tick numbers in southern Germany from beech seed two years earlier and temperature explained 93.4% of the variation in a nine-year series.",
+          "level": "correlation",
+          "refs": [
+            "brugger2018"
+          ]
+        }
+      ],
+      "evidenceEnds": "The loss to the trees is measured at one English site. That the breakdown has already changed vole, tick or disease cycles is not shown anywhere. Seed-crop records for Berlin and Brandenburg were not looked up.",
+      "weakFit": "The fit is good: trees that kept time with each other are drifting apart. But the cause rests on a pattern across sites, not an experiment, and other tree species show changes in both directions.",
+      "berlin": {
+        "visible": false,
+        "note": "No seed-crop record for Berlin or Brandenburg was looked up. The German link from beech seed to voles and hantavirus covers seven federal states."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "German weather service phenology files",
+          "measures": "Dates of fruit ripening for some forest trees; not the size of the seed crop",
+          "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/",
+          "access": "Open file server, no login",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Use yearly counts of beech seed to warn of vole, hantavirus and tick years one to two years ahead.",
+        "actor": 5
+      },
+      "perceptible": "A wood's shared decision to seed or not: past years in which every tree agrees, and recent years in which they no longer do."
+    },
+    {
+      "slug": "early-growth-caught-by-late-frost",
+      "name": "Early growth caught by late frost",
+      "system": "land",
+      "kind": "timing",
+      "oneLine": "In April 2017 fruit trees across Europe, in flower early after a very warm March, were hit by frosts below minus 5 °C; German cherries had flowered twelve days early.",
+      "figure": {
+        "value": "€3.3 billion",
+        "label": "estimated losses across Europe from the April 2017 frost, of which about €600 million was insured",
+        "ref": "munichre2018",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "observed",
+      "inStep": "Trees open leaves and flowers at a time when the last hard frost has usually passed. Trees from regions where late frost was always common leaf out cautiously; European and East Asian trees react quickly to warm air.",
+      "keptBy": "Warmth sets the start of growth. In early springs short days raise the amount of warmth a tree needs before leafing, which acts as a brake.",
+      "outOfStep": "Both the start of growth and the last frost are moving earlier, and the risk depends on which moves faster. From 1959 to 2017 the risk of late spring frost fell in North America and rose in Europe and Asia. In central France in April 2021, frosts that came after growth had started were 2 °C colder than in pre-industrial conditions according to observations, because earlier bud burst exposes young leaves to more winter-like nights.",
+      "drivers": [
+        "Warmer late winter and early spring",
+        "Cold outbreaks in April",
+        "Tree species that react fast"
+      ],
+      "tempo": "episodic",
+      "reach": "continent",
+      "pace": "years",
+      "cascade": {
+        "first": {
+          "text": "Blossom and young leaves are killed. In 2017 losses reached about €3.3 billion across Europe, with Italy and France at about €1 billion each.",
+          "level": "observed",
+          "refs": [
+            "munichre2018"
+          ]
+        },
+        "second": {
+          "text": "About €600 million of the 2017 loss was insured, so about four-fifths of it was not.",
+          "level": "observed",
+          "refs": [
+            "munichre2018"
+          ]
+        },
+        "third": {
+          "text": "Insects and birds that feed on the frosted leaves may go short. No measurement of this was found.",
+          "level": "plausible",
+          "refs": []
+        }
+      },
+      "affected": "Fruit and wine growers first: in 2017 Italy and France each lost about €1 billion. Forests too: an estimated 35% of European temperate forest area faces increasing late-frost damage.",
+      "travels": "A cold outbreak is a continental weather pattern, but the damage is decided locally, by slope, by hollows where cold air collects, and by the variety grown.",
+      "amplifies": "A very warm March followed by a northerly outbreak; species that respond most strongly to warmth; maritime and coastal areas.",
+      "dampens": "Later-flowering varieties, frost protection in orchards, and the trees' own day-length brake in early springs.",
+      "tipping": null,
+      "surprise": "A climate with fewer frosty days can bring more frost damage. And not everywhere: on the Luxembourg Moselle, frost years in vineyards are projected to be 40% fewer in 2021 to 2050 than in 1961 to 1990.",
+      "claims": [
+        {
+          "text": "German apple flowering in 2017 averaged 20 April, seven days earlier than the 1992 to 2016 mean, and cherry was twelve days early. Frosts below minus 5 °C followed.",
+          "level": "observed",
+          "refs": [
+            "munichre2018"
+          ]
+        },
+        {
+          "text": "Human-caused warming made the April 2021 frost after the start of growth in central France 50% more likely, with a range of 10 to 110%. Climate models underestimate the observed trend, which is unexplained.",
+          "level": "causal",
+          "refs": [
+            "vautard2023"
+          ]
+        },
+        {
+          "text": "Late-spring frost risk from 1959 to 2017 decreased in North America and increased in Europe and Asia.",
+          "level": "observed",
+          "refs": [
+            "zohner2020"
+          ]
+        },
+        {
+          "text": "Across 27 European tree species the trend in frost risk differs by species and by place; it is not rising everywhere.",
+          "level": "observed",
+          "refs": [
+            "ma2019"
+          ]
+        },
+        {
+          "text": "About 35% of European temperate forest area is estimated to face increasing late-frost damage, against about 10% in North America.",
+          "level": "modelled",
+          "refs": [
+            "zohner2020"
+          ]
+        }
+      ],
+      "evidenceEnds": "No trend in frosts after bud burst was found for Germany or Berlin. A long study of lowland Switzerland and Germany exists but could not be read. Effects on wildlife were not found measured.",
+      "weakFit": "The frost has not changed its habits; growth has moved towards it. And the claim that late frost is getting worse everywhere is not supported: trends differ by region, and risk has fallen in North America.",
+      "berlin": {
+        "visible": true,
+        "note": "It could be measured: the German weather service publishes fruit flowering dates and station minimum temperatures. The apple flowering file used for this project has no Berlin records after 1990."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "German weather service phenology files",
+          "measures": "Flowering dates of fruit trees by station and year",
+          "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/",
+          "access": "Open file server, no login",
+          "api": null
+        },
+        {
+          "name": "PEP725, the Pan European Phenology database",
+          "measures": "Dates of leaf-out, flowering and other plant stages across Europe, from 1868",
+          "url": "http://www.pep725.eu/",
+          "access": "Stated as open for science, research and education; a login is shown",
+          "api": null
+        },
+        {
+          "name": "MODIS land-surface phenology (MCD12Q2)",
+          "measures": "Yearly green-up dates seen from satellite at 500 metres, from 2001",
+          "url": "https://cmr.earthdata.nasa.gov/search/collections.json?short_name=MCD12Q2",
+          "access": "Free from NASA",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Later-flowering varieties, orchard sites above cold-air hollows, and frost insurance and warning services.",
+        "actor": 5
+      },
+      "perceptible": "The number of days between a tree's first open leaf and the last frost of that year: a margin that has always existed and is now sometimes negative."
+    },
+    {
+      "slug": "spring-that-starts-weeks-earlier",
+      "name": "Spring that starts weeks earlier",
+      "system": "land",
+      "kind": "trend",
+      "oneLine": "Hazel in Germany now begins to flower on 14 February on average, against 3 March in 1961 to 1990, while day length stays what it always was.",
+      "figure": {
+        "value": "17 days",
+        "label": "earlier start of hazel flowering in Germany: 3 March in 1961 to 1990, 14 February in 1991 to 2020",
+        "ref": "ubel2023",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "plausible",
+      "inStep": "Trees and shrubs time leaf-out and flowering by three signals. Winter cold releases the buds from their rest, spring warmth drives their growth, and in some species day length holds them back from starting too early. In a chamber experiment on 36 woody species, cold mattered far more than day length.",
+      "keptBy": "Counted cold, counted warmth and day length. Year-to-year scatter was always large: UK first-flowering dates differ by 66 days between the earliest and latest years on record.",
+      "outOfStep": "Warmth now comes earlier, winters give less cold, and day length cannot change. Across Europe from 1971 to 2000, spring and summer plant stages advanced 2.5 days a decade. Germany's environment agency puts the flowering of its marker plants 12 to 22 days earlier in 2025 than in 1960. The response is weakening: European trees advanced 4.0 days per degree of warming in 1980 to 1994 and 2.3 days in 1999 to 2013.",
+      "drivers": [
+        "Warmer winters and springs",
+        "Less winter cold for buds",
+        "Day length unchanged",
+        "City warmth"
+      ],
+      "tempo": "cumulative",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "The growing season lengthens: in Germany by more than 26 days in trend since 1961.",
+          "level": "observed",
+          "refs": [
+            "uba2026"
+          ]
+        },
+        "second": {
+          "text": "Earlier greening draws down soil water in spring and carries the shortage into summer across the Northern Hemisphere.",
+          "level": "observed",
+          "refs": [
+            "lian2020"
+          ]
+        },
+        "third": {
+          "text": "In warm growing regions winters may stop giving fruit and nut trees the cold they need. In California the area with reliable winter cold for many tree crops is projected to shrink by 50 to 75% by mid-century.",
+          "level": "modelled",
+          "refs": [
+            "luedeling2009a"
+          ]
+        }
+      },
+      "affected": "Every temperate wood, park and orchard. Fruit growers in warm regions are most exposed to the loss of winter cold; for Germany as a whole no significant trend in winter cold for orchards was found.",
+      "travels": "Up mountains. In the Alps the delay of leaf-out with height shrank from 34 days per 1,000 metres in 1960 to 22 days in 2016.",
+      "amplifies": "Cities: first flowering in the UK is 5 days earlier in urban than in rural settings. Warmer winters at height.",
+      "dampens": "Short days in early springs raise the warmth a tree needs before leafing, and too little winter cold slows the advance.",
+      "tipping": "A fruit variety stops flowering evenly once winter cold falls below what it needs. This is projected for warm regions and was not found in Germany.",
+      "surprise": "Warmer winters can delay spring. On the Tibetan Plateau spring green-up advanced, then retreated from the mid-1990s despite continued warming; a published reply disputes the cause.",
+      "claims": [
+        {
+          "text": "About 90% of spring and summer trends in European wild plants from 1951 to 2018 run towards earlier dates, about 60% of them significant, and they are attributed to winter and spring warming.",
+          "level": "causal",
+          "refs": [
+            "menzel2020"
+          ]
+        },
+        {
+          "text": "At Berlin stations hazel flowered 12.5 days earlier and oak leafed out 11.3 days earlier in 1991 to 2020 than in 1961 to 1990. Worked out for this project from German weather service files; not reviewed.",
+          "level": "observed",
+          "refs": [
+            "dwd2024"
+          ]
+        },
+        {
+          "text": "The advance per degree of warming fell by 40% between 1980 to 1994 and 1999 to 2013 across seven European tree species. Whether less winter cold or day length is the cause is debated.",
+          "level": "observed",
+          "refs": [
+            "fu2015"
+          ]
+        },
+        {
+          "text": "Only 35% of 173 woody species tested rely on day length as a signal for leaf-out, which cuts against the idea that day length holds most trees back.",
+          "level": "observed",
+          "refs": [
+            "zohner2016"
+          ]
+        },
+        {
+          "text": "Winter cold for German orchards shows no significant trend for the country as a whole; the authors expect winter warmth, not lost cold, to be the difficulty.",
+          "level": "observed",
+          "refs": [
+            "luedeling2009b"
+          ]
+        },
+        {
+          "text": "Warming experiments underpredict the advance seen outdoors, 8.5 times for flowering and 4.0 times for leafing.",
+          "level": "observed",
+          "refs": [
+            "wolkovich2012"
+          ]
+        }
+      ],
+      "evidenceEnds": "Nobody has shown that the changed order of leafing among tree species has altered which trees make up a forest. Harm from lost winter cold is projected for warm regions, not measured in Germany. The Berlin figures are an unreviewed calculation from stations that changed over time.",
+      "weakFit": "This is a trend more than a mismatch: one date moving one way. The fixed partner is day length, which was never a living thing. The harm, where there is any, lies in other records such as frost and bird food.",
+      "berlin": {
+        "visible": true,
+        "note": "Yes. Weather service observers in Berlin record hazel, forsythia, elder and oak. Forsythia flowered 12.3 days earlier in 1991 to 2020 than in 1961 to 1990, by a calculation made for this project and not reviewed."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "German weather service phenology files",
+          "measures": "Dates of flowering, leaf-out and fruit ripening by station and year, back to 1951 and earlier at some sites",
+          "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/",
+          "access": "Open file server, no login",
+          "api": null
+        },
+        {
+          "name": "PEP725, the Pan European Phenology database",
+          "measures": "Almost 12 million dated records of plant stages across Europe, from 1868",
+          "url": "http://www.pep725.eu/",
+          "access": "Stated as open for science, research and education; a login is shown",
+          "api": null
+        },
+        {
+          "name": "MODIS land-surface phenology (MCD12Q2)",
+          "measures": "Yearly green-up dates seen from satellite at 500 metres, from 2001",
+          "url": "https://cmr.earthdata.nasa.gov/search/collections.json?short_name=MCD12Q2",
+          "access": "Free from NASA",
+          "api": null
+        },
+        {
+          "name": "PhenoCam",
+          "measures": "Half-hourly camera pictures of vegetation at over 700 sites, mostly in North America, since 2008",
+          "url": "https://phenocam.nau.edu/webcam/",
+          "access": "Public, in near real time",
+          "api": "https://phenocam.nau.edu/api/"
+        }
+      ],
+      "lead": {
+        "text": "Keep the volunteer observer network staffed, and choose fruit varieties that need less winter cold and flower later.",
+        "actor": 5
+      },
+      "perceptible": "The three clocks inside one bud, cold counted, warmth counted, day length fixed, and the day each is satisfied, for a Berlin oak now and sixty years ago."
+    },
+    {
+      "slug": "old-seasonal-calendars-and-todays-dates",
+      "name": "Old seasonal calendars against today's dates",
+      "system": "land",
+      "kind": "trend",
+      "oneLine": "Mountain cherry in Kyoto reached full flower on 25 March in 2023, the earliest date in a record kept since the year 812.",
+      "figure": {
+        "value": "25 March",
+        "label": "full flowering in Kyoto in 2023, the earliest date in a record of 838 dated years since 812",
+        "ref": "owid2026",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "plausible",
+      "inStep": "A seasonal calendar names an event for a fixed stretch of days and expects it back there each year. The Japanese calendar of 72 short seasons came from China and was rewritten for Japan in 1685. It places 'First cherry blossoms' on 26 to 30 March and 'First frost' on 23 to 27 October.",
+      "keptBy": "Nothing held event and date together except a climate that stayed within bounds. The events always wandered: in the open Kyoto record, flowering dates before 1850 lie as much as 38 days apart.",
+      "outOfStep": "By an unreviewed calculation made for this project from the open Kyoto record, full flowering averaged 15 April over the dated years from 812 to 1850 and 4 April over 1997 to 2026. The two earliest dates in the record are 2023 and 2021. In Burgundy the grape harvest at Beaune began on 28 September on average from 1354 to 1987, and 13 days earlier in 1988 to 2018. In the UK, 406 plant species first flower almost a month earlier after 1986 than before.",
+      "drivers": [
+        "Warmer late winter and spring",
+        "City warmth",
+        "Fewer official observers"
+      ],
+      "tempo": "cumulative",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Record-early years appear. Kyoto's full flowering on 26 March 2021 was the earliest in over 1,200 years, and human influence made such a date 15 times more likely.",
+          "level": "causal",
+          "refs": [
+            "christidis2022"
+          ]
+        },
+        "second": {
+          "text": "Festivals and visits planned around a date can miss the event. Researchers warn of serious effects on Kyoto's economy but give no figure.",
+          "level": "plausible",
+          "refs": [
+            "christidis2022"
+          ]
+        },
+        "third": {
+          "text": "If observing is cut back, the drift itself goes unrecorded. Japan's weather agency announced in 2020 a cut from 34 plant and 23 animal species at 105 stations to 6 plant stages at 9 sites.",
+          "level": "plausible",
+          "refs": [
+            "primack2021",
+            "doi2021"
+          ]
+        }
+      },
+      "affected": "People who keep seasonal customs, festival and tourism trades, and anyone who learns the seasons from a calendar. In Kyoto about half of the shift in flowering is put down to city warmth.",
+      "travels": "Through time. A calendar fixed in 1685 is read today in a different climate; the precedent for repair is that same rewriting.",
+      "amplifies": "Cities. About half of Kyoto's shift of over a week is attributed to urban warming.",
+      "dampens": "Calendars can be rewritten from observed dates, as Japan's was in 1685.",
+      "tipping": null,
+      "surprise": "The old calendar's cherry season, 26 to 30 March, was early when written: full flowering averaged 16 April in the 1600s. Warming has moved the blossom towards the calendar date. This is a reading made for this project, not a published finding.",
+      "claims": [
+        {
+          "text": "Kyoto's 2021 full flowering on 26 March was the earliest in over 1,200 years. Human influence has shifted the flowering season by over a week, about half of it through urban warming.",
+          "level": "causal",
+          "refs": [
+            "christidis2022"
+          ]
+        },
+        {
+          "text": "In the open Kyoto record the mean date of full flowering is 15 April for 812 to 1850 and 4 April for 1997 to 2026. Worked out for this project; not reviewed.",
+          "level": "observed",
+          "refs": [
+            "owid2026"
+          ]
+        },
+        {
+          "text": "The old calendar's cherry dates were early for their own time, and warming has brought the blossom towards them. An inference made for this project; the historical record is mountain cherry, not the variety used in modern forecasts.",
+          "level": "plausible",
+          "refs": [
+            "owid2026",
+            "medhurst2015"
+          ]
+        },
+        {
+          "text": "The Kyoto observatory's 1991 to 2020 normal for first frost is 24 November, a month after the calendar's 'First frost'. The frost date of 1685 is unknown, so how much of the gap is drift cannot be said.",
+          "level": "observed",
+          "refs": [
+            "jma2026",
+            "medhurst2015"
+          ]
+        },
+        {
+          "text": "In the longest series, leaf-out or flowering in 1985 to 2020 came 6 days (China) to 30 days (Switzerland) earlier than before 1950, as reported in the research institute's own summary of the study.",
+          "level": "observed",
+          "refs": [
+            "wsl2022",
+            "vitasse2022"
+          ]
+        },
+        {
+          "text": "Grape harvest at Beaune began 13 days earlier in 1988 to 2018 than its average for 1354 to 1987.",
+          "level": "observed",
+          "refs": [
+            "labbe2019"
+          ]
+        }
+      ],
+      "evidenceEnds": "No study testing the 72 seasons against observed dates was found. The calendar came from north China, so part of any gap is original. The historical record is mountain cherry; modern forecasts use another variety. The Korean observing network was not researched.",
+      "weakFit": "A calendar that was never exact cannot simply fall out of rhythm. The defensible claim is narrower: a few recent years lie beyond the early edge of the old spread. For cherry, the event has moved towards the calendar date.",
+      "berlin": {
+        "visible": true,
+        "note": "Germany has a ready-made seasonal calendar: the weather service's ten seasons, each marked by a plant such as hazel, forsythia, apple, elder, lime or oak, with open records from Berlin stations."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "Kyoto cherry full-flowering dates (Our World in Data copy)",
+          "measures": "Day of the year of full flowering of mountain cherry in Kyoto, 812 to 2026",
+          "url": "https://ourworldindata.org/grapher/date-of-the-peak-cherry-tree-blossom-in-kyoto",
+          "access": "Free download as a table",
+          "api": null
+        },
+        {
+          "name": "Japan Meteorological Agency seasonal observations",
+          "measures": "Dates of cherry flowering and full bloom, plum, ginkgo and maple colour, by station, since 1953",
+          "url": "https://www.data.jma.go.jp/sakura/data/index.html",
+          "access": "Free; tables as PDF and CSV",
+          "api": null
+        },
+        {
+          "name": "German weather service phenology files",
+          "measures": "Dates of the marker plants of the ten German seasons, by station and year",
+          "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/",
+          "access": "Open file server, no login",
+          "api": null
+        },
+        {
+          "name": "Nature's Calendar (Woodland Trust)",
+          "measures": "Volunteer records of first leaf, flower, arrival and fruit in the UK",
+          "url": "https://naturescalendar.woodlandtrust.org.uk/analysis/",
+          "access": "How researchers obtain the records was not stated on the page opened",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Write a local calendar of 72 seasons from observed dates, revise it every decade, and recruit observers for the events the agencies have dropped.",
+        "actor": 3
+      },
+      "perceptible": "For each of 72 seasons, the historical spread of dates as a band and this year's date as a mark inside it or, more and more often, before it."
+    },
+    {
+      "slug": "early-flowers-and-their-pollinators",
+      "name": "Early flowers and their pollinators",
+      "system": "land",
+      "kind": "timing",
+      "oneLine": "In northern Japan a spring woodland flower opens before bumblebee queens emerge when snow melts early, and sets less seed; in Germany plants and pollinators have moved closer together.",
+      "figure": {
+        "value": "6 days",
+        "label": "without flowers caused severe losses in three mason bee species, in flight-cage experiments",
+        "ref": "schenk2018",
+        "level": "causal"
+      },
+      "core": "correlation",
+      "harm": "plausible",
+      "inStep": "Early flowers and early insects, such as bumblebee queens that have come through winter and solitary bees, both start by temperature or snowmelt, though not by the same thermometer. In northern Japan the woodland flower Corydalis ambigua follows warmth at the surface after snowmelt, and bumblebee queens emerge when the soil reaches 6 °C.",
+      "keptBy": "Similar signals. A review finds that plants and pollinators living in the same place tend to respond alike to their surroundings.",
+      "outOfStep": "Both sides are moving earlier, usually together. Ten wild bee species in north-eastern North America advanced 10.4 days over about 130 years, at rates indistinguishable from their host plants. In Germany since the 1980s, plants that used to lag behind their pollinators have caught up. Gaps open in places: in Japan when snow melts early and the soil warms slowly, and across field sites of differing warmth, where pasqueflower advanced 1.3 days per 0.1 °C against 0.4 days for one mason bee.",
+      "drivers": [
+        "Earlier snowmelt",
+        "Warmer springs",
+        "Different signals for flower and bee"
+      ],
+      "tempo": "seasonal",
+      "reach": "site",
+      "pace": "years",
+      "cascade": {
+        "first": {
+          "text": "In northern Japan, seed production of Corydalis ambigua fell when flowering came before bumblebee emergence, in 19 years of monitoring and a snow-removal experiment.",
+          "level": "causal",
+          "refs": [
+            "kudo2019"
+          ]
+        },
+        "second": {
+          "text": "In flight cages, a six-day gap with bees out before the flowers caused severe losses in three mason bee species, including fewer female offspring.",
+          "level": "causal",
+          "refs": [
+            "schenk2018"
+          ]
+        },
+        "third": {
+          "text": "Shorter flight periods that overlap less may thin the cover of pollination through the season. Flight dates were measured; pollination itself was not.",
+          "level": "plausible",
+          "refs": [
+            "duchenne2020"
+          ]
+        }
+      },
+      "affected": "Early-flowering plants in places timed by snowmelt, and specialist bees: a mason bee that collects pollen from few plants lost brood after only three days. Common bees that visit many plants appear to keep pace. Effects on crops were not shown.",
+      "travels": "No tie between distant places was found. The effect is local and decided year by year.",
+      "amplifies": "Early snowmelt followed by slow soil warming; warm springs, when the losses were higher; bees that depend on few plants.",
+      "dampens": "Bees that visit many plants, long flowering periods, and many partner species. A review judges that pollination networks are probably robust to warming.",
+      "tipping": null,
+      "surprise": "In Germany warming has so far brought plants and pollinators closer together, because the plants were the ones lagging behind.",
+      "claims": [
+        {
+          "text": "Ten North American bee species advanced by 10.4 days over about 130 years, keeping pace with their host plants.",
+          "level": "observed",
+          "refs": [
+            "bartomeus2011"
+          ]
+        },
+        {
+          "text": "German records since the 1980s show plant and pollinator timing becoming more synchronised, not less. The authors warn that the trend could overshoot.",
+          "level": "observed",
+          "refs": [
+            "freimuth2022"
+          ]
+        },
+        {
+          "text": "Early snowmelt lowers seed set in one Japanese spring flower by separating it from its bumblebees.",
+          "level": "causal",
+          "refs": [
+            "kudo2013",
+            "kudo2019"
+          ]
+        },
+        {
+          "text": "The mean flight date of over 2,000 European pollinator species is 6 days earlier over 60 years, and flight periods are 2 days shorter, with less overlap among species.",
+          "level": "observed",
+          "refs": [
+            "duchenne2020"
+          ]
+        },
+        {
+          "text": "Reviews find that mistiming has been shown to affect seed production only in a few cases, that work on pollinator populations is lacking, and that evidence of mistiming between partners that benefit each other is limited.",
+          "level": "observed",
+          "refs": [
+            "forrest2015",
+            "renner2018"
+          ]
+        }
+      ],
+      "evidenceEnds": "No study read shows mistiming driving a decline in any pollinator or plant population. How often wild bees meet a week without flowers is unmeasured. No long German series of bee emergence dates was found.",
+      "weakFit": "For common bees and garden flowers in Berlin, 'out of step' is not supported: the German record shows the two coming together. The clear cases are a snowmelt flower in Japan and bees in cages.",
+      "berlin": {
+        "visible": true,
+        "note": "Dated sightings of flowers and insects in Germany are open through GBIF, and the weather service records flowering of willow, fruit trees and coltsfoot. What German records show so far is the two coming together."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "GBIF",
+          "measures": "Dated records of plants and insects, used to compare their timing in Germany since the 1980s",
+          "url": "https://techdocs.gbif.org/en/openapi/",
+          "access": "Free; most use needs no login",
+          "api": "https://techdocs.gbif.org/en/openapi/"
+        },
+        {
+          "name": "German weather service phenology files",
+          "measures": "Flowering dates of willow, fruit trees and other plants by station and year",
+          "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/",
+          "access": "Open file server, no login",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Plant for an unbroken run of flowers from February to October, with early willows and bulbs.",
+        "actor": 1
+      },
+      "perceptible": "The gap, in days, between a plant's first open flower and the first bee on it, year after year."
+    },
+    {
+      "slug": "an-autumn-that-barely-moves",
+      "name": "An autumn that barely moves",
+      "system": "land",
+      "kind": "trend",
+      "oneLine": "At Berlin stations oak leaves now open about 11 days earlier but turn colour on almost the same date, by an unreviewed calculation from German weather service records.",
+      "figure": {
+        "value": "0.36 days",
+        "label": "later per decade: the average shift of autumn leaf colouring across Europe, 1951 to 2018",
+        "ref": "parmesan2022",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Autumn leaf fall depends more on day length and less on temperature than spring leaf-out does. Across Europe, leaf colouring comes about 1.0 day later for each degree of warming, against 2.5 days earlier for spring.",
+      "keptBy": "Shortening days, with temperature, drought and the tree's own balance of sugars as further influences.",
+      "outOfStep": "Spring has moved a great deal and autumn little, and not always later. In Europe from 1951 to 2018 leaf colouring was delayed in 57% of records, by 0.36 days a decade on average. Germany's growing season is longer by more than 26 days in trend since 1961. Experiments and long records suggest a limit: a more productive spring and summer brings leaf ageing forward, and warming before the summer solstice advances its start by 1.9 days per degree.",
+      "drivers": [
+        "Warmer springs",
+        "Warmer autumns",
+        "Day length unchanged",
+        "Productive early season"
+      ],
+      "tempo": "cumulative",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "The leafy season is longer, and the gain is mostly at the spring end. In Germany it is more than 26 days longer in trend since 1961.",
+          "level": "observed",
+          "refs": [
+            "uba2026"
+          ]
+        },
+        "second": {
+          "text": "Warm autumns raise the carbon released by northern land more than the carbon taken up, so a longer season does not simply store more.",
+          "level": "correlation",
+          "refs": [
+            "piao2008"
+          ]
+        },
+        "third": {
+          "text": "After warm springs, plant growth later in the year is lower across about 15% of northern land and higher across about 5%.",
+          "level": "correlation",
+          "refs": [
+            "buermann2018"
+          ]
+        }
+      },
+      "affected": "Temperate forests and their carbon balance; soil animals waiting for leaf litter, migrants waiting for fruit, and animals that take their signal for winter rest from autumn. Little of this has been measured.",
+      "travels": "Through the year. A warm spring is felt months later, as lower growth in summer or autumn over about 15% of northern land. Current models predict the opposite balance.",
+      "amplifies": "Warm, productive springs and early summers, which may bring the end of the season forward.",
+      "dampens": "Day length, and warmth after the summer solstice, which slows leaf ageing by 2.6 days per degree.",
+      "tipping": null,
+      "surprise": "An early spring can end the year early. Including this effect turned one projection for 2100 from a delay of two to three weeks into an advance of three to six days.",
+      "claims": [
+        {
+          "text": "European leaf colouring moved 0.36 days later per decade on average over 1951 to 2018, while about 90% of spring and summer trends ran earlier.",
+          "level": "observed",
+          "refs": [
+            "parmesan2022",
+            "menzel2020"
+          ]
+        },
+        {
+          "text": "At Berlin stations oak leaf colouring moved from 14 to 15 October between 1961 to 1990 and 1991 to 2020, while leaf-out moved 11.3 days earlier. Worked out for this project from German weather service files; not reviewed.",
+          "level": "observed",
+          "refs": [
+            "dwd2024"
+          ]
+        },
+        {
+          "text": "In the authors' experiments, raising productivity in spring and summer brought leaf ageing forward.",
+          "level": "causal",
+          "refs": [
+            "zani2020"
+          ]
+        },
+        {
+          "text": "At 40 measuring towers in temperate and northern ecosystems no significant negative link was found between a season's photosynthesis and when leaves aged, and open-air carbon dioxide experiments mostly show unchanged or later leaf fall.",
+          "level": "observed",
+          "refs": [
+            "lu2022",
+            "norby2021"
+          ]
+        },
+        {
+          "text": "Germany's growing season reached about 248 days in 2024, a record.",
+          "level": "observed",
+          "refs": [
+            "uba2026"
+          ]
+        }
+      ],
+      "evidenceEnds": "Whether productive springs shorten the season in real forests is in dispute, and projections to 2100 differ even in direction. Consequences for litter, fruit and overwintering animals are described in a review but hardly measured.",
+      "weakFit": "Autumn is the least out-of-rhythm season in the Berlin records. The story is its contrast with a fast-moving spring, within one tree, not autumn drifting.",
+      "berlin": {
+        "visible": true,
+        "note": "Yes. Weather service observers record leaf colouring and leaf fall of oak in Berlin; mean leaf fall for 1991 to 2020 was 1 November, by a calculation made for this project and not reviewed."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "German weather service phenology files",
+          "measures": "Dates of leaf colouring and leaf fall by station and year",
+          "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/",
+          "access": "Open file server, no login",
+          "api": null
+        },
+        {
+          "name": "PEP725, the Pan European Phenology database",
+          "measures": "Dates of leaf colouring and other plant stages across Europe, from 1868",
+          "url": "http://www.pep725.eu/",
+          "access": "Stated as open for science, research and education; a login is shown",
+          "api": null
+        },
+        {
+          "name": "MODIS land-surface phenology (MCD12Q2)",
+          "measures": "Yearly dates of leaf ageing and end of season seen from satellite at 500 metres, from 2001",
+          "url": "https://cmr.earthdata.nasa.gov/search/collections.json?short_name=MCD12Q2",
+          "access": "Free from NASA",
+          "api": null
+        },
+        {
+          "name": "PhenoCam",
+          "measures": "Half-hourly camera pictures of vegetation at over 700 sites, mostly in North America, since 2008",
+          "url": "https://phenocam.nau.edu/webcam/",
+          "access": "Public, in near real time",
+          "api": "https://phenocam.nau.edu/api/"
+        }
+      ],
+      "lead": {
+        "text": "Add autumn stages and street trees to volunteer recording, where records are thin.",
+        "actor": 3
+      },
+      "perceptible": "The year as a band whose spring edge has moved about eleven days in Berlin while its autumn edge has hardly moved."
+    },
+    {
+      "slug": "longer-seasons-for-pollen-ticks-and-bark-beetles",
+      "name": "Longer seasons for pollen, ticks, bark beetles",
+      "system": "land",
+      "kind": "trend",
+      "oneLine": "North American pollen seasons lengthened by 20 days between 1990 and 2018, ticks in Germany are active all year, and spruce bark beetles are projected to fit in extra generations.",
+      "figure": {
+        "value": "20 days",
+        "label": "longer pollen season in North America, 1990 to 2018, about half of it attributed to human-caused warming",
+        "ref": "anderegg2021",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "plausible",
+      "inStep": "Insects and ticks develop by accumulated warmth, and winter cold closes their season. Across twentieth-century Sweden the spruce bark beetle completed one generation a year. In Germany the common tick was rarely found in the colder months. Hazel and alder open the pollen year in early spring.",
+      "keptBy": "Temperature thresholds for swarming and development, winter cold, and for trees the warmth needed to flower. How far these cycles used to vary from year to year was not found.",
+      "outOfStep": "The warm part of the year is widening, so cycles tied to one season run longer or fit in more often, while forestry, health advice and allergy calendars keep their dates. Of 17 northern stations with long pollen records, 11 show a longer season, by 0.9 days a year on average. A German study from 2020 to 2022 found both main tick species active all year. For southern Sweden, models have the bark beetle starting a second generation in half of all years around mid-century.",
+      "drivers": [
+        "Warmer winters and springs",
+        "Longer warm season",
+        "Rising carbon dioxide"
+      ],
+      "tempo": "cumulative",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "People with allergies meet pollen earlier and for longer. In North America the season lengthened by 20 days and pollen in the air rose by 21% from 1990 to 2018.",
+          "level": "observed",
+          "refs": [
+            "anderegg2021"
+          ]
+        },
+        "second": {
+          "text": "More beetle generations meet spruce weakened by drought. Germany lost 501,000 hectares of tree cover from January 2018 to April 2021; the share due to extra generations has not been separated from drought.",
+          "level": "plausible",
+          "refs": [
+            "thonfeld2022"
+          ]
+        },
+        "third": {
+          "text": "A longer tick season may mean more tick-borne disease, but reviewers find it difficult to name climate change as the main cause of the rise.",
+          "level": "plausible",
+          "refs": [
+            "gray2009"
+          ]
+        }
+      },
+      "affected": "People with pollen allergies, people and pets exposed to ticks, and those who own or use spruce forest.",
+      "travels": "Pollen travels. In Bavaria it was in the air a median 17 days before local plants flowered, and in 63% of cases its source was not local.",
+      "amplifies": "Spruce weakened by drought; cities, where pollen amounts have risen more than in the countryside.",
+      "dampens": "Mixed forests and cold snaps are possible brakes; none was measured in the studies read.",
+      "tipping": "One more beetle generation in a year is a step, not a slope. In models for southern Sweden a second generation starts in 63 to 81% of years by 2100.",
+      "surprise": "Across Europe, warmer temperatures do not appear to be the main reason for more pollen in the air; the authors point to rising carbon dioxide.",
+      "claims": [
+        {
+          "text": "About half of the lengthening of North American pollen seasons from 1990 to 2018 is attributed to human-caused warming.",
+          "level": "causal",
+          "refs": [
+            "anderegg2021"
+          ]
+        },
+        {
+          "text": "In Bavaria from 1987 to 2017, hazel and alder pollen seasons started up to 2 days earlier each year.",
+          "level": "observed",
+          "refs": [
+            "menzel2021"
+          ]
+        },
+        {
+          "text": "Ticks were active all year in a German study of 2020 to 2022; a third of the ticks taken from dogs and cats in winter 2020 to 2021 were the common tick. Whether winter activity has increased is not established.",
+          "level": "observed",
+          "refs": [
+            "probst2023"
+          ]
+        },
+        {
+          "text": "For much of Europe, factors other than climate are becoming more important for where ticks are found.",
+          "level": "correlation",
+          "refs": [
+            "medlock2013"
+          ]
+        },
+        {
+          "text": "More bark beetle generations with warming is a model result. Counts of generations per year in Germany were not found.",
+          "level": "modelled",
+          "refs": [
+            "jonsson2009",
+            "jakoby2019"
+          ]
+        },
+        {
+          "text": "Across Europe pollen amounts rose more in cities than in the countryside, and temperature did not appear to be a major factor.",
+          "level": "observed",
+          "refs": [
+            "ziello2012"
+          ]
+        }
+      ],
+      "evidenceEnds": "Extra beetle generations are modelled, not counted, for Germany. Older winter tick surveys to compare with are sparse. A national trend in German pollen seasons was not confirmed in a source that could be read.",
+      "weakFit": "This is one side speeding up more than two partners drifting apart. The fixed partner is a human calendar: forest work, and vaccination and allergy advice given by month.",
+      "berlin": {
+        "visible": true,
+        "note": "Ticks are active in winter in Germany, and a study of a Berlin forest exists, though only its title could be read. Hazel flowering dates for Berlin stations are in the weather service's open files."
+      },
+      "distant": [
+        {
+          "place": "Beyond the measuring site, Bavaria",
+          "text": "Early-season pollen measured in Bavaria came from non-local sources in 63% of cases, confirmed or partly confirmed in most by tracing the air back along its path.",
+          "level": "observed"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "German weather service phenology files",
+          "measures": "Flowering dates of hazel and other wind-pollinated plants, which mark the start of pollen release",
+          "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/",
+          "access": "Open file server, no login",
+          "api": null
+        },
+        {
+          "name": "PEP725, the Pan European Phenology database",
+          "measures": "Flowering dates across Europe, from 1868",
+          "url": "http://www.pep725.eu/",
+          "access": "Stated as open for science, research and education; a login is shown",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Mixed forests in place of spruce alone, street trees chosen for low-allergy pollen, and tick advice given all year.",
+        "actor": 4
+      },
+      "perceptible": "A generation counter for the beetle under the bark, one, then two, driven by the same warmth the visitor feels."
+    }
+  ],
+  "references": [
+    { "key": "both2001", "authors": "Both & Visser", "year": 2001, "title": "Adjustment to climate change is constrained by arrival date in a long-distance migrant bird", "venue": "Nature 411", "doi": "10.1038/35077063", "url": "https://doi.org/10.1038/35077063", "verified": true },
+    { "key": "both2006", "authors": "Both, Bouwhuis, Lessells & Visser", "year": 2006, "title": "Climate change and population declines in a long-distance migratory bird", "venue": "Nature 441", "doi": "10.1038/nature04539", "url": "https://doi.org/10.1038/nature04539", "verified": true },
+    { "key": "both2010", "authors": "Both et al.", "year": 2010, "title": "Avian population consequences of climate change are most severe for long-distance migrants in seasonal habitats", "venue": "Proceedings of the Royal Society B 277", "doi": "10.1098/rspb.2009.1525", "url": "https://doi.org/10.1098/rspb.2009.1525", "verified": true },
+    { "key": "visser1998", "authors": "Visser, van Noordwijk, Tinbergen & Lessells", "year": 1998, "title": "Warmer springs lead to mistimed reproduction in great tits (Parus major)", "venue": "Proceedings of the Royal Society B 265", "doi": "10.1098/rspb.1998.0514", "url": "https://doi.org/10.1098/rspb.1998.0514", "verified": true },
+    { "key": "visser2001", "authors": "Visser & Holleman", "year": 2001, "title": "Warmer springs disrupt the synchrony of oak and winter moth phenology", "venue": "Proceedings of the Royal Society B 268", "doi": "10.1098/rspb.2000.1363", "url": "https://doi.org/10.1098/rspb.2000.1363", "verified": true },
+    { "key": "reed2013a", "authors": "Reed, Grøtan, Jenouvrier, Sæther & Visser", "year": 2013, "title": "Population growth in a wild bird is buffered against phenological mismatch", "venue": "Science 340", "doi": "10.1126/science.1232870", "url": "https://doi.org/10.1126/science.1232870", "verified": true },
+    { "key": "reed2013b", "authors": "Reed, Jenouvrier & Visser", "year": 2013, "title": "Phenological mismatch strongly affects individual fitness but not population demography in a woodland passerine", "venue": "Journal of Animal Ecology 82", "doi": "10.1111/j.1365-2656.2012.02020.x", "url": "https://doi.org/10.1111/j.1365-2656.2012.02020.x", "verified": true },
+    { "key": "charmantier2008", "authors": "Charmantier et al.", "year": 2008, "title": "Adaptive phenotypic plasticity in response to climate change in a wild bird population", "venue": "Science 320", "doi": "10.1126/science.1157174", "url": "https://doi.org/10.1126/science.1157174", "verified": true },
+    { "key": "franks2018", "authors": "Franks et al.", "year": 2018, "title": "The sensitivity of breeding songbirds to changes in seasonal timing is linked to population change but cannot be directly attributed to the effects of trophic asynchrony on productivity", "venue": "Global Change Biology 24", "doi": "10.1111/gcb.13960", "url": "https://doi.org/10.1111/gcb.13960", "verified": true },
+    { "key": "samplonius2019", "authors": "Samplonius & Both", "year": 2019, "title": "Climate change may affect fatal competition between two bird species", "venue": "Current Biology 29", "doi": "10.1016/j.cub.2018.11.063", "url": "https://doi.org/10.1016/j.cub.2018.11.063", "verified": true },
+    { "key": "samplonius2021", "authors": "Samplonius et al.", "year": 2021, "title": "Strengthening the evidence base for temperature-mediated phenological asynchrony and its impacts", "venue": "Nature Ecology & Evolution 5", "doi": "10.1038/s41559-020-01357-0", "url": "https://doi.org/10.1038/s41559-020-01357-0", "verified": true },
+    { "key": "kharouba2018", "authors": "Kharouba et al.", "year": 2018, "title": "Global shifts in the phenological synchrony of species interactions over recent decades", "venue": "PNAS 115", "doi": "10.1073/pnas.1714511115", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5960279", "verified": true },
+    { "key": "parmesan2022", "authors": "Parmesan et al. (IPCC)", "year": 2022, "title": "Terrestrial and Freshwater Ecosystems and Their Services. Chapter 2 of Climate Change 2022: Impacts, Adaptation and Vulnerability", "venue": "IPCC Sixth Assessment Report, Working Group II", "doi": "10.1017/9781009325844.004", "url": "https://www.ipcc.ch/report/ar6/wg2/downloads/report/IPCC_AR6_WGII_Chapter02.pdf", "verified": true },
+    { "key": "saino2011", "authors": "Saino et al.", "year": 2011, "title": "Climate warming, ecological mismatch at arrival and population decline in migratory birds", "venue": "Proceedings of the Royal Society B 278", "doi": "10.1098/rspb.2010.1778", "url": "https://doi.org/10.1098/rspb.2010.1778", "verified": true },
+    { "key": "saino2004", "authors": "Saino et al.", "year": 2004, "title": "Ecological conditions during winter predict arrival date at the breeding quarters in a trans-Saharan migratory bird", "venue": "Ecology Letters 7", "doi": "10.1046/j.1461-0248.2003.00553.x", "url": "https://doi.org/10.1046/j.1461-0248.2003.00553.x", "verified": true },
+    { "key": "tottrup2012", "authors": "Tøttrup et al.", "year": 2012, "title": "Drought in Africa caused delayed arrival of European songbirds", "venue": "Science 338", "doi": "10.1126/science.1227548", "url": "https://doi.org/10.1126/science.1227548", "verified": true },
+    { "key": "haest2020", "authors": "Haest, Hüppop & Bairlein", "year": 2020, "title": "Weather at the winter and stopover areas determines spring migration onset, progress, and advancements in Afro-Palearctic migrant birds", "venue": "PNAS 117", "doi": "10.1073/pnas.1920448117", "url": "https://doi.org/10.1073/pnas.1920448117", "verified": true },
+    { "key": "helm2019", "authors": "Helm, Van Doren, Hoffmann & Hoffmann", "year": 2019, "title": "Evolutionary response to climate change in migratory pied flycatchers", "venue": "Current Biology 29", "doi": "10.1016/j.cub.2019.08.072", "url": "https://doi.org/10.1016/j.cub.2019.08.072", "verified": true },
+    { "key": "plard2014", "authors": "Plard et al.", "year": 2014, "title": "Mismatch between birth date and vegetation phenology slows the demography of roe deer", "venue": "PLoS Biology 12", "doi": "10.1371/journal.pbio.1001828", "url": "https://doi.org/10.1371/journal.pbio.1001828", "verified": true },
+    { "key": "mills2013", "authors": "Mills et al.", "year": 2013, "title": "Camouflage mismatch in seasonal coat color due to decreased snow duration", "venue": "PNAS 110", "doi": "10.1073/pnas.1222724110", "url": "https://doi.org/10.1073/pnas.1222724110", "verified": true },
+    { "key": "mills2018", "authors": "Mills et al.", "year": 2018, "title": "Winter color polymorphisms identify global hot spots for evolutionary rescue from climate change", "venue": "Science 359", "doi": "10.1126/science.aan8097", "url": "https://doi.org/10.1126/science.aan8097", "verified": true },
+    { "key": "zimova2016", "authors": "Zimova, Mills & Nowak", "year": 2016, "title": "High fitness costs of climate change-induced camouflage mismatch", "venue": "Ecology Letters 19", "doi": "10.1111/ele.12568", "url": "https://doi.org/10.1111/ele.12568", "verified": true },
+    { "key": "zimova2020", "authors": "Zimova et al.", "year": 2020, "title": "Lack of phenological shift leads to increased camouflage mismatch in mountain hares", "venue": "Proceedings of the Royal Society B 287", "doi": "10.1098/rspb.2020.1786", "url": "https://doi.org/10.1098/rspb.2020.1786", "verified": true },
+    { "key": "atmeh2018", "authors": "Atmeh, Andruszkiewicz & Zub", "year": 2018, "title": "Climate change is affecting mortality of weasels due to camouflage mismatch", "venue": "Scientific Reports 8", "doi": "10.1038/s41598-018-26057-5", "url": "https://doi.org/10.1038/s41598-018-26057-5", "verified": true },
+    { "key": "kennah2023", "authors": "Kennah et al.", "year": 2023, "title": "Coat color mismatch improves survival of a keystone boreal herbivore: energetic advantages exceed lost camouflage", "venue": "Ecology 104", "doi": "10.1002/ecy.3882", "url": "https://doi.org/10.1002/ecy.3882", "verified": true },
+    { "key": "post2008", "authors": "Post & Forchhammer", "year": 2008, "title": "Climate change reduces reproductive success of an Arctic herbivore through trophic mismatch", "venue": "Philosophical Transactions of the Royal Society B 363", "doi": "10.1098/rstb.2007.2207", "url": "https://doi.org/10.1098/rstb.2007.2207", "verified": true },
+    { "key": "kerby2013", "authors": "Kerby & Post", "year": 2013, "title": "Advancing plant phenology and reduced herbivore production in a terrestrial system associated with sea ice decline", "venue": "Nature Communications 4", "doi": "10.1038/ncomms3514", "url": "https://doi.org/10.1038/ncomms3514", "verified": true },
+    { "key": "gustine2017", "authors": "Gustine et al.", "year": 2017, "title": "Advancing the match-mismatch framework for large herbivores in the Arctic: evaluating the evidence for a trophic mismatch in caribou", "venue": "PLoS ONE 12", "doi": "10.1371/journal.pone.0171807", "url": "https://doi.org/10.1371/journal.pone.0171807", "verified": true },
+    { "key": "bogdziewicz2020", "authors": "Bogdziewicz, Kelly, Thomas, Lageard & Hacket-Pain", "year": 2020, "title": "Climate warming disrupts mast seeding and its fitness benefits in European beech", "venue": "Nature Plants 6", "doi": "10.1038/s41477-020-0592-8", "url": "https://doi.org/10.1038/s41477-020-0592-8", "verified": true },
+    { "key": "bogdziewicz2021", "authors": "Bogdziewicz et al.", "year": 2021, "title": "Climate warming causes mast seeding to break down by reducing sensitivity to weather cues", "venue": "Global Change Biology 27", "doi": "10.1111/gcb.15560", "url": "https://doi.org/10.1111/gcb.15560", "verified": true },
+    { "key": "bogdziewicz2023", "authors": "Bogdziewicz et al.", "year": 2023, "title": "Reproductive collapse in European beech results from declining pollination efficiency in large trees", "venue": "Global Change Biology 29", "doi": "10.1111/gcb.16730", "url": "https://doi.org/10.1111/gcb.16730", "verified": true },
+    { "key": "foest2024", "authors": "Foest et al.", "year": 2024, "title": "Widespread breakdown in masting in European beech due to rising summer temperatures", "venue": "Global Change Biology 30", "doi": "10.1111/gcb.17307", "url": "https://doi.org/10.1111/gcb.17307", "verified": true },
+    { "key": "hacketpain2021", "authors": "Hacket-Pain & Bogdziewicz", "year": 2021, "title": "Climate change and plant reproduction: trends and drivers of mast seeding change", "venue": "Philosophical Transactions of the Royal Society B 376", "doi": "10.1098/rstb.2020.0379", "url": "https://doi.org/10.1098/rstb.2020.0379", "verified": true },
+    { "key": "reil2015", "authors": "Reil, Imholt, Eccard & Jacob", "year": 2015, "title": "Beech fructification and bank vole population dynamics: combined analyses of promoters of human Puumala virus infections in Germany", "venue": "PLoS ONE 10", "doi": "10.1371/journal.pone.0134124", "url": "https://doi.org/10.1371/journal.pone.0134124", "verified": true },
+    { "key": "brugger2018", "authors": "Brugger et al.", "year": 2018, "title": "Forecasting next season's Ixodes ricinus nymphal density: the example of southern Germany 2018", "venue": "Experimental and Applied Acarology 75", "doi": "10.1007/s10493-018-0267-6", "url": "https://doi.org/10.1007/s10493-018-0267-6", "verified": true },
+    { "key": "munichre2018", "authors": "Munich Re", "year": 2018, "title": "Spring frost losses and climate change: not a contradiction in terms", "venue": "Munich Re, insurer's own analysis, not peer reviewed", "doi": null, "url": "https://www.munichre.com/en/insights/natural-disaster-and-climate-change/spring-frost-losses-climate-change-2018.html", "verified": true },
+    { "key": "vautard2023", "authors": "Vautard et al.", "year": 2023, "title": "Human influence on growing-period frosts like in early April 2021 in central France", "venue": "Natural Hazards and Earth System Sciences 23", "doi": "10.5194/nhess-23-1045-2023", "url": "https://doi.org/10.5194/nhess-23-1045-2023", "verified": true },
+    { "key": "zohner2020", "authors": "Zohner et al.", "year": 2020, "title": "Late-spring frost risk between 1959 and 2017 decreased in North America but increased in Europe and Asia", "venue": "PNAS 117", "doi": "10.1073/pnas.1920816117", "url": "https://doi.org/10.1073/pnas.1920816117", "verified": true },
+    { "key": "ma2019", "authors": "Ma, Huang, Hänninen & Berninger", "year": 2019, "title": "Divergent trends in the risk of spring frost damage to trees in Europe with recent warming", "venue": "Global Change Biology 25", "doi": "10.1111/gcb.14479", "url": "https://doi.org/10.1111/gcb.14479", "verified": true },
+    { "key": "vitasse2018b", "authors": "Vitasse & Rebetez", "year": 2018, "title": "Unprecedented risk of spring frost damage in Switzerland and Germany in 2017", "venue": "Climatic Change 149", "doi": "10.1007/s10584-018-2234-y", "url": "https://doi.org/10.1007/s10584-018-2234-y", "verified": false },
+    { "key": "fu2019", "authors": "Fu et al.", "year": 2019, "title": "Daylength helps temperate deciduous trees to leaf-out at the optimal time", "venue": "Global Change Biology 25", "doi": "10.1111/gcb.14633", "url": "https://doi.org/10.1111/gcb.14633", "verified": true },
+    { "key": "ubel2023", "authors": "Übel (Deutscher Wetterdienst)", "year": 2023, "title": "Phänologie im Klimawandel, Teil 1: Verschiebung der phänologischen Jahreszeiten", "venue": "Deutscher Wetterdienst, Thema des Tages, 19 March 2023", "doi": null, "url": "https://www.wetterdienst.de/Deutschlandwetter/Thema_des_Tages/5364/phaenologie-im-klimawandel-teil-1-verschiebung-der-phaenologischen-jahreszeiten", "verified": true },
+    { "key": "dwd2024", "authors": "Deutscher Wetterdienst", "year": 2024, "title": "Phenological observations of yearly reporters (open files; the Berlin and Germany figures cited from them were worked out for this project and are not reviewed)", "venue": "Deutscher Wetterdienst Climate Data Center, open data server", "doi": null, "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/", "verified": true },
+    { "key": "uba2026", "authors": "Umweltbundesamt", "year": 2026, "title": "Phenology indicator: length of the growing season and marker plants in Germany", "venue": "Umweltbundesamt, last updated 10 June 2026", "doi": null, "url": "https://www.umweltbundesamt.de/node/12100", "verified": true },
+    { "key": "menzel2006", "authors": "Menzel et al.", "year": 2006, "title": "European phenological response to climate change matches the warming pattern", "venue": "Global Change Biology 12", "doi": "10.1111/j.1365-2486.2006.01193.x", "url": "https://doi.org/10.1111/j.1365-2486.2006.01193.x", "verified": true },
+    { "key": "menzel2020", "authors": "Menzel et al.", "year": 2020, "title": "Climate change fingerprints in recent European plant phenology", "venue": "Global Change Biology 26", "doi": "10.1111/gcb.15000", "url": "https://doi.org/10.1111/gcb.15000", "verified": true },
+    { "key": "fu2015", "authors": "Fu et al.", "year": 2015, "title": "Declining global warming effects on the phenology of spring leaf unfolding", "venue": "Nature 526", "doi": "10.1038/nature15402", "url": "https://doi.org/10.1038/nature15402", "verified": true },
+    { "key": "laube2014", "authors": "Laube et al.", "year": 2014, "title": "Chilling outweighs photoperiod in preventing precocious spring development", "venue": "Global Change Biology 20", "doi": "10.1111/gcb.12360", "url": "https://doi.org/10.1111/gcb.12360", "verified": true },
+    { "key": "zohner2016", "authors": "Zohner, Benito, Svenning & Renner", "year": 2016, "title": "Day length unlikely to constrain climate-driven shifts in leaf-out times of northern woody plants", "venue": "Nature Climate Change 6", "doi": "10.1038/nclimate3138", "url": "https://doi.org/10.1038/nclimate3138", "verified": true },
+    { "key": "buntgen2022", "authors": "Büntgen et al.", "year": 2022, "title": "Plants in the UK flower a month earlier under recent warming", "venue": "Proceedings of the Royal Society B 289", "doi": "10.1098/rspb.2021.2456", "url": "https://doi.org/10.1098/rspb.2021.2456", "verified": true },
+    { "key": "vitasse2018a", "authors": "Vitasse, Signarbieux & Fu", "year": 2018, "title": "Global warming leads to more uniform spring phenology across elevations", "venue": "PNAS 115", "doi": "10.1073/pnas.1717342115", "url": "https://doi.org/10.1073/pnas.1717342115", "verified": true },
+    { "key": "yu2010", "authors": "Yu, Luedeling & Xu", "year": 2010, "title": "Winter and spring warming result in delayed spring phenology on the Tibetan Plateau", "venue": "PNAS 107", "doi": "10.1073/pnas.1012490107", "url": "https://doi.org/10.1073/pnas.1012490107", "verified": true },
+    { "key": "chen2011", "authors": "Chen et al.", "year": 2011, "title": "Delayed spring phenology on the Tibetan Plateau may also be attributable to other factors than winter and spring warming", "venue": "PNAS", "doi": "10.1073/pnas.1100091108", "url": "https://doi.org/10.1073/pnas.1100091108", "verified": false },
+    { "key": "lian2020", "authors": "Lian et al.", "year": 2020, "title": "Summer soil drying exacerbated by earlier spring greening of northern vegetation", "venue": "Science Advances 6", "doi": "10.1126/sciadv.aax0255", "url": "https://doi.org/10.1126/sciadv.aax0255", "verified": true },
+    { "key": "luedeling2009a", "authors": "Luedeling, Zhang & Girvetz", "year": 2009, "title": "Climatic changes lead to declining winter chill for fruit and nut trees in California during 1950–2099", "venue": "PLoS ONE 4", "doi": "10.1371/journal.pone.0006166", "url": "https://doi.org/10.1371/journal.pone.0006166", "verified": true },
+    { "key": "luedeling2009b", "authors": "Luedeling, Blanke & Gebauer", "year": 2009, "title": "Auswirkungen des Klimawandels auf die Verfügbarkeit von Kältewirkung (Chilling) für Obstgehölze in Deutschland", "venue": "Erwerbs-Obstbau 51", "doi": "10.1007/s10341-009-0085-4", "url": "https://doi.org/10.1007/s10341-009-0085-4", "verified": true },
+    { "key": "wolkovich2012", "authors": "Wolkovich et al.", "year": 2012, "title": "Warming experiments underpredict plant phenological responses to climate change", "venue": "Nature 485", "doi": "10.1038/nature11014", "url": "https://doi.org/10.1038/nature11014", "verified": true },
+    { "key": "owid2026", "authors": "Our World in Data, from Aono & Kazui, Aono & Saito and Katata", "year": 2026, "title": "Date of the peak cherry tree blossom in Kyoto (open record; period means cited from it were worked out for this project and are not reviewed)", "venue": "Our World in Data, last updated 16 April 2026", "doi": null, "url": "https://ourworldindata.org/grapher/date-of-the-peak-cherry-tree-blossom-in-kyoto", "verified": true },
+    { "key": "aono2008", "authors": "Aono & Kazui", "year": 2008, "title": "Phenological data series of cherry tree flowering in Kyoto, Japan, and its application to reconstruction of springtime temperatures since the 9th century", "venue": "International Journal of Climatology 28", "doi": "10.1002/joc.1594", "url": "https://doi.org/10.1002/joc.1594", "verified": true },
+    { "key": "christidis2022", "authors": "Christidis, Aono & Stott", "year": 2022, "title": "Human influence increases the likelihood of extremely early cherry tree flowering in Kyoto", "venue": "Environmental Research Letters 17", "doi": "10.1088/1748-9326/ac6bb4", "url": "https://doi.org/10.1088/1748-9326/ac6bb4", "verified": true },
+    { "key": "labbe2019", "authors": "Labbé et al.", "year": 2019, "title": "The longest homogeneous series of grape harvest dates, Beaune 1354–2018, and its significance for the understanding of past and present climate", "venue": "Climate of the Past 15", "doi": "10.5194/cp-15-1485-2019", "url": "https://doi.org/10.5194/cp-15-1485-2019", "verified": true },
+    { "key": "medhurst2015", "authors": "Medhurst (nippon.com)", "year": 2015, "title": "Japan's 72 Microseasons", "venue": "nippon.com, a magazine article, not a scholarly source", "doi": null, "url": "https://www.nippon.com/en/features/h00124/", "verified": true },
+    { "key": "jma2026", "authors": "Japan Meteorological Agency, Kyoto observatory", "year": 2026, "title": "Seasonal observations at Kyoto: first snow, first frost and first ice, with 1991 to 2020 normals", "venue": "Japan Meteorological Agency", "doi": null, "url": "https://www.data.jma.go.jp/kyoto/2_data/kisetsu/index.html", "verified": true },
+    { "key": "primack2021", "authors": "Primack lab", "year": 2021, "title": "Declining phenology observations in Japan: a note on Doi et al. 2021", "venue": "Primack lab blog, July 2021", "doi": null, "url": "https://primacklab.blogspot.com/2021/07/declining-phenology-observations-in.html", "verified": true },
+    { "key": "doi2021", "authors": "Doi, Higuchi, Kobori, Lee & Primack", "year": 2021, "title": "Declining phenology observations by the Japan Meteorological Agency", "venue": "Nature Ecology & Evolution 5", "doi": "10.1038/s41559-021-01459-3", "url": "https://doi.org/10.1038/s41559-021-01459-3", "verified": false },
+    { "key": "wsl2022", "authors": "Swiss Federal Research Institute WSL", "year": 2022, "title": "Trees' bloom and budbreak earlier and earlier: institute summary of Vitasse et al. 2022", "venue": "waldwissen.net", "doi": null, "url": "https://www.waldwissen.net/en/forest-ecology/forest-plants/plant-ecology/trees-bloom-and-budbreak-earlier-and-earlier", "verified": true },
+    { "key": "vitasse2022", "authors": "Vitasse et al.", "year": 2022, "title": "The great acceleration of plant phenological shifts", "venue": "Nature Climate Change 12", "doi": "10.1038/s41558-022-01283-y", "url": "https://doi.org/10.1038/s41558-022-01283-y", "verified": false },
+    { "key": "schenk2018", "authors": "Schenk, Krauss & Holzschuh", "year": 2018, "title": "Desynchronizations in bee–plant interactions cause severe fitness losses in solitary bees", "venue": "Journal of Animal Ecology 87", "doi": "10.1111/1365-2656.12694", "url": "https://doi.org/10.1111/1365-2656.12694", "verified": true },
+    { "key": "kudo2013", "authors": "Kudo & Ida", "year": 2013, "title": "Early onset of spring increases the phenological mismatch between plants and pollinators", "venue": "Ecology 94", "doi": "10.1890/12-2003.1", "url": "https://doi.org/10.1890/12-2003.1", "verified": true },
+    { "key": "kudo2019", "authors": "Kudo & Cooper", "year": 2019, "title": "When spring ephemerals fail to meet pollinators: mechanism of phenological mismatch and its impact on plant reproduction", "venue": "Proceedings of the Royal Society B 286", "doi": "10.1098/rspb.2019.0573", "url": "https://doi.org/10.1098/rspb.2019.0573", "verified": true },
+    { "key": "bartomeus2011", "authors": "Bartomeus et al.", "year": 2011, "title": "Climate-associated phenological advances in bee pollinators and bee-pollinated plants", "venue": "PNAS 108", "doi": "10.1073/pnas.1115559108", "url": "https://doi.org/10.1073/pnas.1115559108", "verified": true },
+    { "key": "freimuth2022", "authors": "Freimuth, Bossdorf, Scheepens & Willems", "year": 2022, "title": "Climate warming changes synchrony of plants and pollinators", "venue": "Proceedings of the Royal Society B 289", "doi": "10.1098/rspb.2021.2142", "url": "https://doi.org/10.1098/rspb.2021.2142", "verified": true },
+    { "key": "kehrberger2019", "authors": "Kehrberger & Holzschuh", "year": 2019, "title": "Warmer temperatures advance flowering in a spring plant more strongly than emergence of two solitary spring bee species", "venue": "PLoS ONE 14", "doi": "10.1371/journal.pone.0218824", "url": "https://doi.org/10.1371/journal.pone.0218824", "verified": true },
+    { "key": "duchenne2020", "authors": "Duchenne et al.", "year": 2020, "title": "Phenological shifts alter the seasonal structure of pollinator assemblages in Europe", "venue": "Nature Ecology & Evolution 4", "doi": "10.1038/s41559-019-1062-4", "url": "https://doi.org/10.1038/s41559-019-1062-4", "verified": true },
+    { "key": "forrest2015", "authors": "Forrest", "year": 2015, "title": "Plant–pollinator interactions and phenological change: what can we learn about climate impacts from experiments and observations?", "venue": "Oikos 124", "doi": "10.1111/oik.01386", "url": "https://doi.org/10.1111/oik.01386", "verified": true },
+    { "key": "renner2018", "authors": "Renner & Zohner", "year": 2018, "title": "Climate change and phenological mismatch in trophic interactions among plants, insects, and vertebrates", "venue": "Annual Review of Ecology, Evolution, and Systematics 49", "doi": "10.1146/annurev-ecolsys-110617-062535", "url": "https://doi.org/10.1146/annurev-ecolsys-110617-062535", "verified": true },
+    { "key": "hegland2009", "authors": "Hegland et al.", "year": 2009, "title": "How does climate warming affect plant-pollinator interactions?", "venue": "Ecology Letters 12", "doi": "10.1111/j.1461-0248.2008.01269.x", "url": "https://doi.org/10.1111/j.1461-0248.2008.01269.x", "verified": true },
+    { "key": "zani2020", "authors": "Zani, Crowther, Mo, Renner & Zohner", "year": 2020, "title": "Increased growing-season productivity drives earlier autumn leaf senescence in temperate trees", "venue": "Science 370", "doi": "10.1126/science.abd8911", "url": "https://doi.org/10.1126/science.abd8911", "verified": true },
+    { "key": "zohner2023", "authors": "Zohner et al.", "year": 2023, "title": "Effect of climate warming on the timing of autumn leaf senescence reverses after the summer solstice", "venue": "Science 381", "doi": "10.1126/science.adf5098", "url": "https://doi.org/10.1126/science.adf5098", "verified": true },
+    { "key": "norby2021", "authors": "Norby", "year": 2021, "title": "Comment on \"Increased growing-season productivity drives earlier autumn leaf senescence in temperate trees\"", "venue": "Science 371", "doi": "10.1126/science.abg1438", "url": "https://doi.org/10.1126/science.abg1438", "verified": true },
+    { "key": "lu2022", "authors": "Lu & Keenan", "year": 2022, "title": "No evidence for a negative effect of growing season photosynthesis on leaf senescence timing", "venue": "Global Change Biology 28", "doi": "10.1111/gcb.16104", "url": "https://doi.org/10.1111/gcb.16104", "verified": true },
+    { "key": "piao2008", "authors": "Piao et al.", "year": 2008, "title": "Net carbon dioxide losses of northern ecosystems in response to autumn warming", "venue": "Nature 451", "doi": "10.1038/nature06444", "url": "https://doi.org/10.1038/nature06444", "verified": true },
+    { "key": "buermann2018", "authors": "Buermann et al.", "year": 2018, "title": "Widespread seasonal compensation effects of spring warming on northern plant productivity", "venue": "Nature 562", "doi": "10.1038/s41586-018-0555-7", "url": "https://doi.org/10.1038/s41586-018-0555-7", "verified": true },
+    { "key": "gallinat2015", "authors": "Gallinat, Primack & Wagner", "year": 2015, "title": "Autumn, the neglected season in climate change research", "venue": "Trends in Ecology & Evolution 30", "doi": "10.1016/j.tree.2015.01.004", "url": "https://doi.org/10.1016/j.tree.2015.01.004", "verified": true },
+    { "key": "anderegg2021", "authors": "Anderegg et al.", "year": 2021, "title": "Anthropogenic climate change is worsening North American pollen seasons", "venue": "PNAS 118", "doi": "10.1073/pnas.2013284118", "url": "https://doi.org/10.1073/pnas.2013284118", "verified": true },
+    { "key": "ziska2019", "authors": "Ziska et al.", "year": 2019, "title": "Temperature-related changes in airborne allergenic pollen abundance and seasonality across the northern hemisphere: a retrospective data analysis", "venue": "The Lancet Planetary Health 3", "doi": "10.1016/S2542-5196(19)30015-4", "url": "https://doi.org/10.1016/S2542-5196(19)30015-4", "verified": true },
+    { "key": "ziello2012", "authors": "Ziello et al.", "year": 2012, "title": "Changes to airborne pollen counts across Europe", "venue": "PLoS ONE 7", "doi": "10.1371/journal.pone.0034076", "url": "https://doi.org/10.1371/journal.pone.0034076", "verified": true },
+    { "key": "menzel2021", "authors": "Menzel, Ghasemifard, Yuan & Estrella", "year": 2021, "title": "A first pre-season pollen transport climatology to Bavaria, Germany", "venue": "Frontiers in Allergy 2", "doi": "10.3389/falgy.2021.627863", "url": "https://doi.org/10.3389/falgy.2021.627863", "verified": true },
+    { "key": "probst2023", "authors": "Probst et al.", "year": 2023, "title": "Winter activity of questing ticks (Ixodes ricinus and Dermacentor reticulatus) in Germany: evidence from quasi-natural tick plots, field studies and a tick submission study", "venue": "Ticks and Tick-borne Diseases 14", "doi": "10.1016/j.ttbdis.2023.102225", "url": "https://doi.org/10.1016/j.ttbdis.2023.102225", "verified": true },
+    { "key": "dautel2008", "authors": "Dautel et al.", "year": 2008, "title": "Winter activity of Ixodes ricinus in a Berlin forest", "venue": "International Journal of Medical Microbiology 298", "doi": "10.1016/j.ijmm.2008.01.010", "url": "https://doi.org/10.1016/j.ijmm.2008.01.010", "verified": false },
+    { "key": "gray2009", "authors": "Gray, Dautel, Estrada-Peña, Kahl & Lindgren", "year": 2009, "title": "Effects of climate change on ticks and tick-borne diseases in Europe", "venue": "Interdisciplinary Perspectives on Infectious Diseases 2009", "doi": "10.1155/2009/593232", "url": "https://doi.org/10.1155/2009/593232", "verified": true },
+    { "key": "medlock2013", "authors": "Medlock et al.", "year": 2013, "title": "Driving forces for changes in geographical distribution of Ixodes ricinus ticks in Europe", "venue": "Parasites & Vectors 6", "doi": "10.1186/1756-3305-6-1", "url": "https://doi.org/10.1186/1756-3305-6-1", "verified": true },
+    { "key": "jonsson2009", "authors": "Jönsson, Appelberg, Harding & Bärring", "year": 2009, "title": "Spatio-temporal impact of climate change on the activity and voltinism of the spruce bark beetle, Ips typographus", "venue": "Global Change Biology 15", "doi": "10.1111/j.1365-2486.2008.01742.x", "url": "https://doi.org/10.1111/j.1365-2486.2008.01742.x", "verified": true },
+    { "key": "jakoby2019", "authors": "Jakoby, Lischke & Wermelinger", "year": 2019, "title": "Climate change alters elevational phenology patterns of the European spruce bark beetle (Ips typographus)", "venue": "Global Change Biology 25", "doi": "10.1111/gcb.14766", "url": "https://doi.org/10.1111/gcb.14766", "verified": true },
+    { "key": "thonfeld2022", "authors": "Thonfeld et al.", "year": 2022, "title": "A first assessment of canopy cover loss in Germany's forests after the 2018–2020 drought years", "venue": "Remote Sensing 14", "doi": "10.3390/rs14030562", "url": "https://doi.org/10.3390/rs14030562", "verified": true }
+  ]
+}
