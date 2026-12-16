@@ -59,7 +59,7 @@ export function JarStage() {
             The meter reads {reading}
           </p>
           <p className="label" style={{ color: 'var(--ink-2)' }}>
-            Made-up cell
+            Example cell
           </p>
         </div>
 
@@ -75,7 +75,7 @@ export function JarStage() {
             : 'With the resistor off, the circuit is open and nothing flows. The meter now shows the highest voltage the cell can reach, which is not the voltage it works at.'}{' '}
           {lit
             ? 'In daylight the green film of algae near the top gives off oxygen.'
-            : 'Covered, the algae stop making oxygen and go on using it, so over some hours the voltage usually falls.'}
+            : 'Covered, the algae stop making oxygen and go on using it. Published cells have then gone both ways, up in one study and down in another: see the second lesson.'}
         </p>
 
         <p className="label mt-8" style={{ color: 'var(--ink-2)' }}>

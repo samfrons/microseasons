@@ -7,7 +7,13 @@
  * one cell never exceeds about 1.1 V, open-circuit voltage is not working
  * voltage, a sediment cell gives microwatts to milliwatts, and temperature has
  * an optimum rather than "warmer is better". The tests hold the page to it.
+ *
+ * Nothing here is invented to look like a source. Every figure is either from
+ * a paper in `sources` (most of them shared with the methodology page, through
+ * lib/bio/references, which records how much of each paper was read) or is
+ * marked on the page as an example.
  */
+import { reference } from '@/lib/bio/references';
 
 export const classroomStatus =
   'Concept for a 2027–28 pilot. Nothing on this page has been built in a classroom or measured yet; the numbers below come from published sediment-cell studies, not from us.';
@@ -107,7 +113,7 @@ export const cellExpectations: Expectation[] = [
   {
     label: 'Temperature',
     value: 'an optimum, not a rule',
-    note: 'The bacteria speed up as they warm, up to an optimum around 30–37 °C, then slow again. School mud stays well below that, so a cold spell is a fair test.',
+    note: 'Laboratory cells gave more power as they warmed, to a best somewhere around 30–37 °C (Cheng 2011, Li 2013), and nothing by 55 °C. School mud stays well below that, so a cold spell is a fair test; the one mud cell studied was held back at 10 °C (Hong 2009).',
   },
 ];
 
@@ -195,7 +201,7 @@ export const classroomLessons: ClassroomLesson[] = [
     ages: '11–14',
     minutes: 40,
     use: 'For a panel with algae at the cathode: how light and oxygen change the cell.',
-    goal: 'Students can explain why the cathode needs oxygen, how algae supply it in light, and why a cell with algae can change between bright and dark.',
+    goal: 'Students can explain why the cathode needs oxygen, how algae supply it in light, and why published studies disagree about which way a cell with algae moves between bright and dark.',
     materials: [
       'Two settled mud cells: one with a green film of algae near the top electrode (a cell kept on a bright windowsill for a few weeks usually grows one), one without',
       'A bright window or a desk lamp',
@@ -207,15 +213,16 @@ export const classroomLessons: ClassroomLesson[] = [
       'Read both cells in the light (5 min), with the resistor connected.',
       'Cover the algae cell (15 min). While it waits, the class writes down its prediction and draws where the oxygen comes from.',
       'Read both again (5 min), then uncover the cell.',
-      'Talk it through (10 min). Did the covered cell change more than the other one? If the change was small, plan a reading first thing next morning, after a whole night in the dark.',
+      'Talk it through (10 min). Did the covered cell change more than the other one, and which way? If the change was small, plan a reading first thing next morning, after a whole night in the dark.',
     ],
     prediction: {
       ask: 'When the algae cell is covered, will its voltage rise, fall or stay the same?',
-      answer: 'Usually it falls, because the oxygen near the cathode runs down. It can take hours rather than minutes, so a small change in one lesson is a real result, not a failure.',
+      answer: 'Published cells have gone both ways. One with algae at the cathode gave far more power in the light than in the dark (Liu and others, 2015), because the algae supply the oxygen the cathode needs. Another gave more current in the dark (He and others, 2009), because oxygen made in the light reached the mud and got in the bacteria’s way. Which one your jar is like is the experiment. It can take hours rather than minutes.',
     },
     quiz: [
       { q: 'What do the algae add at the cathode when it is light?', a: 'Oxygen, which takes up the electrons arriving through the wire.' },
       { q: 'Why can the voltage drop in the dark?', a: 'The algae stop making oxygen and keep using it, so the cathode has less oxygen to hand electrons to.' },
+      { q: 'Why might it rise in the dark instead?', a: 'Oxygen made in the light can seep down to the buried electrode, where the bacteria then hand their electrons to it and not to the electrode. In the dark that stops.' },
       {
         q: 'The change in one lesson was tiny. Does that prove the idea wrong?',
         a: 'Not yet. The cell may need hours to respond. Read it again after a night in the dark before deciding.',
@@ -351,20 +358,91 @@ export const safety: string[] = [
 
 export interface Source {
   cite: string;
-  doi: string;
+  doi: string | null;
+  /** What this page takes from it. */
+  gives: string;
+  /** How much of it was read. Blunt on purpose: a title is weaker than an abstract, an abstract weaker than the text. */
+  read: 'full text' | 'abstract' | 'through another paper' | 'title and record only' | 'not recorded';
 }
 
+/** Papers this page shares with the methodology page: cited from the one list, so the two cannot drift apart. */
+const shared = (id: string): Source => {
+  const r = reference(id);
+  if (!r) throw new Error(`classroom: no reference "${id}" in lib/bio/references`);
+  return { cite: r.citation, doi: r.doi, gives: r.gives, read: r.read };
+};
+
+/**
+ * Everything the page rests on. The first four were on the page from its first
+ * version, and how much of each was read then was not written down. The next
+ * five were added with the sensors and the light lesson: their records were
+ * checked with Crossref; Menicucci 2006 and He 2009 were read as far as a
+ * summary of the abstract, the other three no further than the title.
+ */
 export const sources: Source[] = [
-  { cite: 'Reimers, C. E. et al. (2001). Harvesting energy from the marine sediment–water interface. Environmental Science & Technology.', doi: '10.1021/es001223s' },
-  { cite: 'Bond, D. R. et al. (2002). Electrode-reducing microorganisms that harvest energy from marine sediments. Science.', doi: '10.1126/science.1066771' },
-  { cite: 'Logan, B. E. et al. (2006). Microbial fuel cells: methodology and technology. Environmental Science & Technology.', doi: '10.1021/es0605016' },
-  { cite: 'Tender, L. M. et al. (2008). The first demonstration of a microbial fuel cell as a viable power supply: powering a meteorological buoy. Journal of Power Sources.', doi: '10.1016/j.jpowsour.2007.12.123' },
+  { cite: 'Reimers, C. E. et al. (2001). Harvesting energy from the marine sediment–water interface. Environmental Science & Technology.', doi: '10.1021/es001223s', gives: 'The mud cell itself: an electrode in the sediment, one in the water above.', read: 'not recorded' },
+  { cite: 'Bond, D. R. et al. (2002). Electrode-reducing microorganisms that harvest energy from marine sediments. Science.', doi: '10.1126/science.1066771', gives: 'That bacteria in the mud hand their electrons to the buried electrode.', read: 'not recorded' },
+  { cite: 'Logan, B. E. et al. (2006). Microbial fuel cells: methodology and technology. Environmental Science & Technology 40(17):5181–5192.', doi: '10.1021/es0605016', gives: 'How to measure a cell and report it so that others can compare: the basis of the reading record and of loading a cell with a series of resistors.', read: 'not recorded' },
+  { cite: 'Tender, L. M. et al. (2008). The first demonstration of a microbial fuel cell as a viable power supply: powering a meteorological buoy. Journal of Power Sources 179(2):571–575.', doi: '10.1016/j.jpowsour.2007.12.123', gives: 'That a fuel cell in mud has run a real instrument.', read: 'not recorded' },
+  { cite: 'Menicucci, J., Beyenal, H., Marsili, E., Veluchamy, R. A., Demir, G., Lewandowski, Z. (2006). Procedure for determining maximum sustainable power generated by microbial fuel cells. Environmental Science & Technology 40(3):1062–1068.', doi: '10.1021/es051180l', gives: 'That a cell’s internal resistance varies with its conditions, and that the choice of resistor can mislead.', read: 'abstract' },
+  { cite: 'Donovan, C., Dewan, A., Heo, D., Beyenal, H. (2008). Batteryless, wireless sensor powered by a sediment microbial fuel cell. Environmental Science & Technology 42(22):8591–8596.', doi: '10.1021/es801763g', gives: 'Only what its title says: a wireless sensor, no battery, run from a mud cell.', read: 'title and record only' },
+  { cite: 'He, Z., Kan, J., Mansfeld, F., Angenent, L. T., Nealson, K. H. (2009). Self-sustained phototrophic microbial fuel cells based on the synergistic cooperation between photosynthetic microorganisms and heterotrophic bacteria. Environmental Science & Technology 43(5):1648–1654.', doi: '10.1021/es803084a', gives: 'A mud cell with algae whose current rose in the dark and fell in the light, which the authors put down to oxygen from photosynthesis.', read: 'abstract' },
+  { cite: 'Richardson, A. D. et al. (2018). Tracking vegetation phenology across diverse North American biomes using PhenoCam imagery. Scientific Data 5:180028.', doi: '10.1038/sdata.2018.28', gives: 'That fixed cameras are an established way to record the seasons of plants.', read: 'title and record only' },
+  { cite: 'Yen, B. et al. (2023). Soil-powered computing: the engineer’s guide to practical soil microbial fuel cell design. Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies 7(4).', doi: '10.1145/3631410', gives: 'Only what its title says: that running small computers from soil cells is being engineered.', read: 'title and record only' },
+  ...['rumora2023', 'jiang2016', 'marcano2022', 'kim2011', 'yang2017', 'liu2015', 'patil2010', 'larrosa2010', 'cheng2011', 'hong2009', 'li2013'].map(shared),
 ];
+
+/* ---------- What is borrowed and what is ours ---------- */
+
+export interface Borrowed {
+  what: string;
+  from: string;
+}
+
+/** The research each part of the programme follows. Every name is in `sources`. */
+export const borrowed: Borrowed[] = [
+  { what: 'The mud cell', from: 'Reimers 2001 and Bond 2002: an electrode in mud, one in the water above, and bacteria that pass electrons to the buried one.' },
+  { what: 'How to measure and report it', from: 'Logan 2006 and Menicucci 2006: read under a known resistor, and say the conditions.' },
+  { what: 'What a jar is likely to give', from: 'Rumora 2023, Jiang 2016 and Marcano’s soil-cell paper: tens of microwatts, sometimes nothing.' },
+  { what: 'Temperature and light', from: 'Five temperature studies and two light studies, drawn and named where they are used on this page.' },
+  { what: 'Sensors run from mud', from: 'Tender 2008 and Donovan 2008.' },
+  { what: 'Mud cells in a classroom', from: 'Not new either: kits are sold for it and lab write-ups are published. Rumora 2023 measured seven such cells.' },
+  { what: 'A year in 72 seasons', from: 'The Japanese calendar of 72 kō, about five days each.' },
+];
+
+export interface Ours {
+  title: string;
+  body: string;
+}
+
+/** What this project adds. Claims about the project's own design, not about nature. */
+export const ours: Ours[] = [
+  {
+    title: 'The cell is read as a calendar',
+    body: 'Researchers read mud cells to study the bacteria or to power an instrument. Here a cell is read once in every microseason of its own place, so the record is a year of one piece of ground.',
+  },
+  {
+    title: 'The class names the seasons',
+    body: 'The 72 kō belong to Japan. Each class writes its own from what it can see, and pairs every season with a prediction for its cells before it reads them.',
+  },
+  {
+    title: 'One short record, the same in every school',
+    body: 'Eight facts and one fixed resistor, taken from what the research asks for and cut down to what a class can do, so a jar in one town can sit beside a jar in another.',
+  },
+  {
+    title: 'A classroom is the full calendar’s first test',
+    body: 'The installation is a design of 72 living panels, none built. A class’s jars would give it its first measured values.',
+  },
+];
+
+/** How the claim of originality was checked, so the reader can judge it. */
+export const oursCheck =
+  'In December 2026 we searched for a school programme or a study that reads living cells against a calendar of local seasons, and found none. We found classroom kits and lab write-ups for building a mud cell and reading it weekly. A search is not proof: if you know of earlier work, tell us and we will name it here.';
 
 /* ---------- Sensors a class could add (ideas only) ---------- */
 
 export const sensorStatus =
-  'Ideas, none of them built or tested by us. The part names are examples of common hobby parts, not a kit list.';
+  'Ideas, none of them built or tested by us. Where an idea follows a published study, the study is named; where it is only ours, we say so. The part names are examples of common hobby parts, not a kit list.';
 
 export interface SensorIdea {
   id: string;
@@ -379,7 +457,9 @@ export interface SensorIdea {
   why: string;
   /** What to look out for. */
   watch: string;
-  /** The column it adds to the logger's file, with one invented value to show the format. */
+  /** The published work the idea follows, in a sentence; null where it is the project's own and no study stands behind it. */
+  after: string | null;
+  /** The column it adds to the logger's file, with one example value to show the format. */
   column?: { name: string; example: string };
 }
 
@@ -392,6 +472,7 @@ export const sensorIdeas: SensorIdea[] = [
     part: 'A small computer board (micro:bit, Raspberry Pi Pico or ESP32) and a 16-bit converter such as the ADS1115, wired across the resistor',
     why: 'One reading per microseason shows the season. An hourly log shows the days and nights inside it, and how quickly a cold snap reaches the jar.',
     watch: 'A micro:bit’s own input pin reads in steps of about 3 mV, enough to begin with; the converter reads steps about a hundred times finer. Either way, measure across the resistor and leave the resistor in place.',
+    after: 'Menicucci and others (2006) showed that a cell’s internal resistance shifts with its conditions, so one reading is a snapshot. A log shows the shifting.',
     column: { name: 'volts', example: '0.312' },
   },
   {
@@ -402,6 +483,7 @@ export const sensorIdeas: SensorIdea[] = [
     part: 'A waterproof digital probe such as the DS18B20, pushed into the mud when the cell is built',
     why: 'Temperature is the first thing to check when the voltage changes. Logged together, the class can see whether the voltage follows the mud, and how many hours behind.',
     watch: 'Good to about half a degree. Seal the hole where the cable passes through the lid.',
+    after: 'Cheng and others (2011) saw power rise steadily from 4 to 30 °C in laboratory cells; Hong and others (2009) saw a mud cell held back at 10 °C.',
     column: { name: 'mud_c', example: '11.4' },
   },
   {
@@ -412,6 +494,7 @@ export const sensorIdeas: SensorIdea[] = [
     part: 'A light sensor such as the BH1750, beside the jar and facing the same way',
     why: 'For the jar with algae: does the voltage rise and fall with the light, and how long after dusk does it start to drop?',
     watch: 'It reads the light that reaches the glass, not the light the algae take in.',
+    after: 'Liu and others (2015) found more power in the light; He and others (2009) found more current in the dark. A light log beside the voltage shows which your jar does.',
     column: { name: 'lux', example: '5400' },
   },
   {
@@ -422,6 +505,7 @@ export const sensorIdeas: SensorIdea[] = [
     part: 'A combined sensor such as the BME280, in the room or in a sheltered spot outdoors',
     why: 'Sets the jar beside the weather the class is naming its microseasons from. Does the mud follow the air, and how far behind?',
     watch: 'Keep it out of direct sun and away from radiators, or it reads the sun and the radiator.',
+    after: null,
     column: { name: 'air_c', example: '9.8' },
   },
   {
@@ -432,6 +516,7 @@ export const sensorIdeas: SensorIdea[] = [
     part: 'A second temperature probe and a capacitive soil-moisture sensor, in a weatherproof box with its own battery',
     why: 'The jar is a sample of that ground. This shows how far the jar on the windowsill has drifted from the place it was dug.',
     watch: 'Outdoor electronics need a sealed box and someone to change the battery. Ask whoever looks after the ground first.',
+    after: 'Marcano and others reported one soil cell giving about 100 µW in the laboratory and 0.5 to 2 µW outdoors: the ground and the bench are not the same place.',
     column: { name: 'soil_c', example: '8.1' },
   },
   {
@@ -442,6 +527,7 @@ export const sensorIdeas: SensorIdea[] = [
     part: 'An old phone on a stand or a Raspberry Pi with a camera',
     why: 'The sign that a microseason has begun, on record: the day the oak leafed out, the first frost on the field. Set beside the voltage, it is the calendar and the measurement in one picture.',
     watch: 'Point it at a tree or the sky, never where people walk or sit, and agree it with the school first.',
+    after: 'The PhenoCam network (Richardson and others, 2018) tracks the seasons of plants across North America from fixed cameras.',
   },
   {
     id: 'display',
@@ -451,6 +537,7 @@ export const sensorIdeas: SensorIdea[] = [
     part: 'A small e-paper screen beside the jars',
     why: 'Today’s microseason in the class’s own words, with the latest reading under it. The room’s version of the full calendar.',
     watch: 'E-paper keeps its picture with the power off, so it only needs to wake when a reading changes.',
+    after: null,
   },
   {
     id: 'harvest',
@@ -458,8 +545,9 @@ export const sensorIdeas: SensorIdea[] = [
     title: 'A sensor that runs on mud',
     measures: 'How long the cell takes to save up for one reading',
     part: 'An energy-harvesting board that collects the cell’s trickle in a capacitor until there is enough to wake a sensor once',
-    why: 'In 2008 a fuel cell in sea-floor mud ran a weather buoy this way, with electrodes far larger than a jar’s. Whether a jar can do it at all, and how many hours one flash of a light takes to save up, is the experiment.',
+    why: 'Whether a jar can do it at all, and how many hours one flash of a light takes to save up, is the experiment.',
     watch: 'A jar may never store enough. That is a result worth recording, not a failure.',
+    after: 'Tender and others (2008) ran a weather buoy from a fuel cell in sea-floor mud. Donovan and others (2008) ran a wireless sensor with no battery from one. Yen and others (2023) wrote an engineer’s guide to computing powered by soil.',
   },
 ];
 

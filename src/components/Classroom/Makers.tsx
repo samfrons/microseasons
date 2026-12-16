@@ -155,7 +155,7 @@ export function LoggerPlanner({ sensors }: { sensors: SensorIdea[] }) {
             : chosen.length === 1
               ? 'Voltage alone shows that the cell changes. It can’t say why.'
               : `With ${chosen.length} columns the class can ask what moves with what: plot any two against each other.`}{' '}
-          The values shown are invented to show the format.
+          The values are examples to show the format, not readings.
         </p>
       </div>
     </div>

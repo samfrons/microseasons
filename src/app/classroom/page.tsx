@@ -7,12 +7,12 @@
  * out, in the almanac design shared with the home page.
  *
  * What moves is in src/components/Classroom: the jar as a 3D model, the
- * lessons tried on screen with a made-up cell, a microseason card to fill in
+ * lessons tried on screen with an example cell, a microseason card to fill in
  * and a planner for a data logger.
  */
 import type { Metadata } from 'next';
 import { Activities } from '@/components/Classroom/Activities';
-import { PowerLadder, TemperatureCurve } from '@/components/Classroom/Diagrams';
+import { PowerLadder, TemperatureStudies } from '@/components/Classroom/Diagrams';
 import { JarStage } from '@/components/Classroom/JarStage';
 import { LoggerPlanner, SeasonCardMaker } from '@/components/Classroom/Makers';
 import { Fold, FoldList } from '@/components/Commons/Fold';
@@ -26,6 +26,9 @@ import {
   classroomStatus,
   kitParts,
   localSeasonExamples,
+  borrowed,
+  ours,
+  oursCheck,
   questions,
   readingRecord,
   safety,
@@ -75,6 +78,7 @@ function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
 const toc = [
   ['cell', 'The cell and kit'],
   ['how', 'How it works'],
+  ['ours', 'What is ours'],
   ['seasons', 'Your microseasons'],
   ['expect', 'What to expect'],
   ['try', 'Try it on screen'],
@@ -230,6 +234,55 @@ export default function ClassroomPage() {
         </Container>
       </section>
 
+      {/* BORROWED AND OURS */}
+      <section id="ours" className="pb-32 lg:pb-44 scroll-mt-20">
+        <Container>
+          <Reveal>
+            <SectionHead
+              kicker="What is borrowed, what is ours"
+              title="The science is other people’s. The calendar is ours."
+              intro="Every measurement and method on this page comes from published research, named where it is used. What this project adds is what the cell is read for."
+            />
+          </Reveal>
+          <div className="grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-14">
+            <ol className="col-span-12 min-w-0 lg:col-span-7 grid sm:grid-cols-2 gap-x-8 border-t" style={{ borderColor: 'var(--ink)' }}>
+              {ours.map((o, i) => (
+                <Reveal as="li" key={o.title} delay={i * 0.06} className="min-w-0 border-b py-7 border-[color:var(--rule)]">
+                  <span className="label inline-block rounded-full px-2 py-0.5 mb-4" style={{ background: 'var(--acid)' }}>
+                    Ours · {i + 1}
+                  </span>
+                  <h3 className="display text-[clamp(1.5rem,2.1vw,1.9rem)] !leading-[1.08]">{o.title}</h3>
+                  <p className="mt-3 text-[15px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
+                    {o.body}
+                  </p>
+                </Reveal>
+              ))}
+            </ol>
+            <Reveal className="col-span-12 min-w-0 lg:col-span-4 lg:col-start-9" delay={0.1}>
+              <p className="label mb-4" style={{ color: 'var(--ink-3)' }}>
+                Borrowed from research
+              </p>
+              <dl className="border-t" style={{ borderColor: 'var(--ink)' }}>
+                {borrowed.map((b) => (
+                  <div key={b.what} className="border-b py-3 border-[color:var(--rule)]">
+                    <dt className="text-[16px] leading-snug">{b.what}</dt>
+                    <dd className="mt-1 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                      {b.from}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <TextLink href="#sources" className="mt-5 min-h-[44px]">
+                All {sources.length} sources
+              </TextLink>
+            </Reveal>
+          </div>
+          <p className="mt-12 max-w-[70ch] border-l-2 pl-4 text-[15px] leading-[1.7]" style={{ borderColor: 'var(--ink)', color: 'var(--ink-2)' }}>
+            {oursCheck}
+          </p>
+        </Container>
+      </section>
+
       {/* SEASONS: index cards */}
       <section id="seasons" className="pb-32 lg:pb-44 scroll-mt-20">
         <Container>
@@ -285,13 +338,13 @@ export default function ClassroomPage() {
             <Reveal as="figure" className="min-w-0">
               <PowerLadder />
               <figcaption className="mt-4 max-w-[48ch] text-[15px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
-                How little it is. A mud cell sits at the bottom of the scale, hundreds of times short of keeping one small light on. A sketch from the published range, not our data.
+                How little it is. Seven classroom mud cells peaked at 15 to 143 µW (Rumora and others, 2023), hundreds of times short of keeping one small light on; two of the seven gave nothing. Published figures, not ours. The light and the phone are there for scale.
               </figcaption>
             </Reveal>
             <Reveal as="figure" delay={0.1} className="min-w-0">
-              <TemperatureCurve />
+              <TemperatureStudies />
               <figcaption className="mt-4 max-w-[48ch] text-[15px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
-                Warmer is better only up to a point. School mud sits on the rising side, so a cold week should show. The shape only, with no scale up the side.
+                Warmer is better only up to a point, and the studies don’t agree on where. Four of the five used laboratory cells; the one mud cell showed no clear change between 20 and 35 °C. Whether a cold week shows in a school jar is not settled.
               </figcaption>
             </Reveal>
           </div>
@@ -318,7 +371,7 @@ export default function ClassroomPage() {
             <SectionHead
               kicker="Try it on screen"
               title="Predict first. Then measure."
-              intro="Four short activities from the lessons, with a made-up cell standing in for the jar. They show what the class will do, not what its mud will read."
+              intro="Four short activities from the lessons, with an example cell standing in for the jar. Its numbers are set inside what published studies report, and each activity names the study it follows. They show what the class will do, not what its mud will read."
             />
           </Reveal>
           <Activities />
@@ -556,6 +609,8 @@ export default function ClassroomPage() {
                       <dd className="min-w-0">{s.why}</dd>
                       <dt className="label pt-1" style={{ color: 'var(--bone-2)' }}>Watch out</dt>
                       <dd className="min-w-0">{s.watch}</dd>
+                      <dt className="label pt-1" style={{ color: 'var(--bone-2)' }}>It follows</dt>
+                      <dd className="min-w-0">{s.after ?? 'No study stands behind this one. It is our own suggestion.'}</dd>
                     </dl>
                   </Fold>
                 ))}
@@ -696,14 +751,26 @@ export default function ClassroomPage() {
       {/* SOURCES */}
       <section className="py-20">
         <Container>
-          <Fold title="Sources" note="Four published studies: Reimers 2001, Bond 2002, Logan 2006, Tender 2008.">
-            <ol className="max-w-[80ch] space-y-3 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-              {sources.map((s) => (
-                <li key={s.doi}>
-                  {s.cite}{' '}
-                  <a href={`https://doi.org/${s.doi}`} className="mono text-[12px] link-u [overflow-wrap:anywhere]">
-                    doi:{s.doi}
-                  </a>
+          <Fold id="sources" className="scroll-mt-24" title={`All ${sources.length} sources`} note="Each with what this page takes from it and how much of it was read. Where only a title was read, only the title is relied on.">
+            <ol className="max-w-[86ch] text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+              {sources.map((s, i) => (
+                <li key={s.doi ?? s.cite} className={`py-4 ${i > 0 ? 'border-t border-[color:var(--rule)]' : ''}`}>
+                  <p>
+                    {s.cite}{' '}
+                    {s.doi ? (
+                      <a href={`https://doi.org/${s.doi}`} className="mono text-[12px] link-u [overflow-wrap:anywhere]">
+                        doi:{s.doi}
+                      </a>
+                    ) : (
+                      <span className="mono text-[12px]">no DOI found</span>
+                    )}
+                  </p>
+                  <p className="mt-1" style={{ color: 'var(--ink)' }}>
+                    {s.gives}
+                  </p>
+                  <p className="label mt-1" style={{ color: 'var(--ink-3)' }}>
+                    Read: {s.read}
+                  </p>
                 </li>
               ))}
             </ol>

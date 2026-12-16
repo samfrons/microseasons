@@ -1,11 +1,21 @@
 /**
- * A made-up mud cell for the on-screen activities on /classroom. It is the
- * simplest textbook picture of a cell: a fixed voltage behind a fixed internal
- * resistance. A real mud cell is messier (its curve bends, and it drifts while
- * you measure), which the page says wherever these numbers are shown.
+ * The example cell for the on-screen activities on /classroom. It is a cell
+ * reduced to two numbers, a voltage with nothing connected and an internal
+ * resistance. Loading a cell with a series of resistors and plotting the power
+ * is the method of Logan et al. 2006; that the power peaks where the load
+ * equals the internal resistance is ordinary circuit theory. A real mud cell
+ * is messier: its curve bends, and its internal resistance shifts with its
+ * conditions (Menicucci et al. 2006). The page says so wherever these numbers
+ * are shown.
  *
- * The values are chosen to match the worked example in the lessons: 0.30 V
- * across 1 kΩ is 0.30 mA and 90 µW.
+ * The two numbers are examples, set inside what has been published:
+ *  - 0.60 V with nothing connected is under the roughly 0.8 V of Kim et al. 2011;
+ *  - the peak, 90 µW, is inside the 15 to 143 µW that seven classroom mud cells
+ *    reached in Rumora et al. 2023 (two of the seven gave nothing);
+ *  - and they reproduce the worked example in the lessons: 0.30 V across 1 kΩ
+ *    is 0.30 mA and 90 µW.
+ * 0.30 V across 1 kΩ is more than the seven soils of Jiang et al. 2016 gave on
+ * that resistor (6 to 148 mV): this is a good cell, not a typical one.
  */
 
 export const MODEL_CELL = {
@@ -13,7 +23,7 @@ export const MODEL_CELL = {
   openV: 0.6,
   /** Internal resistance, Ω. */
   internalOhm: 1000,
-  /** One face of the buried electrode, cm². A 10 cm disc is about 79 cm². */
+  /** One face of the buried electrode, cm². A 10 cm disc is about 79 cm² (geometry, not a source). */
   anodeCm2: 79,
 } as const;
 
@@ -68,8 +78,11 @@ export function seeded(seed: number): () => number {
 }
 
 /**
- * Two made-up cells from one bucket of mud. Each has its own settled voltage
- * across the class resistor, and every reading of it wobbles a little.
+ * Two example cells built alike. Their powers across 1 kΩ (96 and 130 µW)
+ * differ by about 15 % either side of the middle, which is the spread Yang et
+ * al. 2017 report for cells of one design in one laboratory (1.36 ± 0.20
+ * W m⁻²). Those were laboratory cells fed acetate, not mud. The few millivolts
+ * each reading wobbles by is an example with no study behind it.
  */
 export const TWIN_CELLS = [
   { name: 'Cell A', settled: 0.31, wobble: 0.012, seed: 11 },

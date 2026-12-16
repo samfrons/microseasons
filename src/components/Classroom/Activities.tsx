@@ -1,10 +1,11 @@
 'use client';
 
 /**
- * The lessons, tried on screen: predict, then measure a made-up cell and see
+ * The lessons, tried on screen: predict, then measure an example cell and see
  * what happens. Four activities behind one row of tabs, one for each lesson
- * that has numbers in it. Every figure comes from lib/mudCellModel, a textbook
- * cell and not a measurement, and each activity says so.
+ * that has numbers in it. Every figure comes from lib/mudCellModel, whose
+ * numbers are examples set inside published ranges. Each activity names the
+ * study it follows and says that its numbers are not measurements.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { LESSON_LOADS, MODEL_CELL, ONE_CELL_LIMIT_V, TWIN_CELLS, loadedVolts, ohmLabel, twinReading, workOut } from '@/lib/mudCellModel';
@@ -17,10 +18,11 @@ function Ask({ children }: { children: React.ReactNode }) {
   return <p className="text-[clamp(1.25rem,2vw,1.6rem)] leading-snug max-w-[34ch]" style={{ letterSpacing: '-0.02em' }}>{children}</p>;
 }
 
-function Madeup({ children }: { children?: React.ReactNode }) {
+/** Under each activity: which study it follows, and that the numbers are examples. */
+function Basis({ children }: { children: React.ReactNode }) {
   return (
     <p className="label mt-6 normal-case" style={{ color: 'var(--ink-2)', textTransform: 'none', letterSpacing: '0.02em' }}>
-      {children ?? 'A made-up textbook cell, not a measurement. A real jar gives its own numbers, and they drift while you watch.'}
+      {children}
     </p>
   );
 }
@@ -67,7 +69,9 @@ function ClipActivity() {
           <Meter label="Nothing connected" volts={open} shown />
           <Meter label="1 kΩ clipped on" volts={loaded} shown={!!guess} />
         </div>
-        <Madeup />
+        <Basis>
+          An example, not a measurement. Kim and others (2011) measured the same fall in real cells: about 0.8 V with nothing connected, about 0.5 V when working. The example sits below both, as a mud jar would.
+        </Basis>
       </div>
     </div>
   );
@@ -178,7 +182,7 @@ function LoadActivity() {
               <span style={{ color: 'var(--ink)' }}>
                 {guess === 'middle' ? 'As you predicted: ' : ''}The peak is at {ohmLabel(best.r)}, {fmt(best.microwatts, 0)} µW.
               </span>{' '}
-              A small resistor draws a lot of current but the voltage collapses; a large one keeps the voltage but lets little through. The best load is close to the cell’s own internal resistance, and it is why
+              A small resistor draws a lot of current but the voltage collapses; a large one keeps the voltage but lets little through. The best load is close to the cell’s own internal resistance, which is ordinary circuit theory. It is why
               every class uses the same resistor: change the resistor and the same mud gives a different voltage.
             </>
           ) : tried.length ? (
@@ -187,7 +191,11 @@ function LoadActivity() {
             'The chart fills in as you measure.'
           )}
         </p>
-        <Madeup>A made-up textbook cell: {fmt(MODEL_CELL.openV, 2)} V with nothing connected, 1 kΩ inside. A real cell’s curve is lopsided, and each reading needs minutes to settle.</Madeup>
+        <Basis>
+          The method is from Logan and others (2006): load the cell with one resistor after another and plot the power. The numbers are an example ({fmt(MODEL_CELL.openV, 2)} V with nothing connected, 1 kΩ inside). Its peak
+          sits inside the 15 to 143 µW that classroom mud cells reached in Rumora and others (2023), where two of seven gave nothing. In a real cell the resistance inside shifts with conditions (Menicucci and others, 2006),
+          so the curve has to be measured slowly.
+        </Basis>
       </div>
     </div>
   );
@@ -269,7 +277,10 @@ function TwinActivity() {
             return <Figure key={c.name} label={`${c.name}: lowest to highest`} value={st && n >= 3 ? `${fmt(st.lo, 3)}–${fmt(st.hi, 3)}` : '·'} unit={st && n >= 3 ? 'V' : undefined} />;
           })}
         </div>
-        <Madeup>Made-up readings, the same for every visitor. Real twin cells may differ by more than this, or by less.</Madeup>
+        <Basis>
+          Example readings, the same for every visitor. How far apart the two cells sit follows Yang and others (2017), who found cells of one design gave 1.36 ± 0.20 W m⁻² in one laboratory: about 15 % either way. Those
+          were laboratory cells, not mud, and mud may spread wider. The size of the wobble is our example, with no study behind it.
+        </Basis>
       </div>
     </div>
   );
@@ -325,7 +336,7 @@ function RecordActivity() {
           <Figure label="Power" value={w ? micro(w.microwatts) : '·'} unit={w ? 'µW' : undefined} />
           <Figure label="Power per cm²" value={w && w.microwattsPerCm2 !== null ? micro(w.microwattsPerCm2) : '·'} unit={w && w.microwattsPerCm2 !== null ? 'µW' : undefined} />
         </div>
-        <Madeup>Nothing you type here is sent or kept. The area is one face of the buried electrode: a 10 cm disc is about 79 cm².</Madeup>
+        <Basis>Nothing you type here is sent or kept. Reporting power for each square centimetre of electrode is what Logan and others (2006) ask for. The area is one face of the buried electrode: a 10 cm disc is about 79 cm².</Basis>
       </div>
     </div>
   );

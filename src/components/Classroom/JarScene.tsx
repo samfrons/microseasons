@@ -8,7 +8,7 @@
  * electrode; small yellow-green dots are the electrons on their way round.
  *
  * An illustration of a design. Nothing here was photographed or measured; the
- * meter shows the page's made-up cell (see lib/mudCellModel).
+ * meter shows the page's example cell (see lib/mudCellModel).
  */
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
