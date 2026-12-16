@@ -138,7 +138,8 @@ const ALSO: [string, string][] = [
 
 /**
  * Every other way the project can be looked at, each with a still: the 3D
- * models, the satellite views, the earlier designs. `at` is where the view
+ * models and the satellite views. Pictures of earlier designs stay on
+ * /inspiration and the installation page, not here. `at` is where the view
  * lives; a view inside the Observatory opens on the season being read.
  */
 const VIEWS: { img: string; kind: string; title: string; what: string; at: string; alt: string }[] = [
@@ -148,8 +149,6 @@ const VIEWS: { img: string; kind: string; title: string; what: string; at: strin
   { img: '/images/models/standing-grid.jpg', kind: '3D model', title: 'The standing calendar', what: 'All 72 on one frame.', at: '/standing-calendar#model', alt: 'A grid of small glass panels on a steel stand' },
   { img: 'field:', kind: '12 views', title: 'From orbit to a single cell', what: 'From an 11 km satellite square down to a microscope.', at: 'observatory:#scales', alt: 'The field seen from orbit' },
   { img: '/images/observatory/decades/berlin-1985.jpg', kind: 'Satellite record', title: 'Forty years from orbit', what: 'The same place since 1985, beside its weather.', at: 'observatory:#time', alt: 'Berlin from orbit in 1985' },
-  { img: '/images/scales/microscopy.jpg', kind: 'Microscope', title: 'The living layer', what: 'What the green in a panel is made of.', at: 'observatory:#scales', alt: 'Green rod-shaped cells glowing in a dark channel under a microscope' },
-  { img: '/images/models/table-flat.jpg', kind: '12 designs', title: 'Earlier designs', what: 'Every version of the panel, first to current.', at: '/installation#versions', alt: 'An early design: the ground laid flat as a table under glass' },
 ];
 
 export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
@@ -460,15 +459,12 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
           </div>
         </section>
 
-        {/* ── The installation, at three sizes; its earlier designs and the engineering are on its own page ── */}
+        {/* ── The installation, at three sizes; the engineering is on its own page ── */}
         <section id="installation" aria-labelledby="installation-title" className="scroll-mt-20">
           <InstallationStages place={place.key} ko={ko} />
           <div className={`${wrap} flex flex-wrap items-center gap-x-8 pb-14 md:pb-20`}>
             <Link href="/installation" className={under} style={mono}>
               What the installation would be <Arrow />
-            </Link>
-            <Link href="/installation#versions" className={under} style={mono}>
-              Twelve earlier designs <Arrow />
             </Link>
           </div>
         </section>
@@ -573,9 +569,9 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
         <section aria-labelledby="views" className={`${wrap} pb-16 md:pb-24`}>
           <p style={{ ...mono, color: INK_2, margin: 0 }}>More to look at</p>
           <h2 id="views" className={sectionTitle} style={{ ...titleStyle, maxWidth: '22ch' }}>
-            Models you can turn, pictures from orbit, and every design so far.
+            Models you can turn, and the same ground seen from orbit.
           </h2>
-          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6" style={{ listStyle: 'none', padding: 0 }}>
+          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-3 lg:gap-x-6" style={{ listStyle: 'none', padding: 0 }}>
             {VIEWS.map((v) => {
               const href = v.at.startsWith('observatory:') ? observatoryHref + v.at.slice('observatory:'.length) : v.at;
               const src = v.img === 'field:' ? field[0]?.src : v.img;
