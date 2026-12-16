@@ -26,6 +26,7 @@ import { PICTURE_ROOT, fineLooks, fineSeen, fineSummary, photoNear, pictureNear,
 import { GROUPS, STANCES, datum, validNote, type Group, type Source, type Stance } from '@/lib/sources';
 import sourcesFile from '@/data/observatory/sources.json';
 import { berlinSeasons, type LocalSeason } from '@/data/berlin';
+import { wainscottSeasons } from '@/data/wainscott';
 import type { Note, NoteKind } from './Observatory';
 import { REPO_URL, status } from '@/data/status';
 import { sized } from '@/lib/img';
@@ -33,7 +34,7 @@ import { sized } from '@/lib/img';
 const SOURCES = sourcesFile.sources as Source[];
 
 /** Places that already have a written draft of their own 72 (shown on /calendar). */
-const LOCAL_DRAFTS: Partial<Record<PlaceKey, LocalSeason[]>> = { berlin: berlinSeasons };
+const LOCAL_DRAFTS: Partial<Record<PlaceKey, LocalSeason[]>> = { berlin: berlinSeasons, wainscott: wainscottSeasons };
 
 const Scales = dynamic(() => import('./Scales'), { ssr: false });
 const Time = dynamic(() => import('./Time'), { ssr: false });
@@ -616,14 +617,17 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
             </div>
             {draft && (
               <div className="mt-8">
-                <Chip>Local draft | 2025–26</Chip>
+                <Chip>{place === 'wainscott' ? 'Local draft | 2016–25' : 'Local draft | 2025–26'}</Chip>
                 <p className="mt-4 text-[1.7rem] leading-[1.1] tracking-[-0.02em]">“{draft.name}”</p>
                 <p className="mt-2" style={{ color: 'var(--obs-2)' }}>
                   {draft.line}
                 </p>
                 <p className="obs-label mt-3" style={{ color: 'var(--obs-3)', textTransform: 'none' }}>
-                  Rests on: {draft.basis}. Written for this site from one year&apos;s records; not yet reviewed by people who know the field.{' '}
-                  <Link href={`/calendar#${slugOf(ms)}`} className="border-b">
+                  Rests on: {draft.basis}.{' '}
+                  {place === 'wainscott'
+                    ? 'Written for this site from ten years of weather for the region, in °F and inches as Wainscott gives them, and from what people recorded nearby; not yet reviewed by anyone who lives there.'
+                    : 'Written for this site from one year\u2019s records; not yet reviewed by people who know the field.'}{' '}
+                  <Link href={`/calendar${place === 'wainscott' ? '?reading=wainscott' : ''}#${slugOf(ms)}`} className="border-b">
                     All 72
                   </Link>
                 </p>
