@@ -404,7 +404,7 @@ const kinds = [
 
 const exists = [
   ['Working', 'The Observatory for five places, the long records on this page, the Berlin calendar, and a tool that drafts 72 seasons for any town from ten years of weather and wildlife records.', '/observatory'],
-  ['Open', 'Every script, data file, model and drawing is public and free to copy.', REPO_URL],
+  ['Open', 'Every script, data file, model and drawing of ours is public and free to copy. The records come from public sources with their own terms, and the calendar tool’s first draft is written by a commercial language model.', REPO_URL],
   ['Proposed', 'Memories and notes from the people who live in a place, kept beside the instruments. Paired records of things that depend on each other. Lines between places. A room of 72 living panels.', '/about'],
 ];
 
