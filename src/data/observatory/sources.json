@@ -16,7 +16,8 @@
    "caveats": [
     "One pixel mixes whatever land cover falls inside it.",
     "The pixels lie on NASA's sinusoidal grid: rows run east to west, but columns lean away from north by the longitude (in radians) times the sine of the latitude, about 10° in Berlin and 54° in Kyoto. The viewer draws each pixel where its grid cell lies on the ground. What the instrument takes in on one pass is wider and blurrier than the cell.",
-    "The wording of NASA's data-use policy could not be read on the day of checking; the catalogue record lists no access constraints."
+    "The wording of NASA's data-use policy could not be read on the day of checking; the catalogue record lists no access constraints.",
+    "The product is made for land. Over open sea, as in half of the Wainscott square, it carries no value at all."
    ],
    "accessed": "2026-12-08"
   },
@@ -76,18 +77,19 @@
    "id": "terrain-tiles",
    "title": "Terrain Tiles",
    "provider": "Mapzen, on the Registry of Open Data on AWS",
-   "citation": "Terrain Tiles was accessed on 2026-12-08 from https://registry.opendata.aws/terrain-tiles. Underlying elevation models: EU-DEM for Berlin and Leipzig; SRTM, with GMTED2010 at two edges, for Kyoto.",
+   "citation": "Terrain Tiles was accessed on 2026-12-08 from https://registry.opendata.aws/terrain-tiles. Underlying elevation models: EU-DEM for Berlin and Leipzig; SRTM, with GMTED2010 at two edges, for Kyoto; the U.S. 3D Elevation Program (3DEP), 10 m, for Wainscott, fetched on 2026-12-16.",
    "doi": null,
    "url": "https://registry.opendata.aws/terrain-tiles/",
    "licence": "Attribution per underlying model",
    "licenceUrl": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
-   "attribution": "Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.",
+   "attribution": "Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.",
    "resolution": "About 30 m at source; resampled here to a 64 by 64 grid over 12 km.",
    "group": "measured",
    "caveats": [
-    "Europe terrain data produced using Copernicus data and information funded by the European Union, EU-DEM layers; global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.",
+    "Europe terrain data produced using Copernicus data and information funded by the European Union, EU-DEM layers; United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.",
     "Surface heights: buildings and tree canopy are partly included. The surveys are older than the satellite images (SRTM was flown in 2000).",
-    "The elevation grid and the satellite grid are in different map projections; they are aligned at the centre and drift by up to a pixel at the edges."
+    "The elevation grid and the satellite grid are in different map projections; they are aligned at the centre and drift by up to a pixel at the edges.",
+    "At Wainscott about half the square is the Atlantic. The sea is drawn flat at zero; the sea bed is not shown. Three single cells that stood more than 40 m off all their neighbours were faults in the tiles and were replaced by the middle value of the cells around them."
    ],
    "accessed": "2026-12-08"
   },
@@ -134,7 +136,7 @@
    "id": "inaturalist",
    "title": "iNaturalist observations",
    "provider": "iNaturalist community; California Academy of Sciences and National Geographic Society",
-   "citation": "iNaturalist community. Observations within 3 km of each site, 4 February 2025 to 3 February 2026. Exported from https://www.inaturalist.org on 9 December 2026.",
+   "citation": "iNaturalist community. Observations within 3 km of each site, 4 February 2025 to 3 February 2026. Exported from https://www.inaturalist.org on 9 December 2026 (Wainscott on 16 December 2026).",
    "doi": null,
    "url": "https://www.inaturalist.org",
    "licence": "Each record and photograph carries its own licence; only CC0 and CC BY photographs are shown, each with its credit",
@@ -225,7 +227,8 @@
     "Stations move, instruments change and cities grow around them; part of any long trend at a city station is the city itself.",
     "The Leipzig station is on the far side of the city from the forest site.",
     "The 72 spans keep the calendar dates of the 2025 cycle in every year.",
-    "A microseason is left empty when more than two of its days have no reading."
+    "A microseason is left empty when more than two of its days have no reading.",
+    "The Wainscott record is the cooperative station at Bridgehampton, 4.4 km away and further from the sea: a volunteer's readings, taken once a day. It has no temperatures for 2016, and holes in 2017 and 2021."
    ],
    "accessed": "2026-12-09"
   },

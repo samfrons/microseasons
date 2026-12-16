@@ -275,11 +275,12 @@ export default function MethodologyPage() {
           <p>
             Every series is taken at one point per place: the centre of one satellite pixel, of the weather-model cell that contains it and
             of every square drawn around it. Three are city sites. The fourth is the pit yard of a closed coal mine, added so that the same
-            methods can be read against ground whose use ended on a known day.
+            methods can be read against ground whose use ended on a known day. The fifth is a farming hamlet on the Atlantic shore of
+            Long Island, where half of every square is sea.
           </p>
         </Prose>
         <FoldList className="mt-10">
-          <Fold title="The four points, their weather stations and weather models" note={`${results.map(({ p }) => p.name).join(', ')}: coordinates, weather station and weather model.`}>
+          <Fold title="The five points, their weather stations and weather models" note={`${results.map(({ p }) => p.name).join(', ')}: coordinates, weather station and weather model.`}>
             <Table
               head={['Place', 'Site point', 'Weather station', 'Weather model, 2025 cycle']}
               rows={results.map(({ key, p }) => [
@@ -302,6 +303,15 @@ export default function MethodologyPage() {
                 The mine site is the former Auguste Victoria colliery at Marl in the Ruhr, shafts 3 and 7, which stopped on 18 December 2015 and
                 is being rebuilt as an industrial estate. Its point is the centre of the mapped site outline. No long station record lies closer
                 than Bochum, so its station history describes the region, not the yard.
+              </p>
+            </Prose>
+          </Fold>
+          <Fold title="The shore site: Wainscott, New York" note="Half of every square around it is the Atlantic.">
+            <Prose>
+              <p>
+                Wainscott is a farming hamlet on the south fork of Long Island, New York. Its point is in the fields just north of Wainscott
+                Pond, 900 m from the ocean beach, so about half of every square drawn around it is the Atlantic. Satellite pixels over open
+                water carry no greenness reading and are left blank. Its long record is the Bridgehampton cooperative station, kept since 1930.
               </p>
             </Prose>
           </Fold>
@@ -912,7 +922,12 @@ OBS_PLACES=marl python3 scripts/observatory/fetch.py            # weather + sate
 OBS_PLACES=marl python3 scripts/observatory/fetch_history.py src/data/observatory/data.json history-raw.json
 python3 scripts/observatory/fetch_modis_history.py marl modis/modis-marl.json
 python3 scripts/observatory/build.py . ko72.json
+OBS_PLACES=marl python3 scripts/observatory/fetch_decades.py decades-raw.json public/images/observatory/decades
 python3 scripts/observatory/build_history.py src/data/observatory/data.json history-raw.json decades-raw.json modis src/data/observatory/history.json
+OBS_PLACES=marl python3 scripts/observatory/fetch_inat.py src/data/observatory/data.json src/data/observatory/witnessed.json
+OBS_PLACES=marl python3 scripts/observatory/fetch_soil.py src/data/observatory/soil.json
+OBS_PLACES=marl python3 scripts/observatory/fetch_s2.py src/data/observatory/sentinel.json public/images/observatory/s2
+OBS_PLACES=marl python3 scripts/observatory/fetch_scales.py && python3 scripts/observatory/build_scales.py scales-raw.json src/data/observatory/scales
 
 # the models and every number on this page
 npx jest src/lib/bio src/lib/__tests__/analysis.test.ts`}</Formula>

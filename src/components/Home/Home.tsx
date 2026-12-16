@@ -108,7 +108,7 @@ function Kind({ children, solid = false }: { children: React.ReactNode; solid?: 
 const IN_FULL: [string, string, string][] = [
   ['Make your own', 'Name a town and get its 72 seasons.', '/generate'],
   ['The calendar', 'All 72 seasons named for Berlin, beside the traditional Japanese names.', '/calendar'],
-  ['The Observatory', 'Every season at Berlin, Leipzig and Kyoto, and what nobody saw.', '/observatory'],
+  ['The Observatory', 'Every season at five places from Berlin to Wainscott, and what nobody saw.', '/observatory'],
   ['Sources and methods', 'Where each figure comes from, and what the models cannot say.', '/methodology'],
   ['The living installation', 'What the room of panels would be, with parts, drawings and numbers.', '/installation'],
   ['Classroom programme', 'Lessons, the kit and how a school could pilot it.', '/classroom'],

@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * The 72 microseasons, read either as Berlin (the default: a reading of
- * Tempelhofer Feld written from one year's records) or as the traditional
- * Japanese entries. The switch only changes the words; each microseason keeps
+ * The 72 microseasons, read as Berlin (the default: a reading of
+ * Tempelhofer Feld written from one year's records), as Wainscott on Long
+ * Island, or as the traditional Japanese entries. The switch only changes the words; each microseason keeps
  * its address and its dates.
  *
  * Each entry shows its number, name, dates and one line. What the line rests
@@ -28,6 +28,8 @@ export interface CalendarRow {
   nameJa: string;
   description: string;
   local: { name: string; line: string; basis: string };
+  /** The same span read for Wainscott, New York. */
+  wainscott: { name: string; line: string; basis: string };
 }
 export interface CalendarTerm {
   en: string;
@@ -35,13 +37,14 @@ export interface CalendarTerm {
   rows: CalendarRow[];
 }
 
-type Reading = 'berlin' | 'japan';
+export type Reading = 'berlin' | 'wainscott' | 'japan';
+export const isReading = (v: string | null): v is Reading => v === 'berlin' || v === 'wainscott' || v === 'japan';
 
 /** Lets a link choose the reading: /calendar?reading=japan opens on the traditional names. */
 function ReadingFromAddress({ onReading }: { onReading: (r: Reading) => void }) {
   const asked = useSearchParams().get('reading');
   useEffect(() => {
-    if (asked === 'japan' || asked === 'berlin') onReading(asked);
+    if (isReading(asked)) onReading(asked);
     // Only the address decides when this runs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asked]);
@@ -52,10 +55,11 @@ const QUARTERS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 
 export function Seasons({ terms }: { terms: CalendarTerm[] }) {
   const [reading, setReading] = useState<Reading>('berlin');
-  // Someone who switched to the Japanese entries keeps them on their next visit.
+  // Someone who switched to another reading keeps it on their next visit.
   useEffect(() => {
     try {
-      if (localStorage.getItem('ms-calendar-reading') === 'japan') setReading('japan');
+      const kept = localStorage.getItem('ms-calendar-reading');
+      if (isReading(kept)) setReading(kept);
     } catch {
       /* no storage: stay on Berlin */
     }
@@ -70,7 +74,9 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
     // The wheel above names microseasons in the same reading.
     window.dispatchEvent(new Event('ms-calendar-reading'));
   };
-  const berlin = reading === 'berlin';
+  // A place's own reading (Berlin or Wainscott), or none on the traditional one.
+  const localOf = (m: CalendarRow) => (reading === 'berlin' ? m.local : reading === 'wainscott' ? m.wainscott : null);
+  const berlin = reading !== 'japan';
   // Today's microseason starts open. Worked out on the reader's device, after the page has loaded.
   const [today, setToday] = useState<number | null>(null);
   useEffect(() => setToday(koOn(new Date())), []);
@@ -86,6 +92,7 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
           {(
             [
               ['berlin', 'Berlin, Tempelhofer Feld'],
+              ['wainscott', 'Wainscott, Long Island'],
               ['japan', 'Traditional Japanese'],
             ] as [Reading, string][]
           ).map(([r, label]) => (
@@ -102,9 +109,11 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
           ))}
         </div>
         <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.55, maxWidth: '64ch' }}>
-          {berlin
+          {reading === 'wainscott'
+            ? 'Written for this site for a farming hamlet on the Atlantic shore of Long Island, New York: from ten years of weather for each five days (2016 to 2025), the length of the day, the weeks in which people recorded each species nearby, and the holidays. In °F and inches, as Wainscott gives them. Open a season to see what its line rests on; "local knowledge" marks what the records cannot show and nobody there has yet checked.'
+            : berlin
             ? 'Written for this site from one year at Tempelhofer Feld (February 2025 to February 2026): what people recorded within 3 km in each five days, and the weather a model gives for them. Open a season to see what its line rests on. One year at one place, not a rule.'
-            : 'The traditional names, written for Japan centuries ago. They describe Japan’s seasons, not Berlin’s. Open a season for its Berlin name.'}
+            : 'The traditional names, written for Japan centuries ago. They describe Japan’s seasons, not Berlin’s or Wainscott’s. Open a season for its Berlin and Wainscott names.'}
         </p>
         <nav aria-label="Jump to a part of the year" className="mt-3 flex flex-wrap items-center gap-x-5">
           <span style={{ ...mono, color: INK_2 }}>Jump to</span>
@@ -140,14 +149,14 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
                           </span>
                           <span className="fold-title col-start-2 min-w-0" style={{ fontSize: 'clamp(1.2rem, 2vw, 1.6rem)', fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                             <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: m.colour }} aria-hidden />
-                            {berlin ? m.local.name : m.nameEn}
+                            {localOf(m)?.name ?? m.nameEn}
                           </span>
                           <span className="col-start-2 whitespace-nowrap sm:col-start-3 sm:row-start-1 sm:pt-1 sm:text-right" style={{ ...mono, color: INK_2 }}>
                             {m.dates}
                           </span>
                           {berlin ? (
                             <span className="col-start-2 block min-w-0" style={{ lineHeight: 1.5, maxWidth: '60ch' }}>
-                              {m.local.line}
+                              {localOf(m)?.line}
                             </span>
                           ) : (
                             <span className="col-start-2 block min-w-0" style={{ color: INK_2, lineHeight: 1.5 }}>
@@ -162,7 +171,7 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
                         <div className="pb-3 pl-14 sm:pl-16">
                         {berlin ? (
                           <p style={{ ...mono, fontSize: 10, margin: 0, color: INK_2, textTransform: 'none', letterSpacing: '0.02em' }}>
-                            <span style={{ color: INK }}>Our reading.</span> From the record: {m.local.basis} ·{' '}
+                            <span style={{ color: INK }}>Our reading.</span> From the record: {localOf(m)?.basis} ·{' '}
                             <span className="whitespace-nowrap">
                               Traditional: <SeasonMark id={m.id} size={18} style={{ display: 'inline-block', verticalAlign: '-4px', margin: '0 3px 0 2px' }} />
                               <span lang="ja">{m.nameJa}</span>
@@ -171,7 +180,7 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
                           </p>
                         ) : (
                           <p style={{ ...mono, fontSize: 10, margin: 0, color: INK_2, textTransform: 'none', letterSpacing: '0.02em' }}>
-                            <span style={{ color: INK }}>Our reading</span> for Berlin: {m.local.name}
+                            <span style={{ color: INK }}>Our reading</span> for Berlin: {m.local.name} · for Wainscott: {m.wainscott.name}
                           </p>
                         )}
                         <Link href={`/observatory/${m.slug}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4" style={mono}>
