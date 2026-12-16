@@ -277,6 +277,11 @@ export default function MethodologyPage() {
             is being rebuilt as an industrial estate. Its point is the centre of the mapped site outline. No long station record lies closer
             than Bochum, so its station history describes the region, not the yard.
           </p>
+          <p>
+            Wainscott is a farming hamlet on the south fork of Long Island, New York. Its point is in the fields just north of Wainscott
+            Pond, 900 m from the ocean beach, so about half of every square drawn around it is the Atlantic. Satellite pixels over open
+            water carry no greenness reading and are left blank. Its long record is the Bridgehampton cooperative station, kept since 1930.
+          </p>
         </Prose>
       </Section>
 
@@ -778,7 +783,12 @@ OBS_PLACES=marl python3 scripts/observatory/fetch.py            # weather + sate
 OBS_PLACES=marl python3 scripts/observatory/fetch_history.py src/data/observatory/data.json history-raw.json
 python3 scripts/observatory/fetch_modis_history.py marl modis/modis-marl.json
 python3 scripts/observatory/build.py . ko72.json
+OBS_PLACES=marl python3 scripts/observatory/fetch_decades.py decades-raw.json public/images/observatory/decades
 python3 scripts/observatory/build_history.py src/data/observatory/data.json history-raw.json decades-raw.json modis src/data/observatory/history.json
+OBS_PLACES=marl python3 scripts/observatory/fetch_inat.py src/data/observatory/data.json src/data/observatory/witnessed.json
+OBS_PLACES=marl python3 scripts/observatory/fetch_soil.py src/data/observatory/soil.json
+OBS_PLACES=marl python3 scripts/observatory/fetch_s2.py src/data/observatory/sentinel.json public/images/observatory/s2
+OBS_PLACES=marl python3 scripts/observatory/fetch_scales.py && python3 scripts/observatory/build_scales.py scales-raw.json src/data/observatory/scales.json
 
 # the models and every number on this page
 npx jest src/lib/bio src/lib/__tests__/analysis.test.ts`}</Formula>

@@ -290,7 +290,7 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
           </div>
         </Section>
 
-        <Section id="through-a-year" n="08" title="Through a year" lead="The design run through a year at four places, with every uncertain figure given its range, and its claims checked against published cells.">
+        <Section id="through-a-year" n="08" title="Through a year" lead="The design run through a year at five places, with every uncertain figure given its range, and its claims checked against published cells.">
           <div style={{ background: dark ? plate.plateBottom : 'transparent', color: plate.ink, padding: dark ? 16 : 0, borderRadius: dark ? 14 : 0 }}>
             <YearSection analysis={analysis} theme={theme} />
           </div>

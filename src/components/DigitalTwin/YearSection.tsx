@@ -2,7 +2,7 @@
 
 /**
  * The design run through a year: array power and algal growth in each of the
- * 72 microseasons, at one of four places, in a conditioned room or an
+ * 72 microseasons, at one of five places, in a conditioned room or an
  * unheated hall, with every uncertain figure drawn from its range. Under it,
  * the design's own claims checked by arithmetic and against published cells.
  * Numbers arrive from the server (src/app/twin/page.tsx).

@@ -34,6 +34,8 @@ export interface Area {
   siteCol: number;
   siteRow: number;
   looks: AreaLook[];
+  /** True where more than a tenth of the square is open sea. Heights there are zero; the satellite product has no value over it. */
+  sea?: boolean;
   elevN: number;
   /** Width of the elevation grid, km: slightly wider than the satellite square, same centre. */
   elevKm: number;
@@ -94,6 +96,16 @@ export function inSquare(a: Area): number[] {
 export function usableShare(a: Area, look: AreaLook): number {
   const inside = inSquare(a);
   return inside.filter((k) => look.rel[k] === 0 || look.rel[k] === 1).length / inside.length;
+}
+
+/**
+ * The same share counted over land only: pixels that have a value in at least
+ * one look. The greenness product is made for land, so open sea is blank in
+ * every look and would otherwise count as ground the satellite failed to see.
+ */
+export function usableLandShare(a: Area, look: AreaLook): number {
+  const land = inSquare(a).filter((k) => a.looks.some((l) => l.rel[k] !== -1));
+  return land.length ? land.filter((k) => look.rel[k] === 0 || look.rel[k] === 1).length / land.length : 0;
 }
 
 /** Elevation at a point of the square, u and v from 0 to 1 (north-west origin), bilinear. */

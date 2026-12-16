@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, type Place, type PlaceKey } from '@/lib/observatory';
 import { PICTURE_ROOT, SOIL_PROPS, fine, pictureNear, pictureTiming, soil, soilSpread, witnessedIn, type SoilProp } from '@/lib/place';
-import { SCALES, TIERS, areas, daysToPlateau, elevationAt, pixelAt, settledShare, sitePixel, startupVoltage, usableShare, type Area, type ScaleKey } from '@/lib/scales';
+import { SCALES, TIERS, areas, daysToPlateau, elevationAt, pixelAt, settledShare, sitePixel, startupVoltage, usableLandShare, usableShare, type Area, type ScaleKey } from '@/lib/scales';
 import { MU_WHITE, mudMu } from '@/lib/xray';
 import { CT, CT_FOV, CT_RANGE, CT_START, CT_Z0, MICRO_FRAG, TOMO_FRAG, ctLabels, ctWhere } from './scaleShaders';
 import { SOUND_VIEWS, hasNoise, isSound, noise, type SoundKey } from '@/lib/noise';
@@ -430,6 +430,9 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
           let r = (46 + 52 * t) * lum;
           let gg = (48 + 54 * t) * lum;
           let b = (44 + 46 * t) * lum;
+          // Open water where the square reaches the sea: flat, dark and blue-grey, with no contour lines on it.
+          const water = area.sea === true && e < 0.5;
+          if (water) [r, gg, b] = [22, 30, 38];
           if (overlay) {
             const k = pixelAt(area, ((i + 0.5) / R - 0.5) * 2 * half, (0.5 - (j + 0.5) / R) * 2 * half);
             if (k !== null && (L.rel[k] === 0 || L.rel[k] === 1)) {
@@ -440,7 +443,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
             }
           }
           const lv = Math.floor(e / step);
-          const line = lv !== Math.floor(ex / step) || lv !== Math.floor(ey / step);
+          const line = !water && (lv !== Math.floor(ex / step) || lv !== Math.floor(ey / step));
           if (line) {
             const index = Math.max(lv, Math.floor(ex / step), Math.floor(ey / step)) % 5 === 0;
             if (index) [r, gg, b] = [223, 255, 61];
@@ -612,15 +615,15 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
         ? k === null
           ? ['Outside the pixels fetched']
           : [L.rel[k] === 0 || L.rel[k] === 1 ? `Greenness ${(L.ndvi[k] / 100).toFixed(2)}` : 'No value', RELIABILITY[L.rel[k]] ?? 'No data', `${km.toFixed(1)} km from the site`]
-        : [`${Math.round(elevationAt(area, hover.u, hover.v))} m above sea level`, `${km.toFixed(1)} km from the site`];
+        : [area.sea && elevationAt(area, hover.u, hover.v) < 0.5 ? 'At sea level: open water or shore' : `${Math.round(elevationAt(area, hover.u, hover.v))} m above sea level`, `${km.toFixed(1)} km from the site`];
   }
 
   const soundText = sound ? soundCaption(sound, noiseYear, place.name, noise[placeKey]?.years[String(noiseYear)]?.allFloor ?? 55) : '';
   const captions: Record<ScaleKey, string> = {
     satellite: colour
       ? `The same 11 km square in true colour from ESA's Sentinel-2, at 10 m: what the greenness pixels are averaging. ${picNote} Contains modified Copernicus Sentinel data.`
-      : `Every tile is one ${area.pixelM} m pixel of NASA's MODIS instrument, put where it lies on the ground, north up. NASA keeps these pixels on a grid whose rows run east to west but whose columns lean away from north, more the further a place is from Greenwich: ${leanDeg}° here. Pale tiles are cloud or snow: the satellite looked and the ground was hidden. The outlined pixel is the one this calendar follows.`,
-    terrain: `The same ground as relief: ${relief.lo} to ${relief.hi} m above sea level, lit from the north-west. A contour line every ${relief.step} m, every fifth in yellow. ${relief.stretch > 1 ? `Heights are stretched ${relief.stretch} times for the shading, or ground this flat would show nothing. ` : ''}Surface heights, so buildings and treetops count. ${placeKey === 'kyoto' ? 'SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey' : 'Produced using Copernicus data and information funded by the European Union, EU-DEM layers'}, via Terrain Tiles.`,
+      : `Every tile is one ${area.pixelM} m pixel of NASA's MODIS instrument, put where it lies on the ground, north up. NASA keeps these pixels on a grid whose rows run east to west but whose columns lean away from north, more the further a place is from Greenwich: ${leanDeg}° here. Pale tiles are cloud or snow: the satellite looked and the ground was hidden. ${area.sea ? 'The empty tiles are open sea: this product is made for land and carries no reading over water. ' : ''}The outlined pixel is the one this calendar follows.`,
+    terrain: `The same ground as relief: ${relief.lo} to ${relief.hi} m above sea level, lit from the north-west. A contour line every ${relief.step} m, every fifth in yellow. ${relief.stretch > 1 ? `Heights are stretched ${relief.stretch} times for the shading, or ground this flat would show nothing. ` : ''}${area.sea ? 'The dark flat area is the Atlantic and the ponds behind the beach, drawn at sea level; the sea bed is not shown. ' : ''}Surface heights, so buildings and treetops count. ${placeKey === 'kyoto' ? 'SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey' : placeKey === 'wainscott' ? '3DEP terrain data courtesy of the U.S. Geological Survey' : 'Produced using Copernicus data and information funded by the European Union, EU-DEM layers'}, via Terrain Tiles.`,
     field: `The same place through a finer instrument: ESA's Sentinel-2, 10 m pixels, in true colour. ${picNote} The white outline is the single ${area.pixelM} m pixel the coarse satellite reports as one number, leaning as NASA's grid does here. That is the cell on the grid; what the instrument really takes in on any one pass is wider and blurrier. Everything inside it is averaged away up there. Contains modified Copernicus Sentinel data.`,
     life: `What people photographed within ${3} km of the site in these five days and shared on iNaturalist. A record means someone was there, looked, and had a phone. It shows presence, never absence, and it follows where people walk.`,
     soil: `The soil under the site according to SoilGrids, a global map at ${ground.cellM} m predicted by machine learning from profiles dug elsewhere. Nobody sampled here. The band is the range the map itself gives: where it is wider than the dot's value, the map barely knows.`,
@@ -995,7 +998,7 @@ export default function Scales({ placeKey, place, ko: koIn, annotate, tour = fal
                 })}
               </div>
               <p className="obs-label mt-4" style={{ color: '#fff' }}>
-                {Math.round(usableShare(area, area.looks[look]) * 100)}% of this square seen on {new Date(area.looks[look].date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+                {area.sea ? `${Math.round(usableLandShare(area, area.looks[look]) * 100)}% of the land in this square seen on ` : `${Math.round(usableShare(area, area.looks[look]) * 100)}% of this square seen on `}{new Date(area.looks[look].date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
               </p>
             </div>
           )}

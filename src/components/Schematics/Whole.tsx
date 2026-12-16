@@ -2,7 +2,7 @@
 
 /**
  * Section 03 of the installation page, "Join seventy-two": the standing
- * calendar, the ring and the panel with its oak base, at four places. Kept
+ * calendar, the ring and the panel with its oak base, at five places. Kept
  * apart from Fabrication.tsx because it reads the elevation of each place
  * (in scales.json, about 50 kB compressed), so the page can load it after its
  * first screen; it is still drawn on the server.

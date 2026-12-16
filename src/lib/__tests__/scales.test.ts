@@ -1,4 +1,4 @@
-import { areas, SCALES, usableShare, elevationAt, startupVoltage, daysToPlateau, pixelAt, groundAt, sitePixel, inSquare, settledShare } from '@/lib/scales';
+import { areas, SCALES, usableShare, usableLandShare, elevationAt, startupVoltage, daysToPlateau, pixelAt, groundAt, sitePixel, inSquare, settledShare } from '@/lib/scales';
 import { modelVoltage } from '@/lib/observatory';
 
 describe('area grids', () => {
@@ -83,5 +83,17 @@ describe('startupVoltage', () => {
   it('starts more slowly in cold soil', () => {
     expect(daysToPlateau(8) as number).toBeGreaterThan((daysToPlateau(25) as number) * 2);
     expect(startupVoltage(daysToPlateau(20) === null ? 0 : 20, daysToPlateau(20) as number)).toBeCloseTo(0.9 * modelVoltage(20), 3);
+  });
+
+  it('knows the sea at Wainscott: flat at zero, blank to the satellite, and left out of the share of land seen', () => {
+    const a = areas.wainscott;
+    expect(a.sea).toBe(true);
+    expect(Math.min(...a.elev)).toBe(0);
+    expect(a.lean).toBeLessThan(0);
+    for (const look of a.looks) {
+      expect(usableShare(a, look)).toBeLessThan(0.7);
+      expect(usableLandShare(a, look)).toBeGreaterThan(0.85);
+    }
+    for (const k of ['berlin', 'leipzig', 'kyoto', 'marl'] as const) expect(areas[k].sea).toBeUndefined();
   });
 });
