@@ -63,7 +63,7 @@ interface Props {
 const NIGHT = '#030303';
 const PALE = '#c9c9c9';
 
-/** The year as one row of 72 marks, each in its panel's colour, the one shown in acid. Starts at 4 February on the left. */
+/** The year as one row of 72 marks, each in the colour of its time of year, the one shown in acid. Starts at 4 February on the left. */
 function YearStrip({ seasons, ko, onPick }: { seasons: HomeSeason[]; ko: number; onPick: (ko: number) => void }) {
   return (
     <div role="group" aria-label="The year as 72 short seasons in a row. Choose one." className="flex w-full items-end" style={{ gap: 2, height: 44 }}>
@@ -84,7 +84,7 @@ function YearStrip({ seasons, ko, onPick }: { seasons: HomeSeason[]; ko: number;
   );
 }
 
-/** The year as a calendar sheet: 72 squares in rows of twelve, each in its panel's colour, the one shown in acid. Starts at 4 February, top left. */
+/** The year as a calendar sheet: 72 squares in rows of twelve, each in the colour of its time of year, the one shown in acid. Starts at 4 February, top left. */
 function YearSheet({ seasons, ko }: { seasons: HomeSeason[]; ko: number }) {
   return (
     <div role="img" aria-label={`The year as 72 microseasons in six rows of twelve; number ${ko} is marked`} style={{ display: 'grid', width: '100%', maxWidth: 260, gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', gap: 3 }}>

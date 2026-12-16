@@ -10,7 +10,7 @@ import { microseasons } from '@/data/microseasons';
 import { SiteFooter } from '@/components/Commons/ui';
 import { FONT_MONO, FONT_TITLE, INK, INK_2 } from '@/lib/design';
 import { SOLAR_TERM_EN, dateRange, slugOf } from '@/lib/seasons';
-import { succession } from '@/lib/succession';
+import { yearColour } from '@/lib/yearColour';
 import { Today } from './Today';
 import { Seasons, type CalendarTerm } from './Seasons';
 import { Wheel } from './Wheel';
@@ -35,7 +35,7 @@ export default function CalendarPage() {
         id: m.id,
         slug: slugOf(m),
         dates: dateRange(m),
-        colour: succession[m.id - 1].organism.bright,
+        colour: yearColour(m.id),
         nameEn: m.nameEn,
         nameJa: m.nameJa,
         description: m.description,
