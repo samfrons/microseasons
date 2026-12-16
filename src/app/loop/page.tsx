@@ -5,14 +5,13 @@
  * kaizen (make small changes).
  *
  * This page is a method, drawn. No cycle has been run: the garden is a
- * made-up example and says so. Colours are the calendar's own season colours
- * (src/lib/succession.ts). Plain HTML and SVG, no script of its own.
+ * made-up example and says so. Colours are a bright set chosen to sit with the
+ * site's yellow-green. Plain HTML and SVG, no script of its own.
  */
 import type { Metadata } from 'next';
 import { Fold, FoldList } from '@/components/Commons/Fold';
 import { Reveal } from '@/components/Commons/Reveal';
 import { Container, PrimaryLink, SectionHead, SiteFooter, TextLink } from '@/components/Commons/ui';
-import { succession } from '@/lib/succession';
 
 export const metadata: Metadata = {
   title: 'The Microseasons cycle: notice small changes, make small changes | Microseasons',
@@ -28,10 +27,10 @@ const SANS = 'var(--font-hanken), system-ui, sans-serif';
 const wash = (hex: string, pct = 16) => `color-mix(in srgb, ${hex} ${pct}%, #fff)`;
 
 const phases = [
-  { name: 'Discover', colour: '#b08d3c', ink: '#000' },
-  { name: 'Imagine', colour: '#6f9a2e', ink: '#000' },
-  { name: 'Act', colour: '#a83a22', ink: '#fff' },
-  { name: 'Evolve', colour: '#3f7d7a', ink: '#fff' },
+  { name: 'Discover', colour: '#ffc233', ink: '#000' },
+  { name: 'Imagine', colour: '#1fbf6b', ink: '#000' },
+  { name: 'Act', colour: '#ff5a3c', ink: '#000' },
+  { name: 'Evolve', colour: '#22b8e0', ink: '#000' },
 ];
 
 interface Stage {
@@ -62,7 +61,7 @@ const stages: Stage[] = [
     principle: 'A record means something only beside other records.',
     role: 'Interpreters who know the setting',
     output: 'A shared reading of what is changing',
-    colour: '#b08d3c',
+    colour: '#ffc233',
     ink: '#000',
     does: ['Compare with earlier years and other places', 'Look for what moves together', 'Ask what might lie underneath', 'Say what is seen, what is guessed and what is established, and keep them apart'],
   },
@@ -72,7 +71,7 @@ const stages: Stage[] = [
     principle: 'Make pressures, needs and openings visible.',
     role: 'The people who set the priorities',
     output: 'One agreed aim that can be checked',
-    colour: '#8fae55',
+    colour: '#9be870',
     ink: '#000',
     does: ['Name the pressures that matter most', 'Ask who and what is affected, people and other living things', 'Note what is already thriving and should be protected', 'Agree what better would look like'],
   },
@@ -82,8 +81,8 @@ const stages: Stage[] = [
     principle: 'Those a change will touch should shape it.',
     role: 'Designers, reviewers and deciders',
     output: 'An agreed plan, with its safeguards',
-    colour: '#3f7a35',
-    ink: '#fff',
+    colour: '#1fbf6b',
+    ink: '#000',
     does: ['Start from suggestions grounded in the records', 'Set the options side by side', 'Weigh risks, costs and upkeep', 'Check each is right for the ground', 'Agree how it will be judged, and get any permission needed'],
   },
   {
@@ -92,8 +91,8 @@ const stages: Stage[] = [
     principle: 'Turn understanding into one practical, achievable change.',
     role: 'Makers and stewards',
     output: 'One change made and written down',
-    colour: '#a83a22',
-    ink: '#fff',
+    colour: '#ff5a3c',
+    ink: '#000',
     does: ['Add shade', 'Protect habitat that is already there', 'Turn down lights that need not be on', 'Hold more water in the ground', 'Change how and when the place is mown or cleared'],
   },
   {
@@ -102,7 +101,7 @@ const stages: Stage[] = [
     principle: 'Do not mistake being busy for having an effect.',
     role: 'Evaluators, and those meant to benefit',
     output: 'Before and after, with limits stated',
-    colour: '#c98566',
+    colour: '#ff9a62',
     ink: '#000',
     does: ['Watch what the change did', 'Compare with the record made at the start', 'Compare with a patch left alone', 'Ask the people who use the place', 'Look for effects nobody intended'],
   },
@@ -112,8 +111,8 @@ const stages: Stage[] = [
     principle: 'Every outcome can teach, including a poor one.',
     role: 'Co-authors and critical readers',
     output: 'A written account, checked by the people there',
-    colour: '#3f7d7a',
-    ink: '#fff',
+    colour: '#22b8e0',
+    ink: '#000',
     does: ['Set what was expected beside what happened', 'Ask what worked, for whom and why', 'Write down what did not work', 'Share it with other places'],
   },
   {
@@ -122,11 +121,24 @@ const stages: Stage[] = [
     principle: 'What was learnt should change what is done.',
     role: 'Stewards who decide together',
     output: 'A revised plan for the next cycle',
-    colour: '#4a8573',
-    ink: '#fff',
+    colour: '#86dcf5',
+    ink: '#000',
     does: ['Keep what helped', 'Rework what fell short', 'Stop what did harm or did nothing', 'Decide what to watch next'],
   },
 ];
+
+/**
+ * A bright colour for each of the 72 five-day seasons, starting on 4 February:
+ * late-winter blue, spring green, summer yellow, autumn orange and red, and
+ * back through violet to blue.
+ */
+const yearColour = (i: number) => {
+  const stops = [200, 110, 50, 12, -160];
+  const t = (i / 72) * 4;
+  const k = Math.min(3, Math.floor(t));
+  const hue = stops[k] + (stops[k + 1] - stops[k]) * (t - k);
+  return `hsl(${Math.round((hue + 360) % 360)} 88% 58%)`;
+};
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const polar = (cx: number, cy: number, deg: number, r: number) => {
@@ -159,10 +171,10 @@ function Wheel() {
       aria-label="A wheel. At the centre, ecological wellbeing. Around it eight stages joined by arrows in a circle: observe, interpret, identify, co-design, intervene, measure, learn, adapt, and back to observe. Around those, four phases: discover, imagine, act, evolve. Around those, seventy-two coloured marks for the five-day seasons of the year."
     >
       <g strokeWidth={4.5}>
-        {succession.map((s, i) => {
+        {Array.from({ length: 72 }, (_, i) => {
           const [x1, y1] = polar(c, c, i * 5 + 2.5, 203);
           const [x2, y2] = polar(c, c, i * 5 + 2.5, 217);
-          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={s.organism.bright} />;
+          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={yearColour(i)} />;
         })}
       </g>
       {phases.map((p, i) => {
@@ -209,8 +221,8 @@ function Wheel() {
           </g>
         );
       })}
-      <circle cx={c} cy={c} r={56} fill={wash('#6f9a2e', 26)} />
-      <circle cx={c} cy={c} r={56} stroke="#3f7a35" strokeWidth={1.5} />
+      <circle cx={c} cy={c} r={56} fill={wash('#1fbf6b', 22)} />
+      <circle cx={c} cy={c} r={56} stroke="#1fbf6b" strokeWidth={1.5} />
       <text x={c} y={c - 3} textAnchor="middle" fontSize={14} fill={INK} style={{ fontFamily: SANS }}>
         Ecological
       </text>
@@ -235,7 +247,7 @@ function Spiral() {
     }
     return d;
   };
-  const turnColours = ['#bdb48a', '#8fae55', '#3f7d7a'];
+  const turnColours = ['#d6d6d2', '#bdbdb8', '#9a9a95'];
   return (
     <svg
       viewBox="10 10 380 380"
@@ -270,14 +282,14 @@ function Spiral() {
 }
 
 const scales = [
-  { span: 'Every day', does: 'Look, and note one thing', colour: '#c9837a' },
-  { span: 'Every five days · one microseason', does: 'Notice what has begun to change', colour: '#bdb48a' },
-  { span: 'Every fifteen days · one solar term', does: 'Look back over the pattern forming', colour: '#b08d3c' },
-  { span: 'Every month', does: 'Meet, and go over needs and suggestions', colour: '#8fae55' },
-  { span: 'Every season', does: 'Make a change, and judge the last one', colour: '#6f9a2e' },
-  { span: 'Every year', does: 'Set this year’s calendar beside the last', colour: '#3f7a35' },
-  { span: 'Over several years', does: 'Ask whether the place is holding up better', colour: '#3f7d7a' },
-  { span: 'Across generations', does: 'Hand on the knowledge and the care', colour: '#a83a22' },
+  { span: 'Every day', does: 'Look, and note one thing', colour: '#ff5a3c' },
+  { span: 'Every five days · one microseason', does: 'Notice what has begun to change', colour: '#ff9a62' },
+  { span: 'Every fifteen days · one solar term', does: 'Look back over the pattern forming', colour: '#ffc233' },
+  { span: 'Every month', does: 'Meet, and go over needs and suggestions', colour: '#c9ec2f' },
+  { span: 'Every season', does: 'Make a change, and judge the last one', colour: '#9be870' },
+  { span: 'Every year', does: 'Set this year’s calendar beside the last', colour: '#1fbf6b' },
+  { span: 'Over several years', does: 'Ask whether the place is holding up better', colour: '#22b8e0' },
+  { span: 'Across generations', does: 'Hand on the knowledge and the care', colour: '#8b7bff' },
 ];
 
 /** The eight spans of time as rings inside rings: the shortest at the centre. */
@@ -310,17 +322,17 @@ const pairs = [
 ];
 
 const units = [
-  { what: 'The microseason', is: 'a unit of attention', colour: '#b08d3c' },
-  { what: 'The small change', is: 'a unit of action', colour: '#a83a22' },
-  { what: 'The cycle', is: 'a unit of learning', colour: '#3f7d7a' },
-  { what: 'The living place', is: 'where all three happen', colour: '#6f9a2e' },
+  { what: 'The microseason', is: 'a unit of attention', colour: '#ffc233' },
+  { what: 'The small change', is: 'a unit of action', colour: '#ff5a3c' },
+  { what: 'The cycle', is: 'a unit of learning', colour: '#22b8e0' },
+  { what: 'The living place', is: 'where all three happen', colour: '#1fbf6b' },
 ];
 
 const pdca = [
-  { word: 'Plan', gloss: 'Understand the place and what it needs', from: 0, to: 4, colour: '#b08d3c' },
-  { word: 'Do', gloss: 'Make the agreed change', from: 4, to: 5, colour: '#a83a22' },
-  { word: 'Check', gloss: 'See what it did, and why', from: 5, to: 7, colour: '#3f7d7a' },
-  { word: 'Act', gloss: 'Keep, rework, stop or extend', from: 7, to: 8, colour: '#4a8573' },
+  { word: 'Plan', gloss: 'Understand the place and what it needs', from: 0, to: 4, colour: '#ffc233' },
+  { word: 'Do', gloss: 'Make the agreed change', from: 4, to: 5, colour: '#ff5a3c' },
+  { word: 'Check', gloss: 'See what it did, and why', from: 5, to: 7, colour: '#22b8e0' },
+  { word: 'Act', gloss: 'Keep, rework, stop or extend', from: 7, to: 8, colour: '#86dcf5' },
 ];
 
 const garden = [
@@ -497,8 +509,8 @@ export default function LoopPage() {
           </Reveal>
           <Reveal>
             <div className="grid grid-cols-2 gap-3">
-              <div className="min-w-0 rounded-2xl p-5 lg:p-8" style={{ background: wash('#b08d3c', 22) }}>
-                <p className="serif text-[clamp(1.9rem,6vw,4.6rem)] leading-none" lang="ja" style={{ color: '#5a4612' }}>
+              <div className="min-w-0 rounded-2xl p-5 lg:p-8" style={{ background: wash('#ffc233', 38) }}>
+                <p className="serif text-[clamp(1.9rem,6vw,4.6rem)] leading-none" lang="ja" style={{ color: '#0b0b0b' }}>
                   七十二候
                 </p>
                 <p className="label mt-3" style={{ color: 'var(--ink-2)' }}>
@@ -506,8 +518,8 @@ export default function LoopPage() {
                 </p>
                 <p className="serif mt-4 text-[clamp(1.05rem,1.8vw,1.5rem)] leading-[1.2]">An invitation to pay attention.</p>
               </div>
-              <div className="min-w-0 rounded-2xl p-5 lg:p-8" style={{ background: wash('#3f7d7a', 22) }}>
-                <p className="serif text-[clamp(1.9rem,6vw,4.6rem)] leading-none" lang="ja" style={{ color: '#1d4442' }}>
+              <div className="min-w-0 rounded-2xl p-5 lg:p-8" style={{ background: wash('#22b8e0', 30) }}>
+                <p className="serif text-[clamp(1.9rem,6vw,4.6rem)] leading-none" lang="ja" style={{ color: '#0b0b0b' }}>
                   改善
                 </p>
                 <p className="label mt-3" style={{ color: 'var(--ink-2)' }}>
@@ -560,7 +572,7 @@ export default function LoopPage() {
                   <Fold title="The eight stages in kaizen’s own four words" note="Plan, do, check, act">
                     <ul className="space-y-3">
                       {pdca.map((p) => (
-                        <li key={p.word} className="rounded-xl p-4" style={{ background: wash(p.colour, 18) }}>
+                        <li key={p.word} className="rounded-xl p-4" style={{ background: wash(p.colour, 30) }}>
                           <p className="flex flex-wrap items-baseline gap-x-3">
                             <span className="serif text-[20px]">{p.word}</span>
                             <span className="text-[14px]" style={{ color: 'var(--ink-2)' }}>
@@ -665,7 +677,7 @@ export default function LoopPage() {
           <ol className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
             {stages.map((s, i) => (
               <Reveal as="li" key={s.word} delay={(i % 4) * 0.04} className="min-w-0">
-                <div className="flex h-full flex-col rounded-2xl p-6" style={{ background: s.colour === ACID ? ACID : wash(s.colour, 18) }}>
+                <div className="flex h-full flex-col rounded-2xl p-6" style={{ background: s.colour === ACID ? ACID : wash(s.colour, 34) }}>
                   <p className="flex items-center gap-3">
                     <Chip n={i + 1} colour={s.colour === ACID ? '#000' : s.colour} ink={s.colour === ACID ? '#fff' : s.ink} />
                     <span className="label">{s.word}</span>
