@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Write to the project
+    url: mailto:contact@microseasons.xyz
+    about: For anything you would rather not post in public.
+  - name: Try the live site
+    url: https://microseasons.xyz
+    about: Make a calendar for your town, or explore the observatory.
