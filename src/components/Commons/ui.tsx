@@ -143,6 +143,7 @@ export function SiteFooter() {
                 ['/standing-calendar', 'Standing version'],
                 ['/about', 'About'],
                 ['/living-rhythms', 'A world out of sync'],
+                ['/loop', 'The Microseasons cycle'],
                 ['/classroom', 'Classroom programme'],
               ].map(([href, label]) => (
                 <li key={href}>
