@@ -403,7 +403,7 @@ const kinds = [
 ];
 
 const exists = [
-  ['Working', 'The Observatory for four places, the long records on this page, the Berlin calendar, and a tool that drafts 72 seasons for any town from ten years of weather and wildlife records.', '/observatory'],
+  ['Working', 'The Observatory for five places, the long records on this page, the Berlin calendar, and a tool that drafts 72 seasons for any town from ten years of weather and wildlife records.', '/observatory'],
   ['Open', 'Every script, data file, model and drawing is public and free to copy.', REPO_URL],
   ['Proposed', 'Memories and notes from the people who live in a place, kept beside the instruments. Paired records of things that depend on each other. Lines between places. A room of 72 living panels.', '/about'],
 ];
@@ -416,7 +416,7 @@ export default function LivingRhythmsPage() {
   const springL = warmthDrift('leipzig', 'Leipzig', SPRING)!;
   const autumnB = warmthDrift('berlin', 'Berlin', AUTUMN)!;
   const autumnL = warmthDrift('leipzig', 'Leipzig', AUTUMN)!;
-  const noWarmth = (['kyoto', 'marl'] as const).filter((k) => !warmthDrift(k, k, SPRING)).map((k) => observatory.places[k].name);
+  const noWarmth = (['kyoto', 'marl', 'wainscott'] as const).filter((k) => !warmthDrift(k, k, SPRING)).map((k) => observatory.places[k].name);
   const shifts = warmthShifts(history.berlin);
   const life = lifeCalendar('berlin');
   const plants = life[0];

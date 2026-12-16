@@ -22,6 +22,10 @@ ALL = {
     # Closed 18 December 2015. No long station record is closer than Bochum.
     'marl': dict(name='Marl', site='Auguste Victoria colliery, shafts 3/7', lat=51.6896, lon=7.1109, kind='mine', closed='2015-12-18',
                  station='GME00130318', stationName='Bochum', stationKm=25.8),
+    # A hamlet on the south fork of Long Island, New York. Point: the farm fields just north of
+    # Wainscott Pond, 900 m from the ocean beach. Half of every square around it is the Atlantic.
+    'wainscott': dict(name='Wainscott', site='Farm fields north of Wainscott Pond', lat=40.9371, lon=-72.2488, kind='city',
+                      station='USC00300889', stationName='Bridgehampton', stationKm=4.4),
 }
 _only = [k for k in os.environ.get('OBS_PLACES', '').split(',') if k]
 PLACES = {k: v for k, v in ALL.items() if not _only or k in _only}

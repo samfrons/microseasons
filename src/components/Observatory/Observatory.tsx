@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePlace } from './usePlace';
 import { microseasons } from '@/data/microseasons';
 import { slugOf } from '@/lib/seasons';
-import type { PlaceKey } from '@/lib/observatory';
+import { placeKeys, type PlaceKey } from '@/lib/observatory';
 import type { PlaceAnalysis } from '@/lib/analysis';
 import { NOTES_STORE, type Stance } from '@/lib/sources';
 import { Instrument } from './Instrument';
@@ -57,6 +57,9 @@ export function Observatory({ analysis, initialKo }: { analysis: Record<PlaceKey
     const asked = Number(new URLSearchParams(window.location.search).get('ko'));
     if (Number.isInteger(asked) && asked >= 1 && asked <= 72) setKo(asked);
     else if (initialKo === undefined && hit) setKo(hit.id);
+    // A link can name any of the places, including the two the hall above does not offer.
+    const where = new URLSearchParams(window.location.search).get('place');
+    if (where && (placeKeys as readonly string[]).includes(where)) setPlace(where as PlaceKey);
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) ?? '[]');
       if (Array.isArray(saved)) setNotes(saved);
