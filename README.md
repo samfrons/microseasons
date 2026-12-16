@@ -147,6 +147,7 @@ Pick the line that sounds most like you. Each one says what you can use today, w
 | [`/installation`](https://microseasons.xyz/installation) | How one panel is built, how seventy-two are joined, every drawing, and the design run through a year at four places |
 | [`/standing-calendar`](https://microseasons.xyz/standing-calendar) | The standing version: the whole year as one object on an open steel stand |
 | [`/classroom`](https://microseasons.xyz/classroom) | Kit, reading record, term plan, four full lessons, safety, and how to join the pilot |
+| [`/overview`](https://microseasons.xyz/overview) | Every part of the project in two sentences, with a picture of each |
 | [`/living-rhythms`](https://microseasons.xyz/living-rhythms) | The idea on one page: the seasons are moving, but not everything moves together |
 | [`/loop`](https://microseasons.xyz/loop) | The Microseasons cycle: eight stages of looking after a place |
 | [`/about`](https://microseasons.xyz/about) | Why the project exists, who it is for, and what is built so far |

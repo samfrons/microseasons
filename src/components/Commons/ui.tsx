@@ -135,6 +135,7 @@ export function SiteFooter() {
             </p>
             <ul className="space-y-2.5 text-[15px]">
               {[
+                ['/overview', 'Overview of every part'],
                 ['/generate', 'Make my calendar'],
                 ['/calendar', 'The calendar'],
                 ['/observatory', 'Observatory'],
