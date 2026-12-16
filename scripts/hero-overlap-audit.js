@@ -13,7 +13,7 @@
 const { chromium } = require('@playwright/test');
 
 const base = process.argv[2] || 'http://localhost:3100';
-const PAGES = ['/observatory'];
+const PAGES = ['/', '/observatory'];
 const SIZES = [[320, 640], [375, 760], [390, 844], [430, 932]];
 
 (async () => {
@@ -37,7 +37,7 @@ const SIZES = [[320, 640], [375, 760], [390, 844], [430, 932]];
         const top = document.querySelector('[data-hero-top]');
         const hits = [];
         if (!top) return { missing: true };
-        for (const el of [top.querySelector('h1'), ...top.querySelectorAll('button')]) {
+        for (const el of [top.querySelector('h1'), ...top.querySelectorAll('button, a')]) {
           const b = el.getBoundingClientRect();
           if (b.width && b.height && b.left < hall.right && b.right > hall.left && b.top < hall.bottom && b.bottom > hall.top) hits.push((el.textContent || '').trim().slice(0, 24));
         }
