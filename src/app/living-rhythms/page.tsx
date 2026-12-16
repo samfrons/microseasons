@@ -36,6 +36,7 @@ import { BASE, RECENT, history } from '@/lib/history';
 import { observatory } from '@/lib/observatory';
 import { witnessed } from '@/lib/place';
 import { KO_DAYS } from '@/lib/seasons';
+import { TONE, yearColour } from '@/lib/yearColour';
 
 export const metadata: Metadata = {
   title: 'Mapping the living rhythms of a changing planet | Microseasons',
@@ -55,15 +56,38 @@ const oneDp = (n: number) => Math.abs(n).toFixed(1);
 const way = (days: number) => (days < 0 ? 'earlier' : 'later');
 const list = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
+/** One colour for each kind of knowing, used for the dot on every tag and in the key at the foot of the page. */
+const KIND_TONE: [string, string][] = [
+  ['Measured', TONE.deepTeal],
+  ['Witnessed', TONE.green],
+  ['Interpretation', TONE.orange],
+  ['Published', TONE.lilac],
+  ['Model', TONE.periwinkle],
+  ['Not recorded', TONE.ice],
+];
+const toneOf = (label: string) => KIND_TONE.find(([k]) => label.startsWith(k))?.[1] ?? TONE.ice;
+
 /** A small tag saying what kind of knowledge a figure is, in the Observatory's own words. */
-function Kind({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
+function Kind({ children, dark = false }: { children: string; dark?: boolean }) {
   return (
     <span
-      className="label inline-block whitespace-nowrap rounded-full border px-2.5 py-1"
+      className="label inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-2.5 py-1"
       style={{ borderColor: dark ? 'rgba(255,255,255,0.4)' : 'var(--ink)', color: dark ? '#fff' : 'var(--ink)' }}
     >
+      <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full" style={{ background: toneOf(children) }} />
       {children}
     </span>
+  );
+}
+
+/** The year as a ribbon of its 72 colours. */
+function YearRibbon({ className = '' }: { className?: string }) {
+  return (
+    <div className={`grid grid-cols-[repeat(72,minmax(0,1fr))] ${className}`} aria-hidden="true">
+      {Array.from({ length: 72 }, (_, i) => (
+        <span key={i} className="block h-full" style={{ background: yearColour(i + 1) }} />
+      ))}
+    </div>
   );
 }
 
@@ -94,19 +118,24 @@ function PulledYear({ shifts }: { shifts: (number | null)[] }) {
   // because the page sends its markup twice (once to show, once for its script) and every repeated word counts double.
   const to = shifts.map((d, i) => (d === null ? null : Math.round((x(i) + (d / KO_DAYS) * cell) * 100) / 100));
   return (
-    <svg viewBox={`0 -4 ${W} 108`} preserveAspectRatio="none" className="h-[120px] w-full md:h-[170px] [&_*]:[vector-effect:non-scaling-stroke]" fill="none" stroke="#fff" strokeLinecap="round" role="img" aria-label="Seventy-two lines, one for each five-day season of Berlin's year. Most lean: left in spring, where warmth now comes earlier, and right in autumn, where it now stays later." style={{ display: 'block' }}>
-      <g strokeWidth={1.4}>
+    <svg viewBox={`0 -4 ${W} 108`} preserveAspectRatio="none" className="h-[120px] w-full md:h-[170px] [&_*]:[vector-effect:non-scaling-stroke]" fill="none" strokeLinecap="round" role="img" aria-label="Seventy-two lines, one for each five-day season of Berlin's year. Most lean: left in spring, where warmth now comes earlier, and right in autumn, where it now stays later." style={{ display: 'block' }}>
+      {/* Each season keeps its own colour of the year from top to bottom; widths and transparency are said once for each row. */}
+      <g strokeWidth={2}>
         {shifts.map((_, i) => (
-          <line key={i} x1={x(i)} x2={x(i)} y1={0} y2={14} />
+          <line key={i} x1={x(i)} x2={x(i)} y1={0} y2={14} stroke={yearColour(i + 1)} />
         ))}
       </g>
-      <g strokeWidth={0.7} strokeOpacity={0.55}>
-        {to.map((t, i) => t !== null && <line key={i} x1={x(i)} x2={t} y1={14} y2={86} />)}
+      <g strokeWidth={1} strokeOpacity={0.9}>
+        {to.map((t, i) => t !== null && <line key={i} x1={x(i)} x2={t} y1={14} y2={86} stroke={yearColour(i + 1)} />)}
       </g>
-      {/* The bottom row stays in the order of the seasons, so where two marks land on one spot the later season lies on top, as before. */}
-      <g stroke="#dfff3d" strokeWidth={1.4}>
+      {/* The bottom row stays in the order of the seasons, so where two marks land on one spot the later season lies on top. */}
+      <g strokeWidth={2}>
         {to.map((t, i) =>
-          t === null ? <line key={i} x1={x(i)} x2={x(i)} y1={86} y2={100} stroke="#fff" strokeDasharray="1.5 3" strokeOpacity={0.6} /> : <line key={i} x1={t} x2={t} y1={86} y2={100} />,
+          t === null ? (
+            <line key={i} x1={x(i)} x2={x(i)} y1={86} y2={100} stroke={yearColour(i + 1)} strokeWidth={1.4} strokeDasharray="1.5 3" strokeOpacity={0.6} />
+          ) : (
+            <line key={i} x1={t} x2={t} y1={86} y2={100} stroke={yearColour(i + 1)} />
+          ),
         )}
       </g>
     </svg>
@@ -146,7 +175,7 @@ function CherryChart({ drift }: { drift: SignDrift }) {
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Each dot is one year's day of full cherry flower in Kyoto, from 812 to ${CHERRY_POINTS[CHERRY_POINTS.length - 1][0]}. The dots hold between early and late April for a thousand years, then fall towards late March after about 1850.`} style={{ display: 'block' }}>
       {bands.map((b) => (
         <g key={b.i}>
-          {b.i % 2 === 0 && <rect x={L} width={W - L - R} y={py(Math.min(y1, b.start + 5))} height={py(Math.max(y0, b.start)) - py(Math.min(y1, b.start + 5))} fill="#f4f4f2" />}
+          <rect x={L} width={W - L - R} y={py(Math.min(y1, b.start + 5))} height={py(Math.max(y0, b.start)) - py(Math.min(y1, b.start + 5))} fill={yearColour(b.i + 1, b.i % 2 === 0 ? 0.38 : 0.2)} />
           <text x={L - 8} y={py(b.start) + 4} textAnchor="end" fontSize={11} fill="#767676" style={{ fontFamily: 'var(--font-plex-mono), monospace' }}>
             {dateOfDoy(b.start).replace(/^(\d+ \w{3}).*/, '$1')}
           </text>
@@ -154,7 +183,7 @@ function CherryChart({ drift }: { drift: SignDrift }) {
       ))}
       {[900, 1100, 1300, 1500, 1700, 1900].map((yr) => (
         <g key={yr}>
-          <line x1={px(yr)} x2={px(yr)} y1={T} y2={H - B} stroke="#e4e4e4" />
+          <line x1={px(yr)} x2={px(yr)} y1={T} y2={H - B} stroke="rgba(11,11,11,0.12)" />
           <text x={px(yr)} y={H - 12} textAnchor="middle" fontSize={11} fill="#767676" style={{ fontFamily: 'var(--font-plex-mono), monospace' }}>
             {yr}
           </text>
@@ -189,7 +218,7 @@ function DriftRow({ label, sub, kind, days, max }: { label: string; sub: string;
           <span className="absolute inset-y-0 left-1/2 w-px" style={{ background: 'var(--ink)' }} />
           <span
             className="absolute inset-y-1.5"
-            style={{ background: 'var(--ink)', width: `${w}%`, ...(days < 0 ? { right: '50%' } : { left: '50%' }) }}
+            style={{ background: days < 0 ? TONE.red : TONE.deepTeal, width: `${w}%`, ...(days < 0 ? { right: '50%' } : { left: '50%' }) }}
           />
         </div>
       </div>
@@ -205,19 +234,23 @@ function DriftRow({ label, sub, kind, days, max }: { label: string; sub: string;
 }
 
 /** Seventy-two cells, one per five-day season; darker where more was recorded. */
-function Strip({ values, label, note }: { values: number[]; label: string; note: string }) {
+function Strip({ values, label, note, tone }: { values: number[]; label: string; note: string; tone: string }) {
+  const [r, g, b] = [1, 3, 5].map((k) => parseInt(tone.slice(k, k + 2), 16));
   const max = Math.max(1, ...values);
   return (
     <div className="grid grid-cols-12 items-center gap-x-4 gap-y-2 lg:gap-x-8">
       <div className="col-span-12 md:col-span-3">
-        <p className="serif text-[17px]">{label}</p>
+        <p className="serif flex items-center gap-2.5 text-[17px]">
+          <span aria-hidden="true" className="inline-block h-3 w-3 rounded-full" style={{ background: tone }} />
+          {label}
+        </p>
         <p className="text-[13px]" style={{ color: 'var(--ink-3)' }}>
           {note}
         </p>
       </div>
       <div className="col-span-12 grid min-w-0 grid-cols-[repeat(72,minmax(0,1fr))] gap-px md:col-span-9 [&>span]:block [&>span]:h-9 [&>span]:border [&>span]:border-transparent" aria-hidden="true">
         {values.map((v, i) => (
-          <span key={i} title={`${koDates(i + 1)}: ${v}`} style={v > 0 ? { background: `rgba(11,11,11,${(0.14 + 0.86 * Math.sqrt(v / max)).toFixed(2)})` } : { borderColor: 'var(--rule)' }} />
+          <span key={i} title={`${koDates(i + 1)}: ${v}`} style={v > 0 ? { background: `rgba(${r},${g},${b},${(0.2 + 0.8 * Math.sqrt(v / max)).toFixed(2)})` } : { borderColor: 'var(--rule)' }} />
         ))}
       </div>
     </div>
@@ -267,7 +300,7 @@ function FieldRecord() {
         </g>
       ))}
       {THF_FLIGHTS.map((f) => (
-        <rect key={f.year} x={px(f.year) - bar / 2} width={bar} y={fBase - (f.movements / fMax) * (fBase - fTop)} height={(f.movements / fMax) * (fBase - fTop)} fill="#0b0b0b" opacity={f.scan ? 0.55 : 1} />
+        <rect key={f.year} x={px(f.year) - bar / 2} width={bar} y={fBase - (f.movements / fMax) * (fBase - fTop)} height={(f.movements / fMax) * (fBase - fTop)} fill={TONE.navy} opacity={f.scan ? 0.55 : 1} />
       ))}
       <text x={L} y={lTop - 14} fontSize={11} fill="#767676" style={font}>
         SKYLARK TERRITORIES COUNTED ON THE FIELD
@@ -284,8 +317,8 @@ function FieldRecord() {
         const y = lBase - (s.territories / lMax) * (lBase - lTop);
         return (
           <g key={s.year}>
-            <line x1={px(s.year)} x2={px(s.year)} y1={lBase} y2={y} stroke="#0b0b0b" strokeWidth={1} />
-            <circle cx={px(s.year)} cy={y} r={4} fill="#0b0b0b" />
+            <line x1={px(s.year)} x2={px(s.year)} y1={lBase} y2={y} stroke={TONE.green} strokeWidth={1.5} />
+            <circle cx={px(s.year)} cy={y} r={4.5} fill={TONE.green} />
           </g>
         );
       })}
@@ -312,12 +345,22 @@ function FrostRow({ label, on }: { label: string; on: number[] }) {
       </p>
       <div className="col-span-12 grid min-w-0 grid-cols-[repeat(72,minmax(0,1fr))] gap-px md:col-span-9 [&>span]:block [&>span]:h-8 [&>span]:border [&>span]:border-white/[0.28]" aria-hidden="true">
         {Array.from({ length: 72 }, (_, i) => (
-          <span key={i} style={on.includes(i + 1) ? { borderColor: '#dfff3d', background: '#dfff3d' } : undefined} />
+          <span key={i} style={{ borderColor: on.includes(i + 1) ? TONE.ice : yearColour(i + 1, 0.9), background: on.includes(i + 1) ? TONE.ice : yearColour(i + 1, 0.38) }} />
         ))}
       </div>
     </div>
   );
 }
+
+/** Plants, insects, birds, fungi, amphibians. */
+const LIFE_TONE = [TONE.deepGreen, TONE.orange, TONE.deepTeal, TONE.red, TONE.teal];
+
+/** A colour and its pale wash for each of the three published findings. */
+const CARD_TONE = [
+  [TONE.yellow, '#fdf6dd'],
+  [TONE.green, '#e7f3e6'],
+  [TONE.pink, '#f8e4ef'],
+];
 
 const published = [
   {
@@ -360,7 +403,7 @@ const kinds = [
 ];
 
 const exists = [
-  ['Working', 'The Observatory for four places, the long records on this page, the Berlin calendar, and a tool that drafts 72 seasons for any town from ten years of weather and wildlife records.', '/observatory'],
+  ['Working', 'The Observatory for five places, the long records on this page, the Berlin calendar, and a tool that drafts 72 seasons for any town from ten years of weather and wildlife records.', '/observatory'],
   ['Open', 'Every script, data file, model and drawing is public and free to copy.', REPO_URL],
   ['Proposed', 'Memories and notes from the people who live in a place, kept beside the instruments. Paired records of things that depend on each other. Lines between places. A room of 72 living panels.', '/about'],
 ];
@@ -373,7 +416,7 @@ export default function LivingRhythmsPage() {
   const springL = warmthDrift('leipzig', 'Leipzig', SPRING)!;
   const autumnB = warmthDrift('berlin', 'Berlin', AUTUMN)!;
   const autumnL = warmthDrift('leipzig', 'Leipzig', AUTUMN)!;
-  const noWarmth = (['kyoto', 'marl'] as const).filter((k) => !warmthDrift(k, k, SPRING)).map((k) => observatory.places[k].name);
+  const noWarmth = (['kyoto', 'marl', 'wainscott'] as const).filter((k) => !warmthDrift(k, k, SPRING)).map((k) => observatory.places[k].name);
   const shifts = warmthShifts(history.berlin);
   const life = lifeCalendar('berlin');
   const plants = life[0];
@@ -408,7 +451,7 @@ export default function LivingRhythmsPage() {
           <PulledYear shifts={shifts} />
           <div className="mt-4 grid grid-cols-12 gap-x-4 gap-y-4 lg:gap-x-8">
             <p className="col-span-12 max-w-[64ch] text-[14px] leading-[1.6] md:col-span-8" style={{ color: '#d4d4d4' }}>
-              Berlin’s year, pulled out of line. Each white mark is one of the 72 five-day seasons. Each yellow mark is where the warmth
+              Berlin’s year, pulled out of line. Each mark along the top is one of the 72 five-day seasons, in its colour of the year. The mark below it is where the warmth
               those five days had in {span(BASE)} falls in {span(RECENT)}, at the {history.berlin.station.name} weather station. Spring
               leans early; autumn leans late. Dotted marks: no answer can be given.
             </p>
@@ -418,6 +461,9 @@ export default function LivingRhythmsPage() {
           </div>
         </Container>
       </section>
+
+      {/* The year in its 72 colours, between the hero and the page. */}
+      <YearRibbon className="h-3 lg:h-4" />
 
       {/* THE PROPOSITION */}
       <section className="py-24 lg:py-36">
@@ -478,7 +524,7 @@ export default function LivingRhythmsPage() {
             <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
               <p className="max-w-[78ch] text-[14px] leading-[1.6]" style={{ color: 'var(--ink-2)' }}>
                 <span className="md:hidden">Swipe the chart sideways to go back in time. </span>
-                One dot for each year with a record; later in spring is higher. The grey and white bands are the five-day seasons. The line
+                One dot for each year with a record; later in spring is higher. The coloured bands are the five-day seasons, each in its colour of the year. The line
                 is the middle of the records within fifteen years, broken where too few survive. Yellow bars mark the two spans compared
                 below. This copy of the record ends in {CHERRY_POINTS[CHERRY_POINTS.length - 1][0]}.
               </p>
@@ -524,8 +570,12 @@ export default function LivingRhythmsPage() {
           <Reveal>
             <div className="grid grid-cols-12 gap-x-4 lg:gap-x-8">
               <div className="col-span-12 hidden grid-cols-2 label md:col-span-5 md:col-start-5 md:grid" style={{ color: 'var(--ink-3)' }}>
-                <span>← earlier</span>
-                <span className="text-right">later →</span>
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="inline-block h-2.5 w-2.5" style={{ background: TONE.red }} />← earlier
+                </span>
+                <span className="inline-flex items-center justify-end gap-2">
+                  later →<span aria-hidden="true" className="inline-block h-2.5 w-2.5" style={{ background: TONE.deepTeal }} />
+                </span>
               </div>
             </div>
             <ul className="border-b" style={{ borderColor: 'var(--rule)' }}>
@@ -596,16 +646,16 @@ export default function LivingRhythmsPage() {
               Tempelhofer Feld, Berlin · what people recorded within {witnessed.berlin.radiusKm} km in each five-day season of {cycle}
             </p>
             <div className="space-y-4">
-              {life.map((r) => (
-                <Strip key={r.label} values={r.counts} label={r.label} note={`${r.total.toLocaleString('en-GB')} records · ${r.seasons} of 72 seasons`} />
+              {life.map((r, i) => (
+                <Strip key={r.label} tone={LIFE_TONE[i]} values={r.counts} label={r.label} note={`${r.total.toLocaleString('en-GB')} records · ${r.seasons} of 72 seasons`} />
               ))}
               <SeasonAxis />
             </div>
             <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
               <p className="max-w-[78ch] text-[14px] leading-[1.6]" style={{ color: 'var(--ink-2)' }}>
-                Five calendars on one field, each darkest where most was recorded.{' '}
+                Five calendars on one field, each in its own colour and strongest where most was recorded.{' '}
                 {plants.peak === insects.peak
-                  ? `Plants and insects are both darkest around ${koDates(plants.peak)}: the week the city goes out to count, not the week most is alive.`
+                  ? `Plants and insects are both strongest around ${koDates(plants.peak)}: the week the city goes out to count, not the week most is alive.`
                   : `Plants were recorded most around ${koDates(plants.peak)}, insects around ${koDates(insects.peak)}.`}{' '}
                 This is one year of sightings sent in by passers-by. It shows when people saw things, which also depends on when people go
                 out; an empty cell is not an absence. To see two of these calendars slide
@@ -623,7 +673,7 @@ export default function LivingRhythmsPage() {
             </Reveal>
             {published.map((p, i) => (
               <Reveal key={p.doi} className="col-span-12 md:col-span-4" delay={i * 0.08}>
-                <article className="flex h-full flex-col rounded-2xl p-6 lg:p-8" style={{ background: 'var(--paper-2)' }}>
+                <article className="flex h-full flex-col rounded-2xl border-t-[6px] p-6 lg:p-8" style={{ background: CARD_TONE[i][1], borderColor: CARD_TONE[i][0] }}>
                   <p className="label" style={{ color: 'var(--ink-3)' }}>
                     {p.where}
                   </p>
@@ -775,6 +825,7 @@ export default function LivingRhythmsPage() {
             {questions.map(([q, a], i) => (
               <Reveal as="li" key={q} delay={i * 0.05} className="grid grid-cols-12 gap-x-4 gap-y-2 border-t border-[color:var(--rule)] py-7 lg:gap-x-8">
                 <p className="label col-span-12 md:col-span-1" style={{ color: 'var(--ink-3)' }}>
+                  <span aria-hidden="true" className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-[-1px]" style={{ background: yearColour([5, 20, 33, 50, 66][i]) }} />
                   0{i + 1}
                 </p>
                 <p className="serif col-span-12 text-[clamp(1.4rem,2.4vw,2.1rem)] leading-[1.15] md:col-span-6">{q}</p>
@@ -798,7 +849,10 @@ export default function LivingRhythmsPage() {
               <dl>
                 {kinds.map(([k, v]) => (
                   <div key={k} className="grid grid-cols-12 gap-x-4 gap-y-1 border-t py-4" style={{ borderColor: 'var(--rule)' }}>
-                    <dt className="serif col-span-12 text-[18px] sm:col-span-4">{k}</dt>
+                    <dt className="serif col-span-12 flex items-center gap-2.5 text-[18px] sm:col-span-4">
+                      <span aria-hidden="true" className="inline-block h-3 w-3 shrink-0 rounded-full" style={{ background: toneOf(k) }} />
+                      {k}
+                    </dt>
                     <dd className="col-span-12 text-[15px] leading-[1.6] sm:col-span-8" style={{ color: 'var(--ink-2)' }}>
                       {v}
                     </dd>
@@ -851,6 +905,7 @@ export default function LivingRhythmsPage() {
         </Container>
       </section>
 
+      <YearRibbon className="h-3 lg:h-4" />
       <SiteFooter />
     </main>
   );

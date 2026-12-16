@@ -7,27 +7,43 @@
  *   claude-opus-5-5    $4.00 / $20.00
  *   claude-sonnet-5-5  $2.00 / $10.00
  *   claude-haiku-5-5   $0.10 / $0.50
- * One calendar is one plan (Opus), four writing passes (Sonnet), four checks
- * (Haiku) and at most one repair pass (Sonnet): about 25 to 35 US cents,
- * nearly all of it Opus and Sonnet output. The route that calls this is
- * behind sign-in and a daily limit per person (src/app/api/calendar/make).
+ *
+ * Every step uses Haiku, the cheapest, unless the owner sets otherwise: one
+ * calendar is one plan, four writing passes, four checks and at most one
+ * repair pass, about 1 to 2 US cents by these prices (measure it on the first
+ * real run; each run's cost is recorded). Writing one entry again is one short
+ * call and three checks: a small fraction of a cent.
+ *
+ *   CALENDAR_PLAN_MODEL   the model that plans the year (default claude-haiku-5-5)
+ *   CALENDAR_WRITE_MODEL  the model that words the entries (default claude-haiku-5-5)
+ *
+ * Setting the plan to claude-sonnet-5-5 costs a few cents more per calendar
+ * and gives a more thought-through year; with Opus planning and Sonnet
+ * writing, as this was first built, a calendar costs about 25 to 35 cents.
+ * A model not in the price table below is refused, so a cost is always known.
+ * The routes that call this are behind sign-in, daily limits and a weekly
+ * budget (src/lib/almanac/budget.ts).
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import type { z } from 'zod';
 import { FALLBACK_DESIGN, isHex } from './colour';
-import { CheckSchema, PlanSchema, SYSTEM, SeasonsSchema, checkPrompt, planPrompt, writePrompt } from './prompts';
+import { CheckSchema, OptionsSchema, PlanSchema, SYSTEM, SeasonsSchema, checkPrompt, planPrompt, rewordPrompt, writePrompt, type RewordWay } from './prompts';
 import type { CalendarPlan, Portrait, Season, SubjectKind, Usage } from './types';
+import type { Voice } from './voices';
 
-const PLAN_MODEL = 'claude-opus-5-5';
-const WRITE_MODEL = 'claude-sonnet-5-5';
 const CHECK_MODEL = 'claude-haiku-5-5';
 
 const PRICE: Record<string, [number, number]> = {
-  [PLAN_MODEL]: [4, 20],
-  [WRITE_MODEL]: [2, 10],
+  'claude-opus-5-5': [4, 20],
+  'claude-sonnet-5-5': [2, 10],
   [CHECK_MODEL]: [0.1, 0.5],
 };
+
+/** A model named in the settings, if its price is known; otherwise the cheapest. */
+export const pricedModel = (name: string | undefined) => (name && PRICE[name] ? name : CHECK_MODEL);
+const PLAN_MODEL = pricedModel(process.env.CALENDAR_PLAN_MODEL);
+const WRITE_MODEL = pricedModel(process.env.CALENDAR_WRITE_MODEL);
 
 /** US dollars for a list of calls. */
 export function costOf(usage: Usage[]): number {
@@ -62,10 +78,15 @@ export function toPlan(raw: z.infer<typeof PlanSchema>, language: string): Calen
 /** A draft entry as a writing pass returns it, before its colour and kind are attached. */
 export type Draft = Pick<Season, 'id' | 'name' | 'english' | 'line' | 'basis'>;
 
+/** One offered wording for an entry that is being written again. */
+export type Option = Pick<Season, 'name' | 'english' | 'line' | 'basis'>;
+
 /** What the writing of a calendar needs from the models; tests supply a stand-in. */
 export interface Writers {
   plan(portrait: Portrait, language: string): Promise<CalendarPlan>;
-  write(portrait: Portrait, plan: CalendarPlan, ids: number[], onDraft: (d: Draft) => void, fixes?: { season: Season; problem: string }[]): Promise<Draft[]>;
+  write(portrait: Portrait, plan: CalendarPlan, ids: number[], onDraft: (d: Draft) => void, fixes?: { season: Season; problem: string }[], voice?: Voice): Promise<Draft[]>;
+  /** Three other wordings for one entry. */
+  reword(portrait: Portrait, plan: CalendarPlan, season: Season, way: RewordWay, hint?: string, voice?: Voice): Promise<Option[]>;
   check(portrait: Portrait, ids: number[], seasons: Season[]): Promise<{ id: number; problem: string }[]>;
   /** How many of the four quarters may be written at once; all four unless said otherwise. */
   parallel?: number;
@@ -142,7 +163,7 @@ export function anthropicWriters(usage: Usage[]): Writers {
       return toPlan(raw, language);
     },
 
-    async write(portrait, plan, ids, onDraft, fixes) {
+    async write(portrait, plan, ids, onDraft, fixes, voice) {
       const wanted = new Set(ids);
       const seen = new Set<number>();
       const scan = entryScanner((json) => {
@@ -156,10 +177,15 @@ export function anthropicWriters(usage: Usage[]): Writers {
           // An entry that does not parse on its own is picked up from the finished answer below.
         }
       });
-      const out = await ask({ model: WRITE_MODEL, prompt: writePrompt(portrait, plan, ids, fixes), schema: SeasonsSchema, effort: 'medium', maxTokens: 16000, onText: scan });
+      const out = await ask({ model: WRITE_MODEL, prompt: writePrompt(portrait, plan, ids, fixes, voice), schema: SeasonsSchema, effort: 'medium', maxTokens: 16000, onText: scan });
       const drafts = out.seasons.filter((s) => wanted.has(s.id));
       for (const d of drafts) if (!seen.has(d.id)) onDraft(d);
       return drafts;
+    },
+
+    async reword(portrait, plan, season, way, hint, voice) {
+      const out = await ask({ model: WRITE_MODEL, prompt: rewordPrompt(portrait, plan, season, way, hint, voice), schema: OptionsSchema, effort: 'medium', maxTokens: 2000 });
+      return out.options.filter((o) => o.name && o.line).slice(0, 3);
     },
 
     async check(portrait, ids, seasons) {

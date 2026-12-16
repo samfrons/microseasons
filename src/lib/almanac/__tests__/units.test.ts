@@ -123,6 +123,9 @@ describe('the measures a place is written and shown in', () => {
         drafts.forEach(onDraft);
         return drafts;
       },
+      async reword() {
+        return [];
+      },
       async check() {
         return [];
       },

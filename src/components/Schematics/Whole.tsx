@@ -2,7 +2,7 @@
 
 /**
  * Section 03 of the installation page, "Join seventy-two": the standing
- * calendar, the ring and the panel with its oak base, at four places. Kept
+ * calendar, the ring and the panel with its oak base, at five places. Kept
  * apart from Fabrication.tsx because it reads the elevation of each place
  * (data/observatory/scales, one file per place; Berlin's comes with this code
  * and another place's is fetched when it is picked), so the page can load it

@@ -43,7 +43,7 @@ const loadRecords = () => import('./instrumentRecords').then((r) => (recordsCach
 const Y1 = 2044;
 const ALL_PARTS = PARTS.map((p) => p.id);
 
-// Marl has no long record of a seasonal sign, so the instrument does not offer it.
+// Marl and Wainscott have no long record of a seasonal sign, so the instrument does not offer them.
 const PLACES: DeepPlace[] = ['berlin', 'leipzig', 'kyoto'];
 const Y0 = 801;
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

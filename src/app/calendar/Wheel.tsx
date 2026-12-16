@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ACID, FONT_MONO, INK, INK_2, INK_3, LINE } from '@/lib/design';
 import { koOn } from '@/lib/seasons';
-import type { CalendarTerm } from './Seasons';
+import { isReading, type CalendarRow, type CalendarTerm, type Reading } from './Seasons';
 
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', lineHeight: 1.5 };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -39,7 +39,6 @@ function fromFeb4(month: number, day: number) {
   return (doy - 34 + 365) % 365;
 }
 
-type Reading = 'berlin' | 'japan';
 
 export function Wheel({ terms }: { terms: CalendarTerm[] }) {
   const rows = terms.flatMap((t, ti) => t.rows.map((r) => ({ ...r, term: t, ti })));
@@ -58,7 +57,8 @@ export function Wheel({ terms }: { terms: CalendarTerm[] }) {
     setTodayFrac(fromFeb4(now.getMonth() + 1, now.getDate()) / 365);
     const read = () => {
       try {
-        setReading(localStorage.getItem('ms-calendar-reading') === 'japan' ? 'japan' : 'berlin');
+        const kept = localStorage.getItem('ms-calendar-reading');
+        setReading(isReading(kept) ? kept : 'berlin');
       } catch {
         /* no storage: stay on Berlin */
       }
@@ -71,7 +71,7 @@ export function Wheel({ terms }: { terms: CalendarTerm[] }) {
 
   const shown = pointing ?? chosen;
   const m = rows[shown - 1];
-  const berlin = reading === 'berlin';
+  const nameOf = (r: CalendarRow) => (reading === 'berlin' ? r.local.name : reading === 'wainscott' ? r.wainscott.name : r.nameEn);
 
   const move = useCallback((to: number) => {
     const ko = ((to - 1 + 72) % 72) + 1;
@@ -145,7 +145,7 @@ export function Wheel({ terms }: { terms: CalendarTerm[] }) {
                   refs.current[i] = el as unknown as SVGAElement;
                 }}
                 tabIndex={ko === chosen ? 0 : -1}
-                aria-label={`${r.id}: ${berlin ? r.local.name : r.nameEn}, ${r.dates}${ko === today ? ', today' : ''}`}
+                aria-label={`${r.id}: ${nameOf(r)}, ${r.dates}${ko === today ? ', today' : ''}`}
                 onPointerEnter={(e) => e.pointerType === 'mouse' && setPointing(ko)}
                 onFocus={() => setChosen(ko)}
                 onClick={(e) => {
@@ -189,7 +189,7 @@ export function Wheel({ terms }: { terms: CalendarTerm[] }) {
               {m.dates}
             </p>
             <p className="text-[clamp(0.85rem,2.6vw,1.15rem)] [overflow-wrap:anywhere]" style={{ margin: '8px 0 0', lineHeight: 1.25, letterSpacing: '-0.01em' }}>
-              {berlin ? m.local.name : m.nameEn}
+              {nameOf(m)}
             </p>
             <p className="hidden sm:block" style={{ ...mono, fontSize: 10, margin: '6px 0 0', color: INK_2 }}>
               {m.term.en}

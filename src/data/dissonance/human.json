@@ -1,0 +1,2597 @@
+{
+  "entries": [
+    {
+      "slug": "airport-particles-noise-and-foam",
+      "name": "Airport particles, noise and foam at ground level",
+      "system": "human",
+      "kind": "pressure",
+      "oneLine": "Around Berlin's BER airport, aircraft add a plume of ultrafine particles and a noise footprint on every flight day, and firefighting foam has left a lasting trace under the former Tegel airfield.",
+      "figure": {
+        "value": "2 to 3 times",
+        "label": "the usual particle count at Bohnsdorf, 6 km from the BER terminal, when the wind blows from the airport",
+        "ref": "uba2026",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Away from engines, air holds a few thousand tiny particles in each cubic centimetre: at Bohnsdorf, near BER, about 2,000 to 4,000 when the wind is not from the airport. Nights are meant to be quiet; the World Health Organization advises keeping aircraft noise below 40 decibels at night. Groundwater holds no fluorinated firefighting chemicals (PFAS) unless people put them there.",
+      "keptBy": "Distance from engines and the direction of the wind set the particle count, which changes from hour to hour. Flight hours set the noise.",
+      "outOfStep": "Measurements from 2020 to 2022 show that a south-west wind brings Bohnsdorf 7,000 to 10,000 particles per cubic centimetre, and values over 20,000 come almost only with airport wind. The particles are smaller than about 40 nanometres, too light to register in ordinary air monitoring, which weighs particles. Noise follows the same flight hours. At the former Tegel airfield, by the Berlin Senate's account, firefighting foam entered soil and groundwater, where it stays after the last flight.",
+      "drivers": [
+        "Jet engine exhaust",
+        "Flights between 6 and 22 h",
+        "Firefighting foam containing PFAS",
+        "De-icing fluid in winter"
+      ],
+      "tempo": "continuous",
+      "reach": "region",
+      "pace": "weeks",
+      "cascade": {
+        "first": {
+          "text": "Downwind of airports the particle count rises for kilometres: at least double as far as 16 km from Los Angeles airport, and above the usual out to about 7 km from BER on measuring runs by car and cargo bike.",
+          "level": "observed",
+          "refs": [
+            "hudda2014",
+            "uba2026"
+          ]
+        },
+        "second": {
+          "text": "A short stay in the plume goes with small changes in the body: five hours near Schiphol went with slightly lower lung capacity and a longer heart QT interval in 21 healthy adults, linked to the smallest, aviation-sized particles.",
+          "level": "correlation",
+          "refs": [
+            "lammers2020"
+          ]
+        },
+        "third": {
+          "text": "Lasting illness is not shown. Near Los Angeles airport, preterm birth was more likely in the most exposed quarter of 174,186 births; the Dutch health institute says long exposure may possibly affect the heart, blood vessels and unborn children.",
+          "level": "correlation",
+          "refs": [
+            "wing2020",
+            "janssen2022"
+          ]
+        }
+      },
+      "affected": "People downwind and under the flight paths: in the model, Schönefeld, Blankenfelde-Mahlow, Schulzendorf, Eichwalde and parts of Bohnsdorf, Altglienicke and Rudow; children in schools under flight paths. No study was found of who lives there by income or origin.",
+      "travels": "By wind. The plume goes wherever the wind carries it from the runways, mostly within a few kilometres; inside the S-Bahn ring the modelled airport share is under 10%. Foam chemicals move slowly with groundwater.",
+      "amplifies": "Wind from the runways and the number of flights. For noise, flights at night, when people sleep.",
+      "dampens": "Particles and noise stop when flights stop: after Tegel closed on 8 November 2020, the airport signal in the air there disappeared. A campaign group's commissioned study says cleaner jet fuel could cut particles by up to 70%.",
+      "tipping": null,
+      "surprise": "Ordinary air monitoring cannot see the airport. The particles are too small to weigh, so particle mass, soot, nitrogen dioxide and ozone show no rise with airport wind. Only counting particles reveals the plume.",
+      "claims": [
+        {
+          "text": "In the federal study's model, BER supplies over 40% of long-term ultrafine particles within about 1 km of its fence, up to 30% in neighbouring towns, and about 1% in north-west Berlin; model and measurement mostly agree within a factor of two.",
+          "level": "modelled",
+          "refs": [
+            "uba2026"
+          ]
+        },
+        {
+          "text": "No health limit exists for ultrafine particles. The World Health Organization gives good-practice advice but no guideline level, citing too little evidence; the EU's 2024 air quality directive requires monitoring, including at airports, without a limit.",
+          "level": "observed",
+          "refs": [
+            "who2021",
+            "uba2026"
+          ]
+        },
+        {
+          "text": "A campaign estimate of 280,000 cases of high blood pressure, 330,000 of diabetes and 18,000 of dementia near Europe's busiest airports extrapolates Dutch findings. The Dutch institute behind those findings says a causal link is too uncertain to conclude.",
+          "level": "modelled",
+          "refs": [
+            "te2024",
+            "janssen2022"
+          ]
+        },
+        {
+          "text": "The World Health Organization advises under 40 decibels of aircraft noise at night. Louder goes with worse: heart failure risk rose 1.6% per 10 decibels in the Rhine-Main area, and 20 decibels more at school went with about two months' reading delay.",
+          "level": "correlation",
+          "refs": [
+            "who2022",
+            "seidler2016",
+            "klatte2016"
+          ]
+        },
+        {
+          "text": "In the United States, a neighbourhood with a 10-point higher Hispanic share has 39% higher odds of lying in loud aircraft noise (90 airports). For BER, no study of who lives under the flight paths was found.",
+          "level": "correlation",
+          "refs": [
+            "simon2022"
+          ]
+        },
+        {
+          "text": "Firefighting foam used at the former Tegel airport has reached soil and groundwater, according to answers from the Berlin Senate. Those documents could not be opened when the notes were written, so no figure is given here.",
+          "level": "plausible",
+          "refs": []
+        }
+      ],
+      "evidenceEnds": "Exposure is measured; illness is not. No long-term health study exists for BER: the children's study around Tegel and BER had published no health results in anything found. Nobody was found to have studied who lives under the flight paths, or what the particles do to animals and plants.",
+      "weakFit": "This is not about rhythm. Particles and noise are an added pressure that switches on and off with the flight day and the wind; de-icing fluid is a winter pulse; foam chemicals are a legacy that stays. Nothing here has fallen out of step with anything else.",
+      "berlin": {
+        "visible": true,
+        "note": "Yes. South-west wind at Bohnsdorf and Rudow means airport air, and overflights can be heard and logged. Counting the particles needs a professional instrument: cheap sensors weigh particles and miss the plume."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "OpenSky Network",
+          "measures": "Live positions of aircraft from their transponders, with flights and tracks by aircraft or airport",
+          "url": "https://openskynetwork.github.io/opensky-api/",
+          "access": "Free for research and non-commercial use",
+          "api": "https://openskynetwork.github.io/opensky-api/rest.html"
+        },
+        {
+          "name": "Berlin air quality network",
+          "measures": "Hourly ozone, nitrogen oxides, particle mass, soot and other pollutants at Berlin stations; whether particle counts are published is not confirmed",
+          "url": "https://luftdaten.berlin.de/api/stations",
+          "access": "Open; stations and readings as machine-readable lists",
+          "api": "https://luftdaten.berlin.de/api/components"
+        },
+        {
+          "name": "EEA noise data (EU Environmental Noise Directive)",
+          "measures": "Numbers of people exposed to road, rail and aircraft noise, and noise contour maps, reported every five years (2007 to 2022)",
+          "url": "https://www.eea.europa.eu/en/datahub/datahubitem-view/c952f520-8d71-42c9-b74c-b7eb002f939b",
+          "access": "Free tables and map services",
+          "api": null
+        },
+        {
+          "name": "Sensor.Community",
+          "measures": "Particle mass (PM10 and PM2.5) from citizen-built sensors every few minutes; these weigh particles and will not show the airport plume",
+          "url": "https://github.com/opendata-stuttgart/meta/wiki/EN-APIs",
+          "access": "Open; daily archive",
+          "api": "https://github.com/opendata-stuttgart/meta/wiki/EN-APIs"
+        }
+      ],
+      "lead": {
+        "text": "A permanent public particle counter downwind of BER, its readings shown beside the wind direction. Cleaner jet fuel and limits on night flights would be for national government and the industry.",
+        "actor": 4
+      },
+      "perceptible": "A plume that cannot be seen, smelt or weighed, yet reaches Bohnsdorf and Rudow whenever the wind is south-west: particle counts rising and falling with each shift of wind and each wave of departures."
+    },
+    {
+      "slug": "night-light-and-the-lost-dark",
+      "name": "Artificial light and the lost dark of night",
+      "system": "human",
+      "kind": "timing",
+      "oneLine": "Street and building lights keep Berlin's nights bright, so moths, bats, birds and trees that take their timing from darkness and day length receive the wrong signal.",
+      "figure": {
+        "value": "10 times",
+        "label": "brighter sky on a cloudy night than on a clear one, at a site inside Berlin",
+        "ref": "kyba2011",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "causal",
+      "inStep": "The day has a dark half, and much of life uses it: about 30% of vertebrates and over 60% of invertebrates are active at night. The daily cycle of light and dark is one of the strongest timing signals there is, and plants and birds read the length of the day to time buds, leaf fall, song and breeding. Under natural conditions, clouds make a night darker.",
+      "keptBy": "The sun and the moon alone. Night brightness varied with moonlight and with cloud, and day length changed smoothly through the year.",
+      "outOfStep": "Night skies are brightening: star counts by volunteers from 2011 to 2022 imply 7 to 10% a year, and satellites show the lit area growing by about 2% a year. Over 99% of Europeans live under a light-polluted sky. Lamps now signal day at night: birds are vocal for longer, some trees open buds earlier and keep leaves later, and night insects gather at lamps instead of flowers. Near cities, clouds now make the night brighter, not darker.",
+      "drivers": [
+        "Street and building lighting",
+        "Cheaper, whiter LED lamps",
+        "Light escaping upwards and sideways",
+        "Cloud and snow reflecting city light"
+      ],
+      "tempo": "continuous",
+      "reach": "continent",
+      "pace": "years",
+      "cascade": {
+        "first": {
+          "text": "Under street lamps, moth caterpillars were 47% fewer in hedgerows and 33% fewer in grass margins than at matched unlit sites.",
+          "level": "observed",
+          "refs": [
+            "boyes2021"
+          ]
+        },
+        "second": {
+          "text": "In a field experiment, night visits to flowers fell 62% under lamps, and one plant set 13% less fruit even though day-flying pollinators visited it too.",
+          "level": "causal",
+          "refs": [
+            "knop2017"
+          ]
+        },
+        "third": {
+          "text": "Light may be one driver of the wider decline of insects, as two reviews argue. No long record separates its effect from that of land use.",
+          "level": "plausible",
+          "refs": [
+            "owens2019",
+            "grubisic2018"
+          ]
+        }
+      },
+      "affected": "Night-flying insects, bats, migrating birds, songbirds and street trees; and people, 60% of Europeans, who can no longer see the Milky Way. Who lives beside Berlin's brightest streets was not studied.",
+      "travels": "Skyglow reaches tens of kilometres: clouds brightened the sky 2.8 times at a site 32 km from Berlin's centre. On the ground a lit street can act as a barrier, since European street lamps stand 25 to 45 m apart.",
+      "amplifies": "Cloud, snow, blue-rich white lamps, and light escaping upwards or sideways. Cheaper lighting brings more of it: satellites show no worldwide energy saving from the switch to LEDs.",
+      "dampens": "Shielding, dimming and switching off. A lamp from a project of the Berlin institute IGB, which lights only the path, drew significantly fewer insects. In the March 2020 lockdown, skyglow over central Berlin fell by 20%.",
+      "tipping": null,
+      "surprise": "Clouds once darkened the night; over Berlin they now brighten it tenfold. And cleaner air darkens the sky: skyglow fell within weeks when traffic dropped in 2020.",
+      "claims": [
+        {
+          "text": "Volunteers' star counts from 2011 to 2022 imply the night sky brightening by 7 to 10% a year; satellites recorded the lit area growing 2.2% a year from 2012 to 2016; over 99% of Europeans live under a light-polluted sky.",
+          "level": "observed",
+          "refs": [
+            "kyba2023",
+            "kyba2017",
+            "falchi2016"
+          ]
+        },
+        {
+          "text": "About 30% of vertebrates and over 60% of invertebrates are active at night, by figures the Berlin freshwater institute IGB quotes. A lamp from one of its projects, which lights only the path, drew significantly fewer insects.",
+          "level": "observed",
+          "refs": [
+            "igb2026"
+          ]
+        },
+        {
+          "text": "Across more than 60 million sound detections of 583 day-active bird species, light pollution went with 50 minutes more vocal activity a day on average. Whether that harms the birds is unknown, the authors say.",
+          "level": "correlation",
+          "refs": [
+            "pease2025"
+          ]
+        },
+        {
+          "text": "Trees opened their buds up to 7.5 days earlier in brighter parts of the United Kingdom. Cities are also warmer, and the two effects are hard to separate.",
+          "level": "correlation",
+          "refs": [
+            "ffrenchconstant2016"
+          ]
+        },
+        {
+          "text": "In the March 2020 lockdown, skyglow over Berlin fell by 20% in the centre and by more than 50% at 58 km distance, compared with March 2017. The authors link this to less air and road traffic and cleaner air.",
+          "level": "observed",
+          "refs": [
+            "jechow2020"
+          ]
+        },
+        {
+          "text": "The switch to LEDs has not saved energy at world scale as far as satellites can see: the record points to more light being used as it gets cheaper.",
+          "level": "observed",
+          "refs": [
+            "kyba2017"
+          ]
+        }
+      ],
+      "evidenceEnds": "Effects under lamps are measured. Nobody has shown that light drives insect decline across a whole landscape, or what longer singing costs a bird. No study was found of populations recovering after lights were removed. Berlin's sky-brightness trend over years was not found. Effects of outdoor light on people's body clocks were not researched.",
+      "weakFit": "The fit is good where light acts as a false time signal for song, buds and leaf fall. It is loose for insects drawn to lamps and birds striking lit buildings: that is a trap, not a mistiming.",
+      "berlin": {
+        "visible": true,
+        "note": "Yes, by eye: a cloudy night in the city glows, and a clear one shows few stars. A handheld sky-brightness meter or a fisheye camera gives numbers, as in the Berlin studies."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "Globe at Night",
+          "measures": "Naked-eye star counts and sky-meter readings by volunteers worldwide since 2006",
+          "url": "https://globeatnight.org/maps-data/",
+          "access": "Free yearly files, CC BY 4.0 licence",
+          "api": null
+        },
+        {
+          "name": "Radiance Light Trends",
+          "measures": "Trend in night-time light seen from satellites for any point or area, yearly or monthly",
+          "url": "https://lighttrends.lightpollutionmap.info/",
+          "access": "Free web tool; charts can be exported",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Shielded, warmer, dimmer lamps, switched off after midnight and during the peaks of bird migration. Germany's 2021 nature conservation law names protection from light, but takes effect only once an ordinance is passed.",
+        "actor": 4
+      },
+      "perceptible": "The stars that are no longer visible, and the reversal: a cloudy Berlin night about ten times brighter than a clear one, where nature would have made it darker."
+    },
+    {
+      "slug": "birdsong-moved-earlier-by-noise",
+      "name": "Birdsong moved earlier by noise",
+      "system": "human",
+      "kind": "timing",
+      "oneLine": "Near Berlin's former Tegel airport, five of ten songbird species began their dawn song earlier than at a quieter site, starting before the first flights.",
+      "figure": {
+        "value": "5 of 10",
+        "label": "songbird species sang significantly earlier near Tegel airport than at a quieter site",
+        "ref": "dominoni2016",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Each songbird species has its usual time to begin singing at dawn. The researchers who studied airports treat that time as the best one for the bird: moving away from it is likely to cost more energy.",
+      "keptBy": "Daybreak set the hour, species by species. Each species has its own start time, so the dawn chorus builds in a regular order.",
+      "outOfStep": "Near Tegel airport, five of ten species started singing significantly earlier than at a quieter site, before air traffic began, and chaffinches avoided singing during loud take-offs. Birds near airports in Spain and Germany show the same shift, most of all in species whose usual song time overlaps the flights. City-centre blackbirds began up to five hours earlier than blackbirds in semi-natural habitat. Robins in a British city sing at night where the days are loud.",
+      "drivers": [
+        "Aircraft noise at dawn",
+        "Road traffic noise",
+        "Street lighting, hard to separate"
+      ],
+      "tempo": "continuous",
+      "reach": "site",
+      "pace": "weeks",
+      "cascade": {
+        "first": {
+          "text": "Birds sing earlier, or at night, where the day is loud. The authors of the airport study say this probably means leaving the best singing time, at a higher cost in energy.",
+          "level": "correlation",
+          "refs": [
+            "gil2014",
+            "dominoni2016"
+          ]
+        },
+        "second": {
+          "text": "Traffic noise in the pitch range of great tit song went with poorer breeding, including fewer fledglings; across 142 bird species in the United States, noise lowered nest success in closed habitats.",
+          "level": "correlation",
+          "refs": [
+            "halfwerk2010",
+            "senzaki2020"
+          ]
+        },
+        "third": {
+          "text": "In one woodland system, noise changed which animals carried off pine seeds, and fewer pine seedlings grew in noisy areas. This rests on a single study system.",
+          "level": "correlation",
+          "refs": [
+            "francis2012"
+          ]
+        }
+      },
+      "affected": "Songbirds whose song overlaps traffic in time or pitch; in Berlin, the species around the former Tegel airport. By the European Environment Agency's count, noise could affect land animals in at least 29% of Europe's protected Natura 2000 areas.",
+      "travels": "Along flight paths and roads, and into reserves: noise has doubled background sound in 63% of protected area units in the United States.",
+      "amplifies": "First flights and rush hour falling in the dawn hour, and song that shares its pitch with traffic. Street light also shifts singing and is hard to separate from noise.",
+      "dampens": "Quiet returns at once when traffic stops. In the 2020 shutdown, San Francisco fell to noise levels typical of mid-1950s traffic, and a common songbird sang more quietly, with songs that carried further.",
+      "tipping": null,
+      "surprise": "Not everything loses. In the noisy woodland, pollination by hummingbirds went up. And in the British city, daytime noise explained robins' night singing much better than street light did.",
+      "claims": [
+        {
+          "text": "Five of ten songbird species started dawn song significantly earlier near Tegel airport than at a quieter site. The study compares one airport with one control site, so by itself it does not prove noise is the cause.",
+          "level": "observed",
+          "refs": [
+            "dominoni2016"
+          ]
+        },
+        {
+          "text": "Traffic noise played back through loudspeakers shifted the timing of the dawn chorus in some city species, which shows that noise can be the cause.",
+          "level": "causal",
+          "refs": [
+            "arroyosolis2013"
+          ]
+        },
+        {
+          "text": "City-centre blackbirds began dawn song up to five hours earlier than blackbirds in semi-natural habitat. Robins in a British city sing at night where days are loud; there, daytime noise mattered much more than street light.",
+          "level": "observed",
+          "refs": [
+            "nordt2013",
+            "fuller2007"
+          ]
+        },
+        {
+          "text": "Noise reaches protected land: it has doubled background sound in 63% of protected area units in the United States, and could affect land animals in at least 29% of Europe's Natura 2000 areas.",
+          "level": "observed",
+          "refs": [
+            "buxton2017",
+            "eea2025a"
+          ]
+        },
+        {
+          "text": "Reversal is fast: when traffic noise dropped in spring 2020, birds in San Francisco changed their song within the same season.",
+          "level": "observed",
+          "refs": [
+            "derryberry2020"
+          ]
+        },
+        {
+          "text": "Singing earlier may be a way of coping more than a sign of damage: it lets birds keep living near airports. What it costs them has not been measured.",
+          "level": "plausible",
+          "refs": [
+            "gil2014"
+          ]
+        }
+      ],
+      "evidenceEnds": "The shift in timing is measured per species. Whether singing earlier lowers a bird's breeding success has not been measured; breeding losses are shown for noise in general, in a few species. The Berlin result rests on one airport and one control site, and Tegel has since closed. No such study at BER was found.",
+      "weakFit": "The fit is fair: a daily timing has moved. But the birds moved it themselves to stay audible, so it is an adjustment as much as a mismatch, and nothing they depend on has been shown to fall out of step with them.",
+      "berlin": {
+        "visible": true,
+        "note": "Yes. A weatherproof sound recorder with automatic species recognition gives the first song of each species each day; a phone sound-level app logs traffic and overflights."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "EEA noise data (EU Environmental Noise Directive)",
+          "measures": "Numbers of people exposed to road, rail and aircraft noise, and noise contour maps, reported every five years (2007 to 2022)",
+          "url": "https://www.eea.europa.eu/en/datahub/datahubitem-view/c952f520-8d71-42c9-b74c-b7eb002f939b",
+          "access": "Free tables and map services",
+          "api": null
+        },
+        {
+          "name": "OpenSky Network",
+          "measures": "Live positions of aircraft, from which the first flights of each morning can be timed",
+          "url": "https://openskynetwork.github.io/opensky-api/",
+          "access": "Free for research and non-commercial use",
+          "api": "https://openskynetwork.github.io/opensky-api/rest.html"
+        }
+      ],
+      "lead": {
+        "text": "A sound recorder at a school or garden, logging each species' first song beside the first flight and the start of traffic. Limits on night and early-morning flights and traffic would be for the city and national government.",
+        "actor": 2
+      },
+      "perceptible": "The minutes by which each species has moved its first song, heard against the hour the traffic starts, with the quiet spring of 2020 for comparison."
+    },
+    {
+      "slug": "city-heat-island",
+      "name": "The city as a heat island",
+      "system": "human",
+      "kind": "pressure",
+      "oneLine": "Sealed ground and few trees keep cities such as Berlin warmer than the land around them, which brings city springs forward and adds to deaths in summer heat.",
+      "figure": {
+        "value": "1.5 °C",
+        "label": "average summer warming from the heat island across 93 European cities, weighted by population",
+        "ref": "iungman2023",
+        "level": "modelled"
+      },
+      "core": "observed",
+      "harm": "modelled",
+      "inStep": "A city and the countryside around it share the same day length and, without the heat island, the same temperature. Plant growing seasons are largely regulated by light and temperature, so trees in town and country would leaf at about the same time.",
+      "keptBy": "Shared weather and shared day length. A difference between town and country shows most on calm, clear nights and in heatwaves.",
+      "outOfStep": "Across 93 European cities the heat island adds 1.5 °C to summer temperatures on average, between 0.5 and 3.0 °C from city to city. Spring starts about six days earlier in most large United States cities than in their surroundings. In Europe, leafing, flowering and fruiting come earlier and leaf fall later the more built-up a place is.",
+      "drivers": [
+        "Sealed ground",
+        "Low tree cover",
+        "Heatwaves"
+      ],
+      "tempo": "continuous",
+      "reach": "site",
+      "pace": "years",
+      "cascade": {
+        "first": {
+          "text": "Spring starts earlier in cities: 6.1 days earlier, give or take 6.3, in 74 of 85 large United States cities from 2001 to 2014, as seen by satellite.",
+          "level": "observed",
+          "refs": [
+            "meng2020"
+          ]
+        },
+        "second": {
+          "text": "An estimated 6,700 early deaths in summer 2015, 4.33% of all summer deaths, are attributed to heat islands in 93 European cities.",
+          "level": "modelled",
+          "refs": [
+            "iungman2023"
+          ]
+        },
+        "third": {
+          "text": "Earlier leafing in cities could shift the insects and birds that depend on those leaves. No study of this was found.",
+          "level": "plausible",
+          "refs": []
+        }
+      },
+      "affected": "People aged 65 and over, and people in poorer neighbourhoods, which were hotter in 72% of 25 cities studied worldwide. For Berlin only the city's own environmental justice atlas was located, and it could not be opened.",
+      "travels": "It stays in the city and varies from block to block: a sealed courtyard and a park nearby differ at night.",
+      "amplifies": "Sealed ground, few trees, heatwaves, and nights that stay hot.",
+      "dampens": "Trees, water and unsealed ground. Raising tree cover to 30% would cool the 93 cities by 0.4 °C on average and prevent an estimated 2,644 of those deaths.",
+      "tipping": null,
+      "surprise": "A city is a poor preview of a warmer future. Plants along city gradients respond less to warmth than plants do over time, and night light, more than temperature, lengthens the urban growing season.",
+      "claims": [
+        {
+          "text": "About 5% of all deaths in Berlin from 2001 to 2010 can statistically be related to raised air temperature, mostly among people aged 65 and over.",
+          "level": "correlation",
+          "refs": [
+            "scherer2014"
+          ]
+        },
+        {
+          "text": "Summer 2022 brought an estimated 61,672 heat-related deaths in Europe, 8,173 of them in Germany. This counts all heat, not the heat island's share.",
+          "level": "modelled",
+          "refs": [
+            "ballester2023"
+          ]
+        },
+        {
+          "text": "Poorer neighbourhoods were hotter in 72% of 25 cities worldwide, and in all but 6 of the 175 largest United States urban areas the average person of colour lives in a hotter district.",
+          "level": "correlation",
+          "refs": [
+            "chakraborty2019",
+            "hsu2021"
+          ]
+        },
+        {
+          "text": "City gradients are a poor stand-in for climate change: the response of plant timing to temperature along them is dampened or even reversed compared with change over time.",
+          "level": "observed",
+          "refs": [
+            "wohlfahrt2019"
+          ]
+        },
+        {
+          "text": "Across 428 northern cities, night light did more than air temperature to lengthen the urban growing season, mainly by delaying its end.",
+          "level": "correlation",
+          "refs": [
+            "wang2025"
+          ]
+        },
+        {
+          "text": "In southern European cities, hot nights raised the risk of death by between 12% (France) and 37% (Portugal).",
+          "level": "correlation",
+          "refs": [
+            "roye2021"
+          ]
+        }
+      ],
+      "evidenceEnds": "That cities are warmer and leaf earlier is measured. The heat island's share of deaths is a calculation, not a count. For Berlin, figures on who is most exposed could not be opened, and no peer-reviewed Berlin analysis was found. Knock-on effects on city insects and birds were not found either.",
+      "weakFit": "Mostly an added pressure, not a broken rhythm: the city is simply warmer. The rhythm reading holds only for plants, where city spring runs days ahead of the countryside, and even there light and heat cannot be cleanly separated.",
+      "berlin": {
+        "visible": true,
+        "note": "Yes. Two logged thermometers, one in a sealed courtyard and one in a park, show the night-time gap. The city's air network also serves temperature readings."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "Landsat Collection 2 surface temperature",
+          "measures": "Daytime temperature of the ground surface from satellites, 1982 to the present; gaps under cloud",
+          "url": "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature",
+          "access": "Free through USGS EarthExplorer",
+          "api": null
+        },
+        {
+          "name": "Berlin air quality network",
+          "measures": "Air temperature at Berlin stations, served beside the pollutant readings",
+          "url": "https://luftdaten.berlin.de/api/stations",
+          "access": "Open; stations and readings as machine-readable lists",
+          "api": "https://luftdaten.berlin.de/api/components"
+        }
+      ],
+      "lead": {
+        "text": "Tree cover towards 30%, unsealed ground, and heat plans aimed at people over 65. The city and its districts can act; neighbours can start by logging which courtyards stay hot at night.",
+        "actor": 4
+      },
+      "perceptible": "The night-time gap between the city centre and its edge, hour by hour, and the count of nights that never cool below 20 °C."
+    },
+    {
+      "slug": "contrails-by-hour-and-season",
+      "name": "Contrail warming that depends on hour and season",
+      "system": "human",
+      "kind": "pressure",
+      "oneLine": "Aircraft over Europe leave trails of ice cloud that add to warming; in a 2006 study, night flights were a quarter of traffic but caused most of it.",
+      "figure": {
+        "value": "2% of flights",
+        "label": "caused 80% of the warming energy from contrails in 2019, in a flight-by-flight model",
+        "ref": "teoh2024",
+        "level": "modelled"
+      },
+      "core": "observed",
+      "harm": "modelled",
+      "inStep": "High, thin ice cloud forms where the upper air is cold and very humid. Long-lasting contrails can form only in such air, which is why few flights make them and why regions differ. How much a trail warms depends on the hour and the season in which it forms.",
+      "keptBy": "Weather alone decided where and when high ice cloud formed. The humid layers move from day to day.",
+      "outOfStep": "Flights add cloud where weather alone would have left clear sky. In 2019 about 14% of flights formed a warming contrail, and Europe had by far the highest regional effect. A regional study from 2006 found that night flights were 25% of traffic but gave 60 to 80% of contrail warming, and winter flights 22% of traffic but half of the year's total.",
+      "drivers": [
+        "Flights through cold, humid air",
+        "Night flights",
+        "Winter flights"
+      ],
+      "tempo": "episodic",
+      "reach": "continent",
+      "pace": "weeks",
+      "cascade": {
+        "first": {
+          "text": "Flights add high cloud: where air traffic fell most in spring 2020, cirrus cover dropped by about 9%.",
+          "level": "observed",
+          "refs": [
+            "quaas2021"
+          ]
+        },
+        "second": {
+          "text": "The added cloud traps heat. For 2018, contrail cloud was assessed as the largest single part of aviation's warming push: 57.4 of 100.9 milliwatts per square metre, with wide uncertainty.",
+          "level": "modelled",
+          "refs": [
+            "lee2020"
+          ]
+        },
+        "third": {
+          "text": "Steering a few flights around humid layers could remove much of this, at the price of a little more long-lived carbon dioxide; whether that is a net gain depends on the time span and the measure chosen.",
+          "level": "modelled",
+          "refs": [
+            "borella2024"
+          ]
+        }
+      },
+      "affected": "Everyone, through the climate. There is no local pattern of who bears it. The sky over Europe carries the highest regional contrail effect.",
+      "travels": "A trail forms high above the ground and can spread into cloud; the warming is shared worldwide. It ends within hours of flights stopping.",
+      "amplifies": "Night and winter flying, and dense traffic through humid air over Europe.",
+      "dampens": "Small changes of height or route. In a trial with one airline, adjusted flights made 64% fewer contrails seen by satellite than control flights, for 2% more fuel on each adjusted flight.",
+      "tipping": null,
+      "surprise": "A newer flight-by-flight estimate for 2019 is 44% below the earlier best estimate for 2018, and contrail cloud warms the surface less per unit than other parts of aviation's effect. 'Worse than the fuel' is too simple.",
+      "claims": [
+        {
+          "text": "In spring 2020, cirrus cover fell by about 9% in the fifth of the northern mid-latitudes where air traffic dropped most, and contrail cover over the United States fell by 22.3%.",
+          "level": "observed",
+          "refs": [
+            "quaas2021",
+            "meijer2022"
+          ]
+        },
+        {
+          "text": "Flight-by-flight modelling puts 2019 contrail warming at 62.1 milliwatts per square metre (plausible range 34.8 to 74.8), 44% below the earlier best estimate for 2018.",
+          "level": "modelled",
+          "refs": [
+            "teoh2024"
+          ]
+        },
+        {
+          "text": "Night flights were 25% of traffic but gave 60 to 80% of contrail warming, and winter flights 22% of traffic but half the yearly total, in one regional model study from 2006.",
+          "level": "modelled",
+          "refs": [
+            "stuber2006"
+          ]
+        },
+        {
+          "text": "Avoidance works on single flights: a 2021 trial in airspace covering north-west Germany avoided persistent contrails by height changes of up to 2,000 feet, and a 2023 airline trial saw 64% fewer contrails by satellite for 2% more fuel.",
+          "level": "observed",
+          "refs": [
+            "sausen2023",
+            "sonabend2024"
+          ]
+        },
+        {
+          "text": "Across a whole schedule the effect so far is smaller: in a randomised trial, contrail formation was 11.6% lower over 1,232 eligible flights and 62.0% lower among the 112 that flew the avoidance route as planned. Not yet peer reviewed.",
+          "level": "observed",
+          "refs": [
+            "sankar2026"
+          ]
+        },
+        {
+          "text": "For 2018, effects other than carbon dioxide made up 66% of aviation's warming push, but with about eight times the uncertainty of the carbon dioxide part.",
+          "level": "modelled",
+          "refs": [
+            "lee2020"
+          ]
+        }
+      ],
+      "evidenceEnds": "Trails and the cloud they add are seen from satellites. How much they warm is calculated, with a range of about two to one. The night and winter pattern rests on one regional model study. Avoidance works on chosen flights; nobody has shown it across a whole network. Effects on living things are unstudied.",
+      "weakFit": "Nothing here has drifted out of step. It is an added pressure whose size depends on the clock and the calendar: the hour and season of a flight decide its effect. Time is the lever here, not the damage.",
+      "berlin": {
+        "visible": true,
+        "note": "Yes, by eye or with an all-sky camera: trails that spread into cloud on some days and vanish on others, set against live flight tracks overhead."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "OpenSky Network",
+          "measures": "Live positions and tracks of aircraft from their transponders",
+          "url": "https://openskynetwork.github.io/opensky-api/",
+          "access": "Free for research and non-commercial use",
+          "api": "https://openskynetwork.github.io/opensky-api/rest.html"
+        },
+        {
+          "name": "Contrails API (contrails.org)",
+          "measures": "Forecasts of where contrails will form and estimates for single flights",
+          "url": "https://api.contrails.org/openapi.json",
+          "access": "Public test version; needs a key",
+          "api": "https://api.contrails.org/openapi.json"
+        }
+      ],
+      "lead": {
+        "text": "Routing a few percent of flights around humid layers, starting with night and winter flights. Airlines and air traffic control would act; EU reporting of aviation's effects beyond carbon dioxide began on 1 January 2025.",
+        "actor": 5
+      },
+      "perceptible": "That the same flight warms far more at night and in winter than on a summer afternoon: each trail overhead shown with its hour, its season and its estimated effect."
+    },
+    {
+      "slug": "fewer-insects-fewer-farmland-birds",
+      "name": "Fewer flying insects, fewer farmland birds",
+      "system": "human",
+      "kind": "trend",
+      "oneLine": "In German nature reserves the weight of flying insects caught in traps fell by about three quarters over 27 years, and insect-eating farmland birds have declined; size and causes are disputed.",
+      "figure": {
+        "value": "76%",
+        "label": "fall in the weight of flying insects in traps at 63 German protected areas, 1989 to 2016",
+        "ref": "hallmann2017",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Insects feed the birds that live on invertebrates, the group that responds most strongly to pressure from farming. Insect numbers swing widely from year to year with the weather, which is why long records are needed and why the size of the decline is argued over.",
+      "keptBy": "Weather, and natural habitat near the fields. Year-to-year swings in the weight of insects caused by weather are large.",
+      "outOfStep": "At 63 protected areas in Germany, the weight of flying insects in standard traps fell 76% between 1989 and 2016, and 82% in midsummer. A later survey of 21 reserves in 2020 and 2021 found it still low. Worldwide the picture is mixed: one synthesis finds land insects down about 9% a decade and freshwater insects up about 11%, and long records from the United States show no net change. Insect-eating birds across Europe fell 13% from 1990 to 2015.",
+      "drivers": [
+        "Pesticide and fertiliser use",
+        "Loss of natural habitat near fields",
+        "Weather and climate warming",
+        "Possibly night lighting"
+      ],
+      "tempo": "cumulative",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Insects in 21 German nature reserves carried 16.7 pesticides on average, and more where more farmland lay within 2 km.",
+          "level": "observed",
+          "refs": [
+            "bruhl2021"
+          ]
+        },
+        "second": {
+          "text": "Insect-eating birds fell 13% across Europe from 1990 to 2015 while birds with mixed diets held steady; across 28 countries, intensive farming, in particular pesticide and fertiliser use, is the main pressure identified.",
+          "level": "correlation",
+          "refs": [
+            "bowler2019",
+            "rigal2023"
+          ]
+        },
+        "third": {
+          "text": "Fewer insects could mean less pollination and less natural pest control for farmers. The notes behind this record hold no measurement of that.",
+          "level": "plausible",
+          "refs": []
+        }
+      },
+      "affected": "Insect-eating birds of farmland, and farmers who rely on pollination and natural pest control. Effects on particular groups of people were not looked for.",
+      "travels": "From fields into reserves: the number of pesticides on reserve insects rises with the share of farmland within 2 km. Then up the food chain, from insects to the birds that eat them.",
+      "amplifies": "Intensive farming together with warming: where the two meet, insect numbers are almost 50% lower.",
+      "dampens": "Natural habitat nearby: where 75% of the surrounding land is natural habitat, the loss in numbers is 7%.",
+      "tipping": null,
+      "surprise": "A reanalysis explains the German decline, and a recent rise, by weather alone. The original authors found that weather did not explain it, and a later survey found no recovery. The dispute is not settled.",
+      "claims": [
+        {
+          "text": "Flying insect weight fell 76% over 27 years at 63 German protected areas. Most sites were sampled in one year only and all are reserves in Germany, so this does not show that three quarters of insects everywhere are gone.",
+          "level": "observed",
+          "refs": [
+            "hallmann2017"
+          ]
+        },
+        {
+          "text": "A 2023 reanalysis attributes the German decline, and a recent rise, solely to weather during sampling and over the insects' life cycle. A survey of 21 reserves in 2020 and 2021 found insect weight still low.",
+          "level": "correlation",
+          "refs": [
+            "muller2023",
+            "muhlethaler2024"
+          ]
+        },
+        {
+          "text": "Worldwide the record is mixed: one synthesis found land insects down about 9% a decade and freshwater insects up about 11%, and was criticised for its data and method; over 5,300 United States records show trends generally indistinguishable from zero.",
+          "level": "observed",
+          "refs": [
+            "vanklink2020",
+            "desquilbet2020",
+            "crossley2020"
+          ]
+        },
+        {
+          "text": "Where intensive farming meets historical warming, insect numbers are almost 50% lower and species 27% fewer; with 75% natural habitat nearby, the losses are 7% and 5%.",
+          "level": "correlation",
+          "refs": [
+            "outhwaite2022"
+          ]
+        },
+        {
+          "text": "A review that projected the extinction of 40% of insect species within decades was criticised for the way it searched the literature and for extrapolating too far.",
+          "level": "speculative",
+          "refs": [
+            "sanchezbayo2019",
+            "thomas2019"
+          ]
+        },
+        {
+          "text": "Where a neonicotinoid pesticide in Dutch surface water exceeded 20 nanograms per litre, insect-eating bird populations fell by 3.5% a year on average.",
+          "level": "correlation",
+          "refs": [
+            "hallmann2014"
+          ]
+        }
+      ],
+      "evidenceEnds": "The loss of weight in German traps is measured; its size elsewhere is not agreed. Whether weather or land use explains it is disputed between published studies. Pesticides are found on insects inside reserves, but their effect on insect populations there has not been measured. The link from fewer insects to fewer birds is statistical.",
+      "weakFit": "This is a downward trend and a pressure, not a mistiming. Its only seasonal feature is that the loss is largest in midsummer. Chicks hatching after the insect peak is a separate case about climate and timing.",
+      "berlin": {
+        "visible": true,
+        "note": "Measurable more than visible: the German method is a standard trap for flying insects, weighed every two weeks, which needs a permit and kills the insects. A camera or sound count is gentler. No Berlin series was found."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "Krefeld trap data (with Hallmann et al. 2017)",
+          "measures": "Weight of flying insects in traps at 63 German protected areas, 1989 to 2016",
+          "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0185809",
+          "access": "Open, in the paper and its supporting files",
+          "api": null
+        },
+        {
+          "name": "GBIF",
+          "measures": "Records of where and when species were seen; presence only, not weight or numbers",
+          "url": "https://techdocs.gbif.org/en/openapi/",
+          "access": "Open",
+          "api": "https://techdocs.gbif.org/en/openapi/"
+        }
+      ],
+      "lead": {
+        "text": "Pesticide-free buffers around reserves at the 2 km scale the residue study points to, with hedges and fallows, through farm policy; closer to home, pesticide-free allotments and verges.",
+        "actor": 5
+      },
+      "perceptible": "The weight of a summer's flying insects in 1989 beside the weight now, in grams per day, shown with the map of where and how often the traps actually stood."
+    },
+    {
+      "slug": "polluted-air-erases-flower-scent",
+      "name": "Polluted air erasing the scent of flowers",
+      "system": "human",
+      "kind": "pressure",
+      "oneLine": "Ozone and exhaust gases break down the scent that leads bees and moths to flowers, and ground-level ozone lowers the yields of wheat, rice, maize and soybean.",
+      "figure": {
+        "value": "83 to 90%",
+        "label": "fewer insect visits to flowers in field plots given diesel exhaust and ozone below legal limits",
+        "ref": "ryalls2022",
+        "level": "causal"
+      },
+      "core": "causal",
+      "harm": "modelled",
+      "inStep": "Flowers signal to pollinators with scent that drifts downwind. How far the blend stays recognisable depends on how fast the air breaks it down. Plants also take in air through the pores of their leaves, and with it whatever the air carries.",
+      "keptBy": "Air with little ozone. Ground-level ozone over much of the land has more than doubled since before industry.",
+      "outOfStep": "In a field experiment, diesel exhaust and ozone at levels below current air quality standards cut pollinator counts by 62 to 70% and flower visits by 83 to 90%. In an ozone-polluted plume, 52% of honeybees still recognised the scent blend as it was 6 m from its source, and 38% at 12 m. At night, a different pollutant, nitrate radicals, ended moth visits to one studied flower. Ozone also lowers world yields of soybean by 12.4% and wheat by 7.1%.",
+      "drivers": [
+        "Nitrogen oxides from exhaust",
+        "Ground-level ozone",
+        "Nitrate radicals at night"
+      ],
+      "tempo": "episodic",
+      "reach": "region",
+      "pace": "weeks",
+      "cascade": {
+        "first": {
+          "text": "Reactive gases in polluted air break down part of a flower's scent blend within metres, so fewer insects recognise it.",
+          "level": "causal",
+          "refs": [
+            "langford2023",
+            "girling2013"
+          ]
+        },
+        "second": {
+          "text": "A test plant in the polluted field plots showed 14 to 31% lower measures of pollination and yield.",
+          "level": "causal",
+          "refs": [
+            "ryalls2022"
+          ]
+        },
+        "third": {
+          "text": "Across whole landscapes, pollinators in some urban areas may be less able to find flowers. This comes from global modelling; effects on populations of plants, bees or moths have not been measured.",
+          "level": "modelled",
+          "refs": [
+            "chan2024"
+          ]
+        }
+      },
+      "affected": "Insect-pollinated plants and their pollinators near traffic and cities, and farmers downwind. In people, 63,000 deaths in the EU in 2023 are attributed to ozone above the World Health Organization guideline.",
+      "travels": "The scent is lost within metres of the flower. Ozone itself builds up on sunny, warm days and acts over whole regions.",
+      "amplifies": "Sunny, warm days, when ozone builds up. Cutting one pollutant does not lower the other in step: in the 2020 lockdowns nitrogen dioxide fell 60% while ozone rose slightly.",
+      "dampens": "Cuts in nitrogen oxides and methane; locally, low-traffic strips beside flower-rich places. Neither has been tested as a remedy for scent loss in anything found.",
+      "tipping": null,
+      "surprise": "The popular line that pollution stops bees smelling flowers rests on few cases: one field site, one moth and its flower, and recognition tests with honeybees. The effect is real there; how common it is outdoors is unknown.",
+      "claims": [
+        {
+          "text": "Diesel exhaust and ozone released over field plots, alone and together, at levels below current air quality standards, cut pollinator counts by 62 to 70% and flower visits by 83 to 90%.",
+          "level": "causal",
+          "refs": [
+            "ryalls2022"
+          ]
+        },
+        {
+          "text": "In an ozone-polluted plume, 52% of honeybees recognised the scent blend found 6 m from its source and 38% at 12 m; at the edge of the plume, 32% and 10%.",
+          "level": "causal",
+          "refs": [
+            "langford2023"
+          ]
+        },
+        {
+          "text": "Nitrate radicals at realistic night-time concentrations eliminated moth visits to one flower species by destroying part of its scent.",
+          "level": "causal",
+          "refs": [
+            "chan2024"
+          ]
+        },
+        {
+          "text": "Ground-level ozone, more than doubled over much of the land since before industry, lowers world yields by 12.4% for soybean, 7.1% for wheat, 4.4% for rice and 6.1% for maize, as calculated from dose-response experiments.",
+          "level": "modelled",
+          "refs": [
+            "mills2018",
+            "ainsworth2016"
+          ]
+        },
+        {
+          "text": "During the 2020 lockdowns, nitrogen dioxide at ground level fell 60% across 34 countries while ozone rose by about 4%.",
+          "level": "observed",
+          "refs": [
+            "venter2020"
+          ]
+        },
+        {
+          "text": "In people, 63,000 deaths in the EU in 2023 are attributed to ozone above the World Health Organization guideline, and ozone standards are still expected to be exceeded in 2040.",
+          "level": "modelled",
+          "refs": [
+            "eea2025b"
+          ]
+        }
+      ],
+      "evidenceEnds": "The chemistry and the loss of visits on small plots are shown by experiment. Beyond that nothing is measured: no field result across a landscape, no effect on populations of plants, bees or moths, and no test in Berlin. Yield losses are calculated from experiments, not counted in fields.",
+      "weakFit": "Not a rhythm at all. A signal no longer carries as far in space. The only pattern in time is a split between ozone by day and nitrate radicals by night. It is not a seasonal mismatch.",
+      "berlin": {
+        "visible": false,
+        "note": "Not directly. Berlin's air network gives hourly ozone and nitrogen dioxide, including an ozone index for vegetation, but nobody was found to have tested scent loss or flower visits beside a Berlin road."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "Berlin air quality network",
+          "measures": "Hourly ozone, nitrogen oxides and other pollutants at Berlin stations, with an ozone index for vegetation; the oldest station has measured since 1984",
+          "url": "https://luftdaten.berlin.de/api/stations",
+          "access": "Open; stations and readings as machine-readable lists",
+          "api": "https://luftdaten.berlin.de/api/components"
+        },
+        {
+          "name": "EEA air quality download service",
+          "measures": "Measured air pollutants from monitoring stations across Europe, as bulk files",
+          "url": "https://eeadmz1-downloads-webapp.azurewebsites.net/",
+          "access": "Free download",
+          "api": "https://eeadmz1-downloads-api-appservice.azurewebsites.net/swagger/v1/swagger.json"
+        },
+        {
+          "name": "OpenAQ",
+          "measures": "Air quality measurements from reference stations and other sensors worldwide",
+          "url": "https://docs.openaq.org/about/about",
+          "access": "Free; needs a key",
+          "api": "https://docs.openaq.org/about/about"
+        },
+        {
+          "name": "Sentinel-5P (Copernicus)",
+          "measures": "Daily global maps from space of nitrogen dioxide, sulphur dioxide, ozone, carbon monoxide and an aerosol index, since April 2018",
+          "url": "https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-5p",
+          "access": "Open; the provider lists catalogue and processing interfaces",
+          "api": "https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-5p"
+        }
+      ],
+      "lead": {
+        "text": "Repeat the honeybee recognition test along a Berlin road on a clean day and on a high-ozone day, with the city's hourly ozone readings alongside. A university group could do this.",
+        "actor": 3
+      },
+      "perceptible": "How far a flower's scent travels before the air erases it, on a clean day against a smoggy one, drawn to scale in metres."
+    },
+    {
+      "slug": "habitat-in-pieces-losses-still-to-come",
+      "name": "Habitat cut into pieces, losses still to come",
+      "system": "human",
+      "kind": "pressure",
+      "oneLine": "Roads and fields cut habitat into small patches; animals move less, and in old European grassland remnants some plants are still present though already on the way out.",
+      "figure": {
+        "value": "70%",
+        "label": "of the world's remaining forest lies within 1 km of a forest edge",
+        "ref": "haddad2015",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "causal",
+      "inStep": "Populations of plants and animals persist by exchanging individuals across connected habitat. Connection raises the chance that a species recolonises a place and lowers the chance that it dies out there.",
+      "keptBy": "Continuous habitat, and land without roads. Local populations came and went; connection let the gaps be refilled.",
+      "outOfStep": "About 80% of land is still roadless, but it is split into about 600,000 patches, more than half of them under 1 square kilometre. Where the human footprint is heavy, mammals move one half to one third as far as elsewhere. About 194 million birds and 29 million mammals may be killed each year on European roads. The losses arrive late: in old grassland remnants, long-lived plants are still present that are expected to disappear.",
+      "drivers": [
+        "Roads and traffic",
+        "Intensive farming",
+        "Building on open land"
+      ],
+      "tempo": "cumulative",
+      "reach": "planet",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Experiments running up to 35 years on five continents show that fragmentation reduces biodiversity by 13 to 75% and impairs the build-up of living matter and the cycling of nutrients.",
+          "level": "causal",
+          "refs": [
+            "haddad2015"
+          ]
+        },
+        "second": {
+          "text": "Losses arrive late: in 147 European grassland remnants, long-lived plants showed an extinction debt, meaning species still present but expected to go, while short-lived specialist butterflies showed no such delay on a scale of about 40 years.",
+          "level": "observed",
+          "refs": [
+            "krauss2010"
+          ]
+        },
+        "third": {
+          "text": "About 194 million birds and 29 million mammals may be killed each year on European roads, by one estimate. How large the unpaid extinction debt is outside the studied grasslands is likewise calculated, not counted.",
+          "level": "modelled",
+          "refs": [
+            "grilo2020"
+          ]
+        }
+      },
+      "affected": "Species that need room, wide-ranging mammals among them. Along Germany's Green Belt, the former border strip, over 1,200 threatened species live. Effects on particular groups of people were not researched.",
+      "travels": "Through time more than space: the cutting happens once and the losses follow over decades. Traffic is part of the barrier, not only the road.",
+      "amplifies": "Small size and isolation: smaller, more isolated fragments lose more species than the loss of area alone predicts.",
+      "dampens": "Corridors and crossings. Connected patches had 14% more plant species after 18 years, and the gain was still rising. Fences with crossing structures cut road deaths of large mammals by 83%; roadside wildlife reflectors by 1%.",
+      "tipping": null,
+      "surprise": "Whether splitting habitat does harm by itself, apart from the loss of area, is disputed: one review found most significant responses to fragmentation alone were positive. Its critics say it drew on a narrow, possibly biased set of studies.",
+      "claims": [
+        {
+          "text": "About 80% of land lies more than 1 km from a road, yet that roadless land is split into about 600,000 patches, more than half of them under 1 square kilometre.",
+          "level": "observed",
+          "refs": [
+            "ibisch2016"
+          ]
+        },
+        {
+          "text": "In a review of 118 studies, 76% of the 381 significant responses to fragmentation alone, with the amount of habitat held equal, were positive.",
+          "level": "observed",
+          "refs": [
+            "fahrig2017"
+          ]
+        },
+        {
+          "text": "Other researchers reply that this conclusion comes from a narrow and potentially biased subset of the evidence; across 123 studies, smaller and more isolated fragments lose more species than loss of area alone predicts.",
+          "level": "observed",
+          "refs": [
+            "fletcher2018",
+            "chase2020"
+          ]
+        },
+        {
+          "text": "Where the human footprint is heavy, mammals move one half to one third as far as elsewhere. Under strict 2020 lockdowns their long-distance movements rose by 73%, so traffic, not only the road, is part of the barrier.",
+          "level": "observed",
+          "refs": [
+            "tucker2018",
+            "tucker2023"
+          ]
+        },
+        {
+          "text": "Remedies are measured: connected patches gained 14% more plant species over 18 years, and fences with crossing structures cut road deaths of large mammals by 83%, against 1% for roadside reflectors.",
+          "level": "causal",
+          "refs": [
+            "damschen2019",
+            "rytwinski2016"
+          ]
+        },
+        {
+          "text": "On Germany's Green Belt along the former inner border, about 68% of the strip was protected in 2012 and about 13% was impaired or destroyed by intensive farming, building and tree planting.",
+          "level": "observed",
+          "refs": [
+            "bfn2026"
+          ]
+        }
+      ],
+      "evidenceEnds": "Loss of habitat and its effects are shown by long experiments. Whether cutting the same area into more pieces is harmful by itself is argued in the journals. Extinction debt is measured for grassland plants; elsewhere it is calculated. Road deaths and animal crossings in Berlin are not openly compiled, as far as was found.",
+      "weakFit": "This is a loss in space with a delay in time. The rhythm reading fits only two parts of it: species present today that are already committed to disappear, and seasonal movements blocked by roads.",
+      "berlin": {
+        "visible": false,
+        "note": "Hard to see. Road deaths and animal crossings in Berlin are not openly compiled, as far as was found. Germany's Green Belt along the former inner border shows a kept corridor on the ground."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "GBIF",
+          "measures": "Records of where and when species were seen, for mapping which patches still hold a species",
+          "url": "https://techdocs.gbif.org/en/openapi/",
+          "access": "Open",
+          "api": "https://techdocs.gbif.org/en/openapi/"
+        },
+        {
+          "name": "Movebank",
+          "measures": "Tracked movements of tagged animals",
+          "url": "https://github.com/movebank/movebank-api-doc",
+          "access": "Download interface is documented; terms of use were not read for the notes",
+          "api": "https://github.com/movebank/movebank-api-doc"
+        }
+      ],
+      "lead": {
+        "text": "Green bridges with fencing where roads cut known animal routes, and closing the remaining gaps in the Green Belt, for regional and national government. Roadside reflectors do not work.",
+        "actor": 5
+      },
+      "perceptible": "Species that are still here but already owed to the past: a meadow's plant list with the names expected to go marked, though nothing looks wrong yet."
+    },
+    {
+      "slug": "clock-time-against-animal-time",
+      "name": "Clock time against animal time",
+      "system": "human",
+      "kind": "timing",
+      "oneLine": "People live by the clock and animals by the sun; where the two meet, as on autumn roads at dusk, animals shift into the night or are hit.",
+      "figure": {
+        "value": "1.36 times",
+        "label": "more night activity in mammals where people disturb them, across 76 studies of 62 species",
+        "ref": "gaynor2018",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Animals keep their hours by the sun, people by the clock. The two meet on the road: in the United States, collisions between deer and vehicles are 14 times more frequent in the two hours after sunset than in the two hours before.",
+      "keptBy": "Sunrise and sunset, which slide through the year. Human hours are fixed by the clock and by law, and do not slide with them.",
+      "outOfStep": "Where people are active, mammals move their own activity towards the night: by a factor of 1.36 across 76 studies. The clock adds a jolt. When clocks go back in autumn, the evening rush falls into darkness, and deer collisions in the United States jump by 16%. When people stayed at home under strict lockdowns in 2020, mammals' long-distance movements rose by 73%.",
+      "drivers": [
+        "Working hours set by the clock",
+        "The autumn clock change",
+        "Human activity by day",
+        "Road traffic at dusk"
+      ],
+      "tempo": "continuous",
+      "reach": "continent",
+      "pace": "weeks",
+      "cascade": {
+        "first": {
+          "text": "Where people disturb them, mammals become more active at night, by a factor of 1.36 on average.",
+          "level": "observed",
+          "refs": [
+            "gaynor2018"
+          ]
+        },
+        "second": {
+          "text": "The autumn switch to standard time moves the evening rush into darkness and brings a 16% spike in collisions between deer and vehicles in the United States.",
+          "level": "observed",
+          "refs": [
+            "cunningham2022"
+          ]
+        },
+        "third": {
+          "text": "Keeping summer time all year is calculated to prevent 36,550 deer deaths and 33 human deaths a year in the United States.",
+          "level": "modelled",
+          "refs": [
+            "cunningham2022"
+          ]
+        }
+      },
+      "affected": "Mammals living near people, meat-eaters most of all, and drivers at dusk in autumn. People too: clock time and body time drift apart under summer time and time-zone choices, though the size of any health effect was not researched.",
+      "travels": "It does not travel. It happens at the roadside and the field edge, in the hour when the human day and the animal day overlap.",
+      "amplifies": "The switch back to standard time in autumn, which puts the evening rush after sunset. In built-up areas, more human activity made mammals more nocturnal still.",
+      "dampens": "Animals respond within weeks when people withdraw, as the 2020 lockdowns showed. Keeping one clock time all year would remove the autumn jolt, by one calculation.",
+      "tipping": null,
+      "surprise": "The lockdowns did not simply let nature recover. Counts of 66 of 82 North American bird species changed, mostly rising near roads, airports and cities, yet overall the effects were mixed, with people acting as both threat and protector.",
+      "claims": [
+        {
+          "text": "Across 76 studies of 62 mammal species, human disturbance raised night activity by a factor of 1.36.",
+          "level": "observed",
+          "refs": [
+            "gaynor2018"
+          ]
+        },
+        {
+          "text": "In the United States, collisions between deer and vehicles are 14 times more frequent in the two hours after sunset than in the two hours before.",
+          "level": "observed",
+          "refs": [
+            "cunningham2022"
+          ]
+        },
+        {
+          "text": "Under more human activity, mammals were less active in undeveloped areas but more active and more nocturnal in developed ones; meat-eaters were the most sensitive (163 species, 102 projects).",
+          "level": "observed",
+          "refs": [
+            "burton2024"
+          ]
+        },
+        {
+          "text": "Under strict lockdowns in 2020, mammals' long-distance movements over ten days rose by 73%.",
+          "level": "observed",
+          "refs": [
+            "tucker2023"
+          ]
+        },
+        {
+          "text": "Lockdown effects were mixed: counts of 66 of 82 North American bird species changed, mostly rising near roads, airports and cities, and across studies people acted as both threat and protector.",
+          "level": "observed",
+          "refs": [
+            "schrimpf2021",
+            "bates2021"
+          ]
+        },
+        {
+          "text": "In people, clock time and body time diverge under summer time and time-zone choices.",
+          "level": "correlation",
+          "refs": [
+            "roenneberg2019"
+          ]
+        }
+      ],
+      "evidenceEnds": "The shift towards night is measured in many mammal studies; whether it harms the animals was not found. The collision figures are from the United States only, and nothing was found for Germany or Berlin. Lockdown responses were short and uneven. Health effects of clock time on people were not researched.",
+      "weakFit": "This fits the idea of rhythm best in this group: a clock set by law against a clock set by the sun. Even so, the animals' move into the night is an adjustment to people, and nothing found shows that it harms them.",
+      "berlin": {
+        "visible": false,
+        "note": "Not shown for Berlin: no German study was found. The clock change itself happens here on the last Sunday of October, when the evening rush moves into the dark."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "Movebank",
+          "measures": "Tracked movements of tagged animals",
+          "url": "https://github.com/movebank/movebank-api-doc",
+          "access": "Download interface is documented; terms of use were not read for the notes",
+          "api": "https://github.com/movebank/movebank-api-doc"
+        }
+      ],
+      "lead": {
+        "text": "Lower speed limits at dusk on roads through woodland in the weeks after the autumn clock change, a step for local authorities. Clock policy itself is decided nationally and in the EU.",
+        "actor": 4
+      },
+      "perceptible": "The hour when commuters and deer meet, sliding across sunset through the year and jumping by an hour on the last Sunday of October."
+    },
+    {
+      "slug": "cleaner-air-lifts-a-hidden-sunshade",
+      "name": "Cleaner air lifting a hidden sunshade",
+      "system": "human",
+      "kind": "pressure",
+      "oneLine": "Sulphur particles from ships and industry have shaded the planet; cleaning them up, as shipping did in 2020, lets in more sunlight, and how much extra warming follows is disputed.",
+      "figure": {
+        "value": "about 80%",
+        "label": "cut in sulphur from ship fuel under the rule that took effect on 1 January 2020",
+        "ref": "yuan2024",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "modelled",
+      "inStep": "The sunlight that reaches the ground is one side of the planet's heat balance. Sulphur particles from burning fuel cool the surface, mainly by changing clouds. For decades this pollution hid part of the warming caused by greenhouse gases.",
+      "keptBy": "Nothing kept it; it was a side effect of dirty fuel. Sunlight at the ground fell at many land stations until about 1990, then recovered.",
+      "outOfStep": "The shade is thinning. Since 2000 the cooling effect of particles has reversed its trend, adding 0.1 to 0.3 watts per square metre of heating. On 1 January 2020 a rule cut the sulphur in ship fuel by about 80%; four studies put the resulting heating between 0.12 and 0.2 watts per square metre. East Asia has cut its sulphate pollution by about 75%. Warming that the particles had hidden is appearing.",
+      "drivers": [
+        "Low-sulphur ship fuel since 2020",
+        "Sulphate cuts in East Asia",
+        "Clean-air rules over decades"
+      ],
+      "tempo": "cumulative",
+      "reach": "planet",
+      "pace": "years",
+      "cascade": {
+        "first": {
+          "text": "The cooling effect of particles has reversed its trend since 2000, adding 0.1 to 0.3 watts per square metre of heating.",
+          "level": "observed",
+          "refs": [
+            "quaas2022"
+          ]
+        },
+        "second": {
+          "text": "East Asia's sulphate cuts are calculated to have warmed the globe by 0.07 °C, give or take 0.05, enough to be a main driver of faster warming since 2010.",
+          "level": "modelled",
+          "refs": [
+            "samset2025"
+          ]
+        },
+        "third": {
+          "text": "The ship fuel rule may have added to the record heat of 2023, which beat the old record by about 0.17 °C while the planet reflected less sunlight than ever recorded, because of reduced low cloud. What reduced the cloud is unresolved.",
+          "level": "plausible",
+          "refs": [
+            "goessling2024"
+          ]
+        }
+      },
+      "affected": "Everyone, through faster warming. The health gain from cleaner air is local and immediate: deaths attributed to fine particles in the EU fell 57% from 2005 to 2023. No study was found of who gains and who loses from this trade.",
+      "travels": "Worldwide. The particles are removed over shipping lanes and East Asia; the extra heat is shared by the whole planet.",
+      "amplifies": "Faster clean-up of sulphur, and possibly a cloud feedback, which is unresolved.",
+      "dampens": "Cutting methane and carbon dioxide faster alongside clean-air rules. Three model studies find the ship rule's warming so far amounts to hundredths of a degree.",
+      "tipping": null,
+      "surprise": "Rules made to protect lungs speed up warming for a time. Here a fast reversal is the problem, not the cure: ship sulphur fell on one date and the extra heating followed at once.",
+      "claims": [
+        {
+          "text": "Sunlight at the ground declined at many land stations until about 1990 and then recovered.",
+          "level": "observed",
+          "refs": [
+            "wild2005"
+          ]
+        },
+        {
+          "text": "Estimates of the heating from the 2020 ship fuel rule agree within a factor of two: 0.2, 0.12, 0.139 and 0.14 watts per square metre in four studies.",
+          "level": "modelled",
+          "refs": [
+            "yuan2024",
+            "gettelman2024",
+            "jordan2024",
+            "quaglia2024"
+          ]
+        },
+        {
+          "text": "One group attributes most of the 2023 to 2024 temperature jump beyond El Niño to the ship fuel rule, and reports warming speeding up from 0.18 °C a decade to at least 0.27 °C after 2010.",
+          "level": "modelled",
+          "refs": [
+            "hansen2023",
+            "hansen2025"
+          ]
+        },
+        {
+          "text": "Three model studies find the rule's warming small so far: 0.046 °C averaged over 2020 to 2029; 0.08 °C; and 0.03 °C for 2020 to 2040, with a range from 0.09 below zero to 0.19 above.",
+          "level": "modelled",
+          "refs": [
+            "jordan2024",
+            "quaglia2024",
+            "watsonparris2025"
+          ]
+        },
+        {
+          "text": "In 2023, 182,000 deaths in the EU were attributed to fine particles above the World Health Organization guideline, 57% fewer than in 2005. Cleaner air saves lives now.",
+          "level": "modelled",
+          "refs": [
+            "eea2025b"
+          ]
+        },
+        {
+          "text": "The record-low reflection of sunlight in 2023 came from less low cloud. Whether natural swings, fewer particles or a cloud feedback caused it is unresolved.",
+          "level": "observed",
+          "refs": [
+            "goessling2024"
+          ]
+        }
+      ],
+      "evidenceEnds": "Dimming and brightening at the ground are measured, and the direction of the effect is not in doubt. Studies agree on the ship rule's heating within a factor of two. They disagree on how fast and how strongly temperature responds, and on how much of the lost low cloud is due to particles at all.",
+      "weakFit": "Not a rhythm. It is a steady relationship pushed out of range, and a mask being lifted. The only event in time is one date, 1 January 2020.",
+      "berlin": {
+        "visible": false,
+        "note": "No. Nothing shows at street level. Local records of sunshine and solar radiation would be the trace, and they were not researched."
+      },
+      "distant": [
+        {
+          "place": "The world's shipping lanes",
+          "text": "Sulphur taken out of ship fuel far out at sea changes the heat balance of the whole planet. How much temperature has risen as a result is disputed.",
+          "level": "modelled"
+        },
+        {
+          "place": "East Asia",
+          "text": "Sulphate cuts of about 75% there are calculated to have warmed the globe by 0.07 °C.",
+          "level": "modelled"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "Sentinel-5P (Copernicus)",
+          "measures": "Daily global maps from space of nitrogen dioxide, sulphur dioxide, ozone, carbon monoxide and an aerosol index, since April 2018",
+          "url": "https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-5p",
+          "access": "Open; the provider lists catalogue and processing interfaces",
+          "api": "https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-5p"
+        },
+        {
+          "name": "Copernicus CAMS European air quality forecasts",
+          "measures": "Hourly maps of ozone, nitrogen dioxide, sulphur dioxide, fine particles, dust and pollen over Europe at about 10 km, with a rolling three-year archive",
+          "url": "https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts",
+          "access": "Free download, CC-BY licence",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Pair every clean-air rule with faster cuts in methane and carbon dioxide. This is for national governments and international bodies; it is not a household matter.",
+        "actor": 6
+      },
+      "perceptible": "The warming that pollution has been hiding, and its release when the air is cleaned: one date in 2020 when the sulphur from ships fell by about four fifths."
+    },
+    {
+      "slug": "distant-demand-local-forest-clearing",
+      "name": "Distant demand, local forest clearing",
+      "system": "human",
+      "kind": "stock",
+      "oneLine": "Europe's food is tied through trade to the clearing of tropical forest, much of it for cattle and oilseeds, so the cost never shows in any local season.",
+      "figure": {
+        "value": "29 to 39%",
+        "label": "of emissions from clearing tropical forest for farming were driven by international trade, 2010 to 2014",
+        "ref": "pendrill2019",
+        "level": "modelled"
+      },
+      "core": "observed",
+      "harm": "modelled",
+      "inStep": "Where what people eat is grown close by, eating and its ecological cost happen in the same place, and a local season can signal the cost. Researchers call the modern opposite telecoupling: distant places tied by trade, so that eating in one drives change in another.",
+      "keptBy": "The notes behind this record hold no measured account of the earlier state. The local link is a way of framing the case, set out by Liu and colleagues in 2013.",
+      "outOfStep": "From 2010 to 2014, turning tropical forest into farmland and tree plantations released about 2.6 billion tonnes of carbon dioxide a year, over half of it from cattle and oilseeds. Between 29 and 39% was driven by international trade. In EU countries this clearing makes up about 15% of the carbon footprint of food. Fish follow a similar pattern: 27% of sea catches from 1950 to 2010 went to uses other than direct human food.",
+      "drivers": [
+        "Demand for beef and oilseeds",
+        "International commodity trade",
+        "Fish used for purposes other than food"
+      ],
+      "tempo": "cumulative",
+      "reach": "planet",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Farming drove 90 to 99% of tropical forest loss from 2011 to 2015, yet only 45 to 65% of the cleared land became productive farmland within a few years.",
+          "level": "observed",
+          "refs": [
+            "pendrill2022"
+          ]
+        },
+        "second": {
+          "text": "30% of threats to species worldwide are attributed to international trade.",
+          "level": "modelled",
+          "refs": [
+            "lenzen2012"
+          ]
+        },
+        "third": {
+          "text": "Consumption in the G7 countries is calculated to cost 3.9 trees per person each year.",
+          "level": "modelled",
+          "refs": [
+            "hoang2021"
+          ]
+        }
+      },
+      "affected": "Forest peoples and smallholders in the producing regions, though this was not researched in detail, and forest species, far from the people who eat the product.",
+      "travels": "Along supply chains that can be traced: Brazil's beef exports were mapped from more than 2,800 municipalities through 152 slaughterhouses to 152 importing countries.",
+      "amplifies": "Demand for tropical products, and delay: the EU rule against selling products from cleared forest has been postponed twice.",
+      "dampens": "Trade can also spare land: concentrating cereal growing in North America has spared land. The EU deforestation rule applies to large and medium companies from 30 December 2026.",
+      "tipping": null,
+      "surprise": "About half of cleared tropical land never becomes productive farmland, so the product on the shelf explains only part of the clearing. And trade is not only harmful: it has also spared land.",
+      "claims": [
+        {
+          "text": "Researchers call this telecoupling: distant places tied by trade. Between 29 and 39% of the emissions from tropical clearing were driven by international trade; the range reflects differences between trade models.",
+          "level": "modelled",
+          "refs": [
+            "liu2013",
+            "pendrill2019"
+          ]
+        },
+        {
+          "text": "Trade can also spare land: concentrating cereal production in North America has spared land, while demand for tropical products has harmed tropical ecosystems.",
+          "level": "modelled",
+          "refs": [
+            "kastner2021"
+          ]
+        },
+        {
+          "text": "27% of global forest loss from 2001 to 2015 was permanent conversion of forest to produce commodities.",
+          "level": "observed",
+          "refs": [
+            "curtis2018"
+          ]
+        },
+        {
+          "text": "A single purchase in Berlin cannot be tied to a single clearing. The link is statistical, traced through trade figures, and two things happening at the same time are not proof of cause.",
+          "level": "modelled",
+          "refs": [
+            "pendrill2019",
+            "zuermgassen2020"
+          ]
+        },
+        {
+          "text": "The EU deforestation rule, as amended in 2025, applies from 30 December 2026 for large and medium companies and from 30 June 2027 for the smallest. By mid-December 2026 it had not applied for a single day.",
+          "level": "observed",
+          "refs": [
+            "ec2026"
+          ]
+        },
+        {
+          "text": "From 1950 to 2010, about 20 million tonnes of sea fish a year went to uses other than direct human food, and 90% of that was fish fit for people to eat.",
+          "level": "observed",
+          "refs": [
+            "cashion2017"
+          ]
+        }
+      ],
+      "evidenceEnds": "That farming clears tropical forest is observed. How much of it belongs to which consuming country is calculated from trade models that differ. Nothing ties one product on a Berlin shelf to one cleared plot. Effects on people living in the forest regions were not researched here.",
+      "weakFit": "Not a rhythm. The link is stretched in space, not in time: eating and its ecological cost no longer happen in the same place, so no local season signals the cost. Calling it out of step is a figure of speech.",
+      "berlin": {
+        "visible": false,
+        "note": "No ecological sign appears locally. The only traces are on supermarket shelves and in customs and trade figures."
+      },
+      "distant": [
+        {
+          "place": "Brazil",
+          "text": "Beef exports from 2015 to 2017 were traced from more than 2,800 municipalities to 152 importing countries, in a study of their deforestation risk.",
+          "level": "modelled"
+        },
+        {
+          "place": "Tropical forest regions",
+          "text": "Clearing for cattle, oilseeds and tree plantations is driven partly by demand abroad: 29 to 39% of its emissions, by one estimate.",
+          "level": "modelled"
+        },
+        {
+          "place": "The world's fishing grounds",
+          "text": "About a quarter of sea catches from 1950 to 2010 went to fishmeal and other uses, not to people's plates.",
+          "level": "observed"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "Trase",
+          "measures": "Supply chains of 13 traded commodities, among them beef, soy, palm oil, cocoa and coffee, from 10 producing countries",
+          "url": "https://trase.earth/open-data",
+          "access": "Free download",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Enforcing the EU deforestation rule at customs from 30 December 2026; nearer home, public canteens and buyers' groups that choose traced supplies.",
+        "actor": 5
+      },
+      "perceptible": "The forest cleared elsewhere this month for what the city ate: an area with no season, no smell and no sound at the place where the food is bought."
+    }
+  ],
+  "references": [
+    {
+      "key": "ainsworth2016",
+      "authors": "Ainsworth",
+      "year": 2016,
+      "title": "Understanding and improving global crop response to ozone pollution",
+      "venue": "The Plant Journal",
+      "doi": "10.1111/tpj.13298",
+      "url": "https://doi.org/10.1111/tpj.13298",
+      "verified": true
+    },
+    {
+      "key": "arroyosolis2013",
+      "authors": "Arroyo-Solís et al.",
+      "year": 2013,
+      "title": "Experimental evidence for an impact of anthropogenic noise on dawn chorus timing in urban birds",
+      "venue": "Journal of Avian Biology",
+      "doi": "10.1111/j.1600-048X.2012.05796.x",
+      "url": "https://doi.org/10.1111/j.1600-048X.2012.05796.x",
+      "verified": true
+    },
+    {
+      "key": "ballester2023",
+      "authors": "Ballester et al.",
+      "year": 2023,
+      "title": "Heat-related mortality in Europe during the summer of 2022",
+      "venue": "Nature Medicine",
+      "doi": "10.1038/s41591-023-02419-z",
+      "url": "https://doi.org/10.1038/s41591-023-02419-z",
+      "verified": true
+    },
+    {
+      "key": "bates2021",
+      "authors": "Bates et al.",
+      "year": 2021,
+      "title": "Global COVID-19 lockdown highlights humans as both threats and custodians of the environment",
+      "venue": "Biological Conservation",
+      "doi": "10.1016/j.biocon.2021.109175",
+      "url": "https://doi.org/10.1016/j.biocon.2021.109175",
+      "verified": true
+    },
+    {
+      "key": "bfn2026",
+      "authors": "Bundesamt für Naturschutz",
+      "year": 2026,
+      "title": "Grünes Band",
+      "venue": "Bundesamt für Naturschutz, website",
+      "doi": null,
+      "url": "https://www.bfn.de/gruenes-band",
+      "verified": true
+    },
+    {
+      "key": "borella2024",
+      "authors": "Borella et al.",
+      "year": 2024,
+      "title": "The importance of an informed choice of CO2-equivalence metrics for contrail avoidance",
+      "venue": "Atmospheric Chemistry and Physics",
+      "doi": "10.5194/acp-24-9401-2024",
+      "url": "https://doi.org/10.5194/acp-24-9401-2024",
+      "verified": true
+    },
+    {
+      "key": "bowler2019",
+      "authors": "Bowler et al.",
+      "year": 2019,
+      "title": "Long‐term declines of European insectivorous bird populations and potential causes",
+      "venue": "Conservation Biology",
+      "doi": "10.1111/cobi.13307",
+      "url": "https://doi.org/10.1111/cobi.13307",
+      "verified": true
+    },
+    {
+      "key": "boyes2021",
+      "authors": "Boyes et al.",
+      "year": 2021,
+      "title": "Street lighting has detrimental impacts on local insect populations",
+      "venue": "Science Advances",
+      "doi": "10.1126/sciadv.abi8322",
+      "url": "https://doi.org/10.1126/sciadv.abi8322",
+      "verified": true
+    },
+    {
+      "key": "bruhl2021",
+      "authors": "Brühl et al.",
+      "year": 2021,
+      "title": "Direct pesticide exposure of insects in nature conservation areas in Germany",
+      "venue": "Scientific Reports",
+      "doi": "10.1038/s41598-021-03366-w",
+      "url": "https://doi.org/10.1038/s41598-021-03366-w",
+      "verified": true
+    },
+    {
+      "key": "burton2024",
+      "authors": "Burton et al.",
+      "year": 2024,
+      "title": "Mammal responses to global changes in human activity vary by trophic group and landscape",
+      "venue": "Nature Ecology & Evolution",
+      "doi": "10.1038/s41559-024-02363-2",
+      "url": "https://doi.org/10.1038/s41559-024-02363-2",
+      "verified": true
+    },
+    {
+      "key": "buxton2017",
+      "authors": "Buxton et al.",
+      "year": 2017,
+      "title": "Noise pollution is pervasive in U.S. protected areas",
+      "venue": "Science",
+      "doi": "10.1126/science.aah4783",
+      "url": "https://doi.org/10.1126/science.aah4783",
+      "verified": true
+    },
+    {
+      "key": "cashion2017",
+      "authors": "Cashion, Le Manach, Zeller & Pauly",
+      "year": 2017,
+      "title": "Most fish destined for fishmeal production are food‐grade fish",
+      "venue": "Fish and Fisheries",
+      "doi": "10.1111/faf.12209",
+      "url": "https://doi.org/10.1111/faf.12209",
+      "verified": true
+    },
+    {
+      "key": "chakraborty2019",
+      "authors": "Chakraborty, Hsu, Manya & Sheriff",
+      "year": 2019,
+      "title": "Disproportionately higher exposure to urban heat in lower-income neighborhoods: a multi-city perspective",
+      "venue": "Environmental Research Letters",
+      "doi": "10.1088/1748-9326/ab3b99",
+      "url": "https://doi.org/10.1088/1748-9326/ab3b99",
+      "verified": true
+    },
+    {
+      "key": "chan2024",
+      "authors": "Chan et al.",
+      "year": 2024,
+      "title": "Olfaction in the Anthropocene: NO3 negatively affects floral scent and nocturnal pollination",
+      "venue": "Science",
+      "doi": "10.1126/science.adi0858",
+      "url": "https://doi.org/10.1126/science.adi0858",
+      "verified": true
+    },
+    {
+      "key": "chase2020",
+      "authors": "Chase et al.",
+      "year": 2020,
+      "title": "Ecosystem decay exacerbates biodiversity loss with habitat loss",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-020-2531-2",
+      "url": "https://doi.org/10.1038/s41586-020-2531-2",
+      "verified": true
+    },
+    {
+      "key": "crossley2020",
+      "authors": "Crossley et al.",
+      "year": 2020,
+      "title": "No net insect abundance and diversity declines across US Long Term Ecological Research sites",
+      "venue": "Nature Ecology & Evolution",
+      "doi": "10.1038/s41559-020-1269-4",
+      "url": "https://doi.org/10.1038/s41559-020-1269-4",
+      "verified": true
+    },
+    {
+      "key": "cunningham2022",
+      "authors": "Cunningham et al.",
+      "year": 2022,
+      "title": "Permanent daylight saving time would reduce deer-vehicle collisions",
+      "venue": "Current Biology",
+      "doi": "10.1016/j.cub.2022.10.007",
+      "url": "https://doi.org/10.1016/j.cub.2022.10.007",
+      "verified": true
+    },
+    {
+      "key": "curtis2018",
+      "authors": "Curtis et al.",
+      "year": 2018,
+      "title": "Classifying drivers of global forest loss",
+      "venue": "Science",
+      "doi": "10.1126/science.aau3445",
+      "url": "https://doi.org/10.1126/science.aau3445",
+      "verified": true
+    },
+    {
+      "key": "damschen2019",
+      "authors": "Damschen et al.",
+      "year": 2019,
+      "title": "Ongoing accumulation of plant diversity through habitat connectivity in an 18-year experiment",
+      "venue": "Science",
+      "doi": "10.1126/science.aax8992",
+      "url": "https://doi.org/10.1126/science.aax8992",
+      "verified": true
+    },
+    {
+      "key": "derryberry2020",
+      "authors": "Derryberry et al.",
+      "year": 2020,
+      "title": "Singing in a silent spring: Birds respond to a half-century soundscape reversion during the COVID-19 shutdown",
+      "venue": "Science",
+      "doi": "10.1126/science.abd5777",
+      "url": "https://doi.org/10.1126/science.abd5777",
+      "verified": true
+    },
+    {
+      "key": "desquilbet2020",
+      "authors": "Desquilbet et al.",
+      "year": 2020,
+      "title": "Comment on “Meta-analysis reveals declines in terrestrial but increases in freshwater insect abundances”",
+      "venue": "Science",
+      "doi": "10.1126/science.abd8947",
+      "url": "https://doi.org/10.1126/science.abd8947",
+      "verified": true
+    },
+    {
+      "key": "dominoni2016",
+      "authors": "Dominoni, Greif, Nemeth & Brumm",
+      "year": 2016,
+      "title": "Airport noise predicts song timing of European birds",
+      "venue": "Ecology and Evolution",
+      "doi": "10.1002/ece3.2357",
+      "url": "https://doi.org/10.1002/ece3.2357",
+      "verified": true
+    },
+    {
+      "key": "ec2026",
+      "authors": "European Commission",
+      "year": 2026,
+      "title": "Notice on the delay of the EU Deforestation Regulation until December 2026 and other developments in its implementation",
+      "venue": "European Commission, Access2Markets, 28 January 2026",
+      "doi": null,
+      "url": "https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation",
+      "verified": true
+    },
+    {
+      "key": "eea2025a",
+      "authors": "European Environment Agency",
+      "year": 2025,
+      "title": "Europeans exposed to harmful noise pollution levels (news on the report Environmental noise in Europe 2025)",
+      "venue": "EEA newsroom, 24 June 2025",
+      "doi": null,
+      "url": "https://www.eea.europa.eu/en/newsroom/news/europeans-exposed-to-harmful-noise-pollution-levels/",
+      "verified": true
+    },
+    {
+      "key": "eea2025b",
+      "authors": "European Environment Agency",
+      "year": 2025,
+      "title": "Harm to human health from air pollution in Europe: burden of disease status, 2025",
+      "venue": "EEA briefing",
+      "doi": null,
+      "url": "https://www.eea.europa.eu/en/analysis/publications/harm-to-human-health-from-air-pollution-burden-of-disease-status-2025",
+      "verified": true
+    },
+    {
+      "key": "fahrig2017",
+      "authors": "Fahrig",
+      "year": 2017,
+      "title": "Ecological Responses to Habitat Fragmentation Per Se",
+      "venue": "Annual Review of Ecology, Evolution, and Systematics",
+      "doi": "10.1146/annurev-ecolsys-110316-022612",
+      "url": "https://doi.org/10.1146/annurev-ecolsys-110316-022612",
+      "verified": true
+    },
+    {
+      "key": "falchi2016",
+      "authors": "Falchi et al.",
+      "year": 2016,
+      "title": "The new world atlas of artificial night sky brightness",
+      "venue": "Science Advances",
+      "doi": "10.1126/sciadv.1600377",
+      "url": "https://doi.org/10.1126/sciadv.1600377",
+      "verified": true
+    },
+    {
+      "key": "ffrenchconstant2016",
+      "authors": "ffrench-Constant et al.",
+      "year": 2016,
+      "title": "Light pollution is associated with earlier tree budburst across the United Kingdom",
+      "venue": "Proceedings of the Royal Society B",
+      "doi": "10.1098/rspb.2016.0813",
+      "url": "https://doi.org/10.1098/rspb.2016.0813",
+      "verified": true
+    },
+    {
+      "key": "fletcher2018",
+      "authors": "Fletcher et al.",
+      "year": 2018,
+      "title": "Is habitat fragmentation good for biodiversity?",
+      "venue": "Biological Conservation",
+      "doi": "10.1016/j.biocon.2018.07.022",
+      "url": "https://doi.org/10.1016/j.biocon.2018.07.022",
+      "verified": true
+    },
+    {
+      "key": "francis2012",
+      "authors": "Francis, Kleist, Ortega & Cruz",
+      "year": 2012,
+      "title": "Noise pollution alters ecological services: enhanced pollination and disrupted seed dispersal",
+      "venue": "Proceedings of the Royal Society B",
+      "doi": "10.1098/rspb.2012.0230",
+      "url": "https://doi.org/10.1098/rspb.2012.0230",
+      "verified": true
+    },
+    {
+      "key": "fuller2007",
+      "authors": "Fuller, Warren & Gaston",
+      "year": 2007,
+      "title": "Daytime noise predicts nocturnal singing in urban robins",
+      "venue": "Biology Letters",
+      "doi": "10.1098/rsbl.2007.0134",
+      "url": "https://doi.org/10.1098/rsbl.2007.0134",
+      "verified": true
+    },
+    {
+      "key": "gaynor2018",
+      "authors": "Gaynor, Hojnowski, Carter & Brashares",
+      "year": 2018,
+      "title": "The influence of human disturbance on wildlife nocturnality",
+      "venue": "Science",
+      "doi": "10.1126/science.aar7121",
+      "url": "https://doi.org/10.1126/science.aar7121",
+      "verified": true
+    },
+    {
+      "key": "gettelman2024",
+      "authors": "Gettelman et al.",
+      "year": 2024,
+      "title": "Has Reducing Ship Emissions Brought Forward Global Warming?",
+      "venue": "Geophysical Research Letters",
+      "doi": "10.1029/2024GL109077",
+      "url": "https://doi.org/10.1029/2024GL109077",
+      "verified": true
+    },
+    {
+      "key": "gil2014",
+      "authors": "Gil et al.",
+      "year": 2014,
+      "title": "Birds living near airports advance their dawn chorus and reduce overlap with aircraft noise",
+      "venue": "Behavioral Ecology",
+      "doi": "10.1093/beheco/aru207",
+      "url": "https://doi.org/10.1093/beheco/aru207",
+      "verified": true
+    },
+    {
+      "key": "girling2013",
+      "authors": "Girling et al.",
+      "year": 2013,
+      "title": "Diesel exhaust rapidly degrades floral odours used by honeybees",
+      "venue": "Scientific Reports",
+      "doi": "10.1038/srep02779",
+      "url": "https://doi.org/10.1038/srep02779",
+      "verified": true
+    },
+    {
+      "key": "goessling2024",
+      "authors": "Goessling, Rackow & Jung",
+      "year": 2024,
+      "title": "Recent global temperature surge intensified by record-low planetary albedo",
+      "venue": "Science",
+      "doi": "10.1126/science.adq7280",
+      "url": "https://doi.org/10.1126/science.adq7280",
+      "verified": true
+    },
+    {
+      "key": "grilo2020",
+      "authors": "Grilo et al.",
+      "year": 2020,
+      "title": "Roadkill risk and population vulnerability in European birds and mammals",
+      "venue": "Frontiers in Ecology and the Environment",
+      "doi": "10.1002/fee.2216",
+      "url": "https://doi.org/10.1002/fee.2216",
+      "verified": true
+    },
+    {
+      "key": "grubisic2018",
+      "authors": "Grubisic et al.",
+      "year": 2018,
+      "title": "Insect declines and agroecosystems: does light pollution matter?",
+      "venue": "Annals of Applied Biology",
+      "doi": "10.1111/aab.12440",
+      "url": "https://doi.org/10.1111/aab.12440",
+      "verified": true
+    },
+    {
+      "key": "haddad2015",
+      "authors": "Haddad et al.",
+      "year": 2015,
+      "title": "Habitat fragmentation and its lasting impact on Earth’s ecosystems",
+      "venue": "Science Advances",
+      "doi": "10.1126/sciadv.1500052",
+      "url": "https://doi.org/10.1126/sciadv.1500052",
+      "verified": true
+    },
+    {
+      "key": "halfwerk2010",
+      "authors": "Halfwerk, Holleman, Lessells & Slabbekoorn",
+      "year": 2010,
+      "title": "Negative impact of traffic noise on avian reproductive success",
+      "venue": "Journal of Applied Ecology",
+      "doi": "10.1111/j.1365-2664.2010.01914.x",
+      "url": "https://doi.org/10.1111/j.1365-2664.2010.01914.x",
+      "verified": true
+    },
+    {
+      "key": "hallmann2014",
+      "authors": "Hallmann et al.",
+      "year": 2014,
+      "title": "Declines in insectivorous birds are associated with high neonicotinoid concentrations",
+      "venue": "Nature",
+      "doi": "10.1038/nature13531",
+      "url": "https://doi.org/10.1038/nature13531",
+      "verified": true
+    },
+    {
+      "key": "hallmann2017",
+      "authors": "Hallmann et al.",
+      "year": 2017,
+      "title": "More than 75 percent decline over 27 years in total flying insect biomass in protected areas",
+      "venue": "PLoS ONE",
+      "doi": "10.1371/journal.pone.0185809",
+      "url": "https://doi.org/10.1371/journal.pone.0185809",
+      "verified": true
+    },
+    {
+      "key": "hansen2023",
+      "authors": "Hansen et al.",
+      "year": 2023,
+      "title": "Global warming in the pipeline",
+      "venue": "Oxford Open Climate Change",
+      "doi": "10.1093/oxfclm/kgad008",
+      "url": "https://doi.org/10.1093/oxfclm/kgad008",
+      "verified": true
+    },
+    {
+      "key": "hansen2025",
+      "authors": "Hansen et al.",
+      "year": 2025,
+      "title": "Global Warming Has Accelerated: Are the United Nations and the Public Well-Informed?",
+      "venue": "Environment: Science and Policy for Sustainable Development",
+      "doi": "10.1080/00139157.2025.2434494",
+      "url": "https://doi.org/10.1080/00139157.2025.2434494",
+      "verified": true
+    },
+    {
+      "key": "hoang2021",
+      "authors": "Hoang & Kanemoto",
+      "year": 2021,
+      "title": "Mapping the deforestation footprint of nations reveals growing threat to tropical forests",
+      "venue": "Nature Ecology & Evolution",
+      "doi": "10.1038/s41559-021-01417-z",
+      "url": "https://doi.org/10.1038/s41559-021-01417-z",
+      "verified": true
+    },
+    {
+      "key": "hsu2021",
+      "authors": "Hsu, Sheriff, Chakraborty & Manya",
+      "year": 2021,
+      "title": "Disproportionate exposure to urban heat island intensity across major US cities",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-021-22799-5",
+      "url": "https://doi.org/10.1038/s41467-021-22799-5",
+      "verified": true
+    },
+    {
+      "key": "hudda2014",
+      "authors": "Hudda et al.",
+      "year": 2014,
+      "title": "Emissions from an International Airport Increase Particle Number Concentrations 4-fold at 10 km Downwind",
+      "venue": "Environmental Science & Technology",
+      "doi": "10.1021/es5001566",
+      "url": "https://doi.org/10.1021/es5001566",
+      "verified": true
+    },
+    {
+      "key": "ibisch2016",
+      "authors": "Ibisch et al.",
+      "year": 2016,
+      "title": "A global map of roadless areas and their conservation status",
+      "venue": "Science",
+      "doi": "10.1126/science.aaf7166",
+      "url": "https://doi.org/10.1126/science.aaf7166",
+      "verified": true
+    },
+    {
+      "key": "igb2026",
+      "authors": "Leibniz-IGB",
+      "year": 2026,
+      "title": "Light pollution: research overview page",
+      "venue": "Leibniz Institute of Freshwater Ecology and Inland Fisheries",
+      "doi": null,
+      "url": "https://www.igb-berlin.de/en/light-pollution",
+      "verified": true
+    },
+    {
+      "key": "iungman2023",
+      "authors": "Iungman et al.",
+      "year": 2023,
+      "title": "Cooling cities through urban green infrastructure: a health impact assessment of European cities",
+      "venue": "The Lancet",
+      "doi": "10.1016/S0140-6736(22)02585-5",
+      "url": "https://doi.org/10.1016/S0140-6736(22)02585-5",
+      "verified": true
+    },
+    {
+      "key": "janssen2022",
+      "authors": "Janssen, Houthuijs & Dusseldorp",
+      "year": 2022,
+      "title": "Gezondheidseffecten van ultrafijn stof van vliegverkeer rond Schiphol",
+      "venue": "RIVM report 2022-0069",
+      "doi": null,
+      "url": "https://www.rivm.nl/publicaties/gezondheidseffecten-van-ultrafijn-stof-van-vliegverkeer-rond-schiphol",
+      "verified": true
+    },
+    {
+      "key": "jechow2020",
+      "authors": "Jechow & Hölker",
+      "year": 2020,
+      "title": "Evidence That Reduced Air and Road Traffic Decreased Artificial Night-Time Skyglow during COVID-19 Lockdown in Berlin, Germany",
+      "venue": "Remote Sensing",
+      "doi": "10.3390/rs12203412",
+      "url": "https://doi.org/10.3390/rs12203412",
+      "verified": true
+    },
+    {
+      "key": "jordan2024",
+      "authors": "Jordan & Henry",
+      "year": 2024,
+      "title": "IMO2020 Regulations Accelerate Global Warming by up to 3 Years in UKESM1",
+      "venue": "Earth's Future",
+      "doi": "10.1029/2024EF005011",
+      "url": "https://doi.org/10.1029/2024EF005011",
+      "verified": true
+    },
+    {
+      "key": "kastner2021",
+      "authors": "Kastner et al.",
+      "year": 2021,
+      "title": "Global agricultural trade and land system sustainability: Implications for ecosystem carbon storage, biodiversity, and human nutrition",
+      "venue": "One Earth",
+      "doi": "10.1016/j.oneear.2021.09.006",
+      "url": "https://doi.org/10.1016/j.oneear.2021.09.006",
+      "verified": true
+    },
+    {
+      "key": "klatte2016",
+      "authors": "Klatte et al.",
+      "year": 2016,
+      "title": "Effects of Aircraft Noise on Reading and Quality of Life in Primary School Children in Germany: Results From the NORAH Study",
+      "venue": "Environment and Behavior",
+      "doi": "10.1177/0013916516642580",
+      "url": "https://doi.org/10.1177/0013916516642580",
+      "verified": true
+    },
+    {
+      "key": "knop2017",
+      "authors": "Knop et al.",
+      "year": 2017,
+      "title": "Artificial light at night as a new threat to pollination",
+      "venue": "Nature",
+      "doi": "10.1038/nature23288",
+      "url": "https://doi.org/10.1038/nature23288",
+      "verified": true
+    },
+    {
+      "key": "krauss2010",
+      "authors": "Krauss et al.",
+      "year": 2010,
+      "title": "Habitat fragmentation causes immediate and time‐delayed biodiversity loss at different trophic levels",
+      "venue": "Ecology Letters",
+      "doi": "10.1111/j.1461-0248.2010.01457.x",
+      "url": "https://doi.org/10.1111/j.1461-0248.2010.01457.x",
+      "verified": true
+    },
+    {
+      "key": "kyba2011",
+      "authors": "Kyba, Ruhtz, Fischer & Hölker",
+      "year": 2011,
+      "title": "Cloud Coverage Acts as an Amplifier for Ecological Light Pollution in Urban Ecosystems",
+      "venue": "PLoS ONE",
+      "doi": "10.1371/journal.pone.0017307",
+      "url": "https://doi.org/10.1371/journal.pone.0017307",
+      "verified": true
+    },
+    {
+      "key": "kyba2017",
+      "authors": "Kyba et al.",
+      "year": 2017,
+      "title": "Artificially lit surface of Earth at night increasing in radiance and extent",
+      "venue": "Science Advances",
+      "doi": "10.1126/sciadv.1701528",
+      "url": "https://doi.org/10.1126/sciadv.1701528",
+      "verified": true
+    },
+    {
+      "key": "kyba2023",
+      "authors": "Kyba, Altıntaş, Walker & Newhouse",
+      "year": 2023,
+      "title": "Citizen scientists report global rapid reductions in the visibility of stars from 2011 to 2022",
+      "venue": "Science",
+      "doi": "10.1126/science.abq7781",
+      "url": "https://doi.org/10.1126/science.abq7781",
+      "verified": true
+    },
+    {
+      "key": "lammers2020",
+      "authors": "Lammers et al.",
+      "year": 2020,
+      "title": "Effects of short-term exposures to ultrafine particles near an airport in healthy subjects",
+      "venue": "Environment International",
+      "doi": "10.1016/j.envint.2020.105779",
+      "url": "https://doi.org/10.1016/j.envint.2020.105779",
+      "verified": true
+    },
+    {
+      "key": "langford2023",
+      "authors": "Langford et al.",
+      "year": 2023,
+      "title": "Mapping the effects of ozone pollution and mixing on floral odour plumes and their impact on plant-pollinator interactions",
+      "venue": "Environmental Pollution",
+      "doi": "10.1016/j.envpol.2023.122336",
+      "url": "https://doi.org/10.1016/j.envpol.2023.122336",
+      "verified": true
+    },
+    {
+      "key": "lee2020",
+      "authors": "Lee et al.",
+      "year": 2020,
+      "title": "The contribution of global aviation to anthropogenic climate forcing for 2000 to 2018",
+      "venue": "Atmospheric Environment",
+      "doi": "10.1016/j.atmosenv.2020.117834",
+      "url": "https://doi.org/10.1016/j.atmosenv.2020.117834",
+      "verified": true
+    },
+    {
+      "key": "lenzen2012",
+      "authors": "Lenzen et al.",
+      "year": 2012,
+      "title": "International trade drives biodiversity threats in developing nations",
+      "venue": "Nature",
+      "doi": "10.1038/nature11145",
+      "url": "https://doi.org/10.1038/nature11145",
+      "verified": true
+    },
+    {
+      "key": "liu2013",
+      "authors": "Liu et al.",
+      "year": 2013,
+      "title": "Framing Sustainability in a Telecoupled World",
+      "venue": "Ecology and Society",
+      "doi": "10.5751/ES-05873-180226",
+      "url": "https://doi.org/10.5751/ES-05873-180226",
+      "verified": true
+    },
+    {
+      "key": "meijer2022",
+      "authors": "Meijer et al.",
+      "year": 2022,
+      "title": "Contrail coverage over the United States before and during the COVID-19 pandemic",
+      "venue": "Environmental Research Letters",
+      "doi": "10.1088/1748-9326/ac26f0",
+      "url": "https://doi.org/10.1088/1748-9326/ac26f0",
+      "verified": true
+    },
+    {
+      "key": "meng2020",
+      "authors": "Meng et al.",
+      "year": 2020,
+      "title": "Urban warming advances spring phenology but reduces the response of phenology to temperature in the conterminous United States",
+      "venue": "Proceedings of the National Academy of Sciences",
+      "doi": "10.1073/pnas.1911117117",
+      "url": "https://doi.org/10.1073/pnas.1911117117",
+      "verified": true
+    },
+    {
+      "key": "mills2018",
+      "authors": "Mills et al.",
+      "year": 2018,
+      "title": "Closing the global ozone yield gap: Quantification and cobenefits for multistress tolerance",
+      "venue": "Global Change Biology",
+      "doi": "10.1111/gcb.14381",
+      "url": "https://doi.org/10.1111/gcb.14381",
+      "verified": true
+    },
+    {
+      "key": "muhlethaler2024",
+      "authors": "Mühlethaler et al.",
+      "year": 2024,
+      "title": "No recovery in the biomass of flying insects over the last decade in German nature protected areas",
+      "venue": "Ecology and Evolution",
+      "doi": "10.1002/ece3.11182",
+      "url": "https://doi.org/10.1002/ece3.11182",
+      "verified": true
+    },
+    {
+      "key": "muller2023",
+      "authors": "Müller et al.",
+      "year": 2023,
+      "title": "Weather explains the decline and rise of insect biomass over 34 years",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-023-06402-z",
+      "url": "https://doi.org/10.1038/s41586-023-06402-z",
+      "verified": true
+    },
+    {
+      "key": "nordt2013",
+      "authors": "Nordt & Klenke",
+      "year": 2013,
+      "title": "Sleepless in Town – Drivers of the Temporal Shift in Dawn Song in Urban European Blackbirds",
+      "venue": "PLoS ONE",
+      "doi": "10.1371/journal.pone.0071476",
+      "url": "https://doi.org/10.1371/journal.pone.0071476",
+      "verified": true
+    },
+    {
+      "key": "outhwaite2022",
+      "authors": "Outhwaite, McCann & Newbold",
+      "year": 2022,
+      "title": "Agriculture and climate change are reshaping insect biodiversity worldwide",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-022-04644-x",
+      "url": "https://doi.org/10.1038/s41586-022-04644-x",
+      "verified": true
+    },
+    {
+      "key": "owens2019",
+      "authors": "Owens et al.",
+      "year": 2019,
+      "title": "Light pollution is a driver of insect declines",
+      "venue": "Biological Conservation",
+      "doi": "10.1016/j.biocon.2019.108259",
+      "url": "https://doi.org/10.1016/j.biocon.2019.108259",
+      "verified": true
+    },
+    {
+      "key": "pease2025",
+      "authors": "Pease & Gilbert",
+      "year": 2025,
+      "title": "Light pollution prolongs avian activity",
+      "venue": "Science",
+      "doi": "10.1126/science.adv9472",
+      "url": "https://doi.org/10.1126/science.adv9472",
+      "verified": true
+    },
+    {
+      "key": "pendrill2019",
+      "authors": "Pendrill et al.",
+      "year": 2019,
+      "title": "Agricultural and forestry trade drives large share of tropical deforestation emissions",
+      "venue": "Global Environmental Change",
+      "doi": "10.1016/j.gloenvcha.2019.03.002",
+      "url": "https://doi.org/10.1016/j.gloenvcha.2019.03.002",
+      "verified": true
+    },
+    {
+      "key": "pendrill2022",
+      "authors": "Pendrill et al.",
+      "year": 2022,
+      "title": "Disentangling the numbers behind agriculture-driven tropical deforestation",
+      "venue": "Science",
+      "doi": "10.1126/science.abm9267",
+      "url": "https://doi.org/10.1126/science.abm9267",
+      "verified": true
+    },
+    {
+      "key": "quaas2021",
+      "authors": "Quaas, Gryspeerdt, Vautard & Boucher",
+      "year": 2021,
+      "title": "Climate impact of aircraft-induced cirrus assessed from satellite observations before and during COVID-19",
+      "venue": "Environmental Research Letters",
+      "doi": "10.1088/1748-9326/abf686",
+      "url": "https://doi.org/10.1088/1748-9326/abf686",
+      "verified": true
+    },
+    {
+      "key": "quaas2022",
+      "authors": "Quaas et al.",
+      "year": 2022,
+      "title": "Robust evidence for reversal of the trend in aerosol effective climate forcing",
+      "venue": "Atmospheric Chemistry and Physics",
+      "doi": "10.5194/acp-22-12221-2022",
+      "url": "https://doi.org/10.5194/acp-22-12221-2022",
+      "verified": true
+    },
+    {
+      "key": "quaglia2024",
+      "authors": "Quaglia & Visioni",
+      "year": 2024,
+      "title": "Modeling 2020 regulatory changes in international shipping emissions helps explain anomalous 2023 warming",
+      "venue": "Earth System Dynamics",
+      "doi": "10.5194/esd-15-1527-2024",
+      "url": "https://doi.org/10.5194/esd-15-1527-2024",
+      "verified": true
+    },
+    {
+      "key": "rigal2023",
+      "authors": "Rigal et al.",
+      "year": 2023,
+      "title": "Farmland practices are driving bird population decline across Europe",
+      "venue": "Proceedings of the National Academy of Sciences",
+      "doi": "10.1073/pnas.2216573120",
+      "url": "https://doi.org/10.1073/pnas.2216573120",
+      "verified": true
+    },
+    {
+      "key": "roenneberg2019",
+      "authors": "Roenneberg, Winnebeck & Klerman",
+      "year": 2019,
+      "title": "Daylight Saving Time and Artificial Time Zones – A Battle Between Biological and Social Times",
+      "venue": "Frontiers in Physiology",
+      "doi": "10.3389/fphys.2019.00944",
+      "url": "https://doi.org/10.3389/fphys.2019.00944",
+      "verified": true
+    },
+    {
+      "key": "roye2021",
+      "authors": "Royé et al.",
+      "year": 2021,
+      "title": "Effects of Hot Nights on Mortality in Southern Europe",
+      "venue": "Epidemiology",
+      "doi": "10.1097/EDE.0000000000001359",
+      "url": "https://doi.org/10.1097/EDE.0000000000001359",
+      "verified": true
+    },
+    {
+      "key": "ryalls2022",
+      "authors": "Ryalls et al.",
+      "year": 2022,
+      "title": "Anthropogenic air pollutants reduce insect-mediated pollination services",
+      "venue": "Environmental Pollution",
+      "doi": "10.1016/j.envpol.2022.118847",
+      "url": "https://doi.org/10.1016/j.envpol.2022.118847",
+      "verified": true
+    },
+    {
+      "key": "rytwinski2016",
+      "authors": "Rytwinski et al.",
+      "year": 2016,
+      "title": "How Effective Is Road Mitigation at Reducing Road-Kill? A Meta-Analysis",
+      "venue": "PLoS ONE",
+      "doi": "10.1371/journal.pone.0166941",
+      "url": "https://doi.org/10.1371/journal.pone.0166941",
+      "verified": true
+    },
+    {
+      "key": "samset2025",
+      "authors": "Samset et al.",
+      "year": 2025,
+      "title": "East Asian aerosol cleanup has likely contributed to the recent acceleration in global warming",
+      "venue": "Communications Earth & Environment",
+      "doi": "10.1038/s43247-025-02527-3",
+      "url": "https://doi.org/10.1038/s43247-025-02527-3",
+      "verified": true
+    },
+    {
+      "key": "sanchezbayo2019",
+      "authors": "Sánchez-Bayo & Wyckhuys",
+      "year": 2019,
+      "title": "Worldwide decline of the entomofauna: A review of its drivers",
+      "venue": "Biological Conservation",
+      "doi": "10.1016/j.biocon.2019.01.020",
+      "url": "https://doi.org/10.1016/j.biocon.2019.01.020",
+      "verified": true
+    },
+    {
+      "key": "sankar2026",
+      "authors": "Sankar et al.",
+      "year": 2026,
+      "title": "Efficacy of Scalable Airline-led Contrail Avoidance",
+      "venue": "arXiv preprint 2603.06909, not yet peer reviewed",
+      "doi": null,
+      "url": "https://arxiv.org/abs/2603.06909",
+      "verified": true
+    },
+    {
+      "key": "sausen2023",
+      "authors": "Sausen et al.",
+      "year": 2023,
+      "title": "Can we successfully avoid persistent contrails by small altitude adjustments of flights in the real world?",
+      "venue": "Meteorologische Zeitschrift",
+      "doi": "10.1127/metz/2023/1157",
+      "url": "https://doi.org/10.1127/metz/2023/1157",
+      "verified": true
+    },
+    {
+      "key": "scherer2014",
+      "authors": "Scherer et al.",
+      "year": 2014,
+      "title": "Quantification of heat-stress related mortality hazard, vulnerability and risk in Berlin, Germany",
+      "venue": "Die Erde",
+      "doi": "10.12854/erde-144-17",
+      "url": "https://doi.org/10.12854/erde-144-17",
+      "verified": true
+    },
+    {
+      "key": "schrimpf2021",
+      "authors": "Schrimpf et al.",
+      "year": 2021,
+      "title": "Reduced human activity during COVID-19 alters avian land use across North America",
+      "venue": "Science Advances",
+      "doi": "10.1126/sciadv.abf5073",
+      "url": "https://doi.org/10.1126/sciadv.abf5073",
+      "verified": true
+    },
+    {
+      "key": "seidler2016",
+      "authors": "Seidler et al.",
+      "year": 2016,
+      "title": "Aircraft, road and railway traffic noise as risk factors for heart failure and hypertensive heart disease—A case-control study based on secondary data",
+      "venue": "International Journal of Hygiene and Environmental Health",
+      "doi": "10.1016/j.ijheh.2016.09.012",
+      "url": "https://doi.org/10.1016/j.ijheh.2016.09.012",
+      "verified": true
+    },
+    {
+      "key": "senzaki2020",
+      "authors": "Senzaki et al.",
+      "year": 2020,
+      "title": "Sensory pollutants alter bird phenology and fitness across a continent",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-020-2903-7",
+      "url": "https://doi.org/10.1038/s41586-020-2903-7",
+      "verified": true
+    },
+    {
+      "key": "simon2022",
+      "authors": "Simon et al.",
+      "year": 2022,
+      "title": "Sociodemographic Patterns of Exposure to Civil Aircraft Noise in the United States",
+      "venue": "Environmental Health Perspectives",
+      "doi": "10.1289/EHP9307",
+      "url": "https://doi.org/10.1289/EHP9307",
+      "verified": true
+    },
+    {
+      "key": "sonabend2024",
+      "authors": "Sonabend-W et al.",
+      "year": 2024,
+      "title": "Feasibility test of per-flight contrail avoidance in commercial aviation",
+      "venue": "Communications Engineering",
+      "doi": "10.1038/s44172-024-00329-7",
+      "url": "https://doi.org/10.1038/s44172-024-00329-7",
+      "verified": true
+    },
+    {
+      "key": "stuber2006",
+      "authors": "Stuber, Forster, Rädel & Shine",
+      "year": 2006,
+      "title": "The importance of the diurnal and annual cycle of air traffic for contrail radiative forcing",
+      "venue": "Nature",
+      "doi": "10.1038/nature04877",
+      "url": "https://doi.org/10.1038/nature04877",
+      "verified": true
+    },
+    {
+      "key": "te2024",
+      "authors": "Transport & Environment",
+      "year": 2024,
+      "title": "Ultrafine particles from planes put 52 million Europeans at risk of serious health conditions",
+      "venue": "Transport & Environment, on a study by CE Delft",
+      "doi": null,
+      "url": "https://www.transportenvironment.org/articles/ultrafine-particles-from-planes-put-52-million-europeans-at-risk-of-serious-health-conditions",
+      "verified": true
+    },
+    {
+      "key": "teoh2024",
+      "authors": "Teoh et al.",
+      "year": 2024,
+      "title": "Global aviation contrail climate effects from 2019 to 2021",
+      "venue": "Atmospheric Chemistry and Physics",
+      "doi": "10.5194/acp-24-6071-2024",
+      "url": "https://doi.org/10.5194/acp-24-6071-2024",
+      "verified": true
+    },
+    {
+      "key": "thomas2019",
+      "authors": "Thomas, Jones & Hartley",
+      "year": 2019,
+      "title": "“Insectageddon”: A call for more robust data and rigorous analyses",
+      "venue": "Global Change Biology",
+      "doi": "10.1111/gcb.14608",
+      "url": "https://doi.org/10.1111/gcb.14608",
+      "verified": true
+    },
+    {
+      "key": "tucker2018",
+      "authors": "Tucker et al.",
+      "year": 2018,
+      "title": "Moving in the Anthropocene: Global reductions in terrestrial mammalian movements",
+      "venue": "Science",
+      "doi": "10.1126/science.aam9712",
+      "url": "https://doi.org/10.1126/science.aam9712",
+      "verified": true
+    },
+    {
+      "key": "tucker2023",
+      "authors": "Tucker et al.",
+      "year": 2023,
+      "title": "Behavioral responses of terrestrial mammals to COVID-19 lockdowns",
+      "venue": "Science",
+      "doi": "10.1126/science.abo6499",
+      "url": "https://doi.org/10.1126/science.abo6499",
+      "verified": true
+    },
+    {
+      "key": "uba2026",
+      "authors": "Winkler et al.",
+      "year": 2026,
+      "title": "Einfluss der Großflughäfen auf zeitliche und räumliche Verteilungen von Ultrafeinstaub kleiner als 100 nm im Großraum Berlin (ULTRAFLEB), Abschlussbericht",
+      "venue": "Umweltbundesamt, Texte 35/2026",
+      "doi": null,
+      "url": "https://www.umweltbundesamt.de/publikationen/einfluss-der-grossflughafen-auf-zeitliche-raumliche",
+      "verified": true
+    },
+    {
+      "key": "vanklink2020",
+      "authors": "van Klink et al.",
+      "year": 2020,
+      "title": "Meta-analysis reveals declines in terrestrial but increases in freshwater insect abundances",
+      "venue": "Science",
+      "doi": "10.1126/science.aax9931",
+      "url": "https://doi.org/10.1126/science.aax9931",
+      "verified": true
+    },
+    {
+      "key": "venter2020",
+      "authors": "Venter, Aunan, Chowdhury & Lelieveld",
+      "year": 2020,
+      "title": "COVID-19 lockdowns cause global air pollution declines",
+      "venue": "Proceedings of the National Academy of Sciences",
+      "doi": "10.1073/pnas.2006853117",
+      "url": "https://doi.org/10.1073/pnas.2006853117",
+      "verified": true
+    },
+    {
+      "key": "wang2025",
+      "authors": "Wang et al.",
+      "year": 2025,
+      "title": "Artificial light at night outweighs temperature in lengthening urban growing seasons",
+      "venue": "Nature Cities",
+      "doi": "10.1038/s44284-025-00258-2",
+      "url": "https://doi.org/10.1038/s44284-025-00258-2",
+      "verified": true
+    },
+    {
+      "key": "watsonparris2025",
+      "authors": "Watson-Parris et al.",
+      "year": 2025,
+      "title": "Surface temperature effects of recent reductions in shipping SO2 emissions are within internal variability",
+      "venue": "Atmospheric Chemistry and Physics",
+      "doi": "10.5194/acp-25-4443-2025",
+      "url": "https://doi.org/10.5194/acp-25-4443-2025",
+      "verified": true
+    },
+    {
+      "key": "who2021",
+      "authors": "World Health Organization",
+      "year": 2021,
+      "title": "WHO global air quality guidelines: questions and answers",
+      "venue": "World Health Organization",
+      "doi": null,
+      "url": "https://www.who.int/news-room/questions-and-answers/item/who-global-air-quality-guidelines",
+      "verified": true
+    },
+    {
+      "key": "who2022",
+      "authors": "World Health Organization",
+      "year": 2022,
+      "title": "Compendium of WHO and other UN guidance on health and environment: chapter on environmental noise",
+      "venue": "World Health Organization",
+      "doi": null,
+      "url": "https://cdn.who.int/media/docs/default-source/who-compendium-on-health-and-environment/who_compendium_noise_01042022.pdf",
+      "verified": true
+    },
+    {
+      "key": "wild2005",
+      "authors": "Wild et al.",
+      "year": 2005,
+      "title": "From Dimming to Brightening: Decadal Changes in Solar Radiation at Earth's Surface",
+      "venue": "Science",
+      "doi": "10.1126/science.1103215",
+      "url": "https://doi.org/10.1126/science.1103215",
+      "verified": true
+    },
+    {
+      "key": "wing2020",
+      "authors": "Wing et al.",
+      "year": 2020,
+      "title": "Preterm Birth among Infants Exposed to in Utero Ultrafine Particles from Aircraft Emissions",
+      "venue": "Environmental Health Perspectives",
+      "doi": "10.1289/EHP5732",
+      "url": "https://doi.org/10.1289/EHP5732",
+      "verified": true
+    },
+    {
+      "key": "wohlfahrt2019",
+      "authors": "Wohlfahrt, Tomelleri & Hammerle",
+      "year": 2019,
+      "title": "The urban imprint on plant phenology",
+      "venue": "Nature Ecology & Evolution",
+      "doi": "10.1038/s41559-019-1017-9",
+      "url": "https://doi.org/10.1038/s41559-019-1017-9",
+      "verified": true
+    },
+    {
+      "key": "yuan2024",
+      "authors": "Yuan et al.",
+      "year": 2024,
+      "title": "Abrupt reduction in shipping emission as an inadvertent geoengineering termination shock produces substantial radiative warming",
+      "venue": "Communications Earth & Environment",
+      "doi": "10.1038/s43247-024-01442-3",
+      "url": "https://doi.org/10.1038/s43247-024-01442-3",
+      "verified": true
+    },
+    {
+      "key": "zuermgassen2020",
+      "authors": "zu Ermgassen et al.",
+      "year": 2020,
+      "title": "The origin, supply chain, and deforestation risk of Brazil’s beef exports",
+      "venue": "Proceedings of the National Academy of Sciences",
+      "doi": "10.1073/pnas.2003270117",
+      "url": "https://doi.org/10.1073/pnas.2003270117",
+      "verified": true
+    }
+  ]
+}

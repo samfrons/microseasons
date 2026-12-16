@@ -1,0 +1,2307 @@
+{
+  "entries": [
+    {
+      "slug": "german-forests-after-the-dry-years",
+      "name": "German forests thinning after the dry years",
+      "system": "earth",
+      "kind": "stock",
+      "oneLine": "After the droughts of 2018 to 2022, spruce died across central Germany, Brandenburg's pines are thinning, and the country's living trees hold less carbon than in 2017.",
+      "figure": {
+        "value": "41.5 Mt carbon",
+        "label": "lost from the living trees of Germany's forests between 2017 and 2022, about 3%",
+        "ref": "thuenen2024",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "observed",
+      "inStep": "Trees in central Europe rely on soil water lasting through the summer, and a tree that is not short of water can hold off insects and fungi. Germany's forests took up more carbon than they lost: the carbon in living trees grew by 52 million tonnes between 2012 and 2017. Storms, fire and bark beetles always took a share.",
+      "keptBy": "Rain refilling the soil in winter and spring, summers cool enough for that water to last, and dry years that came singly, with time to recover between them.",
+      "outOfStep": "The 2018 growing season in Austria, Germany and Switzerland was more than 3.3 °C warmer than the long-term average, and dry years followed in 2019, 2020 and 2022. Germany lost 501,000 hectares of tree canopy between January 2018 and April 2021, and spruce has lost about 460,000 hectares since 2012. In Brandenburg 39% of forest was clearly damaged in 2025, and clear damage in pine rose from 17% to 29% in one year.",
+      "drivers": [
+        "Hot, dry summers from 2018",
+        "Bark beetles in weakened spruce",
+        "Damage carried over between years"
+      ],
+      "tempo": "episodic",
+      "reach": "continent",
+      "pace": "years",
+      "cascade": {
+        "first": {
+          "text": "Leaves wilted and fell early and many trees died outright; water tension in the leaves crossed the point at which a tree's water-carrying vessels fail.",
+          "level": "observed",
+          "refs": [
+            "schuldt2020"
+          ]
+        },
+        "second": {
+          "text": "Weakened spruce was overrun by bark beetles, and damage set off in 2018 went on killing trees in the years that followed.",
+          "level": "observed",
+          "refs": [
+            "thonfeld2022",
+            "schuldt2020"
+          ]
+        },
+        "third": {
+          "text": "Between 2017 and 2022 Germany's forest gave up more carbon than it took in. Whether that has continued is not known; the inventory is taken every ten years.",
+          "level": "observed",
+          "refs": [
+            "thuenen2024"
+          ]
+        }
+      },
+      "affected": "Spruce at low elevations, Brandenburg's pine and oak, forest owners and the timber trade, and whatever lives in old stands. Deadwood habitat has grown, and so has the area of young mixed forest.",
+      "travels": "Through a stand in weeks and across central Europe in one summer. Forward in time too: a tree weakened by drought can die years later, and its carbon leaves slowly as deadwood rots or stays about 30 more years in wood products.",
+      "amplifies": "Drought weakens trees, beetles kill them, and the opened stand is hotter and drier for the trees left standing. A warm, bright spring can also use up soil water early.",
+      "dampens": "A new generation of trees is growing on about 3 million hectares, 91% of it self-seeded. Mixed forest now covers 79% of the forest area.",
+      "tipping": "Local and measured: across Europe, tree death rises steeply once the March to July water balance falls 1.6 standard deviations below normal. That forests as a whole near a lasting change of type is the authors' suggestion, not a finding.",
+      "surprise": "In the same ten years in which it stopped taking up carbon, Germany's forest became slightly larger (15,000 hectares), older and more mixed.",
+      "claims": [
+        {
+          "text": "Germany lost 501,000 hectares of canopy between January 2018 and April 2021, up to two thirds of the conifer forest in some districts.",
+          "level": "observed",
+          "refs": [
+            "thonfeld2022"
+          ]
+        },
+        {
+          "text": "Across Europe, about 500,000 hectares of excess tree death between 1987 and 2016 is put down to drought, with a sharp rise once the spring and early-summer water balance fell far below normal.",
+          "level": "correlation",
+          "refs": [
+            "senf2020"
+          ]
+        },
+        {
+          "text": "Pine is now Germany's most widespread tree and is itself declining: 41,000 hectares lost since 2012, and in Brandenburg clear damage in pine rose from 17% in 2024 to 29% in 2025.",
+          "level": "observed",
+          "refs": [
+            "thuenen2024",
+            "brandenburg2025",
+            "brandenburg2024"
+          ]
+        },
+        {
+          "text": "That German forests are now a carbon source holds for living trees between 2017 and 2022 only. The same inventory shows a forest that is regrowing, so it should not be read as permanent.",
+          "level": "observed",
+          "refs": [
+            "thuenen2024"
+          ]
+        },
+        {
+          "text": "Bark beetles' share of recorded forest damage in Europe doubled in the last 20 years, though over 1950 to 2019 wind did the most damage (46%), then fire (24%), then beetles (17%).",
+          "level": "observed",
+          "refs": [
+            "patacca2023"
+          ]
+        },
+        {
+          "text": "The run of summer droughts since 2015 is without precedent in a 2,110-year record read from the rings of oak trees.",
+          "level": "observed",
+          "refs": [
+            "buentgen2021"
+          ]
+        }
+      ],
+      "evidenceEnds": "The inventory stops in 2022 and is taken every ten years, so nobody knows yet whether the forest is still losing carbon. That warm years let bark beetles breed more often is said in the forestry literature, but the review concerned could not be opened for these notes.",
+      "weakFit": "This is mostly a store running down after a run of extreme years, not two rhythms drifting apart. The one timing element is that the early, vigorous spring of 2018 drew down soil water and deepened that summer's drought.",
+      "berlin": {
+        "visible": true,
+        "note": "Thinning crowns in the Grunewald and across Brandenburg's pine forests. The state's yearly forest condition report gives the figures, and Sentinel-2 satellite images show canopy loss at 10 metres."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "Bundeswaldinventur results database",
+          "measures": "Forest area, tree species, wood volume and carbon from the 2012 and 2022 inventories, with Brandenburg's own inventory",
+          "url": "https://bwi.info/",
+          "access": "Free tables and maps, CC BY 4.0",
+          "api": null
+        },
+        {
+          "name": "Forest condition survey (Umweltbundesamt page)",
+          "measures": "Yearly crown thinning by tree species on a 16 km grid, since 1984",
+          "url": "https://www.umweltbundesamt.de/daten/umweltzustand-trends/flaeche-boden-land-oekosysteme/land-oekosysteme/waldzustand-kronenverlichtung",
+          "access": "Free to read",
+          "api": null
+        },
+        {
+          "name": "Copernicus Data Space",
+          "measures": "Sentinel satellite images, including 10 m pictures of land every few days",
+          "url": "https://dataspace.copernicus.eu/analyse/apis",
+          "access": "Open; account and cost terms were not read",
+          "api": "https://dataspace.copernicus.eu/analyse/apis"
+        },
+        {
+          "name": "UFZ Drought Monitor",
+          "measures": "Daily maps of soil dryness for Germany at about 1.2 km, down to about 1.8 m, with monthly history from 1950",
+          "url": "https://www.ufz.de/index.php?de=37937",
+          "access": "Free maps and file downloads, with credit",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Forest owners and state forest services turning single-species conifer stands into mixed forest and letting self-seeded young trees grow.",
+        "actor": 4
+      },
+      "perceptible": "Crowns that thin by a few per cent a year, too slowly to notice on a walk: a canopy that lets through as much extra light as Brandenburg's yearly record shows since 1991."
+    },
+    {
+      "slug": "snow-gone-before-spring-needs-it",
+      "name": "Snow gone before spring needs it",
+      "system": "earth",
+      "kind": "timing",
+      "oneLine": "Across the northern hemisphere and in the Alps, snow now melts earlier and lies for fewer days, so less of winter's water and brightness is left when spring arrives.",
+      "figure": {
+        "value": "5.6% a decade",
+        "label": "shortening of the snow season at more than 800 Alpine stations, 1971 to 2019",
+        "ref": "matiu2021",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Snow builds up through winter and melts as the sun returns. Two things depended on that timing. Snow still lying under a strong spring sun reflects light back to space and cools the northern hemisphere, most strongly in May. And the snowpack hands winter's rain and snow on to rivers, soils and plants in spring and early summer.",
+      "keptBy": "Winter cold. In the lowlands the number of snow days always varied widely between winters; in the mountains and the far north the snow season was dependable.",
+      "outOfStep": "Northern spring snow cover has shrunk since 1978, by about 8% for each degree of global warming according to the IPCC. In the Alps the snow season shortened by 5.6% a decade from 1971 to 2019. In March 2025 Europe's snow cover was 31% below average. At Berlin-Dahlem, a count made for this project from the German weather service's open station files, and not reviewed, gives 43.7 snow days per winter for 1961 to 1990 and 13.5 for the last ten winters.",
+      "drivers": [
+        "Warmer winters and springs",
+        "Rain falling instead of snow"
+      ],
+      "tempo": "seasonal",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Ground is dark earlier in spring and takes in more sunlight: the cooling effect of northern snow and sea ice weakened by 0.45 watts per square metre between 1979 and 2008, more than 18 climate models produce.",
+          "level": "observed",
+          "refs": [
+            "flanner2011"
+          ]
+        },
+        "second": {
+          "text": "Less water is stored for spring and summer. Snow droughts lasted about 16% longer in Europe in the second half of 1980 to 2018 than in the first; in March 2025 the water held in Europe's snow was 45% below average.",
+          "level": "observed",
+          "refs": [
+            "huning2020",
+            "c3s2026"
+          ]
+        },
+        "third": {
+          "text": "An earlier end to the snow lengthens the time in which northern forests can burn. Early snowmelt was one of several causes named for Canada's record fires of 2023; its own share has not been separated out.",
+          "level": "correlation",
+          "refs": [
+            "jain2024"
+          ]
+        }
+      },
+      "affected": "Snow-fed rivers and the people, power stations and farms that use them; mountain plants and animals that rely on snow as insulation; winter sports towns; Arctic plants exposed to frost without their snow cover.",
+      "travels": "Downstream with the rivers over weeks to months, and into the air at once as extra absorbed sunlight. Shrinking snow cover is one of the reasons given for Europe warming about twice as fast as the global average.",
+      "amplifies": "Less snow means darker ground, more absorbed sunlight, more warming and less snow. Trends in the Alps are strongest at the heights and in the months where ground switches from white to bare.",
+      "dampens": "In very cold regions warmer air can bring more snowfall: snow mass across Eurasia shows almost no trend, and spring snow cover in the high mountains of Asia has increased.",
+      "tipping": "No worldwide tipping point is proposed. Locally the freezing point acts as one: snow loss speeds up sharply where the average winter temperature is above about minus 8 °C.",
+      "surprise": "In a warmer world snow melts more slowly, not faster. A thin snowpack is gone earlier in the year, while the sun is still weak, so less of it melts in the fast, late-spring way.",
+      "claims": [
+        {
+          "text": "Northern hemisphere spring snow cover has been decreasing since 1978; the IPCC gives this its highest confidence rating.",
+          "level": "observed",
+          "refs": [
+            "ipcc2021b"
+          ]
+        },
+        {
+          "text": "Human-caused warming is shown to be the cause of the snowpack trend in 31 of 169 large northern river basins; elsewhere the trend cannot yet be told apart from natural swings.",
+          "level": "causal",
+          "refs": [
+            "gottlieb2024"
+          ]
+        },
+        {
+          "text": "In one Alpine valley the snow season is now 36 days shorter than its long-term average, the shortest in a six-century record read from shrub rings.",
+          "level": "observed",
+          "refs": [
+            "carrer2023"
+          ]
+        },
+        {
+          "text": "North America lost 46 billion tonnes of snow per decade between 1980 and 2018 while the trend across Eurasia was negligible. Snow is not vanishing everywhere at the same pace.",
+          "level": "observed",
+          "refs": [
+            "pulliainen2020"
+          ]
+        },
+        {
+          "text": "Snow melts more slowly as the climate warms, because thinner snowpacks melt earlier under a weaker sun. This comes from simulations of western North America.",
+          "level": "modelled",
+          "refs": [
+            "musselman2017"
+          ]
+        },
+        {
+          "text": "Berlin-Dahlem had no day with snow lying in winter 2019/20. This was counted for this project from the German weather service's open station files and has not been reviewed; it is not a published statistic.",
+          "level": "observed",
+          "refs": [
+            "dwd2026"
+          ]
+        }
+      ],
+      "evidenceEnds": "Satellite records of snow cover begin in the late 1960s. Trends differ between continents and between neighbouring Alpine regions at the same height. For Berlin, these notes hold no published, checked series of snow days, only the project's own count.",
+      "weakFit": "The case fits well: a seasonal store now runs out before the season that draws on it. But lowland snow in Berlin was never dependable, so a run of nearly snow-free winters is a shift in the odds, not a stopped clock.",
+      "berlin": {
+        "visible": true,
+        "note": "Days with snow lying at Berlin-Dahlem (from 1950) and Potsdam (from 1893) are in the weather service's open daily station files. By the project's own unreviewed count, winter 2019/20 had none at Dahlem."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "Rutgers Global Snow Lab",
+          "measures": "Northern hemisphere snow-cover extent since late 1966: daily, weekly and monthly",
+          "url": "https://climate.rutgers.edu/snowcover/",
+          "access": "Free downloads",
+          "api": null
+        },
+        {
+          "name": "MODIS daily snow cover (NSIDC)",
+          "measures": "Snow cover and brightness at 500 m, daily, from February 2000",
+          "url": "https://nsidc.org/data/mod10a1/versions/61",
+          "access": "Free with a NASA Earthdata login",
+          "api": null
+        },
+        {
+          "name": "German weather service open data",
+          "measures": "Daily station records, including snow depth at Berlin-Dahlem (from 1950) and Potsdam (from 1893)",
+          "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/daily/kl/historical/",
+          "access": "Free file downloads, reuse with credit",
+          "api": null
+        },
+        {
+          "name": "ERA5-Land (Copernicus)",
+          "measures": "Hourly weather and land-surface conditions on a 9 km grid, from 1950, updated daily",
+          "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=overview",
+          "access": "Free with an account, CC-BY",
+          "api": "https://cds.climate.copernicus.eu/how-to-api"
+        }
+      ],
+      "lead": {
+        "text": "River commissions and national water authorities adjusting storage and release rules for snow-fed rivers as the melt comes earlier.",
+        "actor": 5
+      },
+      "perceptible": "The white days that no longer come: one strip per winter from the Dahlem record since 1950, the recent ones nearly empty and the winter of 2019/20 blank."
+    },
+    {
+      "slug": "hot-dry-summers-in-central-europe",
+      "name": "Hot, dry summers in central Europe",
+      "system": "earth",
+      "kind": "trend",
+      "oneLine": "Summers in western and central Europe have warmed three times faster than the globe since 1980, and extreme heat there is rising faster than climate models reproduce.",
+      "figure": {
+        "value": "3 times faster",
+        "label": "summer warming in western and central Europe than the global mean since 1980",
+        "ref": "schumacher2024",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "causal",
+      "inStep": "Central European summers were kept moderate by westerly winds bringing rain from the Atlantic and by moist soils, whose evaporation cools the air. Before 2018, the summer of 2003 was the standard example of a hot drought and was classed as the most severe in Europe in 500 years.",
+      "keptBy": "Steady westerly flow in summer and soils refilled over winter. Both always varied from year to year.",
+      "outOfStep": "Europe has warmed about twice as fast as the global average since the 1980s. Heat extremes in western Europe rise by 3.4 °C for each degree of global warming, and about 0.8 °C of that comes from a change in wind patterns that no climate model reproduces. The drought of 2018 to 2020 was more intense than any in a record back to 1766. In 2025, 70% of European rivers ran below average.",
+      "drivers": [
+        "Greenhouse warming",
+        "More southerly airflow in summer",
+        "Cleaner air letting in more sun",
+        "Soils drying out earlier"
+      ],
+      "tempo": "episodic",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "In 2018 a warm, bright spring made plants grow early and use up soil water, which deepened the summer drought. This is the result of eleven vegetation models.",
+          "level": "modelled",
+          "refs": [
+            "bastos2020"
+          ]
+        },
+        "second": {
+          "text": "Crops and trees fail: in 2018 yields of the main crops fell by up to 50% in central and northern Europe, and across Europe tree death rises steeply in years of severe water shortage.",
+          "level": "observed",
+          "refs": [
+            "toreti2019",
+            "senf2020",
+            "schuldt2020"
+          ]
+        },
+        "third": {
+          "text": "On a high-emissions path, droughts as intense as that of 2018 could be common in central Europe as early as 2043.",
+          "level": "modelled",
+          "refs": [
+            "toreti2019"
+          ]
+        }
+      },
+      "affected": "Farmers, foresters, river shipping and power stations that need cooling water; people in cities during heat; trees, crops and whatever depends on soil moisture in summer.",
+      "travels": "From one season into the next through the soil, and from one year into the next through weakened trees. In 2018 southern Europe was unusually wet while the centre and north dried out.",
+      "amplifies": "Dry soil stops cooling the air above it, and hot air dries the soil further. Cleaner air adds about 0.5 °C of summer warming in western and central Europe.",
+      "dampens": "In 2018 connected markets and a wet south softened the economic blow. Different kinds of vegetation respond differently, which spread out the effect on carbon uptake.",
+      "tipping": null,
+      "surprise": "Part of Europe's fast summer warming is a side effect of cleaner air: with fewer particles dimming the sun, more sunlight reaches the ground.",
+      "claims": [
+        {
+          "text": "Europe's heatwave trend is three to four times faster than in the rest of the northern middle latitudes over 42 years.",
+          "level": "observed",
+          "refs": [
+            "rousi2022"
+          ]
+        },
+        {
+          "text": "None of 170 simulations from 32 climate models shows a wind-driven heat trend as large as the one observed. Either the models miss a response to warming or they understate slow natural swings; the authors cannot say which.",
+          "level": "correlation",
+          "refs": [
+            "vautard2023"
+          ]
+        },
+        {
+          "text": "The idea that stalled, resonating waves in the high-level winds cause simultaneous heatwaves is disputed: one analysis finds the wave channel may be a result of the large waves, not their cause. A review rates confidence as relatively low.",
+          "level": "plausible",
+          "refs": [
+            "petoukhov2013",
+            "wirth2021",
+            "white2022",
+            "coumou2018"
+          ]
+        },
+        {
+          "text": "A hemisphere-wide pattern of seven waves connected the 2018 heat in western Europe, North America and the Caspian region, and has occurred more often in recent decades.",
+          "level": "correlation",
+          "refs": [
+            "kornhuber2019"
+          ]
+        },
+        {
+          "text": "The 2018 to 2020 drought had no equal in intensity in a record running from 1766 to 2020. In 2025, 70% of European rivers ran below average.",
+          "level": "observed",
+          "refs": [
+            "rakovec2022",
+            "c3s2026"
+          ]
+        },
+        {
+          "text": "More frequent and longer-lasting split jet streams over Eurasia account for almost all of western Europe's extra heatwave trend in one study. Why they have become more frequent is not known.",
+          "level": "correlation",
+          "refs": [
+            "rousi2022"
+          ]
+        }
+      ],
+      "evidenceEnds": "Why summer wind patterns over Europe have changed is unknown, and no model reproduces the change. Whether the Arctic plays a part is unresolved. The claim about the 2040s is a projection under high emissions.",
+      "weakFit": "This is a trend with extremes on top, not two clocks drifting apart. The nearest thing to a timing effect is the sequence within one year: an early spring that spends the soil's water before summer.",
+      "berlin": {
+        "visible": true,
+        "note": "Soil dryness for Brandenburg is mapped daily by the Drought Monitor of the Helmholtz Centre for Environmental Research; water levels at federal river gauges are published live; station temperatures are open at the weather service."
+      },
+      "distant": [
+        {
+          "place": "North America and the Caspian region",
+          "text": "In summer 2018 heat in these regions and in western Europe was connected by one hemisphere-wide pattern of seven waves in the high-level winds.",
+          "level": "correlation"
+        },
+        {
+          "place": "The Arctic",
+          "text": "Faster Arctic warming is proposed to weaken summer winds and make hot, dry spells in the middle latitudes last longer. The reviewers call the size of the effect not well quantified.",
+          "level": "plausible"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "UFZ Drought Monitor",
+          "measures": "Daily maps of soil dryness for Germany at about 1.2 km, down to about 1.8 m, with monthly history from 1950",
+          "url": "https://www.ufz.de/index.php?de=37937",
+          "access": "Free maps and file downloads, with credit",
+          "api": null
+        },
+        {
+          "name": "PEGELONLINE",
+          "measures": "Water levels at Germany's federal river gauges, the last 31 days, unchecked readings",
+          "url": "https://www.pegelonline.wsv.de/webservice/guideRestapi",
+          "access": "Free, open licence",
+          "api": "https://www.pegelonline.wsv.de/webservice/guideRestapi"
+        },
+        {
+          "name": "German weather service open data",
+          "measures": "Daily station records, including snow depth at Berlin-Dahlem (from 1950) and Potsdam (from 1893)",
+          "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/daily/kl/historical/",
+          "access": "Free file downloads, reuse with credit",
+          "api": null
+        },
+        {
+          "name": "ERA5-Land (Copernicus)",
+          "measures": "Hourly weather and land-surface conditions on a 9 km grid, from 1950, updated daily",
+          "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=overview",
+          "access": "Free with an account, CC-BY",
+          "api": "https://cds.climate.copernicus.eu/how-to-api"
+        }
+      ],
+      "lead": {
+        "text": "Local authorities and water boards in Berlin and Brandenburg keeping more water in the landscape and under city trees.",
+        "actor": 4
+      },
+      "perceptible": "The water missing underfoot: the Drought Monitor's reading for Brandenburg's soil down to about 1.8 metres, still dry long after a rainy week has made the surface look fine."
+    },
+    {
+      "slug": "longer-fire-seasons-and-burning-nights",
+      "name": "Longer fire seasons and fires that burn overnight",
+      "system": "earth",
+      "kind": "timing",
+      "oneLine": "Fire weather now lasts longer across a quarter of the world's vegetated land and nights no longer reliably slow fires, while smoke from Canada's record seasons has drifted over Germany.",
+      "figure": {
+        "value": "18.7% longer",
+        "label": "the world's average fire-weather season, 1979 to 2013",
+        "ref": "jolly2015",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "causal",
+      "inStep": "Fire kept to a season, bounded by snow, rain and damp fuels, and to a daily rhythm: active by day and quiet by night, when cooler, damper air slowed the flames. Northern forests burned at intervals long enough for their soils to rebuild the carbon lost.",
+      "keptBy": "Snow cover and seasonal rain, the nightly rise in air moisture, and long gaps between fires. People have always shaped fire as well, by lighting it and by putting it out.",
+      "outOfStep": "The fire-weather season lengthened across 25.3% of the world's vegetated land between 1979 and 2013. Nights have dried: burnable land gained 110 flammable night hours a year between 1979 and 2020, and about a fifth of large North American fires in 2017 to 2020 burned through the night. Canada's 2023 fires covered about 15 million hectares. Germany had 1,175 forest fires on 2,626 hectares in 2025, against a long-term average of 844 hectares a year.",
+      "drivers": [
+        "Hotter, drier fire weather",
+        "Earlier snowmelt",
+        "Drought built up over weeks",
+        "Fires started by people"
+      ],
+      "tempo": "seasonal",
+      "reach": "planet",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Fires release carbon and smoke. Canada's 2023 fires put out about 647 million tonnes of carbon from May to September by a satellite-based estimate, more than the yearly fossil-fuel emissions of all but three countries.",
+          "level": "observed",
+          "refs": [
+            "byrne2024",
+            "jain2024"
+          ]
+        },
+        "second": {
+          "text": "Where young, dry northern forest burns again too soon, fire reaches old soil carbon that earlier fires had left; and in western Canada's peatlands a fire speeds the thaw of frozen ground for 30 years.",
+          "level": "observed",
+          "refs": [
+            "walker2019",
+            "gibson2018"
+          ]
+        },
+        "third": {
+          "text": "With fire counted, the yearly uptake of carbon dioxide by the Arctic and northern forest zone shrinks from 548 to 319 million tonnes of carbon, in an estimate scaled up from field measurements.",
+          "level": "modelled",
+          "refs": [
+            "virkkala2025"
+          ]
+        }
+      },
+      "affected": "People and wildlife in and near northern and Mediterranean forests, firefighters, anyone downwind of thick smoke, and in Germany above all Brandenburg's pine forests.",
+      "travels": "Smoke crosses oceans, and fire-driven thunderstorms can lift it into the stratosphere, where a 2017 plume circled the northern hemisphere for months. Carbon dioxide from a fire mixes through the whole atmosphere. On the ground a burn warms frozen soil for decades.",
+      "amplifies": "Fire releases carbon, which adds to warming, which lengthens fire weather. Built-up drought keeps fires alive overnight, so they grow larger. Fires smouldering under snow can restart in spring.",
+      "dampens": "After severe fire in Alaska, fast-growing broadleaved trees replace black spruce and store five times more carbon over the fire cycle. Farming has reduced burning in savannas.",
+      "tipping": "No worldwide threshold is proposed. Locally, fire returning too soon can switch a young northern forest from storing carbon to losing it, as shown at sites in Canada's Northwest Territories.",
+      "surprise": "The world burns less land than it did: global burned area fell by about a quarter in 18 years, mostly in savannas turned to farmland. The rise is in forests, in extreme fires and in carbon released.",
+      "claims": [
+        {
+          "text": "Global burned area fell by 24.3% over 18 years, yet carbon emissions from forest fires rose 60% from 2001 to 2023 and the most extreme fires became 2.2 times more frequent from 2003 to 2023.",
+          "level": "observed",
+          "refs": [
+            "andela2017",
+            "jones2024",
+            "cunningham2024"
+          ]
+        },
+        {
+          "text": "Night air has become 25% drier since 1979, and about a fifth of large North American fires in 2017 to 2020 burned through the night, driven by drought built up over weeks more than by that night's weather.",
+          "level": "observed",
+          "refs": [
+            "balch2022",
+            "luo2024"
+          ]
+        },
+        {
+          "text": "Climate change raised the area burned worldwide by about 16% for 2003 to 2019, according to a set of fire models.",
+          "level": "modelled",
+          "refs": [
+            "burton2024"
+          ]
+        },
+        {
+          "text": "Smoke travels between continents: Canadian smoke was measured over Leipzig for weeks from mid-May 2023, 3 to 12 kilometres up, and crossed the Atlantic again in 2025; a 2017 plume lifted by fire thunderstorms circled the northern hemisphere for months.",
+          "level": "observed",
+          "refs": [
+            "tropos2023",
+            "cams2023",
+            "cams2025",
+            "peterson2018"
+          ]
+        },
+        {
+          "text": "After severe fire in Alaskan forest, broadleaved trees replaced black spruce and stored five times more carbon over the fire cycle, making up for the soil carbon burned.",
+          "level": "observed",
+          "refs": [
+            "mack2021"
+          ]
+        },
+        {
+          "text": "Germany had 1,175 forest fires on 2,626 hectares in 2025; about 2% had natural causes, nearly half were put down to carelessness or arson, and nearly half were unexplained.",
+          "level": "observed",
+          "refs": [
+            "uba2026b"
+          ]
+        }
+      ],
+      "evidenceEnds": "How much of one fire season is due to warming comes from models, not measurement. Whether smoke passing high over Europe changes clouds or sunlight enough to matter has not been quantified. No open record of smoke days at ground level in Berlin was found.",
+      "weakFit": "The longer season and the lost night-time lull are true timing shifts. But much of fire is a matter of people: who lights it, who puts it out, what is planted. And worldwide, less land burns than before.",
+      "berlin": {
+        "visible": true,
+        "note": "Brandenburg had more forest fires than any other German state in 2025 (317). Smoke from Canada passes several kilometres overhead and shows only in instrument records and a slightly hazier sky."
+      },
+      "distant": [
+        {
+          "place": "Canada",
+          "text": "Smoke from the 2023 fires reached Europe in the second week of June and was recorded over Leipzig for weeks; Canadian smoke crossed the Atlantic again several times in 2025.",
+          "level": "observed"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "NASA FIRMS",
+          "measures": "Active fires detected by satellite, by area and date",
+          "url": "https://firms.modaps.eosdis.nasa.gov/api/",
+          "access": "Free; key rules were not read",
+          "api": "https://firms.modaps.eosdis.nasa.gov/api/"
+        },
+        {
+          "name": "CAMS Global Fire Assimilation System",
+          "measures": "Daily fire power, emissions of 40 substances and smoke height on a 0.1 degree grid, from 2003",
+          "url": "https://ads.atmosphere.copernicus.eu/datasets/cams-global-fire-emissions-gfas?tab=overview",
+          "access": "Free with an account, CC-BY",
+          "api": "https://cds.climate.copernicus.eu/how-to-api"
+        },
+        {
+          "name": "European Forest Fire Information System",
+          "measures": "Burnt areas, active fires and fire-danger forecasts for Europe",
+          "url": "https://forest-fire.emergency.copernicus.eu/applications/data-and-services",
+          "access": "Free map services and downloads; older data on request",
+          "api": null
+        },
+        {
+          "name": "German forest fire statistics (Umweltbundesamt page)",
+          "measures": "Number of forest fires, area burned and causes by year and state",
+          "url": "https://www.umweltbundesamt.de/daten/land-forstwirtschaft/waldbraende",
+          "access": "Free to read",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Nearly all German forest fires with a known cause start with people, so prevention begins with households and visitors in dry weeks.",
+        "actor": 1
+      },
+      "perceptible": "Smoke that drifts 3 to 12 kilometres above the city for weeks without anyone smelling it: a ceiling that darkens on the days when smoke forecasts and laser soundings show it overhead."
+    },
+    {
+      "slug": "shrinking-glaciers-and-late-summer-rivers",
+      "name": "Shrinking glaciers and late-summer river water",
+      "system": "earth",
+      "kind": "stock",
+      "oneLine": "Alpine glaciers bank winter snow and release it in late summer; they are losing ice fast, and the small, well-timed share they add to the Rhine will fade.",
+      "figure": {
+        "value": "273 Gt a year",
+        "label": "ice lost by the world's glaciers on average from 2000 to 2023 (± 16)",
+        "ref": "glambie2025",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "modelled",
+      "inStep": "A glacier stores winter snow as ice and lets it go in late summer, when rain and snowmelt are at their lowest. For the Rhine the share is small but well timed: by a river model for 1901 to 2006, melting glacier ice made up 2.6% of the flow at the Dutch border in August and 4.2% in September. In the drought of 2003 it reached 17 to 27% on single days below Basel.",
+      "keptBy": "A climate in which a glacier's winter gain and summer loss roughly balance, with swings set by winter snowfall and summer heat.",
+      "outOfStep": "The world's glaciers lost 273 billion tonnes of ice a year from 2000 to 2023, and the second half of that period was 36% worse than the first. Switzerland's glaciers lost about 3% of their volume in 2025 and a quarter in ten years. In about half of 56 large glacier-fed river basins studied, the yearly supply of melt water has already passed its peak.",
+      "drivers": [
+        "Warmer summers and heatwaves",
+        "Winters with little snow"
+      ],
+      "tempo": "cumulative",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Rivers receive extra melt water for a time, which hides the loss; then the supply declines, typically with more water in early summer and less in late summer.",
+          "level": "modelled",
+          "refs": [
+            "huss2018"
+          ]
+        },
+        "second": {
+          "text": "By 2100 about a third of the large glacier-fed basins studied may lose more than a tenth of their flow in at least one melt-season month, most of all in central Asia and the Andes.",
+          "level": "modelled",
+          "refs": [
+            "huss2018"
+          ]
+        },
+        "third": {
+          "text": "With the late-summer reserve gone, low-water years on rivers like the Rhine would weigh more on shipping, cooling water and river life. No source opened for these notes measures or models this.",
+          "level": "plausible",
+          "refs": []
+        }
+      },
+      "affected": "People, farms and power stations along glacier-fed rivers, above all in central Asia and the Andes; in Europe, Alpine valleys, hydropower and Rhine shipping; and coasts, through sea level.",
+      "travels": "Down the river as far as the Dutch border. In time the delay is long: even at today's temperature about 39% of the world's glacier ice is already committed to melt over centuries.",
+      "amplifies": "A winter with little snow exposes dark ice early, and it melts faster. In 2022, 25 heatwave days caused 35% of that summer's ice loss in Switzerland.",
+      "dampens": "Glaciers shrink back to higher, colder ground. In the Alps about a third of the 2017 ice volume would remain in 2100 if warming is strongly limited.",
+      "tipping": "Armstrong McKay and colleagues list mountain glaciers as a regional tipping element at about 2 °C (range 1.5 to 3), at medium confidence by their own rating. Glacier modellers find loss rising in step with temperature, with no threshold.",
+      "surprise": "For now, melting glaciers help the Rhine in dry summers. The 2018 low water was officially put down to missing rain and persistent high pressure, not to glacier loss.",
+      "claims": [
+        {
+          "text": "Glacier ice supplies only a few per cent of late-summer Rhine flow at the Dutch border on average (2.6% in August, 4.2% in September); the figure comes from a river model for 1901 to 2006.",
+          "level": "modelled",
+          "refs": [
+            "stahl2016"
+          ]
+        },
+        {
+          "text": "Glaciers worldwide have lost about 5% of their ice since 2000, and between 2% and 39% depending on the region.",
+          "level": "observed",
+          "refs": [
+            "glambie2025"
+          ]
+        },
+        {
+          "text": "The official account of the 2018 Rhine low water names little rain from February to November, persistent high pressure and a hot, dry summer as its causes.",
+          "level": "observed",
+          "refs": [
+            "undine2026"
+          ]
+        },
+        {
+          "text": "In the Alps about half of the 2017 ice volume is projected to be gone by 2050 on every emissions path examined.",
+          "level": "modelled",
+          "refs": [
+            "zekollari2019"
+          ]
+        },
+        {
+          "text": "Loss scales with temperature in projections: 26% of glacier mass by 2100 at 1.5 °C and 41% at 4 °C, with about 39% already committed over centuries. A tipping threshold near 2 °C is proposed at medium confidence.",
+          "level": "modelled",
+          "refs": [
+            "rounce2023",
+            "zekollari2025",
+            "armstrong2022"
+          ]
+        },
+        {
+          "text": "Swiss glaciers lost about 3% of their volume in 2025 after a winter with little snow and summer heatwaves; in 2022, 25 heatwave days alone caused 35% of the summer's loss.",
+          "level": "observed",
+          "refs": [
+            "slf2025",
+            "cremona2023"
+          ]
+        }
+      ],
+      "evidenceEnds": "The share of ice melt in the Rhine is modelled, not gauged, and that study ends in 2006. No checked official figures for the low-water years 2022 and 2026 were obtained, and no source opened here ties those years to the loss of glaciers or snow.",
+      "weakFit": "The seasonal shift is real but small on the Rhine. The larger story is a store of ice running down over a century. Blaming low rivers on glaciers gets the present backwards: for now the melt adds water.",
+      "berlin": {
+        "visible": false,
+        "note": "Berlin's rivers, the Spree, Havel and Elbe, are not fed by glaciers. What Berlin shares is the mechanism: winter water no longer stored for summer. Rhine levels can be read live online."
+      },
+      "distant": [
+        {
+          "place": "The Alps and the Rhine",
+          "text": "Melt water from Alpine glaciers travels the length of the Rhine and makes up a few per cent of late-summer flow at the Dutch border.",
+          "level": "modelled"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "World Glacier Monitoring Service database",
+          "measures": "Changes in glacier length, area, volume and mass worldwide; version of 10 February 2026",
+          "url": "https://wgms.ch/data_databaseversions/",
+          "access": "Free download, to be cited",
+          "api": null
+        },
+        {
+          "name": "GRACE and GRACE-FO (NASA JPL)",
+          "measures": "Monthly changes in the mass of water and ice from satellite gravity measurements, on a half-degree grid",
+          "url": "https://grace.jpl.nasa.gov/data/get-data/",
+          "access": "Free data browser; download terms were not read",
+          "api": null
+        },
+        {
+          "name": "PEGELONLINE",
+          "measures": "Water levels at Germany's federal river gauges, the last 31 days, unchecked readings",
+          "url": "https://www.pegelonline.wsv.de/webservice/guideRestapi",
+          "access": "Free, open licence",
+          "api": "https://www.pegelonline.wsv.de/webservice/guideRestapi"
+        }
+      ],
+      "lead": {
+        "text": "International river commissions and national authorities planning low-water rules for shipping, cooling water and reservoirs on a river without its ice reserve.",
+        "actor": 6
+      },
+      "perceptible": "A loan being drawn down: a river gauge that shows today's extra melt water in one colour and the shrinking store of ice it comes from in another."
+    },
+    {
+      "slug": "frozen-ground-and-its-carbon",
+      "name": "Frozen ground warming and its carbon store",
+      "system": "earth",
+      "kind": "stock",
+      "oneLine": "Frozen soils of the far north hold about 1,300 billion tonnes of carbon and are warming, and they now release more in winter than plants are estimated to take up in summer.",
+      "figure": {
+        "value": "0.29 °C",
+        "label": "warming of permafrost worldwide between 2007 and 2016 (± 0.12), measured in boreholes",
+        "ref": "biskaborn2019",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "modelled",
+      "inStep": "Northern frozen soils hold about 1,300 billion tonnes of carbon, some 800 billion of it permanently frozen. Plants take up carbon dioxide in the short summer; soil microbes release it all year, but only slowly while the ground is frozen from October to April. Cold kept the store locked.",
+      "keptBy": "Ground temperature, the date of the autumn freeze, a shallow summer thaw layer, and snow, which insulates the soil in winter.",
+      "outOfStep": "Permafrost, ground that stays frozen all year, warmed by 0.29 °C worldwide between 2007 and 2016. Winter release of carbon dioxide from these soils is put at 1,662 million tonnes of carbon a year, more than the 1,032 million tonnes that models say plants take up in the growing season. Measured from the ground up, the region's carbon dioxide balance for 2000 to 2020 is close to zero within very wide error bars, and it is a clear source of methane.",
+      "drivers": [
+        "Arctic warming, strongest in winter",
+        "Deeper snow insulating the ground",
+        "Wildfire"
+      ],
+      "tempo": "cumulative",
+      "reach": "planet",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "As ground ice melts the land slumps and collapses; the thaw lakes and wetlands that form are hot spots for methane.",
+          "level": "causal",
+          "refs": [
+            "turetsky2020"
+          ]
+        },
+        "second": {
+          "text": "Carbon dioxide and methane from thawing soil add to warming everywhere. The IPCC projects 3 to 41 billion tonnes of carbon released per degree of warming by 2100, with low confidence in timing and size.",
+          "level": "modelled",
+          "refs": [
+            "ipcc2021a"
+          ]
+        },
+        "third": {
+          "text": "Sudden thaw on less than a fifth of the frozen region could release as much as gradual thaw across all of it. This rests on one main modelling study.",
+          "level": "modelled",
+          "refs": [
+            "turetsky2020"
+          ]
+        }
+      },
+      "affected": "Arctic communities living on thawing ground, tundra and northern forest ecosystems, and, through the gases released, everyone.",
+      "travels": "The gases released mix through the whole atmosphere, so the effect reaches Berlin only as part of total greenhouse warming. Carbon and nitrogen also leave sideways, in water.",
+      "amplifies": "Warming thaws soil, thawed soil releases greenhouse gases, and they add to warming. Wildfire speeds thaw for decades, and deeper snow keeps the ground warmer.",
+      "dampens": "A warmer Arctic grows more plants, which take up carbon and may offset part of the loss. With moderate warming, gradual thaw alone might leave ecosystems taking up carbon.",
+      "tipping": "Disputed. Armstrong McKay and colleagues class sudden thaw as a regional tipping element at 1.5 °C (range 1 to 2.3, medium confidence) and collapse at 4 °C (3 to 6, low confidence). Others find a steady worldwide response, no threshold.",
+      "surprise": "The region is still roughly neutral for carbon dioxide today, and the 'methane bomb' is not supported: the IPCC judges a detectable release from frozen gas deposits this century very unlikely.",
+      "claims": [
+        {
+          "text": "Northern frozen soils hold about 1,300 billion tonnes of carbon (range 1,100 to 1,500), and the ground is warming: by 0.39 °C in the coldest zone between 2007 and 2016, measured in boreholes.",
+          "level": "observed",
+          "refs": [
+            "hugelius2014",
+            "biskaborn2019"
+          ]
+        },
+        {
+          "text": "Winter carbon release exceeds the summer uptake estimated by models. The winter figure is scaled up from field measurements and the summer figure is modelled, so the comparison is not a closed measurement.",
+          "level": "correlation",
+          "refs": [
+            "natali2019"
+          ]
+        },
+        {
+          "text": "Estimates made from the ground and from the atmosphere disagree widely on the carbon dioxide balance. Taken together, the region's warming effect over 100 years cannot be told from zero; over 20 years it is a net source, because of methane.",
+          "level": "observed",
+          "refs": [
+            "hugelius2024",
+            "ramage2024"
+          ]
+        },
+        {
+          "text": "With wildfire counted, the frozen-ground region comes out about neutral for carbon dioxide, and tundra may already be a source on average.",
+          "level": "observed",
+          "refs": [
+            "virkkala2025",
+            "natali2024"
+          ]
+        },
+        {
+          "text": "A detectable release this century from frozen methane deposits on land or under the sea is rated very unlikely by the IPCC.",
+          "level": "modelled",
+          "refs": [
+            "ipcc2021a"
+          ]
+        },
+        {
+          "text": "Whether there is a worldwide tipping point is disputed: one assessment proposes sudden thaw from about 1.5 °C and collapse near 4 °C; a study of local thaw processes finds a steady, near-straight-line response, and so no safe margin.",
+          "level": "modelled",
+          "refs": [
+            "armstrong2022",
+            "nitzbon2024"
+          ]
+        }
+      ],
+      "evidenceEnds": "Winter measurements are few and the region is vast and thinly monitored. Whether it is already a net source of carbon dioxide is not settled, because the two main ways of measuring disagree. How much sudden thaw adds rests largely on one modelling study.",
+      "weakFit": "The winter and summer sides of the carbon balance always fell in different seasons; what has changed is their sum. This is a slow store being unlocked, and the picture of breathing out of step borrows more from models than from measurement.",
+      "berlin": {
+        "visible": false,
+        "note": "Nothing to see from Berlin. The carbon dioxide and methane released mix into the air everywhere and reach the city only as part of total greenhouse warming. Borehole records are open online."
+      },
+      "distant": [
+        {
+          "place": "The Arctic and northern forest zone",
+          "text": "Greenhouse gases from thawing ground mix into the whole atmosphere, so the tie to Berlin is real but cannot be told apart from all other emissions.",
+          "level": "causal"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "Global Terrestrial Network for Permafrost",
+          "measures": "Ground temperatures in boreholes and the depth of the summer thaw layer",
+          "url": "https://gtnp.arcticportal.org/",
+          "access": "Free database; how often it is updated is not stated",
+          "api": null
+        },
+        {
+          "name": "ERA5-Land (Copernicus)",
+          "measures": "Hourly weather and land-surface conditions on a 9 km grid, from 1950, updated daily",
+          "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=overview",
+          "access": "Free with an account, CC-BY",
+          "api": "https://cds.climate.copernicus.eu/how-to-api"
+        },
+        {
+          "name": "Arctic Report Card",
+          "measures": "Yearly summary of Arctic air temperature, snow, sea ice, tundra greenness, Greenland ice and fire",
+          "url": "https://arcticreportcard.org/",
+          "access": "Free to read",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Cutting emissions is the only lever on the total; research groups can add winter measurements and boreholes where the map is blank.",
+        "actor": 6
+      },
+      "perceptible": "A far-off landscape breathing out all winter and in for a few summer weeks: a paired pulse sized by the published figures, with the uncertainty shown as loudly as the average."
+    },
+    {
+      "slug": "amazon-dry-season-and-recycled-rain",
+      "name": "The Amazon's longer dry season and recycled rain",
+      "system": "earth",
+      "kind": "timing",
+      "oneLine": "In the southern Amazon the rains return later, lengthening the dry season of a forest that makes a third of its own rain; the south-east now emits more carbon than it absorbs.",
+      "figure": {
+        "value": "down a third",
+        "label": "net gain in tree mass in intact Amazon forest plots, 2000s compared with the 1990s",
+        "ref": "brienen2015",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "The forest makes part of its own rain. About a third of Amazon rainfall comes from water evaporated inside the basin, and two thirds of that passed through trees. The return of the rains ended each dry season before the trees ran short of soil water, and undisturbed forest took up more carbon than it lost.",
+      "keptBy": "The yearly return of the rains, fed in part by the forest upwind. Drought years were part of the pattern.",
+      "outOfStep": "The dry season over the southern Amazon has lengthened since 1979, mainly because it ends later. Across 321 forest plots the net gain in tree mass fell by a third between the 1990s and the 2000s as more trees died. Air samples from 590 aircraft flights between 2010 and 2018 show the south-east as a net source of carbon, with fire the main reason emissions are higher in the east. In October 2023 the river at Manaus fell to its lowest level since 1902.",
+      "drivers": [
+        "Deforestation and fire",
+        "Warming",
+        "Later return of the rains",
+        "Drought years"
+      ],
+      "tempo": "seasonal",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "A longer dry season goes with more water stress, more tree death and a longer fire season; in October 2023 the river at Manaus fell to its lowest level since 1902.",
+          "level": "correlation",
+          "refs": [
+            "fu2013",
+            "brienen2015",
+            "espinoza2024"
+          ]
+        },
+        "second": {
+          "text": "Forest downwind receives less recycled rain. Forests in the southern half of the basin matter most for the stability of the rest, and the south-west depends most on water that trees upwind gave off.",
+          "level": "modelled",
+          "refs": [
+            "staal2018"
+          ]
+        },
+        "third": {
+          "text": "Forest loss could feed on itself if dry seasons intensify: 10 to 13% of the basin under severe drying in one study, not complete dieback. A threshold near 3.5 °C is proposed at low confidence; the IPCC says dieback cannot be excluded.",
+          "level": "modelled",
+          "refs": [
+            "zemp2017",
+            "armstrong2022",
+            "ipcc2021d",
+            "ipcc2021a"
+          ]
+        }
+      },
+      "affected": "The people of the basin, farming downwind that relies on the forest's rain, the forest's wildlife, and the world's carbon balance.",
+      "travels": "Westward with the air: water rained out, taken up by trees, given off again and rained out again. Carbon lost in drought and fire years mixes into the whole atmosphere.",
+      "amplifies": "Less rain kills forest, and less forest returns less rain to the air. The risk grows faster than the drying itself.",
+      "dampens": "The same chains of recycled rain buffer the forest against drought, and patches that respond differently to drying slow the spread of loss.",
+      "tipping": "Proposed, at low confidence: Armstrong McKay and colleagues give about 3.5 °C (range 2 to 6), lower with deforestation. The IPCC says few models show dieback but that it cannot be ruled out. No date is established.",
+      "surprise": "Clearing small areas raises local rainfall. Only beyond about 55 to 60% clearing of a 28 km square does rain fall sharply; for a 112 km square the turning point is 25 to 30%.",
+      "claims": [
+        {
+          "text": "The dry season over the southern Amazon has lengthened since 1979 because the rains return later. The authors could not show that human-caused warming is the reason.",
+          "level": "observed",
+          "refs": [
+            "fu2013",
+            "ipcc2021e"
+          ]
+        },
+        {
+          "text": "South-eastern Amazonia was a net source of carbon in 2010 to 2018, and emissions were higher in the east than the west, mostly because of fire.",
+          "level": "observed",
+          "refs": [
+            "gatti2021"
+          ]
+        },
+        {
+          "text": "More than three quarters of the forest has been slower to recover from disturbance since the early 2000s. Reading this as the approach of a tipping point is an interpretation, and such signals cannot give a date.",
+          "level": "correlation",
+          "refs": [
+            "boulton2022",
+            "benyami2024"
+          ]
+        },
+        {
+          "text": "By 2050, 10 to 47% of Amazonian forest is expected to face several stresses at once that may set off local shifts to another kind of vegetation.",
+          "level": "modelled",
+          "refs": [
+            "flores2024"
+          ]
+        },
+        {
+          "text": "Dust from the Sahara does reach the Amazon, but measured amounts (8 to 10 million tonnes a year) are about a third of the satellite estimate (28 million), and its role as a fertiliser is in question.",
+          "level": "observed",
+          "refs": [
+            "prospero2020",
+            "yu2015"
+          ]
+        },
+        {
+          "text": "Clearing forest in patches raises local rainfall up to a point and then cuts it sharply; the larger the area considered, the sooner that point comes.",
+          "level": "correlation",
+          "refs": [
+            "leitefilho2021"
+          ]
+        }
+      ],
+      "evidenceEnds": "Nobody has watched a rainforest of this size change state, so every threshold is modelled or inferred. The aircraft record covers four sites and nine years. How much of the drying is due to warming and how much to clearing has not been separated.",
+      "weakFit": "The later rains are a true timing shift. But the south-east's carbon loss is mostly fire and clearing, a pressure people apply, and the popular 'tipping point' carries a precision the science does not have.",
+      "berlin": {
+        "visible": false,
+        "note": "Not visible from Berlin. The connection runs through the shared atmosphere and through trade in soya, beef and timber. Maps of fires and of forest loss are open online."
+      },
+      "distant": [
+        {
+          "place": "Within the Amazon basin",
+          "text": "About a third of the basin's rain is recycled from the basin itself, most of it through trees, so forest upwind supplies rain to forest downwind.",
+          "level": "causal"
+        },
+        {
+          "place": "The Sahara",
+          "text": "Saharan dust crosses the Atlantic to South America each year. The transport is measured; the amount and its value as fertiliser are disputed.",
+          "level": "observed"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "Global Forest Watch",
+          "measures": "Tree-cover loss and gain from satellites",
+          "url": "https://data-api.globalforestwatch.org/",
+          "access": "Open; terms of use were not read",
+          "api": "https://data-api.globalforestwatch.org/"
+        },
+        {
+          "name": "NASA FIRMS",
+          "measures": "Active fires detected by satellite, by area and date",
+          "url": "https://firms.modaps.eosdis.nasa.gov/api/",
+          "access": "Free; key rules were not read",
+          "api": "https://firms.modaps.eosdis.nasa.gov/api/"
+        },
+        {
+          "name": "CAMS Global Fire Assimilation System",
+          "measures": "Daily fire power, emissions of 40 substances and smoke height on a 0.1 degree grid, from 2003",
+          "url": "https://ads.atmosphere.copernicus.eu/datasets/cams-global-fire-emissions-gfas?tab=overview",
+          "access": "Free with an account, CC-BY",
+          "api": "https://cds.climate.copernicus.eu/how-to-api"
+        },
+        {
+          "name": "Global Carbon Budget",
+          "measures": "Yearly worldwide accounts of carbon released and taken up by land, ocean and air",
+          "url": "https://globalcarbonbudget.org/",
+          "access": "Free to read and download",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "National and state governments in the basin ending deforestation and controlling fire; from Europe, the lever is what is bought.",
+        "actor": 5
+      },
+      "perceptible": "Rain that is used several times on its way across a continent: a chain of vessels in which each one fills only if the one before it still holds a forest."
+    },
+    {
+      "slug": "greening-tundra-and-a-shifting-northern-forest",
+      "name": "Greening tundra and a shifting northern forest",
+      "system": "earth",
+      "kind": "trend",
+      "oneLine": "Arctic tundra is growing greener in many places and browner in a few, while North America's northern forest declines at its warm southern edge without advancing in the north.",
+      "figure": {
+        "value": "37.3% of sites",
+        "label": "Arctic tundra sample sites that grew greener between 1985 and 2016; 4.7% grew browner",
+        "ref": "berner2020",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "plausible",
+      "inStep": "The northern tree line and the tundra beyond it are set by summer warmth, snow, frozen ground and fire; the forest's southern edge by drought and fire. These boundaries moved slowly. Short summers kept tundra plants low and their snow-covered ground bright.",
+      "keptBy": "Cold, short summers in the north; enough moisture and long gaps between fires in the south.",
+      "outOfStep": "Between 1985 and 2016 satellites show tundra greening at 37.3% of sample sites and browning at 4.7%. In the northern forest, greening was seen at 38% of sites and browning at 13% from 1985 to 2019, with the browning gathered at the warmest margins. Across North America from 2000 to 2019 tree cover did not expand northward but declined along the southern edge, largely through wildfire and logging.",
+      "drivers": [
+        "Warmer summers in the north",
+        "Hotter, drier summers in the south",
+        "Wildfire and logging"
+      ],
+      "tempo": "continuous",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Where forest advances into tundra, taller, darker plants over snow are expected to reflect less sunlight and change how carbon moves through the land.",
+          "level": "plausible",
+          "refs": [
+            "dial2022"
+          ]
+        },
+        "second": {
+          "text": "Loss of tree cover at the southern edge without gains in the north points to a possible shrinking of the forest zone. Dieback at that edge is listed as a possible tipping point, at low confidence.",
+          "level": "correlation",
+          "refs": [
+            "rotbarth2023",
+            "armstrong2022"
+          ]
+        },
+        "third": {
+          "text": "Whether a greener Arctic on balance warms the planet, through a darker surface, or cools it, through more carbon taken up, is unresolved.",
+          "level": "plausible",
+          "refs": []
+        }
+      },
+      "affected": "Arctic wildlife and communities and the low tundra itself; at the southern edge, forests and the people living in them, exposed to fire and drought.",
+      "travels": "Slowly on the ground. Trees advance by seed, far more slowly than the climate that suits them moves north, while fire and drought can remove forest at the southern edge in one season.",
+      "amplifies": "Greener, darker ground takes in more sunlight and warms further.",
+      "dampens": "More plant growth takes up carbon. After fire, broadleaved trees that store more carbon can replace spruce. Browned tundra has recovered within two to four years in the cases studied.",
+      "tipping": "Proposed, at low confidence: Armstrong McKay and colleagues put dieback at the forest's southern edge at about 4 °C (range 1.4 to 5) and northward expansion at about 4 °C (1.5 to 7.2).",
+      "surprise": "Greener from space is not simply more plants, or good news. Worldwide, extra carbon dioxide explains about 70% of the greening trend in models, and satellite greenness does not always match what is found on the ground.",
+      "claims": [
+        {
+          "text": "Satellite greenness and field measurements do not always agree, differ between satellites, and are confused by surface water, snow and the angle of the sun.",
+          "level": "observed",
+          "refs": [
+            "myerssmith2020"
+          ]
+        },
+        {
+          "text": "Tundra greening goes with warmer summers and warmer, wetter soil; browning with sites that cooled and dried. Tundra greenness around the pole set a record high in 2026.",
+          "level": "correlation",
+          "refs": [
+            "berner2020",
+            "arc2026"
+          ]
+        },
+        {
+          "text": "In North America's northern forest, expansion in the north is not making up for decline in the south (2000 to 2019). The patterns are called consistent with an early shift of the whole zone, not proof of one.",
+          "level": "correlation",
+          "refs": [
+            "rotbarth2023",
+            "berner2022"
+          ]
+        },
+        {
+          "text": "Where conditions allow, advance can be fast: one population of white spruce in Arctic Alaska doubles every ten years.",
+          "level": "observed",
+          "refs": [
+            "dial2022"
+          ]
+        },
+        {
+          "text": "Browning episodes follow winter warm spells that wake plants too early, rain that freezes over them, and frost without snow cover. Vegetation often recovers within a few years.",
+          "level": "observed",
+          "refs": [
+            "phoenix2016"
+          ]
+        },
+        {
+          "text": "Worldwide, rising carbon dioxide explains about 70% of the greening trend in models; at high latitudes the climate itself is the main driver.",
+          "level": "modelled",
+          "refs": [
+            "zhu2016"
+          ]
+        }
+      ],
+      "evidenceEnds": "Satellites show colour, not what is growing. Field plots are too sparse to say what most greening and browning consists of or what its net effect on climate is. A moving forest boundary has not been measured across a continent.",
+      "weakFit": "This is a slow shift in space, not in time: the climate that suits the forest moves faster than trees can follow. Only the browning episodes, set off by winter warm spells, are a matter of timing.",
+      "berlin": {
+        "visible": false,
+        "note": "Not visible from Berlin. Satellite images of the Arctic are open, and the yearly Arctic Report Card summarises tundra greenness, which set a record high in 2026."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "Copernicus Data Space",
+          "measures": "Sentinel satellite images, including 10 m pictures of land every few days",
+          "url": "https://dataspace.copernicus.eu/analyse/apis",
+          "access": "Open; account and cost terms were not read",
+          "api": "https://dataspace.copernicus.eu/analyse/apis"
+        },
+        {
+          "name": "Arctic Report Card",
+          "measures": "Yearly summary of Arctic air temperature, snow, sea ice, tundra greenness, Greenland ice and fire",
+          "url": "https://arcticreportcard.org/",
+          "access": "Free to read",
+          "api": null
+        },
+        {
+          "name": "Global Forest Watch",
+          "measures": "Tree-cover loss and gain from satellites",
+          "url": "https://data-api.globalforestwatch.org/",
+          "access": "Open; terms of use were not read",
+          "api": "https://data-api.globalforestwatch.org/"
+        }
+      ],
+      "lead": {
+        "text": "Research groups pairing satellite greenness with field plots, so that 'greener' can be said to mean something specific.",
+        "actor": 3
+      },
+      "perceptible": "A forest edge that moves by metres a year, and the gap between what a satellite calls green and what is standing there: shrubs where there was lichen, or water where there was land."
+    },
+    {
+      "slug": "arctic-warming-and-the-jet-stream",
+      "name": "Fast Arctic warming and the disputed jet-stream link",
+      "system": "earth",
+      "kind": "trend",
+      "oneLine": "The Arctic has warmed nearly four times faster than the globe since 1979, shrinking the temperature gap that drives Europe's westerly winds; whether this changes Berlin's weather is disputed.",
+      "figure": {
+        "value": "nearly 4 times",
+        "label": "how much faster the Arctic warmed than the globe between 1979 and 2021",
+        "ref": "rantanen2022",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "plausible",
+      "inStep": "The difference in temperature between the Arctic and the middle latitudes drives the band of strong westerly winds high above Europe, the jet stream, which steers its weather. Sea ice and snow keep the Arctic cold by reflecting sunlight. The jet has always wandered a great deal from week to week and from decade to decade.",
+      "keptBy": "A cold, bright Arctic and a warmer south. The size of the jet's natural swings is the reason any change is hard to detect.",
+      "outOfStep": "From 1979 to 2021 the Arctic warmed nearly four times faster than the globe, a ratio that is rare in climate models. It is warming by 0.75 °C a decade, and its ten warmest years have all come since 2016. One hypothesis holds that the smaller north-south gap weakens the westerlies and makes the jet's waves larger and slower, so that weather stays in place longer. Other studies find no such change caused by the Arctic.",
+      "drivers": [
+        "Greenhouse warming",
+        "Loss of sea ice and snow"
+      ],
+      "tempo": "continuous",
+      "reach": "region",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Inside the Arctic the effects are measured: in 2026 a record-low winter peak of sea ice, a thirtieth year of ice loss in a row on Greenland, record tundra greenness and a fourth large fire year running in Canada's Arctic.",
+          "level": "observed",
+          "refs": [
+            "arc2026"
+          ]
+        },
+        "second": {
+          "text": "Loss of sea ice weakens the westerly winds of the middle latitudes in all sixteen climate models tested, but the effect is weak: about a tenth of the swing from one year to the next.",
+          "level": "modelled",
+          "refs": [
+            "smith2022"
+          ]
+        },
+        "third": {
+          "text": "More lasting cold spells or stuck summer weather over Europe as a result. Observational studies point this way for winter cold over the continents; most model experiments show little connection.",
+          "level": "plausible",
+          "refs": [
+            "cohen2020"
+          ]
+        }
+      },
+      "affected": "Within the Arctic, its people, wildlife and ecosystems. Further south, possibly everyone living under the jet stream, but that part is not established.",
+      "travels": "Proposed to travel through the high-level winds from the Arctic to the middle latitudes. Some model studies suggest the extra Arctic heat is instead carried south without reshaping the weather.",
+      "amplifies": "Melting ice and snow uncover darker sea and land, which take in more sunlight and warm the Arctic further.",
+      "dampens": "The jet's wavier look from the mid-1980s has reversed in recent years although the Arctic kept warming, and the statistical links between sea ice and wind patterns have weakened.",
+      "tipping": null,
+      "surprise": "The trend towards a wavier jet stream reversed while the Arctic went on warming, which is hard to square with the Arctic being its cause.",
+      "claims": [
+        {
+          "text": "The Arctic warmed nearly four times faster than the globe from 1979 to 2021, and is warming by 0.75 °C a decade.",
+          "level": "observed",
+          "refs": [
+            "rantanen2022",
+            "c3s2026"
+          ]
+        },
+        {
+          "text": "For the link: a smaller north-south temperature gap goes with weaker westerlies and larger waves, and a stretched polar vortex, tied to Arctic change in model experiments, goes with severe cold in Asia and North America.",
+          "level": "correlation",
+          "refs": [
+            "francis2012",
+            "francis2015",
+            "cohen2021"
+          ]
+        },
+        {
+          "text": "Against the link: the early wave trends were probably a product of the method, blocked weather has not increased in any season, and shrinking the temperature gap in models does not make the waves larger.",
+          "level": "modelled",
+          "refs": [
+            "barnes2013",
+            "blackport2020"
+          ]
+        },
+        {
+          "text": "In observations the wind pattern comes first and brings both the cold winter and the reduced sea ice, which turns the proposed cause and effect around.",
+          "level": "correlation",
+          "refs": [
+            "blackport2019"
+          ]
+        },
+        {
+          "text": "The IPCC gives low confidence to the Arctic's share in changes to mid-latitude weather, citing lines of evidence that cannot yet be reconciled.",
+          "level": "plausible",
+          "refs": [
+            "ipcc2021c"
+          ]
+        },
+        {
+          "text": "That any particular cold spell or stalled summer in Berlin was caused by Arctic change is not supported by any source opened for these notes.",
+          "level": "speculative",
+          "refs": []
+        }
+      ],
+      "evidenceEnds": "The Arctic's own warming is measured. Beyond the Arctic the evidence is a disagreement: observations suggest a link, most model experiments do not, and the record is short against the jet stream's natural swings.",
+      "weakFit": "This is a shrinking difference, not a rhythm, and the part of the story that would matter in Berlin is the contested part. It belongs in the list as an open question, not as a finding.",
+      "berlin": {
+        "visible": false,
+        "note": "The Arctic's warming cannot be seen from Berlin, and its effect on Berlin's weather is not established. The yearly Arctic Report Card gives the measured state of the Arctic."
+      },
+      "distant": [
+        {
+          "place": "The Arctic",
+          "text": "Faster Arctic warming is proposed to make weather patterns over the middle latitudes larger and slower. The IPCC rates the Arctic's share at low confidence; models find a weak effect at most.",
+          "level": "plausible"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "Arctic Report Card",
+          "measures": "Yearly summary of Arctic air temperature, snow, sea ice, tundra greenness, Greenland ice and fire",
+          "url": "https://arcticreportcard.org/",
+          "access": "Free to read",
+          "api": null
+        },
+        {
+          "name": "Rutgers Global Snow Lab",
+          "measures": "Northern hemisphere snow-cover extent since late 1966: daily, weekly and monthly",
+          "url": "https://climate.rutgers.edu/snowcover/",
+          "access": "Free downloads",
+          "api": null
+        },
+        {
+          "name": "Copernicus Climate Data Store",
+          "measures": "Weather archives from which temperature by latitude and high-level winds can be taken",
+          "url": "https://cds.climate.copernicus.eu/how-to-api",
+          "access": "Free with an account",
+          "api": "https://cds.climate.copernicus.eu/how-to-api"
+        }
+      ],
+      "lead": {
+        "text": "Research groups running larger sets of model experiments and longer records to settle the dispute; weather services wording the link honestly in public.",
+        "actor": 3
+      },
+      "perceptible": "The shrinking temperature gap between Berlin's latitude and the pole, shown as a measured quantity, with its consequence for Berlin's weather shown plainly as an open question."
+    }
+  ],
+  "references": [
+    {
+      "key": "thuenen2024",
+      "authors": "Thünen-Institut",
+      "year": 2024,
+      "title": "Press release of 8 October 2024 on the fourth Federal Forest Inventory (Bundeswaldinventur 2022)",
+      "venue": "Thünen-Institut, Eberswalde",
+      "doi": null,
+      "url": "https://www.thuenen.de/media/ti/Newsroom/Presse/Pressemitteilungen/2024/2024-10-08_Bundeswaldinventur_2022/2024-10-08_PM_BWI.pdf",
+      "verified": true
+    },
+    {
+      "key": "schuldt2020",
+      "authors": "Schuldt et al.",
+      "year": 2020,
+      "title": "A first assessment of the impact of the extreme 2018 summer drought on Central European forests",
+      "venue": "Basic and Applied Ecology",
+      "doi": "10.1016/j.baae.2020.04.003",
+      "url": "https://doi.org/10.1016/j.baae.2020.04.003",
+      "verified": true
+    },
+    {
+      "key": "thonfeld2022",
+      "authors": "Thonfeld et al.",
+      "year": 2022,
+      "title": "A First Assessment of Canopy Cover Loss in Germany’s Forests after the 2018–2020 Drought Years",
+      "venue": "Remote Sensing",
+      "doi": "10.3390/rs14030562",
+      "url": "https://doi.org/10.3390/rs14030562",
+      "verified": true
+    },
+    {
+      "key": "senf2020",
+      "authors": "Senf et al.",
+      "year": 2020,
+      "title": "Excess forest mortality is consistently linked to drought across Europe",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-020-19924-1",
+      "url": "https://doi.org/10.1038/s41467-020-19924-1",
+      "verified": true
+    },
+    {
+      "key": "brandenburg2025",
+      "authors": "Land Brandenburg",
+      "year": 2025,
+      "title": "Waldzustandsbericht 2025 des Landes Brandenburg",
+      "venue": "State of Brandenburg, forestry service",
+      "doi": null,
+      "url": "https://forst.brandenburg.de/sixcms/media.php/9/Waldzustandsbericht_2025.pdf",
+      "verified": true
+    },
+    {
+      "key": "brandenburg2024",
+      "authors": "Land Brandenburg",
+      "year": 2024,
+      "title": "Waldzustandsbericht 2024 des Landes Brandenburg",
+      "venue": "State of Brandenburg, forestry service",
+      "doi": null,
+      "url": "https://forst.brandenburg.de/sixcms/media.php/9/Waldzustandsbericht2024.pdf",
+      "verified": true
+    },
+    {
+      "key": "patacca2023",
+      "authors": "Patacca et al.",
+      "year": 2023,
+      "title": "Significant increase in natural disturbance impacts on European forests since 1950",
+      "venue": "Global Change Biology",
+      "doi": "10.1111/gcb.16531",
+      "url": "https://doi.org/10.1111/gcb.16531",
+      "verified": true
+    },
+    {
+      "key": "buentgen2021",
+      "authors": "Büntgen et al.",
+      "year": 2021,
+      "title": "Recent European drought extremes beyond Common Era background variability",
+      "venue": "Nature Geoscience",
+      "doi": "10.1038/s41561-021-00698-0",
+      "url": "https://doi.org/10.1038/s41561-021-00698-0",
+      "verified": true
+    },
+    {
+      "key": "matiu2021",
+      "authors": "Matiu et al.",
+      "year": 2021,
+      "title": "Observed snow depth trends in the European Alps: 1971 to 2019",
+      "venue": "The Cryosphere",
+      "doi": "10.5194/tc-15-1343-2021",
+      "url": "https://doi.org/10.5194/tc-15-1343-2021",
+      "verified": true
+    },
+    {
+      "key": "flanner2011",
+      "authors": "Flanner et al.",
+      "year": 2011,
+      "title": "Radiative forcing and albedo feedback from the Northern Hemisphere cryosphere between 1979 and 2008",
+      "venue": "Nature Geoscience",
+      "doi": "10.1038/ngeo1062",
+      "url": "https://doi.org/10.1038/ngeo1062",
+      "verified": true
+    },
+    {
+      "key": "huning2020",
+      "authors": "Huning & AghaKouchak",
+      "year": 2020,
+      "title": "Global snow drought hot spots and characteristics",
+      "venue": "PNAS",
+      "doi": "10.1073/pnas.1915921117",
+      "url": "https://doi.org/10.1073/pnas.1915921117",
+      "verified": true
+    },
+    {
+      "key": "c3s2026",
+      "authors": "Copernicus Climate Change Service & WMO",
+      "year": 2026,
+      "title": "European State of the Climate 2025",
+      "venue": "Copernicus Climate Change Service and World Meteorological Organization",
+      "doi": "10.24381/zy93-sb27",
+      "url": "https://climate.copernicus.eu/sites/default/files/custom-uploads/ESOTC-2025/Press%20Resources/European_State_of_the_Climate_2025-no_layout_version.pdf",
+      "verified": true
+    },
+    {
+      "key": "jain2024",
+      "authors": "Jain et al.",
+      "year": 2024,
+      "title": "Drivers and Impacts of the Record-Breaking 2023 Wildfire Season in Canada",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-024-51154-7",
+      "url": "https://doi.org/10.1038/s41467-024-51154-7",
+      "verified": true
+    },
+    {
+      "key": "ipcc2021b",
+      "authors": "IPCC",
+      "year": 2021,
+      "title": "Sixth Assessment Report, Working Group I, Chapter 9 (ocean, ice and sea level)",
+      "venue": "Intergovernmental Panel on Climate Change",
+      "doi": null,
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter09.pdf",
+      "verified": true
+    },
+    {
+      "key": "gottlieb2024",
+      "authors": "Gottlieb & Mankin",
+      "year": 2024,
+      "title": "Evidence of human influence on Northern Hemisphere snow loss",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-023-06794-y",
+      "url": "https://doi.org/10.1038/s41586-023-06794-y",
+      "verified": true
+    },
+    {
+      "key": "carrer2023",
+      "authors": "Carrer et al.",
+      "year": 2023,
+      "title": "Recent waning snowpack in the Alps is unprecedented in the last six centuries",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/s41558-022-01575-3",
+      "url": "https://doi.org/10.1038/s41558-022-01575-3",
+      "verified": true
+    },
+    {
+      "key": "pulliainen2020",
+      "authors": "Pulliainen et al.",
+      "year": 2020,
+      "title": "Patterns and trends of Northern Hemisphere snow mass from 1980 to 2018",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-020-2258-0",
+      "url": "https://doi.org/10.1038/s41586-020-2258-0",
+      "verified": true
+    },
+    {
+      "key": "musselman2017",
+      "authors": "Musselman et al.",
+      "year": 2017,
+      "title": "Slower snowmelt in a warmer world",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/nclimate3225",
+      "url": "https://doi.org/10.1038/nclimate3225",
+      "verified": true
+    },
+    {
+      "key": "dwd2026",
+      "authors": "Deutscher Wetterdienst",
+      "year": 2026,
+      "title": "Climate Data Center: daily station observations for Germany, historical files (opened December 2026)",
+      "venue": "German weather service, open data server",
+      "doi": null,
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/daily/kl/historical/",
+      "verified": true
+    },
+    {
+      "key": "schumacher2024",
+      "authors": "Schumacher et al.",
+      "year": 2024,
+      "title": "Exacerbated summer European warming not captured by climate models neglecting long-term aerosol changes",
+      "venue": "Communications Earth & Environment",
+      "doi": "10.1038/s43247-024-01332-8",
+      "url": "https://doi.org/10.1038/s43247-024-01332-8",
+      "verified": true
+    },
+    {
+      "key": "bastos2020",
+      "authors": "Bastos et al.",
+      "year": 2020,
+      "title": "Direct and seasonal legacy effects of the 2018 heat wave and drought on European ecosystem productivity",
+      "venue": "Science Advances",
+      "doi": "10.1126/sciadv.aba2724",
+      "url": "https://doi.org/10.1126/sciadv.aba2724",
+      "verified": true
+    },
+    {
+      "key": "toreti2019",
+      "authors": "Toreti et al.",
+      "year": 2019,
+      "title": "The Exceptional 2018 European Water Seesaw Calls for Action on Adaptation",
+      "venue": "Earth's Future",
+      "doi": "10.1029/2019EF001170",
+      "url": "https://doi.org/10.1029/2019EF001170",
+      "verified": true
+    },
+    {
+      "key": "rousi2022",
+      "authors": "Rousi et al.",
+      "year": 2022,
+      "title": "Accelerated western European heatwave trends linked to more-persistent double jets over Eurasia",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-022-31432-y",
+      "url": "https://doi.org/10.1038/s41467-022-31432-y",
+      "verified": true
+    },
+    {
+      "key": "vautard2023",
+      "authors": "Vautard et al.",
+      "year": 2023,
+      "title": "Heat extremes in Western Europe increasing faster than simulated due to atmospheric circulation trends",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-023-42143-3",
+      "url": "https://doi.org/10.1038/s41467-023-42143-3",
+      "verified": true
+    },
+    {
+      "key": "petoukhov2013",
+      "authors": "Petoukhov et al.",
+      "year": 2013,
+      "title": "Quasiresonant amplification of planetary waves and recent Northern Hemisphere weather extremes",
+      "venue": "PNAS",
+      "doi": "10.1073/pnas.1222000110",
+      "url": "https://doi.org/10.1073/pnas.1222000110",
+      "verified": true
+    },
+    {
+      "key": "wirth2021",
+      "authors": "Wirth & Polster",
+      "year": 2021,
+      "title": "The Problem of Diagnosing Jet Waveguidability in the Presence of Large-Amplitude Eddies",
+      "venue": "Journal of the Atmospheric Sciences",
+      "doi": "10.1175/JAS-D-20-0292.1",
+      "url": "https://doi.org/10.1175/JAS-D-20-0292.1",
+      "verified": true
+    },
+    {
+      "key": "white2022",
+      "authors": "White et al.",
+      "year": 2022,
+      "title": "From Atmospheric Waves to Heatwaves: A Waveguide Perspective for Understanding and Predicting Concurrent, Persistent, and Extreme Extratropical Weather",
+      "venue": "Bulletin of the American Meteorological Society",
+      "doi": "10.1175/BAMS-D-21-0170.1",
+      "url": "https://doi.org/10.1175/BAMS-D-21-0170.1",
+      "verified": true
+    },
+    {
+      "key": "coumou2018",
+      "authors": "Coumou et al.",
+      "year": 2018,
+      "title": "The influence of Arctic amplification on mid-latitude summer circulation",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-018-05256-8",
+      "url": "https://doi.org/10.1038/s41467-018-05256-8",
+      "verified": true
+    },
+    {
+      "key": "kornhuber2019",
+      "authors": "Kornhuber et al.",
+      "year": 2019,
+      "title": "Extreme weather events in early summer 2018 connected by a recurrent hemispheric wave-7 pattern",
+      "venue": "Environmental Research Letters",
+      "doi": "10.1088/1748-9326/ab13bf",
+      "url": "https://doi.org/10.1088/1748-9326/ab13bf",
+      "verified": true
+    },
+    {
+      "key": "rakovec2022",
+      "authors": "Rakovec et al.",
+      "year": 2022,
+      "title": "The 2018–2020 Multi-Year Drought Sets a New Benchmark in Europe",
+      "venue": "Earth's Future",
+      "doi": "10.1029/2021EF002394",
+      "url": "https://doi.org/10.1029/2021EF002394",
+      "verified": true
+    },
+    {
+      "key": "jolly2015",
+      "authors": "Jolly et al.",
+      "year": 2015,
+      "title": "Climate-induced variations in global wildfire danger from 1979 to 2013",
+      "venue": "Nature Communications",
+      "doi": "10.1038/ncomms8537",
+      "url": "https://doi.org/10.1038/ncomms8537",
+      "verified": true
+    },
+    {
+      "key": "byrne2024",
+      "authors": "Byrne et al.",
+      "year": 2024,
+      "title": "Carbon emissions from the 2023 Canadian wildfires",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-024-07878-z",
+      "url": "https://doi.org/10.1038/s41586-024-07878-z",
+      "verified": true
+    },
+    {
+      "key": "walker2019",
+      "authors": "Walker et al.",
+      "year": 2019,
+      "title": "Increasing wildfires threaten historic carbon sink of boreal forest soils",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-019-1474-y",
+      "url": "https://doi.org/10.1038/s41586-019-1474-y",
+      "verified": true
+    },
+    {
+      "key": "gibson2018",
+      "authors": "Gibson et al.",
+      "year": 2018,
+      "title": "Wildfire as a major driver of recent permafrost thaw in boreal peatlands",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-018-05457-1",
+      "url": "https://doi.org/10.1038/s41467-018-05457-1",
+      "verified": true
+    },
+    {
+      "key": "virkkala2025",
+      "authors": "Virkkala et al.",
+      "year": 2025,
+      "title": "Wildfires offset the increasing but spatially heterogeneous Arctic–boreal CO2 uptake",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/s41558-024-02234-5",
+      "url": "https://doi.org/10.1038/s41558-024-02234-5",
+      "verified": true
+    },
+    {
+      "key": "andela2017",
+      "authors": "Andela et al.",
+      "year": 2017,
+      "title": "A human-driven decline in global burned area",
+      "venue": "Science",
+      "doi": "10.1126/science.aal4108",
+      "url": "https://doi.org/10.1126/science.aal4108",
+      "verified": true
+    },
+    {
+      "key": "jones2024",
+      "authors": "Jones et al.",
+      "year": 2024,
+      "title": "Global rise in forest fire emissions linked to climate change in the extratropics",
+      "venue": "Science",
+      "doi": "10.1126/science.adl5889",
+      "url": "https://doi.org/10.1126/science.adl5889",
+      "verified": true
+    },
+    {
+      "key": "cunningham2024",
+      "authors": "Cunningham et al.",
+      "year": 2024,
+      "title": "Increasing frequency and intensity of the most extreme wildfires on Earth",
+      "venue": "Nature Ecology & Evolution",
+      "doi": "10.1038/s41559-024-02452-2",
+      "url": "https://doi.org/10.1038/s41559-024-02452-2",
+      "verified": true
+    },
+    {
+      "key": "balch2022",
+      "authors": "Balch et al.",
+      "year": 2022,
+      "title": "Warming weakens the night-time barrier to global fire",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-021-04325-1",
+      "url": "https://doi.org/10.1038/s41586-021-04325-1",
+      "verified": true
+    },
+    {
+      "key": "luo2024",
+      "authors": "Luo et al.",
+      "year": 2024,
+      "title": "Drought triggers and sustains overnight fires in North America",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-024-07028-5",
+      "url": "https://doi.org/10.1038/s41586-024-07028-5",
+      "verified": true
+    },
+    {
+      "key": "burton2024",
+      "authors": "Burton et al.",
+      "year": 2024,
+      "title": "Global burned area increasingly explained by climate change",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/s41558-024-02140-w",
+      "url": "https://doi.org/10.1038/s41558-024-02140-w",
+      "verified": true
+    },
+    {
+      "key": "tropos2023",
+      "authors": "Leibniz Institute for Tropospheric Research",
+      "year": 2023,
+      "title": "Press release of 29 June 2023 on smoke from Canadian forest fires over Germany",
+      "venue": "TROPOS, Leipzig",
+      "doi": null,
+      "url": "https://www.tropos.de/en/current-issues/press-releases/details/rauch-von-kanadischen-waldbraenden-schwebt-seit-wochen-ueber-deutschland",
+      "verified": true
+    },
+    {
+      "key": "cams2023",
+      "authors": "Copernicus Atmosphere Monitoring Service",
+      "year": 2023,
+      "title": "News release of June 2023 on record emissions from Canadian wildfires and the smoke plume reaching Europe",
+      "venue": "Copernicus Atmosphere Monitoring Service",
+      "doi": null,
+      "url": "https://atmosphere.copernicus.eu/copernicus-emissions-canadian-wildfires-highest-record-smoke-plume-reaches-europe",
+      "verified": true
+    },
+    {
+      "key": "cams2025",
+      "authors": "Copernicus Atmosphere Monitoring Service",
+      "year": 2025,
+      "title": "News release of 3 December 2025 on the 2025 wildfire year in the northern hemisphere",
+      "venue": "Copernicus Atmosphere Monitoring Service",
+      "doi": null,
+      "url": "https://atmosphere.copernicus.eu/2025-sees-intense-wildfire-year-northern-hemisphere",
+      "verified": true
+    },
+    {
+      "key": "peterson2018",
+      "authors": "Peterson et al.",
+      "year": 2018,
+      "title": "Wildfire-driven thunderstorms cause a volcano-like stratospheric injection of smoke",
+      "venue": "npj Climate and Atmospheric Science",
+      "doi": "10.1038/s41612-018-0039-3",
+      "url": "https://doi.org/10.1038/s41612-018-0039-3",
+      "verified": true
+    },
+    {
+      "key": "mack2021",
+      "authors": "Mack et al.",
+      "year": 2021,
+      "title": "Carbon loss from boreal forest wildfires offset by increased dominance of deciduous trees",
+      "venue": "Science",
+      "doi": "10.1126/science.abf3903",
+      "url": "https://doi.org/10.1126/science.abf3903",
+      "verified": true
+    },
+    {
+      "key": "uba2026b",
+      "authors": "Umweltbundesamt",
+      "year": 2026,
+      "title": "Waldbrände (page updated 26 August 2026)",
+      "venue": "Umweltbundesamt (German Environment Agency)",
+      "doi": null,
+      "url": "https://www.umweltbundesamt.de/daten/land-forstwirtschaft/waldbraende",
+      "verified": true
+    },
+    {
+      "key": "glambie2025",
+      "authors": "The GlaMBIE Team",
+      "year": 2025,
+      "title": "Community estimate of global glacier mass changes from 2000 to 2023",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-024-08545-z",
+      "url": "https://doi.org/10.1038/s41586-024-08545-z",
+      "verified": true
+    },
+    {
+      "key": "huss2018",
+      "authors": "Huss & Hock",
+      "year": 2018,
+      "title": "Global-scale hydrological response to future glacier mass loss",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/s41558-017-0049-x",
+      "url": "https://doi.org/10.1038/s41558-017-0049-x",
+      "verified": true
+    },
+    {
+      "key": "stahl2016",
+      "authors": "Stahl et al.",
+      "year": 2016,
+      "title": "The snow and glacier melt components of streamflow of the river Rhine and its tributaries considering the influence of climate change: synthesis report",
+      "venue": "International Commission for the Hydrology of the Rhine Basin, report I-25",
+      "doi": null,
+      "url": "https://chr-khr.org/sites/default/files/chrpublications/asg-rhein_synthesis_en.pdf",
+      "verified": true
+    },
+    {
+      "key": "undine2026",
+      "authors": "Undine information platform",
+      "year": 2026,
+      "title": "Niedrigwasser 2018 am Rhein (undated page, opened December 2026)",
+      "venue": "Undine, with publications of the Federal Institute of Hydrology",
+      "doi": null,
+      "url": "https://undine.bafg.de/rhein/extremereignisse/rhein_nw2018.html",
+      "verified": true
+    },
+    {
+      "key": "zekollari2019",
+      "authors": "Zekollari et al.",
+      "year": 2019,
+      "title": "Modelling the future evolution of glaciers in the European Alps under the EURO-CORDEX RCM ensemble",
+      "venue": "The Cryosphere",
+      "doi": "10.5194/tc-13-1125-2019",
+      "url": "https://doi.org/10.5194/tc-13-1125-2019",
+      "verified": true
+    },
+    {
+      "key": "rounce2023",
+      "authors": "Rounce et al.",
+      "year": 2023,
+      "title": "Global glacier change in the 21st century: Every increase in temperature matters",
+      "venue": "Science",
+      "doi": "10.1126/science.abo1324",
+      "url": "https://doi.org/10.1126/science.abo1324",
+      "verified": true
+    },
+    {
+      "key": "zekollari2025",
+      "authors": "Zekollari et al.",
+      "year": 2025,
+      "title": "Glacier preservation doubled by limiting warming to 1.5°C versus 2.7°C",
+      "venue": "Science",
+      "doi": "10.1126/science.adu4675",
+      "url": "https://doi.org/10.1126/science.adu4675",
+      "verified": true
+    },
+    {
+      "key": "armstrong2022",
+      "authors": "Armstrong McKay et al.",
+      "year": 2022,
+      "title": "Exceeding 1.5°C global warming could trigger multiple climate tipping points",
+      "venue": "Science",
+      "doi": "10.1126/science.abn7950",
+      "url": "https://pik-potsdam.de/members/johanro/ArmstrongMcKayetal2022_ClimateTippingPointsReassessment_AcceptedversionwithFigures.pdf",
+      "verified": true
+    },
+    {
+      "key": "slf2025",
+      "authors": "SLF & GLAMOS",
+      "year": 2025,
+      "title": "News release of 1 October 2025 on the continued melting of Swiss glaciers",
+      "venue": "WSL Institute for Snow and Avalanche Research SLF",
+      "doi": null,
+      "url": "https://www.slf.ch/en/news/and-swiss-glaciers-continue-to-melt/",
+      "verified": true
+    },
+    {
+      "key": "cremona2023",
+      "authors": "Cremona et al.",
+      "year": 2023,
+      "title": "European heat waves 2022: contribution to extreme glacier melt in Switzerland inferred from automated ablation readings",
+      "venue": "The Cryosphere",
+      "doi": "10.5194/tc-17-1895-2023",
+      "url": "https://doi.org/10.5194/tc-17-1895-2023",
+      "verified": true
+    },
+    {
+      "key": "biskaborn2019",
+      "authors": "Biskaborn et al.",
+      "year": 2019,
+      "title": "Permafrost is warming at a global scale",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-018-08240-4",
+      "url": "https://doi.org/10.1038/s41467-018-08240-4",
+      "verified": true
+    },
+    {
+      "key": "turetsky2020",
+      "authors": "Turetsky et al.",
+      "year": 2020,
+      "title": "Carbon release through abrupt permafrost thaw",
+      "venue": "Nature Geoscience",
+      "doi": "10.1038/s41561-019-0526-0",
+      "url": "https://doi.org/10.1038/s41561-019-0526-0",
+      "verified": true
+    },
+    {
+      "key": "ipcc2021a",
+      "authors": "IPCC",
+      "year": 2021,
+      "title": "Sixth Assessment Report, Working Group I, Chapter 5 (carbon and other cycles)",
+      "venue": "Intergovernmental Panel on Climate Change",
+      "doi": null,
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter05.pdf",
+      "verified": true
+    },
+    {
+      "key": "hugelius2014",
+      "authors": "Hugelius et al.",
+      "year": 2014,
+      "title": "Estimated stocks of circumpolar permafrost carbon with quantified uncertainty ranges and identified data gaps",
+      "venue": "Biogeosciences",
+      "doi": "10.5194/bg-11-6573-2014",
+      "url": "https://doi.org/10.5194/bg-11-6573-2014",
+      "verified": true
+    },
+    {
+      "key": "natali2019",
+      "authors": "Natali et al.",
+      "year": 2019,
+      "title": "Large loss of CO2 in winter observed across the northern permafrost region",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/s41558-019-0592-8",
+      "url": "https://doi.org/10.1038/s41558-019-0592-8",
+      "verified": true
+    },
+    {
+      "key": "hugelius2024",
+      "authors": "Hugelius et al.",
+      "year": 2024,
+      "title": "Permafrost Region Greenhouse Gas Budgets Suggest a Weak CO2 Sink and CH4 and N2O Sources, But Magnitudes Differ Between Top-Down and Bottom-Up Methods",
+      "venue": "Global Biogeochemical Cycles",
+      "doi": "10.1029/2023GB007969",
+      "url": "https://doi.org/10.1029/2023GB007969",
+      "verified": true
+    },
+    {
+      "key": "ramage2024",
+      "authors": "Ramage et al.",
+      "year": 2024,
+      "title": "The Net GHG Balance and Budget of the Permafrost Region (2000–2020) From Ecosystem Flux Upscaling",
+      "venue": "Global Biogeochemical Cycles",
+      "doi": "10.1029/2023GB007953",
+      "url": "https://doi.org/10.1029/2023GB007953",
+      "verified": true
+    },
+    {
+      "key": "natali2024",
+      "authors": "Natali et al.",
+      "year": 2024,
+      "title": "Arctic terrestrial carbon cycling",
+      "venue": "NOAA Arctic Report Card 2024",
+      "doi": "10.25923/0gpp-mn10",
+      "url": "https://arctic.noaa.gov/report-card/report-card-2024/arctic-terrestrial-carbon-cycling/",
+      "verified": true
+    },
+    {
+      "key": "nitzbon2024",
+      "authors": "Nitzbon et al.",
+      "year": 2024,
+      "title": "No respite from permafrost-thaw impacts in the absence of a global tipping point",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/s41558-024-02011-4",
+      "url": "https://doi.org/10.1038/s41558-024-02011-4",
+      "verified": true
+    },
+    {
+      "key": "brienen2015",
+      "authors": "Brienen et al.",
+      "year": 2015,
+      "title": "Long-term decline of the Amazon carbon sink",
+      "venue": "Nature",
+      "doi": "10.1038/nature14283",
+      "url": "https://doi.org/10.1038/nature14283",
+      "verified": true
+    },
+    {
+      "key": "fu2013",
+      "authors": "Fu et al.",
+      "year": 2013,
+      "title": "Increased dry-season length over southern Amazonia in recent decades and its implication for future climate projection",
+      "venue": "PNAS",
+      "doi": "10.1073/pnas.1302584110",
+      "url": "https://doi.org/10.1073/pnas.1302584110",
+      "verified": true
+    },
+    {
+      "key": "espinoza2024",
+      "authors": "Espinoza et al.",
+      "year": 2024,
+      "title": "The new record of drought and warmth in the Amazon in 2023 related to regional and global climatic features",
+      "venue": "Scientific Reports",
+      "doi": "10.1038/s41598-024-58782-5",
+      "url": "https://doi.org/10.1038/s41598-024-58782-5",
+      "verified": true
+    },
+    {
+      "key": "staal2018",
+      "authors": "Staal et al.",
+      "year": 2018,
+      "title": "Forest-rainfall cascades buffer against drought across the Amazon",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/s41558-018-0177-y",
+      "url": "https://doi.org/10.1038/s41558-018-0177-y",
+      "verified": true
+    },
+    {
+      "key": "zemp2017",
+      "authors": "Zemp et al.",
+      "year": 2017,
+      "title": "Self-amplified Amazon forest loss due to vegetation-atmosphere feedbacks",
+      "venue": "Nature Communications",
+      "doi": "10.1038/ncomms14681",
+      "url": "https://doi.org/10.1038/ncomms14681",
+      "verified": true
+    },
+    {
+      "key": "ipcc2021d",
+      "authors": "IPCC",
+      "year": 2021,
+      "title": "Sixth Assessment Report, Working Group I, Summary for Policymakers",
+      "venue": "Intergovernmental Panel on Climate Change",
+      "doi": null,
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+      "verified": true
+    },
+    {
+      "key": "ipcc2021e",
+      "authors": "IPCC",
+      "year": 2021,
+      "title": "Sixth Assessment Report, Working Group I, Chapter 8 (water cycle)",
+      "venue": "Intergovernmental Panel on Climate Change",
+      "doi": null,
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter08.pdf",
+      "verified": true
+    },
+    {
+      "key": "gatti2021",
+      "authors": "Gatti et al.",
+      "year": 2021,
+      "title": "Amazonia as a carbon source linked to deforestation and climate change",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-021-03629-6",
+      "url": "https://doi.org/10.1038/s41586-021-03629-6",
+      "verified": true
+    },
+    {
+      "key": "boulton2022",
+      "authors": "Boulton et al.",
+      "year": 2022,
+      "title": "Pronounced loss of Amazon rainforest resilience since the early 2000s",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/s41558-022-01287-8",
+      "url": "https://doi.org/10.1038/s41558-022-01287-8",
+      "verified": true
+    },
+    {
+      "key": "benyami2024",
+      "authors": "Ben-Yami et al.",
+      "year": 2024,
+      "title": "Uncertainties too large to predict tipping times of major Earth system components from historical data",
+      "venue": "Science Advances",
+      "doi": "10.1126/sciadv.adl4841",
+      "url": "https://doi.org/10.1126/sciadv.adl4841",
+      "verified": true
+    },
+    {
+      "key": "flores2024",
+      "authors": "Flores et al.",
+      "year": 2024,
+      "title": "Critical transitions in the Amazon forest system",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-023-06970-0",
+      "url": "https://doi.org/10.1038/s41586-023-06970-0",
+      "verified": true
+    },
+    {
+      "key": "prospero2020",
+      "authors": "Prospero et al.",
+      "year": 2020,
+      "title": "Characterizing and Quantifying African Dust Transport and Deposition to South America: Implications for the Phosphorus Budget in the Amazon Basin",
+      "venue": "Global Biogeochemical Cycles",
+      "doi": "10.1029/2020GB006536",
+      "url": "https://doi.org/10.1029/2020GB006536",
+      "verified": true
+    },
+    {
+      "key": "yu2015",
+      "authors": "Yu et al.",
+      "year": 2015,
+      "title": "The fertilizing role of African dust in the Amazon rainforest: A first multiyear assessment based on data from Cloud-Aerosol Lidar and Infrared Pathfinder Satellite Observations",
+      "venue": "Geophysical Research Letters",
+      "doi": "10.1002/2015GL063040",
+      "url": "https://doi.org/10.1002/2015GL063040",
+      "verified": true
+    },
+    {
+      "key": "leitefilho2021",
+      "authors": "Leite-Filho et al.",
+      "year": 2021,
+      "title": "Deforestation reduces rainfall and agricultural revenues in the Brazilian Amazon",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-021-22840-7",
+      "url": "https://doi.org/10.1038/s41467-021-22840-7",
+      "verified": true
+    },
+    {
+      "key": "berner2020",
+      "authors": "Berner et al.",
+      "year": 2020,
+      "title": "Summer warming explains widespread but not uniform greening in the Arctic tundra biome",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-020-18479-5",
+      "url": "https://doi.org/10.1038/s41467-020-18479-5",
+      "verified": true
+    },
+    {
+      "key": "dial2022",
+      "authors": "Dial et al.",
+      "year": 2022,
+      "title": "Sufficient conditions for rapid range expansion of a boreal conifer",
+      "venue": "Nature",
+      "doi": "10.1038/s41586-022-05093-2",
+      "url": "https://doi.org/10.1038/s41586-022-05093-2",
+      "verified": true
+    },
+    {
+      "key": "rotbarth2023",
+      "authors": "Rotbarth et al.",
+      "year": 2023,
+      "title": "Northern expansion is not compensating for southern declines in North American boreal forests",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-023-39092-2",
+      "url": "https://doi.org/10.1038/s41467-023-39092-2",
+      "verified": true
+    },
+    {
+      "key": "myerssmith2020",
+      "authors": "Myers-Smith et al.",
+      "year": 2020,
+      "title": "Complexity revealed in the greening of the Arctic",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/s41558-019-0688-1",
+      "url": "https://doi.org/10.1038/s41558-019-0688-1",
+      "verified": true
+    },
+    {
+      "key": "arc2026",
+      "authors": "Arctic Report Card",
+      "year": 2026,
+      "title": "Arctic Report Card 2026",
+      "venue": "arcticreportcard.org",
+      "doi": null,
+      "url": "https://arcticreportcard.org/",
+      "verified": true
+    },
+    {
+      "key": "berner2022",
+      "authors": "Berner & Goetz",
+      "year": 2022,
+      "title": "Satellite observations document trends consistent with a boreal forest biome shift",
+      "venue": "Global Change Biology",
+      "doi": "10.1111/gcb.16121",
+      "url": "https://doi.org/10.1111/gcb.16121",
+      "verified": true
+    },
+    {
+      "key": "phoenix2016",
+      "authors": "Phoenix & Bjerke",
+      "year": 2016,
+      "title": "Arctic browning: extreme events and trends reversing arctic greening",
+      "venue": "Global Change Biology",
+      "doi": "10.1111/gcb.13261",
+      "url": "https://doi.org/10.1111/gcb.13261",
+      "verified": true
+    },
+    {
+      "key": "zhu2016",
+      "authors": "Zhu et al.",
+      "year": 2016,
+      "title": "Greening of the Earth and its drivers",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/nclimate3004",
+      "url": "https://doi.org/10.1038/nclimate3004",
+      "verified": true
+    },
+    {
+      "key": "rantanen2022",
+      "authors": "Rantanen et al.",
+      "year": 2022,
+      "title": "The Arctic has warmed nearly four times faster than the globe since 1979",
+      "venue": "Communications Earth & Environment",
+      "doi": "10.1038/s43247-022-00498-3",
+      "url": "https://doi.org/10.1038/s43247-022-00498-3",
+      "verified": true
+    },
+    {
+      "key": "smith2022",
+      "authors": "Smith et al.",
+      "year": 2022,
+      "title": "Robust but weak winter atmospheric circulation response to future Arctic sea ice loss",
+      "venue": "Nature Communications",
+      "doi": "10.1038/s41467-022-28283-y",
+      "url": "https://doi.org/10.1038/s41467-022-28283-y",
+      "verified": true
+    },
+    {
+      "key": "cohen2020",
+      "authors": "Cohen et al.",
+      "year": 2020,
+      "title": "Divergent consensuses on Arctic amplification influence on midlatitude severe winter weather",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/s41558-019-0662-y",
+      "url": "https://doi.org/10.1038/s41558-019-0662-y",
+      "verified": true
+    },
+    {
+      "key": "francis2012",
+      "authors": "Francis & Vavrus",
+      "year": 2012,
+      "title": "Evidence linking Arctic amplification to extreme weather in mid-latitudes",
+      "venue": "Geophysical Research Letters",
+      "doi": "10.1029/2012GL051000",
+      "url": "https://doi.org/10.1029/2012GL051000",
+      "verified": true
+    },
+    {
+      "key": "francis2015",
+      "authors": "Francis & Vavrus",
+      "year": 2015,
+      "title": "Evidence for a wavier jet stream in response to rapid Arctic warming",
+      "venue": "Environmental Research Letters",
+      "doi": "10.1088/1748-9326/10/1/014005",
+      "url": "https://doi.org/10.1088/1748-9326/10/1/014005",
+      "verified": true
+    },
+    {
+      "key": "cohen2021",
+      "authors": "Cohen et al.",
+      "year": 2021,
+      "title": "Linking Arctic variability and change with extreme winter weather in the United States",
+      "venue": "Science",
+      "doi": "10.1126/science.abi9167",
+      "url": "https://doi.org/10.1126/science.abi9167",
+      "verified": true
+    },
+    {
+      "key": "barnes2013",
+      "authors": "Barnes",
+      "year": 2013,
+      "title": "Revisiting the evidence linking Arctic amplification to extreme weather in midlatitudes",
+      "venue": "Geophysical Research Letters",
+      "doi": "10.1002/grl.50880",
+      "url": "https://doi.org/10.1002/grl.50880",
+      "verified": true
+    },
+    {
+      "key": "blackport2020",
+      "authors": "Blackport & Screen",
+      "year": 2020,
+      "title": "Insignificant effect of Arctic amplification on the amplitude of midlatitude atmospheric waves",
+      "venue": "Science Advances",
+      "doi": "10.1126/sciadv.aay2880",
+      "url": "https://doi.org/10.1126/sciadv.aay2880",
+      "verified": true
+    },
+    {
+      "key": "blackport2019",
+      "authors": "Blackport et al.",
+      "year": 2019,
+      "title": "Minimal influence of reduced Arctic sea ice on coincident cold winters in mid-latitudes",
+      "venue": "Nature Climate Change",
+      "doi": "10.1038/s41558-019-0551-4",
+      "url": "https://doi.org/10.1038/s41558-019-0551-4",
+      "verified": true
+    },
+    {
+      "key": "ipcc2021c",
+      "authors": "IPCC",
+      "year": 2021,
+      "title": "Sixth Assessment Report, Working Group I, Chapter 10, Cross-Chapter Box 10.1",
+      "venue": "Intergovernmental Panel on Climate Change",
+      "doi": null,
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter10.pdf",
+      "verified": true
+    }
+  ]
+}

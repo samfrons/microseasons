@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use the data, models or lessons from Microseasons, please cite it as below."
+title: "Microseasons: an open almanac of living ground"
+type: software
+authors:
+  - family-names: Frons
+    given-names: Sam
+license: MIT
+repository-code: "https://github.com/samfrons/microseasons"
+url: "https://microseasons.xyz"
+abstract: >-
+  An open rebuilding of Japan's 72-microseason almanac as a shared record:
+  a calendar maker that drafts any place's 72 seasons from public weather and
+  wildlife records, an observatory that sets satellite, weather, soil and
+  citizen records side by side, an open design for a living installation of
+  microbial fuel cells, and a classroom programme. Every figure is labelled as
+  measured, modelled, from the literature or assumed.
+keywords:
+  - phenology
+  - microseasons
+  - citizen science
+  - microbial fuel cells
+  - education
+  - climate

@@ -18,6 +18,7 @@ import { measures, type Measures, type Units } from '@/lib/almanac/units';
 import { ACID, INK, INK_2, LINE, SOFT } from '@/lib/design';
 import { useMakerStore } from '@/store/useMakerStore';
 import { EarthDisc, loadWarming, warmGround, type Ground, type WarmingGrid } from './EarthDisc';
+import { ResearchLinks } from './ResearchLinks';
 import { button, label } from './ui';
 
 /**
@@ -595,6 +596,7 @@ export function Ties({ placeName, units }: { placeName: string; units: Units }) 
           </li>
         ))}
       </ol>
+      <ResearchLinks part="ties" lead="The map stops at the two calendars drifting apart. What follows for the birds and their food has been studied in single woods, and is in the research notes, with how firm each step is:" />
 
       <div className={COLUMNS}>
         <figure ref={figure} className="m-0 min-w-0 lg:sticky" style={{ top: pinTop }}>

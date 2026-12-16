@@ -135,6 +135,7 @@ export function SiteFooter() {
             </p>
             <ul className="space-y-2.5 text-[15px]">
               {[
+                ['/overview', 'Overview of every part'],
                 ['/generate', 'Make my calendar'],
                 ['/calendar', 'The calendar'],
                 ['/observatory', 'Observatory'],
@@ -143,6 +144,7 @@ export function SiteFooter() {
                 ['/standing-calendar', 'Standing version'],
                 ['/about', 'About'],
                 ['/living-rhythms', 'A world out of sync'],
+                ['/loop', 'The Microseasons cycle'],
                 ['/classroom', 'Classroom programme'],
               ].map(([href, label]) => (
                 <li key={href}>

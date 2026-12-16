@@ -1,13 +1,14 @@
 /**
- * What each of the three models is asked, and the shape of its answer.
+ * What the model is asked at each of the three steps, and the shape of its
+ * answer. Which model does each step is set in models.ts.
  *
- *   plan   Claude Opus    reads the whole year for the place once and decides
+ *   plan   reads the whole year for the place once and decides
  *                         what each of the 72 spans is named after, the 24
  *                         term names and the calendar's colours. The one step
  *                         that needs the whole year in view at once.
- *   write  Claude Sonnet  words the entries, 18 spans at a time, four passes
+ *   write  words the entries, 18 spans at a time, four passes
  *                         side by side, each given only its own rows.
- *   check  Claude Haiku   reads each pass against its rows and lists entries
+ *   check  reads each pass against its rows and lists entries
  *                         that claim something the record does not show.
  *
  * A model run on the owner's own machine (ollamaWriters.ts) is given the same
@@ -17,6 +18,7 @@ import { z } from 'zod';
 import { sheet, placeLine } from './sheet';
 import type { CalendarPlan, Portrait, Season } from './types';
 import { measures, unitsFor } from './units';
+import { VOICE_RULES, type Voice } from './voices';
 
 const KINDS = ['weather', 'light', 'plant', 'animal', 'water', 'sky', 'people'] as const;
 
@@ -128,7 +130,7 @@ const EXAMPLES = `Three entries from the Berlin calendar, to show the manner (do
 - name "Nightingales in the dark" · line "A cold snap, but the nightingales sing all night in the thickets." · basis "Common nightingale recorded; mean 11.4 °C"
 - name "The hard frost" · line "Twelve below at night. Long-tailed tits move in small bands through the bare hedges." · basis "Long-tailed tit recorded; low −12 °C"`;
 
-export function writePrompt(p: Portrait, plan: CalendarPlan, ids: number[], fixes?: { season: Season; problem: string }[]): string {
+export function writePrompt(p: Portrait, plan: CalendarPlan, ids: number[], fixes?: { season: Season; problem: string }[], voice: Voice = 'plain'): string {
   const first = ids[0];
   const last = ids[ids.length - 1];
   const planned = plan.subjects
@@ -158,8 +160,47 @@ For each span give:
 - basis: in English and terse, the record the entry rests on, e.g. "Giant cicada recorded, peak; highs near ${measures(unitsFor(p.place.countryCode)).hot}", or "Local knowledge: maize harvest" where the plan said so.
 
 Keep each planned subject. If the rows you were given contradict it, follow the rows and say what you changed in the basis.
-
+${VOICE_RULES[voice] ? `\n${VOICE_RULES[voice]}\n` : ''}
 ${EXAMPLES}${unitsFor(p.place.countryCode) === 'us' ? '\n(The Berlin examples are in °C and mm because Berlin is. This calendar keeps to its own units.)' : ''}`;
+}
+
+/** Three other wordings for one entry its owner wants written again. */
+export const OptionsSchema = z.object({
+  options: z.array(z.object({ name: z.string(), english: z.string(), line: z.string(), basis: z.string() })).describe('Exactly three.'),
+});
+
+/** How the owner asked: the same subject worded afresh, another record from the same days, or their own hint. */
+export type RewordWay = 'wordings' | 'record' | 'steer';
+
+export function rewordPrompt(p: Portrait, plan: CalendarPlan, season: Season, way: RewordWay, hint = '', voice: Voice = 'plain'): string {
+  const id = season.id;
+  const near = [((id + 70) % 72) + 1, (id % 72) + 1].map((n) => plan.subjects[n - 1]).filter(Boolean);
+  const task =
+    way === 'record'
+      ? `Give three other entries for this span, each named after a DIFFERENT thing that the records show for these days: another species within its recorded spans, the weather row, the length of the day, a turning point or a holiday. Do not reuse the present subject, and do not reuse what the neighbouring spans are named after (${near.map((n) => `${n.id}: ${n.subject}`).join('; ')}).`
+      : way === 'steer'
+        ? `Its owner, who lives there, asks for it to be written again with this in mind: "${hint}". Treat that as local knowledge from a resident: use it where it is plausible for this place and these days, and say "Local knowledge (owner's note)" in the basis alongside any record you also use. If the note asks for something the records contradict (frost in a span with none, a species far outside its recorded spans), keep to the records and say so in the basis. Give three wordings that differ from each other.`
+        : `Give three other wordings of the same subject, resting on the same records. Make the three differ from each other and from the present entry: a different verb, a different detail from the row, a different angle on the same thing.`;
+
+  return `${sheet(p, [id])}
+
+THE CALENDAR
+"${plan.title}", written in ${plan.language}. ${plan.character}
+
+THE ENTRY TO WRITE AGAIN
+span ${id} · term "${plan.terms[Math.floor((id - 1) / 3)]?.name ?? ''}" · planned subject: ${plan.subjects[id - 1]?.subject ?? ''}
+present name "${season.name}" · line "${season.line}" · basis "${season.basis}"
+
+${task}
+
+For each of the three give:
+- name: in ${plan.language}, a short plain phrase, two to seven words, that names a thing and what it does. Concrete nouns and verbs; no "season of", no abstractions. Use the common local name of a species, never the scientific one.
+- english: the name in English${plan.language.toLowerCase() === 'english' ? ' (the calendar is in English, so repeat the name)' : ''}.
+- line: one sentence in ${plan.language}, at most 25 words, saying what a person there would see, hear or feel in these days. Say figures the way a person there would say them, in the units of the records above and in no others.
+- basis: in English and terse, the record this wording rests on.
+
+Claim nothing the records for this span do not show.
+${VOICE_RULES[voice] ? `\n${VOICE_RULES[voice]}\n` : ''}`;
 }
 
 export function checkPrompt(p: Portrait, ids: number[], seasons: Season[]): string {

@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Fold } from '@/components/Commons/Fold';
-import { ACID, INK, INK_2, LINE, SOFT } from '@/lib/design';
+import { ACID, INK, INK_2, SOFT } from '@/lib/design';
 import { writeByRules } from '@/lib/almanac/rules';
 import type { MakeEvent, Place, Portrait } from '@/lib/almanac/types';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
@@ -21,7 +21,7 @@ import { InstantCalendar } from './InstantCalendar';
 import { PlaceSearch } from './PlaceSearch';
 import { unitsFor } from '@/lib/almanac/units';
 import { PortraitView } from './PortraitView';
-import { YearWheel } from './YearWheel';
+import { WritingPanel } from './WritingPanel';
 import { button, field, label, primary } from './ui';
 
 /** True while this tab is receiving a calendar; outlives a redraw of the page. */
@@ -68,6 +68,8 @@ export function Maker({
   const router = useRouter();
   const place = useMakerStore((s) => s.place);
   const setPlace = useMakerStore((s) => s.setPlace);
+  const example = useMakerStore((s) => s.example);
+  const showExample = useMakerStore((s) => s.showExample);
   const language = useMakerStore((s) => s.language);
   const setLanguage = useMakerStore((s) => s.setLanguage);
   const user = useAuthStore((s) => s.user);
@@ -81,8 +83,11 @@ export function Maker({
     const linked = placeFromAddress(window.location.search);
     const kept = useMakerStore.getState().place;
     if (linked && (!kept || kept.latitude !== linked.latitude || kept.longitude !== linked.longitude)) setPlace(linked);
+    // Nothing named and nothing remembered: open on Berlin, where the project is, so there is always a calendar, its
+    // turning points and its ties to other places to look at. It is marked as an example and not kept on the device.
+    else if (!linked && !kept) showExample(EXAMPLE_PLACES[0]);
     setMounted(true);
-  }, [setPlace]);
+  }, [setPlace, showExample]);
 
   const basics = useMakerStore((s) => s.basics);
   const nature = useMakerStore((s) => s.nature);
@@ -100,8 +105,8 @@ export function Maker({
   useEffect(() => {
     if (!mounted || !place) return;
     loadRecords();
-    // The address always names the place on show, so it can be copied or bookmarked.
-    window.history.replaceState(null, '', addressFor(place) + window.location.hash);
+    // The address always names the place a visitor chose, so it can be copied or bookmarked. The example leaves it alone.
+    if (!useMakerStore.getState().example) window.history.replaceState(null, '', addressFor(place) + window.location.hash);
     setCopied(false);
     if (justPicked.current) {
       justPicked.current = false;
@@ -126,6 +131,40 @@ export function Maker({
   );
   const made = useMemo(() => (portrait && (portrait.climate || portrait.nature) ? writeByRules(portrait) : null), [portrait]);
 
+  // Arriving on a link to one part of a place's page (/generate#ties, from the research notes): that part is not on
+  // the page until the records are, so the browser could not go to it. Go there once it is, and keep it in place
+  // while the parts above it are still arriving and pushing it down, until the reader begins to move.
+  const touched = useRef(false);
+  useEffect(() => {
+    const stop = () => {
+      touched.current = true;
+    };
+    const signs = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    signs.forEach((e) => window.addEventListener(e, stop, { passive: true, once: true }));
+    return () => signs.forEach((e) => window.removeEventListener(e, stop));
+  }, []);
+  const ready = !!made;
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    const box = result.current;
+    if (!ready || !id || !box || touched.current) return;
+    const go = () => {
+      const el = touched.current ? null : document.getElementById(id);
+      if (!el || !box.contains(el)) return;
+      if (el instanceof HTMLDetailsElement) el.open = true;
+      el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    go();
+    // The comparison with the past and the map of ties come a little later, each making the page above longer.
+    const watch = new ResizeObserver(go);
+    watch.observe(box);
+    const end = window.setTimeout(() => watch.disconnect(), 20000);
+    return () => {
+      watch.disconnect();
+      window.clearTimeout(end);
+    };
+  }, [ready]);
+
   const accounts = isSupabaseConfigured();
   const nothing = !!basics && basics.climate === null && nature === null;
   const local = basics?.language.name ?? 'English';
@@ -149,7 +188,7 @@ export function Maker({
       return;
     }
     receiving = true;
-    setRun({ status: 'running', stage: 'gather', plan: null, seasons: [] });
+    setRun({ status: 'running', stage: 'gather', plan: null, seasons: [], order: [] });
     requestAnimationFrame(() => progress.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
     try {
       const res = await fetch('/api/calendar/make', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ place, language: chosen }) });
@@ -181,7 +220,7 @@ export function Maker({
             if (e.type === 'plan') return { ...r, plan: e.plan };
             const seasons = [...r.seasons];
             seasons[e.season.id - 1] = e.season;
-            return { ...r, seasons };
+            return { ...r, seasons, order: [...r.order, e.season.id] };
           });
         }
       };
@@ -201,20 +240,6 @@ export function Maker({
     }
   }
 
-  const written = run.status === 'running' ? run.seasons.filter(Boolean).length : 0;
-  const stageText =
-    run.status !== 'running'
-      ? ''
-      : run.stage === 'gather'
-        ? 'Reading the records for this place'
-        : run.stage === 'plan'
-          ? 'Planning the whole year'
-          : run.stage === 'save'
-            ? 'Saving your calendar'
-            : written < 72
-              ? 'Writing the 72 entries'
-              : 'Checking each entry against the records';
-
   return (
     <>
       <div className="grid min-w-0 grid-cols-1 items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
@@ -232,6 +257,12 @@ export function Maker({
 
       {mounted && place && (
         <section ref={result} className="mt-14 min-w-0 scroll-mt-24 lg:mt-20" aria-labelledby="place-name">
+          {example && (
+            <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2" style={{ margin: '0 0 16px', fontSize: 15, lineHeight: 1.45, color: INK_2 }}>
+              <span style={{ ...label, background: ACID, color: INK, borderRadius: 999, padding: '6px 12px', whiteSpace: 'nowrap' }}>Shown as an example</span>
+              <span className="min-w-0">Berlin, where this project is. Search above for your own place.</span>
+            </p>
+          )}
           <p style={{ ...label, margin: 0, color: INK_2 }}>
             {[place.region, place.country].filter(Boolean).join(', ')} · {Math.abs(place.latitude).toFixed(2)}° {place.latitude >= 0 ? 'N' : 'S'}, {Math.abs(place.longitude).toFixed(2)}° {place.longitude >= 0 ? 'E' : 'W'}
           </p>
@@ -318,47 +349,11 @@ export function Maker({
             </div>
           )}
 
-          {basics && run.status === 'running' && (
-            <div ref={progress} className="grid min-w-0 scroll-mt-28 grid-cols-1 items-center gap-x-8 gap-y-8 lg:grid-cols-2" style={{ background: run.plan?.design.paper ?? SOFT, borderRadius: 16, padding: 'clamp(20px, 4vw, 40px)', transition: 'background 600ms' }}>
-              <div className="min-w-0">
-                <p role="status" className="tabular-nums" style={{ ...label, margin: 0, color: INK }}>
-                  <span className="ms-wait mr-2 inline-block h-2 w-2 rounded-full align-middle" style={{ background: INK }} />
-                  {stageText}
-                  {run.stage !== 'gather' && run.stage !== 'plan' ? ` · ${written} of 72` : ''}
-                </p>
-                <h3 className="text-[clamp(1.8rem,4vw,3rem)] [overflow-wrap:anywhere]" style={{ fontWeight: 400, letterSpacing: '-0.035em', lineHeight: 1.05, margin: '16px 0 0' }}>
-                  {run.plan?.title ?? `A calendar for ${place.name}`}
-                </h3>
-                {run.plan && <p style={{ margin: '14px 0 0', maxWidth: '56ch', fontSize: 17, lineHeight: 1.55, color: INK }}>{run.plan.character}</p>}
-                <div aria-hidden className="mt-6 h-1 w-full overflow-hidden rounded-full" style={{ background: LINE }}>
-                  <div className="h-full" style={{ width: `${Math.max(4, (written / 72) * 100)}%`, background: INK, transition: 'width 400ms' }} />
-                </div>
-                <p style={{ margin: '14px 0 0', fontSize: 14, lineHeight: 1.5, color: INK_2 }}>
-                  {run.minutes ? `This takes about ${run.minutes} minutes. ` : ''}You can leave this page. The calendar is saved to your account when it is finished.
-                </p>
-              </div>
-              <div className="min-w-0">
-                <YearWheel
-                  spans={basics.spans}
-                  entries={Array.from({ length: 72 }, (_, i) => run.seasons[i])}
-                  accent={run.plan?.design.accent ?? ACID}
-                  centre={
-                    <>
-                      <p className="text-[clamp(2rem,8vw,3.6rem)] tabular-nums" style={{ margin: 0, lineHeight: 1, letterSpacing: '-0.04em' }}>{written}</p>
-                      <p style={{ ...label, margin: '6px 0 0', color: INK_2 }}>of 72 written</p>
-                      <p className="text-[clamp(0.8rem,2.4vw,1.05rem)] [overflow-wrap:anywhere]" style={{ margin: '8px 0 0', lineHeight: 1.25, minHeight: '2.5em' }}>
-                        {[...run.seasons].reverse().find(Boolean)?.name ?? ''}
-                      </p>
-                    </>
-                  }
-                />
-              </div>
-            </div>
-          )}
+          {basics && run.status === 'running' && <WritingPanel ref={progress} placeName={place.name} spans={basics.spans} run={run} model={writer === 'model'} />}
 
           {basics && (
             <Fold
-              className="mt-10"
+              className="mt-10 scroll-mt-24"
               id="records"
               title={`The records for ${place.name}`}
               note="Ten years of weather in a chart, the turning points of its year, what has been seen living there, and its public holidays."

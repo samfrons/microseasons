@@ -19,6 +19,7 @@ import { succession } from '@/lib/succession';
 import { RELIABILITY, lookFor, modelVoltage, V_PLATEAU, observatory, type Place, type PlaceKey } from '@/lib/observatory';
 import { drawScreen, kindAt } from '@/lib/screenArt';
 import { microseasons } from '@/data/microseasons';
+import { YEAR_STOPS } from '@/lib/yearColour';
 import { FirstFrames, tuneRenderer, useReducedMotion } from '@/components/Model/SceneKit';
 import { probeTier } from '@/lib/three/materials';
 
@@ -28,10 +29,7 @@ import { probeTier } from '@/lib/three/materials';
  * leans a little toward its own microseason's colour from the calendar. A
  * design choice, not a measured pigment.
  */
-const YEAR: [number, string][] = [
-  [0, '#b9c6cb'], [9, '#c9cfa4'], [18, '#9dbb6c'], [29, '#4f8f58'], [39, '#7f9448'],
-  [48, '#b98f4c'], [55, '#9c5f44'], [63, '#807c80'], [72, '#b9c6cb'],
-];
+const YEAR = YEAR_STOPS;
 const PALETTE = microseasons.slice(0, 72).map((m, i) => {
   const k = YEAR.findIndex(([at]) => at > i);
   const [a0, c0] = YEAR[k - 1];

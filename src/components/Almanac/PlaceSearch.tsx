@@ -7,6 +7,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { INK, INK_2, LINE, SOFT } from '@/lib/design';
 import type { Place } from '@/lib/almanac/types';
+import { ACID } from '@/lib/design';
 import { button, field, label } from './ui';
 
 const describe = (p: Place) => [p.region, p.country].filter(Boolean).join(', ');
@@ -20,6 +21,7 @@ export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) 
   const [note, setNote] = useState<string | null>(null);
   const listId = useId();
   const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
 
   // Ask for matches a quarter of a second after the last keystroke.
   useEffect(() => {
@@ -69,7 +71,13 @@ export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) 
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') setOpen(false);
-    if (!open || !results.length) return;
+    if (!open || !results.length) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        lookUp();
+      }
+      return;
+    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActive((a) => (a + 1) % results.length);
@@ -81,6 +89,29 @@ export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) 
       pick(results[active]);
     }
   };
+
+  /** The button beside the box, and Enter with no list open: look the name up and take its first match. */
+  const lookUp = async () => {
+    const q = query.trim();
+    if (q.length < 2) {
+      input.current?.focus();
+      setNote('Type the name of your town first.');
+      return;
+    }
+    setBusy(true);
+    setNote(null);
+    try {
+      const res = await fetch(`/api/calendar/places?q=${encodeURIComponent(q)}`);
+      const data = (await res.json()) as { places: Place[]; error?: string };
+      if (data.places[0]) pick(data.places[0]);
+      else setNote(data.error ?? 'No town found by that name. Try the nearest larger one.');
+    } catch {
+      setNote('The place search did not answer. Try again in a moment.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const go = () => (open && results.length ? pick(results[active]) : lookUp());
 
   const here = () => {
     if (!navigator.geolocation) {
@@ -117,6 +148,7 @@ export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) 
       </label>
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
+          ref={input}
           id={`${listId}-input`}
           role="combobox"
           aria-expanded={open && results.length > 0}
@@ -130,11 +162,11 @@ export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) 
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => results.length && setOpen(true)}
           onKeyDown={onKey}
-          style={field}
+          style={{ ...field, borderColor: INK }}
           className="min-w-0 flex-1"
         />
-        <button type="button" onClick={here} disabled={busy} style={{ ...button, opacity: busy ? 0.5 : 1 }}>
-          Use where I am
+        <button type="button" onClick={go} disabled={busy} style={{ ...button, minHeight: 48, padding: '0 24px', background: ACID, opacity: busy ? 0.5 : 1 }}>
+          Show my place →
         </button>
       </div>
       {open && results.length > 0 && (
@@ -167,16 +199,18 @@ export function PlaceSearch({ onPick, examples = [] }: { onPick: (place: Place) 
       <p role="status" style={{ margin: '10px 0 0', minHeight: 22, fontSize: 14, color: INK_2 }}>
         {busy ? 'Looking…' : note}
       </p>
-      {examples.length > 0 && (
-        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
-          <span style={{ ...label, color: INK_2 }}>Or try</span>
-          {examples.map((p) => (
-            <button key={p.name} type="button" onClick={() => pick(p)} style={{ ...button, background: '#fff' }}>
-              {p.name}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* One row to swipe on a phone, so the box and its button stay in the first screen. */}
+      <div className="-mx-1 mt-1 flex min-w-0 items-center gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible [&>*]:flex-none">
+        <button type="button" onClick={here} disabled={busy} style={{ ...button, opacity: busy ? 0.5 : 1 }}>
+          Use where I am
+        </button>
+        {examples.length > 0 && <span style={{ ...label, color: INK_2 }}>Or try</span>}
+        {examples.map((p) => (
+          <button key={p.name} type="button" onClick={() => pick(p)} style={{ ...button, background: '#fff' }}>
+            {p.name}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

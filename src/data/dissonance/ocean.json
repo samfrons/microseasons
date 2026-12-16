@@ -1,0 +1,2342 @@
+{
+  "entries": [
+    {
+      "slug": "baltic-sea-short-of-oxygen",
+      "name": "The Baltic Sea running short of oxygen",
+      "system": "ocean",
+      "kind": "pressure",
+      "oneLine": "A third of the central Baltic's floor is short of oxygen, cod and western herring are failing, and nutrients washed from farmland and towns are the main cause.",
+      "figure": {
+        "value": "about 34%",
+        "label": "of the central Baltic's bottom area low in oxygen in 2025 (preliminary); about 21% had none",
+        "ref": "hansson2026",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "The Baltic is a brackish sea lying in permanent layers. Its deep basins are aired only by occasional large inflows of salty North Sea water. Cod eggs need that salt and oxygen in the deep water. Western Baltic herring come into coastal lagoons to spawn when the water reaches about 3.5 to 4.5 °C in spring. Blue-green algae form surface scums in July and August.",
+      "keptBy": "Inflows through the Danish Straits, which come and go from decade to decade, and cold winters that held the herring back until spring. Low oxygen has come and gone here for about 8,000 years.",
+      "outOfStep": "Low-oxygen bottom water has spread tenfold over 115 years, mainly because of nutrients from land, with warming adding to it in the last two decades. The warm season has lengthened: days with surface water at 17 °C or more rose from 29 in 1982 to 56 in 2014. After warm winters herring hatch early and over a long period, and fewer young survive. Cod are thin, trapped between warm shallows and airless depths.",
+      "drivers": [
+        "Nitrogen and phosphorus from land",
+        "Warmer water and milder winters",
+        "Phosphorus released from airless sediments",
+        "Fishing"
+      ],
+      "tempo": "cumulative",
+      "reach": "region",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Sediments without oxygen release stored phosphorus, an order of magnitude more than people now put in, which feeds further blooms of blue-green algae: a loop researchers call a vicious circle.",
+          "level": "causal",
+          "refs": [
+            "conley2009",
+            "vahtera2007"
+          ]
+        },
+        "second": {
+          "text": "As low-oxygen areas grew fivefold over 20 years, cod became thinner, probably through crowding into the water that was left; western Baltic cod lost half of a measure of liver reserves in ten years.",
+          "level": "correlation",
+          "refs": [
+            "casini2016",
+            "receveur2022"
+          ]
+        },
+        "third": {
+          "text": "Scientists advised zero catch for both cod stocks and for western spring-spawning herring. In simulations, good conditions return to most basins only if the agreed nutrient cuts are met, on a horizon running to 2200.",
+          "level": "modelled",
+          "refs": [
+            "fishsec2025",
+            "murray2019"
+          ]
+        }
+      },
+      "affected": "Cod, herring and the animals of the sea floor; people who fish the Baltic for a living or for sport; people on the coast in summer when scums of blue-green algae form.",
+      "travels": "Nutrients travel down rivers from farmland and towns across the whole catchment. Phosphorus already stored in the sediment keeps the loop running long after inputs fall; one reconstruction expected no improvement yet from the cuts of recent decades.",
+      "amplifies": "Airless sediments give back phosphorus, which feeds the algae whose decay uses up more oxygen. Hydrogen sulphide around Gotland is at record levels.",
+      "dampens": "The countries around the sea have cut nutrient and pollutant inputs together, and top predators have returned. Salty inflows still arrive.",
+      "tipping": "A statistical study judges western Baltic cod to be beyond a tipping point, in a state of low productivity. A second study says recovery is unlikely through fishing limits alone.",
+      "surprise": "The salty inflows that air the deep water have not become rarer, whatever is often said. And the strong inflow of 2014 helped for a shorter time than the weaker one of 2003.",
+      "claims": [
+        {
+          "text": "In 2025 about 21% of the central Baltic's bottom area had no oxygen and about 34% was low in oxygen, counting that 21%. These are preliminary figures from the Swedish yearly survey.",
+          "level": "observed",
+          "refs": [
+            "hansson2026"
+          ]
+        },
+        {
+          "text": "Nutrients from land are the main cause of the tenfold spread of low-oxygen water over 115 years; rising temperature has added to it.",
+          "level": "causal",
+          "refs": [
+            "carstensen2014"
+          ]
+        },
+        {
+          "text": "After warm winters western Baltic herring hatch early and over a long period, and fewer juveniles follow. Loss of shallow spawning beds is named as a second major driver.",
+          "level": "correlation",
+          "refs": [
+            "polte2021",
+            "moyano2022"
+          ]
+        },
+        {
+          "text": "Large inflows of North Sea water show no long-term trend in frequency or strength in a record back to 1887. The oxygen they carry in is only 10 to 20% of what reaches the central basin.",
+          "level": "observed",
+          "refs": [
+            "mohrholz2018",
+            "neumann2017"
+          ]
+        },
+        {
+          "text": "The season in which the water carries a set amount of algae doubled, from about 110 days in 1998 to 220 in 2013.",
+          "level": "observed",
+          "refs": [
+            "kahru2016"
+          ]
+        },
+        {
+          "text": "How much of the decline of cod and herring is due to fishing and how much to the environment is disputed, which decides whether zero-catch advice can work.",
+          "level": "plausible",
+          "refs": [
+            "receveur2022",
+            "mollmann2021"
+          ]
+        }
+      ],
+      "evidenceEnds": "The link from low oxygen to thin cod is a correlation, and the tipping-point finding is a statistical model. The 2025 oxygen figures are preliminary. Nobody has shown how long recovery would take in the sea: the horizon of 2200 comes from simulations. The Baltic states' own 2023 assessment was not read for these notes.",
+      "weakFit": "This record is three things at once. The herring part is a true timing mismatch. The longer warm season is a steady trend. The main story, oxygen loss, is added nutrients feeding a loop that may not reverse. And low oxygen is old here; only its extent is new.",
+      "berlin": {
+        "visible": true,
+        "note": "The Baltic coast is a few hours north. The yearly oxygen survey and the catch advice are public, and that advice decides whether Baltic cod and western herring reach a fish counter. Algae scums form in July and August."
+      },
+      "distant": [
+        {
+          "place": "North Sea and Danish Straits",
+          "text": "Large inflows of salty North Sea water are the only source of fresh oxygen for the deep central basins.",
+          "level": "observed"
+        },
+        {
+          "place": "Farmland and towns across the catchment",
+          "text": "Nitrogen and phosphorus carried down by rivers feed the blooms whose decay uses up the oxygen.",
+          "level": "causal"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "SMHI Baltic oxygen survey",
+          "measures": "Extent of bottom water with no oxygen and with low oxygen in the Baltic, each year since 1960",
+          "url": "https://www.smhi.se/publikationer-fran-smhi/sok-publikationer/2026-11-03-oxygen-survey-in-the-baltic-sea-2025---extent-of-anoxia-and-hypoxia-1960-2025",
+          "access": "Free yearly report",
+          "api": null
+        },
+        {
+          "name": "HELCOM Map and Data Service",
+          "measures": "Maps and data behind the Baltic states' assessments, and loads of nutrients carried in by rivers",
+          "url": "https://helcom.fi/baltic-sea-trends/data-maps/",
+          "access": "Free; map services that programs can call (OGC and ArcGIS REST) are named on the page",
+          "api": "https://helcom.fi/baltic-sea-trends/data-maps/"
+        },
+        {
+          "name": "Copernicus Marine Service",
+          "measures": "Analyses of sea temperature, salinity, oxygen and chlorophyll, the Baltic included; individual product names were not checked",
+          "url": "https://help.marine.copernicus.eu/en/articles/7949409-copernicus-marine-toolbox-introduction",
+          "access": "Free with an account; a command-line and Python toolbox is the supported way for programs to fetch data",
+          "api": "https://help.marine.copernicus.eu/en/articles/7949409-copernicus-marine-toolbox-introduction"
+        },
+        {
+          "name": "ICES fish surveys and stock advice",
+          "measures": "Trawl surveys and the yearly scientific advice on how much of each stock can be caught",
+          "url": "https://www.ices.dk/data/tools/Pages/WebServices.aspx",
+          "access": "Free; the provider says it offers web services that programs can call",
+          "api": "https://www.ices.dk/data/tools/Pages/WebServices.aspx"
+        }
+      ],
+      "lead": {
+        "text": "Cutting nitrogen and phosphorus from farms and towns across the whole catchment, under the plan the Baltic states have already agreed; zero catch and spawning-season closures in the meantime.",
+        "actor": 6
+      },
+      "perceptible": "A third of the nearest sea's floor short of oxygen, shown as a second, slower weather report beneath the daily one, with the herring's spawning date set against a winter that never got cold."
+    },
+    {
+      "slug": "north-sea-plankton-sandeels-seabirds",
+      "name": "North Sea plankton, sandeels and seabirds out of step",
+      "system": "ocean",
+      "kind": "timing",
+      "oneLine": "In the North Sea, plankton, young sandeels and the seabirds that feed on them have shifted their spring timing by different amounts as the water warmed.",
+      "figure": {
+        "value": "2 of 129",
+        "label": "species groups for which every test of harmful, warming-driven mismatch has been made, in a review of 109 papers",
+        "ref": "samplonius2021",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "In temperate seas the young of fish depend on a short spring pulse of plankton. Larval cod survive according to the size, timing and amount of their prey. Kittiwakes, puffins, guillemots, razorbills and shags raise their chicks on young sandeels, which must have grown to a useful size by the middle of chick-rearing.",
+      "keptBy": "Each side follows its own cue. At one Scottish site sandeels hatch according to how fast the sea cools through autumn and winter, while their plankton prey follow February temperature. Scatter from year to year was always large.",
+      "outOfStep": "A survey of 66 plankton groups from 1958 to 2002 found they had shifted their seasons by different amounts. Over 24 years in one food web, the date young sandeels reached a useful length became later; seabirds bred later too, but not by enough, so each fish brought to a chick carried less energy. The prey changed as well: warm-water plankton animals moved north by more than 10 degrees of latitude, and plant-plankton production fell between 1988 and 2013.",
+      "drivers": [
+        "Warming sea, stepping up in 1988-89",
+        "Different cues for predator and prey",
+        "Sandeel fishing near seabird colonies",
+        "Less plant plankton"
+      ],
+      "tempo": "seasonal",
+      "reach": "region",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Sandeels are smaller when chicks need them most, so each carries less energy. In 2004 guillemots at one colony fed their chicks mainly sprat, and breeding success was greatly reduced.",
+          "level": "observed",
+          "refs": [
+            "burthe2012",
+            "wanless2005"
+          ]
+        },
+        "second": {
+          "text": "Kittiwake breeding success at colonies near the sandeel fishery fell from 52% to 23% while it operated, and poor years went with warm winters. It rose by about 10% after the closure, with wide uncertainty.",
+          "level": "correlation",
+          "refs": [
+            "searle2023",
+            "frederiksen2004"
+          ]
+        },
+        "third": {
+          "text": "Projections show the gap widening with further warming, and the loss of the fat-rich cold-water plankton animal that northern food webs rely on is predicted to spread to Iceland and the Faroes this century.",
+          "level": "modelled",
+          "refs": [
+            "regnier2019",
+            "frederiksen2013"
+          ]
+        }
+      },
+      "affected": "Kittiwakes, puffins, guillemots and other seabirds; sandeels and larval cod; the industrial sandeel fishery, closed in English and all Scottish waters by decisions taken in March 2024 and upheld for Scotland by an arbitration tribunal in 2025.",
+      "travels": "The effect moves up the food web within one season, and north over decades as cold-water plankton retreats. Northern, fish-eating, surface-feeding seabirds show the strongest declines in breeding.",
+      "amplifies": "Fishing takes the same sandeels the birds need, and a small loss of length is a larger loss of energy per fish.",
+      "dampens": "Birds can switch prey and other factors can make up the difference; one plankton study argues the mismatch idea has been stretched to seas where it does not hold.",
+      "tipping": "One study finds that warming moved the North Sea into a different regime, favouring jellyfish in the plankton and crabs, shrimps and scavengers on the sea bed.",
+      "surprise": "The sandeel date moved later, not earlier. And a model of larval cod found much higher survival in warm years, which sits awkwardly beside the weaker North Sea cod recruitment actually seen in warm years.",
+      "claims": [
+        {
+          "text": "Plankton groups have shifted their seasonal timing by different amounts since 1958.",
+          "level": "observed",
+          "refs": [
+            "edwards2004"
+          ]
+        },
+        {
+          "text": "Harm to North Sea fish stocks from plankton mismatch is not demonstrated. Fewer young cod join the stock in warm years, but this cannot be separated cleanly from overfishing, as the same studies say.",
+          "level": "correlation",
+          "refs": [
+            "olsen2011",
+            "beaugrand2003"
+          ]
+        },
+        {
+          "text": "A review of 109 papers on 129 groups of species found that all five tests needed to show harmful, warming-driven mismatch had been made for only two, and concluded that a robust evidence base is lacking.",
+          "level": "observed",
+          "refs": [
+            "samplonius2021"
+          ]
+        },
+        {
+          "text": "Seabirds around the world have not moved their breeding dates to follow sea temperature.",
+          "level": "observed",
+          "refs": [
+            "keogan2018"
+          ]
+        },
+        {
+          "text": "Kittiwakes bred somewhat better after the sandeel fishery near their colonies was closed. This is a before-and-after comparison, and its authors call the uncertainty wide.",
+          "level": "correlation",
+          "refs": [
+            "searle2023"
+          ]
+        },
+        {
+          "text": "Cod spawning in the northern and central North Sea and the Irish Sea moved earlier by 0.9 to 2.4 weeks per decade over three decades.",
+          "level": "observed",
+          "refs": [
+            "mcqueen2017"
+          ]
+        }
+      ],
+      "evidenceEnds": "Shifts in timing are measured. That they lower the numbers of fish is not: the best cod evidence is a correlation tangled with overfishing, and the sandeel result comes from one Scottish site. The often-quoted shift in days for each plankton group could not be checked against its source for these notes.",
+      "weakFit": "Of the sea cases this fits the idea best, yet the strongest chains start with poorer food, not only mistimed food: smaller sandeels, leaner plankton. Fishing acts on the same species at the same time, and the match always varied from year to year.",
+      "berlin": {
+        "visible": false,
+        "note": "Nothing of this can be seen in Berlin. The nearest contact is the North Sea coast and its seabird colonies; the plankton survey's records can be requested, and North Sea catch advice is public."
+      },
+      "distant": [
+        {
+          "place": "Iceland and the Faroes",
+          "text": "The decline of the cold-water plankton animal Calanus finmarchicus in the North Sea is predicted to spread north to these waters this century, with seabirds expected to follow.",
+          "level": "modelled"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "Continuous Plankton Recorder Survey",
+          "measures": "Plankton caught along ship routes since 1931: 293,747 samples and 696 kinds routinely counted",
+          "url": "https://www.cprsurvey.org/data/our-data/",
+          "access": "On request to the survey's data team; no programming interface is mentioned",
+          "api": null
+        },
+        {
+          "name": "ICES fish surveys and stock advice",
+          "measures": "Trawl surveys and the yearly scientific advice on how much of each stock can be caught",
+          "url": "https://www.ices.dk/data/tools/Pages/WebServices.aspx",
+          "access": "Free; the provider says it offers web services that programs can call",
+          "api": "https://www.ices.dk/data/tools/Pages/WebServices.aspx"
+        },
+        {
+          "name": "ESA Ocean Colour",
+          "measures": "Chlorophyll seen from satellites at 4 km, daily to monthly, to the end of 2024; shows when blooms begin in open water",
+          "url": "https://climate.esa.int/en/projects/ocean-colour/",
+          "access": "Free download; no programming interface is named on the page",
+          "api": null
+        },
+        {
+          "name": "NOAA daily sea-surface temperature (OISST)",
+          "measures": "Sea-surface temperature for every day since September 1981 on a quarter-degree grid",
+          "url": "https://www.ncei.noaa.gov/products/optimum-interpolation-sst",
+          "access": "Free download; no programming interface is named on the page",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Limits on fishing for sandeels and other small prey fish near seabird colonies, as the United Kingdom has set, and secure funding for the plankton and seabird records that make the gap visible at all.",
+        "actor": 5
+      },
+      "perceptible": "Two calendars side by side: the weeks when a chick is hungriest and the weeks when its fish is big enough, drifting apart over 24 years."
+    },
+    {
+      "slug": "fish-crossing-fishing-borders",
+      "name": "Fish moving across fixed fishing borders",
+      "system": "ocean",
+      "kind": "trend",
+      "oneLine": "North Sea and north-east Atlantic fish, mackerel above all, have moved north, west and deeper while the quota shares that divide them stay tied to catches of the 1970s.",
+      "figure": {
+        "value": "1,650 km",
+        "label": "westward move of the centre of mackerel's summer feeding range between 1997 and 2016",
+        "ref": "olafsdottir2019",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Sea animals live where the water gives them enough oxygen for its temperature. Fishing rights are tied to fixed areas: in the European Union each state's share of a stock rests largely on what it caught in the 1970s. While the fish stayed roughly where they were, the map and the fish agreed.",
+      "keptBy": "Steady sea temperatures and steady stock sizes. There were natural swings: mackerel reached Iceland in earlier warm periods and left in cold ones.",
+      "outOfStep": "Nearly two-thirds of North Sea fish species shifted in latitude, depth or both over 25 years. Mackerel's summer range tripled, and Iceland's catch rose from about 1,700 tonnes in 2006 to about 120,000 in 2009. All 19 north-east Atlantic species studied changed distribution over 30 years, five of them across management areas. In the eastern Mediterranean, tropical species have spread while native ones have gone.",
+      "drivers": [
+        "Warming water",
+        "Growth or decline of a stock",
+        "Fishing pressure",
+        "Quota shares fixed in the 1970s"
+      ],
+      "tempo": "continuous",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Mackerel arrived in Icelandic waters in numbers and a new fishery began. A dispute between states unfolded after the abrupt change in distribution from 2007.",
+          "level": "observed",
+          "refs": [
+            "astthorsson2012",
+            "spijkers2017"
+          ]
+        },
+        "second": {
+          "text": "Scientific advice for 2027 is 352,938 tonnes, about 11% below the catch expected in 2026. The spawning stock, about 3.2 million tonnes, is just above its critical limit of 3.07 million. The EU and Greenland are outside the four-state catch deal.",
+          "level": "observed",
+          "refs": [
+            "baird2026"
+          ]
+        },
+        "third": {
+          "text": "By 2030, under high emissions, 23% of fish stocks shared between countries are projected to have shifted, and 78% of national fishing zones to hold at least one shifting stock.",
+          "level": "modelled",
+          "refs": [
+            "palaciosabrantes2022"
+          ]
+        }
+      },
+      "affected": "Fishing fleets and ports in the United Kingdom, Norway, the Faroes, Iceland, the European Union and Greenland; anyone who buys mackerel; off Israel, native shallow-water shellfish, of which only 5 to 12% of the species once recorded were found.",
+      "travels": "A range shifts quietly for years until a stock crosses a line on a chart; the politics then moves within a few seasons, and agreements take years to renegotiate.",
+      "amplifies": "States outside an agreement set their own limits, so the total can stay above the scientific advice while the stock falls.",
+      "dampens": "Quota shares that move with the fish would remove the mismatch. The fish are doing what keeps them alive.",
+      "tipping": "In the eastern Mediterranean the change is judged past return: researchers call the result a novel ecosystem whose restoration to its historical state is not achievable.",
+      "surprise": "Mackerel's spread toward Iceland was driven mainly by the size of the stock, and only held back by cold water. More fish spread out; warmth set the edges.",
+      "claims": [
+        {
+          "text": "Nearly two-thirds of North Sea fish species have shifted, and the world's catch has come to be made up of warmer-water species, by 0.19 °C per decade from 1970 to 2006.",
+          "level": "observed",
+          "refs": [
+            "perry2005",
+            "cheung2013"
+          ]
+        },
+        {
+          "text": "The spread of mackerel from 2007 to 2016 was primarily driven by stock size and constrained by low temperatures. It was not simply a move north because the sea warmed, as is often said.",
+          "level": "correlation",
+          "refs": [
+            "olafsdottir2019"
+          ]
+        },
+        {
+          "text": "North Sea cod moved north and deeper because of warming, and east because of fishing.",
+          "level": "correlation",
+          "refs": [
+            "engelhard2014"
+          ]
+        },
+        {
+          "text": "The mackerel dispute was shaped by institutions, power and knowledge as much as by the fish. The shift in distribution was its occasion, not its whole cause.",
+          "level": "correlation",
+          "refs": [
+            "spijkers2017"
+          ]
+        },
+        {
+          "text": "Warming is estimated to have cut the sustainable yield of 235 fish populations by 4.1% between 1930 and 2010, with losses of 15 to 35% in five regions.",
+          "level": "modelled",
+          "refs": [
+            "free2019"
+          ]
+        },
+        {
+          "text": "Lionfish colonised nearly the whole south-east coast of Cyprus within a year.",
+          "level": "observed",
+          "refs": [
+            "kletou2016"
+          ]
+        }
+      ],
+      "evidenceEnds": "Where fish are caught is well measured. For any single stock, warming, fishing and stock size are mixed together and rarely separated. The step from a shifting stock to a quarrel between states is social: it is described, not measured. Forecasts of stocks crossing borders are simulations.",
+      "weakFit": "Nothing here is two natural rhythms drifting apart. It is a steady movement of living things set against a human map and calendar that stay still. The dissonance is between nature and an agreement.",
+      "berlin": {
+        "visible": true,
+        "note": "Mackerel is sold on Berlin fish counters and in tins. The yearly catch advice and the size of the stock are public, and the unsettled dispute decides how much is caught."
+      },
+      "distant": [
+        {
+          "place": "Iceland and Greenland",
+          "text": "The centre of mackerel's summer range moved 1,650 km west and 400 km north between 1997 and 2016.",
+          "level": "observed"
+        },
+        {
+          "place": "Eastern Mediterranean",
+          "text": "Off Israel only 5 to 12% of the native shallow-water shellfish species once recorded were found; lionfish have reached Cyprus.",
+          "level": "observed"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "OBIS",
+          "measures": "Records of where and when sea species have been found, worldwide",
+          "url": "https://obis.org/data/access/",
+          "access": "Free; a map viewer, an R package and a programming interface at api.obis.org",
+          "api": "https://obis.org/data/access/"
+        },
+        {
+          "name": "ICES fish surveys and stock advice",
+          "measures": "Trawl surveys and the yearly scientific advice on how much of each stock can be caught",
+          "url": "https://www.ices.dk/data/tools/Pages/WebServices.aspx",
+          "access": "Free; the provider says it offers web services that programs can call",
+          "api": "https://www.ices.dk/data/tools/Pages/WebServices.aspx"
+        },
+        {
+          "name": "NOAA daily sea-surface temperature (OISST)",
+          "measures": "Sea-surface temperature for every day since September 1981 on a quarter-degree grid",
+          "url": "https://www.ncei.noaa.gov/products/optimum-interpolation-sst",
+          "access": "Free download; no programming interface is named on the page",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Quota shares that follow the fish, agreed among the coastal states and the European Union before the stock falls below its critical limit.",
+        "actor": 6
+      },
+      "perceptible": "A plate of mackerel whose place of catch creeps north-west year by year beneath the fixed lines of a fishing chart."
+    },
+    {
+      "slug": "marine-heatwaves",
+      "name": "Marine heatwaves and the animals they starve",
+      "system": "ocean",
+      "kind": "trend",
+      "oneLine": "Spells of extreme sea temperature now come more often and last longer; the best-studied, off western North America in 2014 to 2016, starved seabirds by the million.",
+      "figure": {
+        "value": "54%",
+        "label": "rise in marine heatwave days a year worldwide between 1925 and 2016",
+        "ref": "oliver2018",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Every stretch of sea has its yearly range of temperature, and the animals and seaweeds living there are fitted to it. Spells of extreme warmth lasting days to months happened before, but the largest recent ones would have come only once in hundreds to thousands of years before industrial warming.",
+      "keptBy": "A steady average sea temperature, with winds that mix summer heat down through the upper water.",
+      "outOfStep": "From 1925 to 2016 marine heatwaves became 34% more frequent and 17% longer, largely because the average sea temperature rose. In June 2023 the shelf seas north-west of Europe were up to 5 °C warmer than normal in places, in the longest heatwave of its class on record there, 16 days. The Mediterranean had mass die-offs five years running, from 2015 to 2019, in 50 kinds of animal down to 45 m.",
+      "drivers": [
+        "Rising average sea temperature",
+        "Weak winds and strong sunshine",
+        "A thin warm surface layer"
+      ],
+      "tempo": "episodic",
+      "reach": "planet",
+      "pace": "weeks",
+      "cascade": {
+        "first": {
+          "text": "In the north-east Pacific heatwave of 2014 to 2016 plankton became poorer food, and about 62,000 starved common murres, a seabird, washed ashore. A later count puts the loss at 4 million birds, about half of Alaska's murres.",
+          "level": "correlation",
+          "refs": [
+            "piatt2020",
+            "renner2024"
+          ]
+        },
+        "second": {
+          "text": "Bull kelp fell by more than 90% along 350 km of northern California and a recreational abalone fishery closed in 2018. Gulf of Alaska cod fell 71% between two surveys.",
+          "level": "observed",
+          "refs": [
+            "rogersbennett2019",
+            "barbeaux2020"
+          ]
+        },
+        "third": {
+          "text": "Simulations project that heatwaves cut fish stocks at least four times faster than the slow warming trend, and that an extreme year lowers the possible catch by 6%.",
+          "level": "modelled",
+          "refs": [
+            "cheung2020",
+            "cheung2021"
+          ]
+        }
+      },
+      "affected": "Seabirds, kelp forests, abalone, crab and cod; fishing communities in Alaska and California; sea-floor animals of the Mediterranean; snow crab in the Bering Sea, where more than 10 billion disappeared.",
+      "travels": "A heatwave lasts weeks to years and can cover thousands of kilometres. Its effects last longer: murres showed no recovery seven years on.",
+      "amplifies": "Disease removed a sea star that ate sea urchins, so urchins finished off the kelp; a toxic algal bloom delayed the crab season until whales were feeding inshore among the gear.",
+      "dampens": "Animals that can swim away or go deeper escape. Across 248 heatwaves on the sea floor, bottom-living fish mostly showed no clear change.",
+      "tipping": "Northern California's kelp forest tipped to bare ground grazed by sea urchins. Western Australia lost 100 km of kelp forest to low seaweed turf after its heatwaves, and the change suppresses the kelp's return.",
+      "surprise": "Across 248 sea-floor heatwaves and 82,322 trawl hauls in North America and Europe, the effect on fish was often too small to tell from ordinary variation.",
+      "claims": [
+        {
+          "text": "Marine heatwaves have become more frequent and longer over the past century, and the increase can largely be explained by the rise in average sea temperature.",
+          "level": "observed",
+          "refs": [
+            "oliver2018"
+          ]
+        },
+        {
+          "text": "Human-caused warming made most of the large, damaging marine heatwaves more than 20 times more likely.",
+          "level": "causal",
+          "refs": [
+            "laufkotter2020"
+          ]
+        },
+        {
+          "text": "The seabird die-offs happened during the heatwave and the birds were emaciated. That is a strong correlation with a measured mechanism, poorer food, not an experiment.",
+          "level": "correlation",
+          "refs": [
+            "piatt2020",
+            "jones2018"
+          ]
+        },
+        {
+          "text": "Marine heatwaves are not a dominant driver of change in bottom-living fish.",
+          "level": "observed",
+          "refs": [
+            "fredston2023"
+          ]
+        },
+        {
+          "text": "The record number of whales tangled in crab-fishing gear is a link the authors themselves call potential.",
+          "level": "plausible",
+          "refs": [
+            "santora2020"
+          ]
+        },
+        {
+          "text": "The June 2023 heatwave on the north-west European shelf contributed to breaking June temperature records on land and to heavier thundery rain.",
+          "level": "modelled",
+          "refs": [
+            "berthou2024"
+          ]
+        }
+      ],
+      "evidenceEnds": "Sea temperature is measured daily from space; what happens to animals is known from a few well-watched coasts. Deaths at sea are estimated from carcasses on beaches. Part of the measured increase is the warming average itself, because heatwaves are counted against a fixed past baseline.",
+      "weakFit": "A heatwave is a spell out of range, not two rhythms slipping apart. Timing enters only at second hand, as when a delayed crab season met feeding whales.",
+      "berlin": {
+        "visible": false,
+        "note": "Nothing to see in Berlin. The nearest cases are the June 2023 heatwave in the seas around Britain and Ireland and the Mediterranean die-offs. Daily sea temperature is public for every sea, the Baltic included."
+      },
+      "distant": [
+        {
+          "place": "Britain and Ireland",
+          "text": "The June 2023 sea heatwave contributed to record June temperatures on land and to heavier thundery rain.",
+          "level": "modelled"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "NOAA daily sea-surface temperature (OISST)",
+          "measures": "Sea-surface temperature for every day since September 1981 on a quarter-degree grid",
+          "url": "https://www.ncei.noaa.gov/products/optimum-interpolation-sst",
+          "access": "Free download; no programming interface is named on the page",
+          "api": null
+        },
+        {
+          "name": "Copernicus Marine Service",
+          "measures": "Analyses of sea temperature for European seas and the world ocean; individual product names were not checked",
+          "url": "https://help.marine.copernicus.eu/en/articles/7949409-copernicus-marine-toolbox-introduction",
+          "access": "Free with an account; a command-line and Python toolbox is the supported way for programs to fetch data",
+          "api": "https://help.marine.copernicus.eu/en/articles/7949409-copernicus-marine-toolbox-introduction"
+        },
+        {
+          "name": "Argo floats",
+          "measures": "Temperature and salinity, and on some floats oxygen and acidity, from drifting floats that dive to 2 km every 10 days",
+          "url": "https://argo.ucsd.edu/data/",
+          "access": "Free; most profiles are available within 12 hours",
+          "api": "https://argo.ucsd.edu/data/"
+        }
+      ],
+      "lead": {
+        "text": "Heatwave forecasts tied to fishing seasons and gear rules that can be moved at short notice, set by regional and national fisheries bodies.",
+        "actor": 5
+      },
+      "perceptible": "A sea that looks ordinary from the shore while running several degrees too warm for weeks: today's water set against this calendar day's normal."
+    },
+    {
+      "slug": "oceans-losing-oxygen",
+      "name": "The oceans losing oxygen",
+      "system": "ocean",
+      "kind": "trend",
+      "oneLine": "The oceans have lost more than 2% of their oxygen since 1960, and summer dead zones fed by river nutrients have appeared on coasts from the Gulf of Mexico to the Baltic.",
+      "figure": {
+        "value": "over 2%",
+        "label": "of the oxygen held in the world's oceans lost since 1960",
+        "ref": "schmidtko2017",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Oxygen enters the sea at the surface and is carried down by sinking water; the breathing of living things uses it up at depth. Layers low in oxygen occur naturally in the eastern tropical oceans. On coasts, a dead zone can form in summer while the water lies in layers, and breaks up when storms mix it.",
+      "keptBy": "Cold water, which holds more oxygen; steady mixing between surface and depth; rivers carrying only modest loads of nutrients.",
+      "outOfStep": "The oceans' oxygen has fallen by more than 2% since 1960, moving closely with the heat the ocean has taken up. Low-oxygen layers in the tropical Atlantic and Pacific thickened over 50 years. Dead zones were reported from more than 400 coastal places by 2008 and from over 700 by 2020, and water without oxygen appeared off Oregon where none had been recorded before.",
+      "drivers": [
+        "Warming water",
+        "Slower mixing into the deep",
+        "Nitrogen and phosphorus from rivers"
+      ],
+      "tempo": "cumulative",
+      "reach": "planet",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "On coasts, nutrients feed blooms; the dead algae sink, and bacteria use up the oxygen near the bottom while the water stays in layers.",
+          "level": "causal",
+          "refs": [
+            "diaz2008"
+          ]
+        },
+        "second": {
+          "text": "In the Gulf of Mexico, low oxygen raises the price of large shrimp relative to small ones. Comparing catch quantities alone showed nothing.",
+          "level": "correlation",
+          "refs": [
+            "smith2017"
+          ]
+        },
+        "third": {
+          "text": "Warming and oxygen loss together are projected to cut a combined measure of breathable habitat by about 20% worldwide this century, and by about 50% at high northern latitudes.",
+          "level": "modelled",
+          "refs": [
+            "deutsch2015"
+          ]
+        }
+      },
+      "affected": "Sea-floor animals that cannot leave; large fish of the open ocean whose usable layer of water thins; shrimp fishers in the Gulf of Mexico; the fish and fishers of the Baltic, which has its own record.",
+      "travels": "Nitrogen stored in the Mississippi basin would keep feeding the Gulf dead zone for decades even with perfectly efficient farming. In the deep ocean, most of the loss already set in train has not yet happened.",
+      "amplifies": "Sediments without oxygen release phosphorus that feeds further blooms; warmer water holds less oxygen while animals need more of it.",
+      "dampens": "A storm can mix a coastal dead zone away for a season. Cutting nutrients works, slowly.",
+      "tipping": "Less than a quarter of the oxygen loss already committed by past emissions has happened yet. Some researchers propose treating oxygen loss in water as a planetary boundary of its own.",
+      "surprise": "In 2026 the Gulf of Mexico dead zone measured about 1,332 square miles against a forecast of 7,027, because a tropical storm mixed the water just before the survey. The cause had not changed.",
+      "claims": [
+        {
+          "text": "The oxygen content of the global ocean has fallen by more than 2% since 1960.",
+          "level": "observed",
+          "refs": [
+            "schmidtko2017"
+          ]
+        },
+        {
+          "text": "Oxygen in the upper ocean falls as ocean heat rises, very closely, and the loss comes mainly from changes in mixing and biology, not only from warm water holding less gas.",
+          "level": "correlation",
+          "refs": [
+            "ito2017"
+          ]
+        },
+        {
+          "text": "Nutrients carried by rivers cause coastal dead zones; in the Baltic they are the main cause of a tenfold spread over 115 years.",
+          "level": "causal",
+          "refs": [
+            "diaz2008",
+            "carstensen2014"
+          ]
+        },
+        {
+          "text": "One yearly measurement can mislead: the 2026 Gulf survey found the second-smallest zone in 40 years after a storm, and its report says the cruise did not capture the full extent.",
+          "level": "observed",
+          "refs": [
+            "noaa2026"
+          ]
+        },
+        {
+          "text": "Even if emissions stopped, the deep ocean is projected to lose more than 10% of its pre-industrial oxygen, about 80% of the remaining committed loss falling below 2,000 m.",
+          "level": "modelled",
+          "refs": [
+            "oschlies2021"
+          ]
+        },
+        {
+          "text": "That thinner breathable layers squeeze tunas and other large fish of the open ocean is reported from tagged fish; a resulting fall in their numbers is not shown in the sources read.",
+          "level": "plausible",
+          "refs": [
+            "stramma2012"
+          ]
+        }
+      ],
+      "evidenceEnds": "The total is measured from ships and floats, thinly in the deep and in the south. How much of the open-ocean loss comes from changed circulation and how much from biology is unsettled. Harm to a fishery is shown in one study of prices; losses of fish are projected, not counted.",
+      "weakFit": "This is a quantity moving one way, not a rhythm slipping. The only seasonal part is the summer dead zone on coasts, which has spread to many more places.",
+      "berlin": {
+        "visible": false,
+        "note": "Not visible in Berlin as a worldwide trend. The nearest case is the Baltic, which has its own record here and a public yearly oxygen survey."
+      },
+      "distant": [
+        {
+          "place": "Farmland of the Mississippi basin",
+          "text": "Nitrogen from fields reaches the Gulf of Mexico; because so much is stored on land, targets would take decades to meet even with perfect farming.",
+          "level": "modelled"
+        },
+        {
+          "place": "Tropical Atlantic and Pacific",
+          "text": "Layers low in oxygen at 300 to 700 m depth thickened over 50 years.",
+          "level": "observed"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "World Ocean Atlas 2023",
+          "measures": "Long-term averages of oxygen, temperature, salinity and nutrients on one-degree and quarter-degree grids",
+          "url": "https://www.ncei.noaa.gov/products/world-ocean-atlas",
+          "access": "Free download; no programming interface is mentioned",
+          "api": null
+        },
+        {
+          "name": "Argo floats",
+          "measures": "Temperature and salinity, and on some floats oxygen and acidity, from drifting floats that dive to 2 km every 10 days",
+          "url": "https://argo.ucsd.edu/data/",
+          "access": "Free; most profiles are available within 12 hours",
+          "api": "https://argo.ucsd.edu/data/"
+        },
+        {
+          "name": "GLODAP",
+          "measures": "Carbon chemistry and oxygen measured in water samples on 1,181 research cruises, 1972 to 2023",
+          "url": "https://glodap.info/",
+          "access": "Free download; no programming interface is mentioned",
+          "api": null
+        },
+        {
+          "name": "SMHI Baltic oxygen survey",
+          "measures": "Extent of bottom water with no oxygen and with low oxygen in the Baltic, each year since 1960",
+          "url": "https://www.smhi.se/publikationer-fran-smhi/sok-publikationer/2026-11-03-oxygen-survey-in-the-baltic-sea-2025---extent-of-anoxia-and-hypoxia-1960-2025",
+          "access": "Free yearly report",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Managing fertiliser and manure across whole river basins, and upgrading wastewater treatment, so that less nitrogen and phosphorus reaches the coast.",
+        "actor": 5
+      },
+      "perceptible": "Bottom water that cannot be breathed under a normal-looking surface: the lower part of a column of water darkened by this year's measured oxygen."
+    },
+    {
+      "slug": "arctic-sea-ice-breaking-up-earlier",
+      "name": "Arctic sea ice breaking up earlier",
+      "system": "ocean",
+      "kind": "timing",
+      "oneLine": "Arctic sea ice now retreats earlier and returns later, shifting the weeks on which ice algae, plankton grazers, seals, polar bears and Indigenous hunters in Alaska depend.",
+      "figure": {
+        "value": "3 to 9 days",
+        "label": "earlier ice retreat per decade, in general, across all 19 polar bear regions, 1979 to 2014",
+        "ref": "stern2016",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Arctic shelf seas have two pulses of food: algae growing under solid ice, peaking in late April, and plankton in open water after break-up, in early July. The grazer Calanus glacialis bred on the first and its young grew on the second. Polar bears hunt from the ice, and the Qikiqtaġruŋmiut of Kotzebue, Alaska, hunt bearded seal as the ice breaks up in spring.",
+      "keptBy": "Winter cold that built thick ice, and a spring melt arriving in roughly the same weeks each year.",
+      "outOfStep": "In all 19 polar bear regions the ice now retreats earlier in spring and returns later in autumn, generally by 3 to 9 days per decade each way. At Kotzebue, break-up came about 3 weeks earlier over 2003 to 2019. The yearly plankton bloom peaks earlier in about 11% of the Arctic Ocean, by up to 50 days. The 2026 summer minimum, about 4.6 million square kilometres, tied for tenth lowest on record.",
+      "drivers": [
+        "Carbon dioxide emissions",
+        "Warmer air and water",
+        "Natural swings from year to year"
+      ],
+      "tempo": "seasonal",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "The seal hunt at Kotzebue now ends about 26 days earlier than in the previous decade; May ice there resembles the July ice of the mid-twentieth century.",
+          "level": "observed",
+          "refs": [
+            "hauser2021"
+          ]
+        },
+        "second": {
+          "text": "After record-low Bering Sea ice in the winter of 2017-18 came a delayed spring bloom, few large plankton animals, seabird die-offs and poor breeding.",
+          "level": "correlation",
+          "refs": [
+            "duffyanderson2019"
+          ]
+        },
+        "third": {
+          "text": "Earlier break-up may pull the two food pulses away from the grazer's breeding cycle. The field study describes the fit and names the risk; harm to its numbers has not been shown.",
+          "level": "plausible",
+          "refs": [
+            "soreide2010"
+          ]
+        }
+      },
+      "affected": "Indigenous hunters; polar bears, of which 19 of 20 followed on land lost 0.4 to 1.7 kg a day; seabirds of Svalbard; in Antarctica, emperor penguins, where four of five colonies in one region lost all their chicks in 2022.",
+      "travels": "Each tonne of carbon dioxide emitted anywhere removes about 3 square metres of September ice. Effects pass up the food web within a season and into following years.",
+      "amplifies": "Loss of ice also speeds the acidification of Arctic water, by exposing more of it to the air.",
+      "dampens": "Natural variability has offset the loss driven by emissions since about 2005. Large plankton blooms now grow beneath thinner ice.",
+      "tipping": "The Global Tipping Points Report 2025 judges Arctic sea ice unlikely to have a tipping point, and says tipping of Antarctic sea ice could already be under way, though that is highly uncertain.",
+      "surprise": "There has been no statistically significant decline in September ice since 2005, and the pause could plausibly last another five to ten years. Meanwhile plant-plankton production in the Arctic Ocean rose 57% between 1998 and 2018.",
+      "claims": [
+        {
+          "text": "Sea ice retreats earlier and returns later in every polar bear region, measured from 1979 to 2014.",
+          "level": "observed",
+          "refs": [
+            "stern2016"
+          ]
+        },
+        {
+          "text": "Carbon dioxide emissions drive the long-term loss: about 3 square metres of September ice for each tonne emitted.",
+          "level": "causal",
+          "refs": [
+            "notz2016"
+          ]
+        },
+        {
+          "text": "September ice has shown no statistically significant decline since 2005, consistent with natural variability masking the long-term loss for a time.",
+          "level": "observed",
+          "refs": [
+            "england2025b"
+          ]
+        },
+        {
+          "text": "The shorter hunting season at Kotzebue is due to earlier break-up, in a study made together with the hunters.",
+          "level": "observed",
+          "refs": [
+            "hauser2021"
+          ]
+        },
+        {
+          "text": "Whether earlier break-up harms the grazers at the ice edge is untested; a simulation of ice algae gives different answers by latitude, with earlier blooms below 66°N and more growth above 74°N.",
+          "level": "modelled",
+          "refs": [
+            "tedesco2019",
+            "soreide2010"
+          ]
+        },
+        {
+          "text": "Ice-free Septembers are projected under every emissions path, including a low one.",
+          "level": "modelled",
+          "refs": [
+            "kim2023"
+          ]
+        }
+      ],
+      "evidenceEnds": "Ice dates have been measured by satellite since 1978. What happens beneath the ice has not: satellites miss blooms under it. The chain from early break-up to fewer grazers rests on one field study, and the Bering Sea sequence of 2018 was seen once.",
+      "weakFit": "The timing mismatch is real for hunters, bears and penguin chicks. For the plankton it is a stated risk. And the Arctic Ocean is growing more plant plankton than before, not less, which the story of loss leaves out.",
+      "berlin": {
+        "visible": false,
+        "note": "Not visible in Berlin. The nearest contact is the daily sea-ice record, free online, which is now kept at a basic level of service for lack of funding."
+      },
+      "distant": [
+        {
+          "place": "Wherever carbon dioxide is emitted",
+          "text": "September ice loss has followed total emissions in a straight line: about 3 square metres for each tonne.",
+          "level": "causal"
+        },
+        {
+          "place": "Bering Sea fisheries",
+          "text": "More than 10 billion snow crab disappeared after the heatwave of 2018 and 2019, which followed record-low winter ice; starvation is implicated.",
+          "level": "correlation"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "NSIDC Sea Ice Index",
+          "measures": "Daily and monthly extent and concentration of sea ice at both poles on a 25 km grid, since October 1978",
+          "url": "https://nsidc.org/data/g02135",
+          "access": "Free download; no programming interface is mentioned",
+          "api": null
+        },
+        {
+          "name": "ESA Ocean Colour",
+          "measures": "Chlorophyll seen from satellites at 4 km, daily to monthly, to the end of 2024; shows when blooms begin in open water",
+          "url": "https://climate.esa.int/en/projects/ocean-colour/",
+          "access": "Free download; no programming interface is named on the page",
+          "api": null
+        },
+        {
+          "name": "Copernicus Marine Service",
+          "measures": "Arctic sea-ice and ocean analyses; individual product names were not checked",
+          "url": "https://help.marine.copernicus.eu/en/articles/7949409-copernicus-marine-toolbox-introduction",
+          "access": "Free with an account; a command-line and Python toolbox is the supported way for programs to fetch data",
+          "api": "https://help.marine.copernicus.eu/en/articles/7949409-copernicus-marine-toolbox-introduction"
+        }
+      ],
+      "lead": {
+        "text": "Hunting rules and safety support worked out with Indigenous councils, and rules for shipping and fishing in water that is newly open.",
+        "actor": 5
+      },
+      "perceptible": "A hunting calendar in which May now looks as July used to: the date of break-up moving across the 72 seasons year by year."
+    },
+    {
+      "slug": "coral-reefs-too-little-time-to-recover",
+      "name": "Coral reefs given too little time to recover",
+      "system": "ocean",
+      "kind": "trend",
+      "oneLine": "Severe bleaching now returns to tropical coral reefs about every six years, sooner than reefs can regrow, and in the Red Sea some corals no longer spawn together.",
+      "figure": {
+        "value": "6 years",
+        "label": "median gap between severe bleaching events at 100 reef locations, falling steadily since 1980",
+        "ref": "hughes2018",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "observed",
+      "inStep": "Mass bleaching, when heat makes corals lose the algae they live with, is a modern phenomenon. Widespread bleaching used to come with strong El Niño years, leaving long gaps for regrowth. Many corals release eggs and sperm together on a few predictable nights tied to the moon, in the month when the sea warms fastest.",
+      "keptBy": "Long cooler intervals between hot years, and shared cues of sea temperature and moonlight that set the nights of spawning.",
+      "outOfStep": "At 100 reef locations the typical gap between severe bleaching events has shrunk steadily since 1980 to six years. Tropical seas are now warmer in cool La Niña years than they were in El Niño years three decades ago. Between January 2023 and September 2025 about 84.4% of the world's reef area was exposed to heat strong enough to bleach, against a previous record of 68.2%.",
+      "drivers": [
+        "Rising sea temperature",
+        "El Niño years on top",
+        "Artificial light near reefs"
+      ],
+      "tempo": "episodic",
+      "reach": "planet",
+      "pace": "years",
+      "cascade": {
+        "first": {
+          "text": "Corals bleach and many die. The global event of 2014 to 2017 brought high mortality, disease after bleaching and a rapid breakdown of reef structure.",
+          "level": "observed",
+          "refs": [
+            "eakin2019"
+          ]
+        },
+        "second": {
+          "text": "After bleaching in two successive years on the Great Barrier Reef, the supply of young corals in 2018 fell by 89%, and corals that brood their young replaced mass spawners among the newcomers.",
+          "level": "observed",
+          "refs": [
+            "hughes2019"
+          ]
+        },
+        "third": {
+          "text": "In simulations, the share of reef area that still works as a refuge from heat falls from 84% today to 0.2% at 1.5 °C of global warming and to none at 2 °C.",
+          "level": "modelled",
+          "refs": [
+            "dixon2022"
+          ]
+        }
+      },
+      "affected": "Reef-building corals and what lives among them; mass bleaching was documented in at least 83 countries and territories. For the people who fish and live on reef coasts, the notes found no verified figures.",
+      "travels": "Heat arrives within weeks; death, and then the loss of young corals, follow over one to two years. Regrowth needs longer than the six years now typical between events.",
+      "amplifies": "Fewer adults mean fewer larvae, which slows recovery before the next hot year. More acid water removes a further share of suitable habitat.",
+      "dampens": "Very little. Good local protection gave little or no resistance to the extreme heat of 2016, and earlier bleaching did not make reefs tougher.",
+      "tipping": "The Global Tipping Points Report 2025 puts the threshold for warm-water reefs at about 1.2 °C of global warming and says it has been crossed. That is an expert judgement drawn from models and observations.",
+      "surprise": "The figure reported as 84% of reefs bleached is the share of reef area exposed to bleaching-level heat, not reef area seen to bleach or die. And the last two global events began before their El Niño years, not during them.",
+      "claims": [
+        {
+          "text": "The gap between severe bleaching events at 100 reef locations has shortened to a median of six years.",
+          "level": "observed",
+          "refs": [
+            "hughes2018"
+          ]
+        },
+        {
+          "text": "About 84.4% of reef area was exposed to bleaching-level heat between January 2023 and September 2025. This is exposure measured by satellite, not observed bleaching or death.",
+          "level": "observed",
+          "refs": [
+            "noaacrw2026"
+          ]
+        },
+        {
+          "text": "Heat stress on reefs in 2015-16 was without precedent since 1871, and Coral Sea heat in early 2024 was the highest in 400 years; the second study attributes this to human influence.",
+          "level": "causal",
+          "refs": [
+            "lough2018",
+            "henley2024"
+          ]
+        },
+        {
+          "text": "Several Red Sea coral species have lost their spawning synchrony compared with older records. This is one location watched over four seasons, and the cause is not established.",
+          "level": "observed",
+          "refs": [
+            "shlesinger2019"
+          ]
+        },
+        {
+          "text": "Corals near artificial light spawn one to three days closer to the full moon than corals on unlit reefs.",
+          "level": "correlation",
+          "refs": [
+            "davies2023"
+          ]
+        },
+        {
+          "text": "Local protection of water quality and fish gave little or no resistance to the extreme heat of 2016.",
+          "level": "observed",
+          "refs": [
+            "hughes2017"
+          ]
+        }
+      ],
+      "evidenceEnds": "Heat is measured everywhere by satellite; bleaching and death are surveyed reef by reef, far less completely. Loss of spawning synchrony is documented at one place. How long a mature reef needs to regrow could not be verified for these notes.",
+      "weakFit": "This is one beat, disturbance, overtaking another, recovery: a mismatch of intervals driven by a warming trend. Only the spawning part is a timing mismatch in the strict sense, and it rests on a single site.",
+      "berlin": {
+        "visible": false,
+        "note": "Not visible in Berlin. The nearest contact is the daily map of heat stress on reefs, public and running since 1985."
+      },
+      "distant": [
+        {
+          "place": "Tropical Pacific",
+          "text": "The first two global bleaching events came at the peaks of very strong El Niño years; the latest two began before El Niño set in.",
+          "level": "observed"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "NOAA Coral Reef Watch",
+          "measures": "Daily sea temperature and built-up heat stress on reefs worldwide at 5 km, since 1985",
+          "url": "https://coralreefwatch.noaa.gov/product/5km/index.php",
+          "access": "Free download; no programming interface is named on the page",
+          "api": null
+        },
+        {
+          "name": "Coral Spawning Database",
+          "measures": "6,178 dated observations of coral spawning, for more than 300 species at 101 sites",
+          "url": "https://doi.org/10.1038/s41597-020-00793-8",
+          "access": "Published as an open data paper",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Cutting emissions is the only lever on the scale of the cause. Near reefs: dark nights around spawning, and trials of corals that tolerate heat.",
+        "actor": 6
+      },
+      "perceptible": "The pause between hot years closing from decades to six years: each bleaching a beat, and the beats crowding together."
+    },
+    {
+      "slug": "acid-seas-and-shell-builders",
+      "name": "More acid seas and the animals that build shells",
+      "system": "ocean",
+      "kind": "trend",
+      "oneLine": "Carbon dioxide taken up by the sea is making shells harder to build, shown so far in oyster hatcheries and in small swimming snails off western North America.",
+      "figure": {
+        "value": "53%",
+        "label": "of sea butterflies sampled near shore off the US west coast in August 2011 had severely dissolved shells",
+        "ref": "bednarsek2014",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "The surface of the ocean has held enough dissolved carbonate for animals to build shells from it. Off western North America, spring and summer winds draw up deeper water that is naturally short of carbonate and corrodes shells; this corrosive season was limited in reach.",
+      "keptBy": "A steady amount of carbon dioxide in the air, and with it steady seawater chemistry.",
+      "outOfStep": "By 2020 more than 40% of the surface ocean, and up to 60% of the water down to 200 m, had passed a proposed safe limit for acidity. Corrosive water in the top 100 m off California has grown more than sixfold since pre-industrial times. The Arctic Ocean is acidifying three to four times faster than other oceans. Simulations show more than half the waters off California corrosive all year by 2050.",
+      "drivers": [
+        "Carbon dioxide from burning fuels",
+        "Upwelling of deep water",
+        "Loss of Arctic sea ice"
+      ],
+      "tempo": "continuous",
+      "reach": "planet",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "From 2007, oyster hatcheries in the north-west United States lost larvae on a scale not seen before. Survival followed the carbonate level of the seawater drawn in, above all in the first 48 hours of life.",
+          "level": "causal",
+          "refs": [
+            "barton2015",
+            "barton2012"
+          ]
+        },
+        "second": {
+          "text": "Sea butterflies, small swimming snails, had severely dissolved shells where the water was corrosive: 53% of those sampled near shore and 24% offshore in August 2011.",
+          "level": "correlation",
+          "refs": [
+            "bednarsek2014"
+          ]
+        },
+        "third": {
+          "text": "Fewer shell-building animals in the wild, and less food for the fish that eat them, is a reasonable expectation that nobody has yet shown.",
+          "level": "plausible",
+          "refs": []
+        }
+      },
+      "affected": "Oyster growers; sea butterflies, corals and the young of shellfish; communities that harvest shellfish, which differ in how exposed they are and how well they can adapt.",
+      "travels": "The chemistry of surface water follows emissions closely and spreads downward over decades. A hatchery feels a pulse of corrosive upwelled water at once.",
+      "amplifies": "Upwelling brings water that is already corrosive to the surface; retreating sea ice exposes more Arctic water to the air.",
+      "dampens": "Hatcheries now monitor and treat their water and have raised billions more larvae. Sea butterflies repair their shells from the inside, probably at a cost in energy.",
+      "tipping": "A 2025 study argues that the planetary boundary for ocean acidification has been crossed: by 2020 average conditions had entered the boundary's range of uncertainty.",
+      "surprise": "Across 985 studies, more than 70% of results on growth and shell-building were not negative. And large early effects of acidification on fish behaviour have all but disappeared in later studies.",
+      "claims": [
+        {
+          "text": "Corrosive water now reaches the continental shelf off western North America, and on one survey line reached the surface. The upwelling is natural; human carbon dioxide has enlarged the area affected.",
+          "level": "observed",
+          "refs": [
+            "feely2008"
+          ]
+        },
+        {
+          "text": "Seawater short of carbonate kills oyster larvae in hatcheries; monitoring and treating the water brought production back.",
+          "level": "causal",
+          "refs": [
+            "barton2015"
+          ]
+        },
+        {
+          "text": "Harm to wild populations of shell-builders, and to the fish that eat them, is unproven. Shell damage in wild sea butterflies tracks corrosive water, which is a correlation in individual animals.",
+          "level": "correlation",
+          "refs": [
+            "bednarsek2014"
+          ]
+        },
+        {
+          "text": "Most results for shell-building animals are not negative; corals and some plankton are sensitive, and the larvae of shellfish more so than adults.",
+          "level": "observed",
+          "refs": [
+            "leung2022",
+            "kroeker2013"
+          ]
+        },
+        {
+          "text": "Reported large effects on fish behaviour have faded on retesting, in an analysis of 91 studies.",
+          "level": "observed",
+          "refs": [
+            "clements2022"
+          ]
+        },
+        {
+          "text": "Chemically suitable habitat is estimated to have shrunk by 43% for tropical and subtropical coral reefs, by up to 61% for polar sea butterflies and by 13% for coastal shellfish.",
+          "level": "modelled",
+          "refs": [
+            "findlay2025"
+          ]
+        }
+      ],
+      "evidenceEnds": "The chemistry is measured. Damage is shown in hatcheries and in individual wild animals. Nobody has shown a wild population or a fishery falling because of acidification. A worldwide figure for the yearly change in acidity could not be verified for these notes.",
+      "weakFit": "This is a trend and a limit being passed, not a rhythm slipping. The only seasonal element is the corrosive upwelling season, which simulations show growing longer.",
+      "berlin": {
+        "visible": false,
+        "note": "Not visible in Berlin. The nearest contact is the open record of carbon dioxide measured in surface seawater, released each year."
+      },
+      "distant": [
+        {
+          "place": "Arctic Ocean",
+          "text": "Acidifying three to four times faster than other oceans between 1994 and 2020, as retreating sea ice exposes water to the air.",
+          "level": "correlation"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "SOCAT",
+          "measures": "44 million measurements of carbon dioxide in surface seawater, 1957 to 2025",
+          "url": "https://socat.info/",
+          "access": "Free download, one release a year; no programming interface is mentioned",
+          "api": null
+        },
+        {
+          "name": "GLODAP",
+          "measures": "Carbon chemistry and oxygen measured in water samples on 1,181 research cruises, 1972 to 2023",
+          "url": "https://glodap.info/",
+          "access": "Free download; no programming interface is mentioned",
+          "api": null
+        },
+        {
+          "name": "Argo floats",
+          "measures": "Temperature and salinity, and on some floats oxygen and acidity, from drifting floats that dive to 2 km every 10 days",
+          "url": "https://argo.ucsd.edu/data/",
+          "access": "Free; most profiles are available within 12 hours",
+          "api": "https://argo.ucsd.edu/data/"
+        }
+      ],
+      "lead": {
+        "text": "Shellfish hatcheries monitoring and treating the water they draw in, which already works, alongside cuts in carbon dioxide emissions and in the nutrient run-off that worsens acidity on coasts.",
+        "actor": 5
+      },
+      "perceptible": "Corrosive water has no colour or smell: a shell that thickens or thins with today's measured seawater chemistry."
+    },
+    {
+      "slug": "atlantic-overturning-circulation",
+      "name": "The Atlantic overturning circulation, possibly weakening",
+      "system": "ocean",
+      "kind": "threshold",
+      "oneLine": "The Atlantic current system that carries warm water north may be weakening, but twenty years of direct measurement cannot yet tell a decline from natural swings.",
+      "figure": {
+        "value": "29-67 years",
+        "label": "of measurements needed before a decline could be told from natural swings; the record began in 2004",
+        "ref": "lobelle2020",
+        "level": "modelled"
+      },
+      "core": "correlation",
+      "harm": "modelled",
+      "inStep": "The Atlantic overturning circulation (AMOC) carries warm surface water north and cold deep water south, and shapes the climate around the North Atlantic. It has been measured continuously near 26°N since April 2004 and, by Carbon Brief's account of those measurements, averaged 16.9 million cubic metres a second from 2004 to 2020.",
+      "keptBy": "In climate models, winds over the Southern Ocean keep even a weakened circulation going. It swings widely by nature: a 30% dip in 2009-10.",
+      "outOfStep": "Since 2008 the measured flow has been lower than in 2004 to 2008, but the trend to 2018 was not statistically significant. Indirect evidence divides: a pattern in sea temperatures implies about 15% weakening since the mid-twentieth century, while a reconstruction from heat exchanged between sea and air finds none from 1963 to 2017. A 2023 forecast of collapse was corrected by its own authors in 2025.",
+      "drivers": [
+        "Warming of the North Atlantic",
+        "Fresh water from melting ice",
+        "Natural swings lasting decades"
+      ],
+      "tempo": "continuous",
+      "reach": "continent",
+      "pace": "centuries",
+      "cascade": {
+        "first": {
+          "text": "The flow at 26°N has been in a reduced state since 2008 compared with 2004 to 2008. The Florida Current, one part of it, has stayed remarkably stable since 1982.",
+          "level": "observed",
+          "refs": [
+            "smeed2018",
+            "volkov2024"
+          ]
+        },
+        "second": {
+          "text": "An exceptionally cold North Atlantic preceded the European heatwave of 2015; the cold came mainly from heat lost to the air over two winters. In simulations a weaker circulation explains the cool patch south of Greenland.",
+          "level": "correlation",
+          "refs": [
+            "duchez2016",
+            "liu2020"
+          ]
+        },
+        "third": {
+          "text": "With a strongly reduced circulation, a simulation shows north-west Europe cooling most in winter, with larger day-to-day swings. A December 2026 study finds weakening unlikely to cool most of Europe below pre-industrial temperatures by 2100.",
+          "level": "modelled",
+          "refs": [
+            "vanwesten2025",
+            "alastrue2026"
+          ]
+        }
+      },
+      "affected": "So far, nobody demonstrably. In simulations: people in Ireland, Britain and north-west Europe, through colder and stormier winters; and regions under the tropical rain belt, which shifts south.",
+      "travels": "A human-caused trend may not be separable from natural swings for decades yet. In most models a shutdown, if it came, would unfold after 2100.",
+      "amplifies": "In one simulation, winter sea ice spreading south deepens the cooling over north-west Europe after a collapse.",
+      "dampens": "Winds over the Southern Ocean sustain a weakened circulation in 34 models, even under extreme forcing; global warming offsets the cooling over most of Europe this century.",
+      "tipping": "The Global Tipping Points Report 2025 judges a tipping point likely at around 2 °C of global warming, says tipping cannot be ruled out at present warming, and that its likelihood remains uncertain.",
+      "surprise": "The best-known collapse forecast was corrected by its own authors in August 2025 for errors in their code. Its range now reads 2037 to 2109; the 2025 to 2095 of the 2023 news coverage is superseded.",
+      "claims": [
+        {
+          "text": "The circulation has been weaker since 2008 than in 2004 to 2008, but 29 to 67 years of measurement are needed to detect a lasting decline, and the record is about 20 years long.",
+          "level": "observed",
+          "refs": [
+            "smeed2018",
+            "lobelle2020"
+          ]
+        },
+        {
+          "text": "Weakening over the twentieth century is inferred, not measured, and disputed: sea-temperature patterns and sea-floor sediments point to it; a heat-exchange reconstruction and a study of natural variability do not.",
+          "level": "correlation",
+          "refs": [
+            "caesar2018",
+            "thornalley2018",
+            "terhaar2025",
+            "latif2022"
+          ]
+        },
+        {
+          "text": "A 2023 statistical forecast put collapse around mid-century. Its authors corrected it in 2025: the current range is 2037 to 2109. The original, reported in 2023 as 2025 to 2095, was not re-read for these notes.",
+          "level": "speculative",
+          "refs": [
+            "ditlevsen2023",
+            "ditlevsen2025"
+          ]
+        },
+        {
+          "text": "A published rebuttal finds the uncertainties too large to predict a tipping time from past data, and 34 climate models keep a weakened circulation running through this century.",
+          "level": "modelled",
+          "refs": [
+            "benyami2024",
+            "baker2025"
+          ]
+        },
+        {
+          "text": "By Carbon Brief's account, the 2021 IPCC report had low confidence in twentieth-century weakening, expected a decline this century in every scenario, and had medium confidence in no abrupt collapse before 2100.",
+          "level": "modelled",
+          "refs": [
+            "carbonbrief2026"
+          ]
+        },
+        {
+          "text": "Two estimates of the weakening by 2100, both tied to observations, disagree: about 4 million cubic metres a second in one, about half the present flow in the other.",
+          "level": "modelled",
+          "refs": [
+            "bonan2025",
+            "portmann2026"
+          ]
+        }
+      ],
+      "evidenceEnds": "Direct measurement began in 2004 at one latitude. Everything earlier is inferred from sea temperatures and sediments; everything later is simulated. No change in Europe's seasons has been traced to the circulation. The IPCC's own text could not be opened for these notes, so its view is given at second hand.",
+      "weakFit": "Nothing here is out of step yet. It is a slow flow that may be weakening and may have a threshold. For Berlin it is a possible future change in the seasons, not an observed one.",
+      "berlin": {
+        "visible": false,
+        "note": "Nothing in Berlin's weather has been traced to it. The nearest contact is the measured flow at 26°N, free to download, and the continuing argument among scientists about what it shows."
+      },
+      "distant": [
+        {
+          "place": "Southern Ocean",
+          "text": "In 34 climate models, upwelling driven by winds here keeps a weakened Atlantic circulation going even under extreme forcing.",
+          "level": "modelled"
+        },
+        {
+          "place": "East coast of North America",
+          "text": "Sea level north of New York City jumped 128 mm in 2009-10 during a 30% dip in the circulation; a second weather pattern also contributed.",
+          "level": "correlation"
+        },
+        {
+          "place": "Tropical rain belt",
+          "text": "Climate models in which the circulation declines more show the tropical rain belt shifting south.",
+          "level": "modelled"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "RAPID array at 26°N",
+          "measures": "Strength of the overturning circulation across the Atlantic, 2004 to 2024",
+          "url": "https://rapid.ac.uk/data/data-download",
+          "access": "Free after giving an email address; no programming interface is mentioned",
+          "api": null
+        },
+        {
+          "name": "NOAA daily sea-surface temperature (OISST)",
+          "measures": "Sea-surface temperature for every day since September 1981 on a quarter-degree grid",
+          "url": "https://www.ncei.noaa.gov/products/optimum-interpolation-sst",
+          "access": "Free download; no programming interface is named on the page",
+          "api": null
+        },
+        {
+          "name": "Argo floats",
+          "measures": "Temperature and salinity, and on some floats oxygen and acidity, from drifting floats that dive to 2 km every 10 days",
+          "url": "https://argo.ucsd.edu/data/",
+          "access": "Free; most profiles are available within 12 hours",
+          "api": "https://argo.ucsd.edu/data/"
+        }
+      ],
+      "lead": {
+        "text": "Long-term funding for the instruments moored across the Atlantic, from research funders in the United Kingdom, the United States and the European Union.",
+        "actor": 5
+      },
+      "perceptible": "About 17 million cubic metres of water a second crossing the Atlantic, shown as a slow pulse with its honest margin of doubt."
+    }
+  ],
+  "references": [
+    {
+      "key": "hansson2026",
+      "authors": "Hansson & Viktorsson",
+      "year": 2026,
+      "title": "Oxygen survey in the Baltic Sea 2025: extent of anoxia and hypoxia, 1960-2025",
+      "venue": "SMHI Report Oceanography 82",
+      "doi": null,
+      "url": "https://www.smhi.se/publikationer-fran-smhi/sok-publikationer/2026-11-03-oxygen-survey-in-the-baltic-sea-2025---extent-of-anoxia-and-hypoxia-1960-2025",
+      "verified": true
+    },
+    {
+      "key": "carstensen2014",
+      "authors": "Carstensen, Andersen, Gustafsson & Conley",
+      "year": 2014,
+      "title": "Deoxygenation of the Baltic Sea during the last century",
+      "venue": "PNAS 111",
+      "doi": "10.1073/pnas.1323156111",
+      "url": "https://doi.org/10.1073/pnas.1323156111",
+      "verified": true
+    },
+    {
+      "key": "conley2009",
+      "authors": "Conley and others",
+      "year": 2009,
+      "title": "Hypoxia-related processes in the Baltic Sea",
+      "venue": "Environmental Science & Technology 43",
+      "doi": "10.1021/es802762a",
+      "url": "https://doi.org/10.1021/es802762a",
+      "verified": true
+    },
+    {
+      "key": "vahtera2007",
+      "authors": "Vahtera and others",
+      "year": 2007,
+      "title": "Internal ecosystem feedbacks enhance nitrogen-fixing cyanobacteria blooms and complicate management in the Baltic Sea",
+      "venue": "Ambio 36",
+      "doi": "10.1579/0044-7447(2007)36[186:IEFENC]2.0.CO;2",
+      "url": "https://doi.org/10.1579/0044-7447(2007)36[186:IEFENC]2.0.CO;2",
+      "verified": true
+    },
+    {
+      "key": "mohrholz2018",
+      "authors": "Mohrholz",
+      "year": 2018,
+      "title": "Major Baltic Inflow statistics, revised",
+      "venue": "Frontiers in Marine Science 5",
+      "doi": "10.3389/fmars.2018.00384",
+      "url": "https://doi.org/10.3389/fmars.2018.00384",
+      "verified": true
+    },
+    {
+      "key": "neumann2017",
+      "authors": "Neumann, Radtke & Seifert",
+      "year": 2017,
+      "title": "On the importance of Major Baltic Inflows for oxygenation of the central Baltic Sea",
+      "venue": "Journal of Geophysical Research: Oceans 122",
+      "doi": "10.1002/2016JC012525",
+      "url": "https://doi.org/10.1002/2016JC012525",
+      "verified": true
+    },
+    {
+      "key": "kahru2016",
+      "authors": "Kahru, Elmgren & Savchuk",
+      "year": 2016,
+      "title": "Changing seasonality of the Baltic Sea",
+      "venue": "Biogeosciences 13",
+      "doi": "10.5194/bg-13-1009-2016",
+      "url": "https://doi.org/10.5194/bg-13-1009-2016",
+      "verified": true
+    },
+    {
+      "key": "polte2021",
+      "authors": "Polte and others",
+      "year": 2021,
+      "title": "Reduced reproductive success of western Baltic herring as a response to warming winters",
+      "venue": "Frontiers in Marine Science 8",
+      "doi": "10.3389/fmars.2021.589242",
+      "url": "https://doi.org/10.3389/fmars.2021.589242",
+      "verified": true
+    },
+    {
+      "key": "moyano2022",
+      "authors": "Moyano and others",
+      "year": 2022,
+      "title": "Caught in the middle: bottom-up and top-down processes impacting recruitment in a small pelagic fish",
+      "venue": "Reviews in Fish Biology and Fisheries",
+      "doi": "10.1007/s11160-022-09739-2",
+      "url": "https://doi.org/10.1007/s11160-022-09739-2",
+      "verified": true
+    },
+    {
+      "key": "receveur2022",
+      "authors": "Receveur and others",
+      "year": 2022,
+      "title": "Western Baltic cod in distress: decline in energy reserves since 1977",
+      "venue": "ICES Journal of Marine Science 79",
+      "doi": "10.1093/icesjms/fsac042",
+      "url": "https://doi.org/10.1093/icesjms/fsac042",
+      "verified": true
+    },
+    {
+      "key": "casini2016",
+      "authors": "Casini and others",
+      "year": 2016,
+      "title": "Hypoxic areas, density-dependence and food limitation drive the body condition of a heavily exploited marine fish predator",
+      "venue": "Royal Society Open Science 3",
+      "doi": "10.1098/rsos.160416",
+      "url": "https://doi.org/10.1098/rsos.160416",
+      "verified": true
+    },
+    {
+      "key": "mollmann2021",
+      "authors": "Möllmann and others",
+      "year": 2021,
+      "title": "Tipping point realized in cod fishery",
+      "venue": "Scientific Reports 11",
+      "doi": "10.1038/s41598-021-93843-z",
+      "url": "https://doi.org/10.1038/s41598-021-93843-z",
+      "verified": true
+    },
+    {
+      "key": "murray2019",
+      "authors": "Murray and others",
+      "year": 2019,
+      "title": "Past, present and future eutrophication status of the Baltic Sea",
+      "venue": "Frontiers in Marine Science 6",
+      "doi": "10.3389/fmars.2019.00002",
+      "url": "https://doi.org/10.3389/fmars.2019.00002",
+      "verified": true
+    },
+    {
+      "key": "fishsec2025",
+      "authors": "FishSec",
+      "year": 2025,
+      "title": "Overview: ICES advice on Baltic Sea fishing opportunities",
+      "venue": "The Fisheries Secretariat, 28 May 2025",
+      "doi": null,
+      "url": "https://www.fishsec.org/2025/05/28/overview-ices-advice-on-baltic-sea-fishing-opportunities/",
+      "verified": true
+    },
+    {
+      "key": "edwards2004",
+      "authors": "Edwards & Richardson",
+      "year": 2004,
+      "title": "Impact of climate change on marine pelagic phenology and trophic mismatch",
+      "venue": "Nature 430",
+      "doi": "10.1038/nature02808",
+      "url": "https://doi.org/10.1038/nature02808",
+      "verified": true
+    },
+    {
+      "key": "beaugrand2003",
+      "authors": "Beaugrand and others",
+      "year": 2003,
+      "title": "Plankton effect on cod recruitment in the North Sea",
+      "venue": "Nature 426",
+      "doi": "10.1038/nature02164",
+      "url": "https://doi.org/10.1038/nature02164",
+      "verified": true
+    },
+    {
+      "key": "burthe2012",
+      "authors": "Burthe and others",
+      "year": 2012,
+      "title": "Phenological trends and trophic mismatch across multiple levels of a North Sea pelagic food web",
+      "venue": "Marine Ecology Progress Series 454",
+      "doi": "10.3354/meps09520",
+      "url": "https://doi.org/10.3354/meps09520",
+      "verified": true
+    },
+    {
+      "key": "regnier2019",
+      "authors": "Régnier, Gibb & Wright",
+      "year": 2019,
+      "title": "Understanding temperature effects on recruitment in the context of trophic mismatch",
+      "venue": "Scientific Reports 9",
+      "doi": "10.1038/s41598-019-51296-5",
+      "url": "https://doi.org/10.1038/s41598-019-51296-5",
+      "verified": true
+    },
+    {
+      "key": "wanless2005",
+      "authors": "Wanless, Harris, Redman & Speakman",
+      "year": 2005,
+      "title": "Low energy values of fish as a probable cause of a major seabird breeding failure in the North Sea",
+      "venue": "Marine Ecology Progress Series 294",
+      "doi": "10.3354/meps294001",
+      "url": "https://doi.org/10.3354/meps294001",
+      "verified": true
+    },
+    {
+      "key": "searle2023",
+      "authors": "Searle and others",
+      "year": 2023,
+      "title": "Effects of a fishery closure and prey abundance on seabird diet and breeding success",
+      "venue": "Biological Conservation 281",
+      "doi": "10.1016/j.biocon.2023.109990",
+      "url": "https://doi.org/10.1016/j.biocon.2023.109990",
+      "verified": true
+    },
+    {
+      "key": "frederiksen2004",
+      "authors": "Frederiksen and others",
+      "year": 2004,
+      "title": "The role of industrial fisheries and oceanographic change in the decline of North Sea black-legged kittiwakes",
+      "venue": "Journal of Applied Ecology 41",
+      "doi": "10.1111/j.0021-8901.2004.00966.x",
+      "url": "https://doi.org/10.1111/j.0021-8901.2004.00966.x",
+      "verified": true
+    },
+    {
+      "key": "frederiksen2013",
+      "authors": "Frederiksen, Anker-Nilssen, Beaugrand & Wanless",
+      "year": 2013,
+      "title": "Climate, copepods and seabirds in the boreal Northeast Atlantic: current state and future outlook",
+      "venue": "Global Change Biology 19",
+      "doi": "10.1111/gcb.12072",
+      "url": "https://doi.org/10.1111/gcb.12072",
+      "verified": true
+    },
+    {
+      "key": "olsen2011",
+      "authors": "Olsen and others",
+      "year": 2011,
+      "title": "Spawning stock and recruitment in North Sea cod shaped by food and climate",
+      "venue": "Proceedings of the Royal Society B 278",
+      "doi": "10.1098/rspb.2010.1465",
+      "url": "https://doi.org/10.1098/rspb.2010.1465",
+      "verified": true
+    },
+    {
+      "key": "samplonius2021",
+      "authors": "Samplonius and others",
+      "year": 2021,
+      "title": "Strengthening the evidence base for temperature-mediated phenological asynchrony and its impacts",
+      "venue": "Nature Ecology & Evolution 5",
+      "doi": "10.1038/s41559-020-01357-0",
+      "url": "https://doi.org/10.1038/s41559-020-01357-0",
+      "verified": true
+    },
+    {
+      "key": "keogan2018",
+      "authors": "Keogan and others",
+      "year": 2018,
+      "title": "Global phenological insensitivity to shifting ocean temperatures among seabirds",
+      "venue": "Nature Climate Change 8",
+      "doi": "10.1038/s41558-018-0115-z",
+      "url": "https://doi.org/10.1038/s41558-018-0115-z",
+      "verified": false
+    },
+    {
+      "key": "mcqueen2017",
+      "authors": "McQueen & Marshall",
+      "year": 2017,
+      "title": "Shifts in spawning phenology of cod linked to rising sea temperatures",
+      "venue": "ICES Journal of Marine Science 74",
+      "doi": "10.1093/icesjms/fsx025",
+      "url": "https://doi.org/10.1093/icesjms/fsx025",
+      "verified": true
+    },
+    {
+      "key": "perry2005",
+      "authors": "Perry, Low, Ellis & Reynolds",
+      "year": 2005,
+      "title": "Climate change and distribution shifts in marine fishes",
+      "venue": "Science 308",
+      "doi": "10.1126/science.1111322",
+      "url": "https://doi.org/10.1126/science.1111322",
+      "verified": true
+    },
+    {
+      "key": "cheung2013",
+      "authors": "Cheung, Watson & Pauly",
+      "year": 2013,
+      "title": "Signature of ocean warming in global fisheries catch",
+      "venue": "Nature 497",
+      "doi": "10.1038/nature12156",
+      "url": "https://doi.org/10.1038/nature12156",
+      "verified": true
+    },
+    {
+      "key": "olafsdottir2019",
+      "authors": "Olafsdottir and others",
+      "year": 2019,
+      "title": "Geographical expansion of Northeast Atlantic mackerel in the Nordic Seas from 2007 to 2016 was primarily driven by stock size and constrained by low temperatures",
+      "venue": "Deep Sea Research Part II 159",
+      "doi": "10.1016/j.dsr2.2018.05.023",
+      "url": "https://doi.org/10.1016/j.dsr2.2018.05.023",
+      "verified": true
+    },
+    {
+      "key": "astthorsson2012",
+      "authors": "Astthorsson and others",
+      "year": 2012,
+      "title": "Climate-related variations in the occurrence and distribution of mackerel in Icelandic waters",
+      "venue": "ICES Journal of Marine Science 69",
+      "doi": "10.1093/icesjms/fss084",
+      "url": "https://doi.org/10.1093/icesjms/fss084",
+      "verified": true
+    },
+    {
+      "key": "spijkers2017",
+      "authors": "Spijkers & Boonstra",
+      "year": 2017,
+      "title": "Environmental change and social conflict: the northeast Atlantic mackerel dispute",
+      "venue": "Regional Environmental Change 17",
+      "doi": "10.1007/s10113-017-1150-4",
+      "url": "https://doi.org/10.1007/s10113-017-1150-4",
+      "verified": true
+    },
+    {
+      "key": "baird2026",
+      "authors": "Baird Maritime",
+      "year": 2026,
+      "title": "ICES more than doubles 2027 Northeast Atlantic mackerel catch advice",
+      "venue": "Baird Maritime, 1 October 2026",
+      "doi": null,
+      "url": "https://www.bairdmaritime.com/fishing/regulation-enforcement/northeast-atlantic-mackerel-advice-2027",
+      "verified": true
+    },
+    {
+      "key": "palaciosabrantes2022",
+      "authors": "Palacios-Abrantes and others",
+      "year": 2022,
+      "title": "Timing and magnitude of climate-driven range shifts in transboundary fish stocks challenge their management",
+      "venue": "Global Change Biology 28",
+      "doi": "10.1111/gcb.16058",
+      "url": "https://doi.org/10.1111/gcb.16058",
+      "verified": true
+    },
+    {
+      "key": "engelhard2014",
+      "authors": "Engelhard, Righton & Pinnegar",
+      "year": 2014,
+      "title": "Climate change and fishing: a century of shifting distribution in North Sea cod",
+      "venue": "Global Change Biology 20",
+      "doi": "10.1111/gcb.12513",
+      "url": "https://doi.org/10.1111/gcb.12513",
+      "verified": true
+    },
+    {
+      "key": "free2019",
+      "authors": "Free and others",
+      "year": 2019,
+      "title": "Impacts of historical warming on marine fisheries production",
+      "venue": "Science 363",
+      "doi": "10.1126/science.aau1758",
+      "url": "https://doi.org/10.1126/science.aau1758",
+      "verified": true
+    },
+    {
+      "key": "kletou2016",
+      "authors": "Kletou, Hall-Spencer & Kleitou",
+      "year": 2016,
+      "title": "A lionfish (Pterois miles) invasion has begun in the Mediterranean Sea",
+      "venue": "Marine Biodiversity Records 9",
+      "doi": "10.1186/s41200-016-0065-y",
+      "url": "https://doi.org/10.1186/s41200-016-0065-y",
+      "verified": true
+    },
+    {
+      "key": "oliver2018",
+      "authors": "Oliver and others",
+      "year": 2018,
+      "title": "Longer and more frequent marine heatwaves over the past century",
+      "venue": "Nature Communications 9",
+      "doi": "10.1038/s41467-018-03732-9",
+      "url": "https://doi.org/10.1038/s41467-018-03732-9",
+      "verified": true
+    },
+    {
+      "key": "laufkotter2020",
+      "authors": "Laufkötter, Zscheischler & Frölicher",
+      "year": 2020,
+      "title": "High-impact marine heatwaves attributable to human-induced global warming",
+      "venue": "Science 369",
+      "doi": "10.1126/science.aba0690",
+      "url": "https://doi.org/10.1126/science.aba0690",
+      "verified": true
+    },
+    {
+      "key": "piatt2020",
+      "authors": "Piatt and others",
+      "year": 2020,
+      "title": "Extreme mortality and reproductive failure of common murres resulting from the northeast Pacific marine heatwave of 2014-2016",
+      "venue": "PLOS ONE 15",
+      "doi": "10.1371/journal.pone.0226087",
+      "url": "https://doi.org/10.1371/journal.pone.0226087",
+      "verified": true
+    },
+    {
+      "key": "renner2024",
+      "authors": "Renner and others",
+      "year": 2024,
+      "title": "Catastrophic and persistent loss of common murres after a marine heatwave",
+      "venue": "Science 386",
+      "doi": "10.1126/science.adq4330",
+      "url": "https://doi.org/10.1126/science.adq4330",
+      "verified": true
+    },
+    {
+      "key": "jones2018",
+      "authors": "Jones and others",
+      "year": 2018,
+      "title": "Massive mortality of a planktivorous seabird in response to a marine heatwave",
+      "venue": "Geophysical Research Letters 45",
+      "doi": "10.1002/2017GL076164",
+      "url": "https://doi.org/10.1002/2017GL076164",
+      "verified": true
+    },
+    {
+      "key": "rogersbennett2019",
+      "authors": "Rogers-Bennett & Catton",
+      "year": 2019,
+      "title": "Marine heat wave and multiple stressors tip bull kelp forest to sea urchin barrens",
+      "venue": "Scientific Reports 9",
+      "doi": "10.1038/s41598-019-51114-y",
+      "url": "https://doi.org/10.1038/s41598-019-51114-y",
+      "verified": true
+    },
+    {
+      "key": "barbeaux2020",
+      "authors": "Barbeaux, Holsman & Zador",
+      "year": 2020,
+      "title": "Marine heatwave stress test of ecosystem-based fisheries management in the Gulf of Alaska Pacific cod fishery",
+      "venue": "Frontiers in Marine Science 7",
+      "doi": "10.3389/fmars.2020.00703",
+      "url": "https://doi.org/10.3389/fmars.2020.00703",
+      "verified": true
+    },
+    {
+      "key": "santora2020",
+      "authors": "Santora and others",
+      "year": 2020,
+      "title": "Habitat compression and ecosystem shifts as potential links between marine heatwave and record whale entanglements",
+      "venue": "Nature Communications 11",
+      "doi": "10.1038/s41467-019-14215-w",
+      "url": "https://doi.org/10.1038/s41467-019-14215-w",
+      "verified": true
+    },
+    {
+      "key": "fredston2023",
+      "authors": "Fredston and others",
+      "year": 2023,
+      "title": "Marine heatwaves are not a dominant driver of change in demersal fishes",
+      "venue": "Nature 621",
+      "doi": "10.1038/s41586-023-06449-y",
+      "url": "https://doi.org/10.1038/s41586-023-06449-y",
+      "verified": true
+    },
+    {
+      "key": "cheung2020",
+      "authors": "Cheung & Frölicher",
+      "year": 2020,
+      "title": "Marine heatwaves exacerbate climate change impacts for fisheries in the northeast Pacific",
+      "venue": "Scientific Reports 10",
+      "doi": "10.1038/s41598-020-63650-z",
+      "url": "https://doi.org/10.1038/s41598-020-63650-z",
+      "verified": true
+    },
+    {
+      "key": "cheung2021",
+      "authors": "Cheung and others",
+      "year": 2021,
+      "title": "Marine high temperature extremes amplify the impacts of climate change on fish and fisheries",
+      "venue": "Science Advances 7",
+      "doi": "10.1126/sciadv.abh0895",
+      "url": "https://doi.org/10.1126/sciadv.abh0895",
+      "verified": true
+    },
+    {
+      "key": "berthou2024",
+      "authors": "Berthou and others",
+      "year": 2024,
+      "title": "Exceptional atmospheric conditions in June 2023 generated a northwest European marine heatwave which contributed to breaking land temperature records",
+      "venue": "Communications Earth & Environment 5",
+      "doi": "10.1038/s43247-024-01413-8",
+      "url": "https://doi.org/10.1038/s43247-024-01413-8",
+      "verified": true
+    },
+    {
+      "key": "schmidtko2017",
+      "authors": "Schmidtko, Stramma & Visbeck",
+      "year": 2017,
+      "title": "Decline in global oceanic oxygen content during the past five decades",
+      "venue": "Nature 542",
+      "doi": "10.1038/nature21399",
+      "url": "https://doi.org/10.1038/nature21399",
+      "verified": true
+    },
+    {
+      "key": "ito2017",
+      "authors": "Ito, Minobe, Long & Deutsch",
+      "year": 2017,
+      "title": "Upper ocean O2 trends: 1958-2015",
+      "venue": "Geophysical Research Letters 44",
+      "doi": "10.1002/2017GL073613",
+      "url": "https://doi.org/10.1002/2017GL073613",
+      "verified": true
+    },
+    {
+      "key": "diaz2008",
+      "authors": "Diaz & Rosenberg",
+      "year": 2008,
+      "title": "Spreading dead zones and consequences for marine ecosystems",
+      "venue": "Science 321",
+      "doi": "10.1126/science.1156401",
+      "url": "https://doi.org/10.1126/science.1156401",
+      "verified": true
+    },
+    {
+      "key": "smith2017",
+      "authors": "Smith and others",
+      "year": 2017,
+      "title": "Seafood prices reveal impacts of a major ecological disturbance",
+      "venue": "PNAS 114",
+      "doi": "10.1073/pnas.1617948114",
+      "url": "https://doi.org/10.1073/pnas.1617948114",
+      "verified": true
+    },
+    {
+      "key": "deutsch2015",
+      "authors": "Deutsch and others",
+      "year": 2015,
+      "title": "Climate change tightens a metabolic constraint on marine habitats",
+      "venue": "Science 348",
+      "doi": "10.1126/science.aaa1605",
+      "url": "https://doi.org/10.1126/science.aaa1605",
+      "verified": true
+    },
+    {
+      "key": "oschlies2021",
+      "authors": "Oschlies",
+      "year": 2021,
+      "title": "A committed fourfold increase in ocean oxygen loss",
+      "venue": "Nature Communications 12",
+      "doi": "10.1038/s41467-021-22584-4",
+      "url": "https://doi.org/10.1038/s41467-021-22584-4",
+      "verified": true
+    },
+    {
+      "key": "stramma2012",
+      "authors": "Stramma and others",
+      "year": 2012,
+      "title": "Expansion of oxygen minimum zones may reduce available habitat for tropical pelagic fishes",
+      "venue": "Nature Climate Change 2",
+      "doi": "10.1038/nclimate1304",
+      "url": "https://doi.org/10.1038/nclimate1304",
+      "verified": false
+    },
+    {
+      "key": "noaa2026",
+      "authors": "NOAA",
+      "year": 2026,
+      "title": "NOAA and partners find smaller-than-anticipated hypoxic zone in Gulf of America",
+      "venue": "NOAA news release, 5 August 2026",
+      "doi": null,
+      "url": "https://www.noaa.gov/news-release/noaa-and-partners-find-smaller-than-anticipated-hypoxic-zone-in-gulf-of-america",
+      "verified": true
+    },
+    {
+      "key": "soreide2010",
+      "authors": "Søreide and others",
+      "year": 2010,
+      "title": "Timing of blooms, algal food quality and Calanus glacialis reproduction and growth in a changing Arctic",
+      "venue": "Global Change Biology 16",
+      "doi": "10.1111/j.1365-2486.2010.02175.x",
+      "url": "https://doi.org/10.1111/j.1365-2486.2010.02175.x",
+      "verified": true
+    },
+    {
+      "key": "stern2016",
+      "authors": "Stern & Laidre",
+      "year": 2016,
+      "title": "Sea-ice indicators of polar bear habitat",
+      "venue": "The Cryosphere 10",
+      "doi": "10.5194/tc-10-2027-2016",
+      "url": "https://doi.org/10.5194/tc-10-2027-2016",
+      "verified": true
+    },
+    {
+      "key": "notz2016",
+      "authors": "Notz & Stroeve",
+      "year": 2016,
+      "title": "Observed Arctic sea-ice loss directly follows anthropogenic CO2 emission",
+      "venue": "Science 354",
+      "doi": "10.1126/science.aag2345",
+      "url": "https://doi.org/10.1126/science.aag2345",
+      "verified": true
+    },
+    {
+      "key": "england2025b",
+      "authors": "England, Polvani, Screen & Chan",
+      "year": 2025,
+      "title": "Minimal Arctic sea ice loss in the last 20 years, consistent with internal climate variability",
+      "venue": "Geophysical Research Letters 52",
+      "doi": "10.1029/2025GL116175",
+      "url": "https://doi.org/10.1029/2025GL116175",
+      "verified": true
+    },
+    {
+      "key": "hauser2021",
+      "authors": "Hauser and others",
+      "year": 2021,
+      "title": "Co-production of knowledge reveals loss of Indigenous hunting opportunities in the face of accelerating Arctic climate change",
+      "venue": "Environmental Research Letters 16",
+      "doi": "10.1088/1748-9326/ac1a36",
+      "url": "https://doi.org/10.1088/1748-9326/ac1a36",
+      "verified": true
+    },
+    {
+      "key": "duffyanderson2019",
+      "authors": "Duffy-Anderson and others",
+      "year": 2019,
+      "title": "Responses of the northern Bering Sea and southeastern Bering Sea pelagic ecosystems following record-breaking low winter sea ice",
+      "venue": "Geophysical Research Letters 46",
+      "doi": "10.1029/2019GL083396",
+      "url": "https://doi.org/10.1029/2019GL083396",
+      "verified": true
+    },
+    {
+      "key": "tedesco2019",
+      "authors": "Tedesco, Vichi & Scoccimarro",
+      "year": 2019,
+      "title": "Sea-ice algal phenology in a warmer Arctic",
+      "venue": "Science Advances 5",
+      "doi": "10.1126/sciadv.aav4830",
+      "url": "https://doi.org/10.1126/sciadv.aav4830",
+      "verified": true
+    },
+    {
+      "key": "kim2023",
+      "authors": "Kim and others",
+      "year": 2023,
+      "title": "Observationally-constrained projections of an ice-free Arctic even under a low emission scenario",
+      "venue": "Nature Communications 14",
+      "doi": "10.1038/s41467-023-38511-8",
+      "url": "https://doi.org/10.1038/s41467-023-38511-8",
+      "verified": true
+    },
+    {
+      "key": "hughes2018",
+      "authors": "Hughes and others",
+      "year": 2018,
+      "title": "Spatial and temporal patterns of mass bleaching of corals in the Anthropocene",
+      "venue": "Science 359",
+      "doi": "10.1126/science.aan8048",
+      "url": "https://doi.org/10.1126/science.aan8048",
+      "verified": true
+    },
+    {
+      "key": "hughes2017",
+      "authors": "Hughes and others",
+      "year": 2017,
+      "title": "Global warming and recurrent mass bleaching of corals",
+      "venue": "Nature 543",
+      "doi": "10.1038/nature21707",
+      "url": "https://doi.org/10.1038/nature21707",
+      "verified": true
+    },
+    {
+      "key": "hughes2019",
+      "authors": "Hughes and others",
+      "year": 2019,
+      "title": "Global warming impairs stock-recruitment dynamics of corals",
+      "venue": "Nature 568",
+      "doi": "10.1038/s41586-019-1081-y",
+      "url": "https://doi.org/10.1038/s41586-019-1081-y",
+      "verified": true
+    },
+    {
+      "key": "noaacrw2026",
+      "authors": "NOAA Coral Reef Watch",
+      "year": 2026,
+      "title": "Current global bleaching: status update",
+      "venue": "NOAA Coral Reef Watch, updated 2 June 2026",
+      "doi": null,
+      "url": "https://coralreefwatch.noaa.gov/satellite/research/coral_bleaching_report.php",
+      "verified": true
+    },
+    {
+      "key": "eakin2019",
+      "authors": "Eakin, Sweatman & Brainard",
+      "year": 2019,
+      "title": "The 2014-2017 global-scale coral bleaching event: insights and impacts",
+      "venue": "Coral Reefs 38",
+      "doi": "10.1007/s00338-019-01844-2",
+      "url": "https://doi.org/10.1007/s00338-019-01844-2",
+      "verified": true
+    },
+    {
+      "key": "lough2018",
+      "authors": "Lough, Anderson & Hughes",
+      "year": 2018,
+      "title": "Increasing thermal stress for tropical coral reefs: 1871-2017",
+      "venue": "Scientific Reports 8",
+      "doi": "10.1038/s41598-018-24530-9",
+      "url": "https://doi.org/10.1038/s41598-018-24530-9",
+      "verified": true
+    },
+    {
+      "key": "henley2024",
+      "authors": "Henley and others",
+      "year": 2024,
+      "title": "Highest ocean heat in four centuries places Great Barrier Reef in danger",
+      "venue": "Nature 632",
+      "doi": "10.1038/s41586-024-07672-x",
+      "url": "https://doi.org/10.1038/s41586-024-07672-x",
+      "verified": true
+    },
+    {
+      "key": "shlesinger2019",
+      "authors": "Shlesinger & Loya",
+      "year": 2019,
+      "title": "Breakdown in spawning synchrony: a silent threat to coral persistence",
+      "venue": "Science 365",
+      "doi": "10.1126/science.aax0110",
+      "url": "https://doi.org/10.1126/science.aax0110",
+      "verified": true
+    },
+    {
+      "key": "davies2023",
+      "authors": "Davies and others",
+      "year": 2023,
+      "title": "Global disruption of coral broadcast spawning associated with artificial light at night",
+      "venue": "Nature Communications 14",
+      "doi": "10.1038/s41467-023-38070-y",
+      "url": "https://doi.org/10.1038/s41467-023-38070-y",
+      "verified": true
+    },
+    {
+      "key": "dixon2022",
+      "authors": "Dixon and others",
+      "year": 2022,
+      "title": "Future loss of local-scale thermal refugia in coral reef ecosystems",
+      "venue": "PLOS Climate 1",
+      "doi": "10.1371/journal.pclm.0000004",
+      "url": "https://doi.org/10.1371/journal.pclm.0000004",
+      "verified": true
+    },
+    {
+      "key": "feely2008",
+      "authors": "Feely and others",
+      "year": 2008,
+      "title": "Evidence for upwelling of corrosive \"acidified\" water onto the continental shelf",
+      "venue": "Science 320",
+      "doi": "10.1126/science.1155676",
+      "url": "https://doi.org/10.1126/science.1155676",
+      "verified": true
+    },
+    {
+      "key": "barton2012",
+      "authors": "Barton and others",
+      "year": 2012,
+      "title": "The Pacific oyster, Crassostrea gigas, shows negative correlation to naturally elevated carbon dioxide levels",
+      "venue": "Limnology and Oceanography 57",
+      "doi": "10.4319/lo.2012.57.3.0698",
+      "url": "https://doi.org/10.4319/lo.2012.57.3.0698",
+      "verified": true
+    },
+    {
+      "key": "barton2015",
+      "authors": "Barton and others",
+      "year": 2015,
+      "title": "Impacts of coastal acidification on the Pacific Northwest shellfish industry and adaptation strategies implemented in response",
+      "venue": "Oceanography 28",
+      "doi": "10.5670/oceanog.2015.38",
+      "url": "https://doi.org/10.5670/oceanog.2015.38",
+      "verified": true
+    },
+    {
+      "key": "bednarsek2014",
+      "authors": "Bednaršek and others",
+      "year": 2014,
+      "title": "Limacina helicina shell dissolution as an indicator of declining habitat suitability owing to ocean acidification in the California Current Ecosystem",
+      "venue": "Proceedings of the Royal Society B 281",
+      "doi": "10.1098/rspb.2014.0123",
+      "url": "https://doi.org/10.1098/rspb.2014.0123",
+      "verified": true
+    },
+    {
+      "key": "leung2022",
+      "authors": "Leung, Zhang & Connell",
+      "year": 2022,
+      "title": "Is ocean acidification really a threat to marine calcifiers? A systematic review and meta-analysis of 980+ studies spanning two decades",
+      "venue": "Small 18",
+      "doi": "10.1002/smll.202107407",
+      "url": "https://doi.org/10.1002/smll.202107407",
+      "verified": true
+    },
+    {
+      "key": "kroeker2013",
+      "authors": "Kroeker and others",
+      "year": 2013,
+      "title": "Impacts of ocean acidification on marine organisms: quantifying sensitivities and interaction with warming",
+      "venue": "Global Change Biology 19",
+      "doi": "10.1111/gcb.12179",
+      "url": "https://doi.org/10.1111/gcb.12179",
+      "verified": true
+    },
+    {
+      "key": "clements2022",
+      "authors": "Clements, Sundin, Clark & Jutfelt",
+      "year": 2022,
+      "title": "Meta-analysis reveals an extreme \"decline effect\" in the impacts of ocean acidification on fish behavior",
+      "venue": "PLOS Biology 20",
+      "doi": "10.1371/journal.pbio.3001511",
+      "url": "https://doi.org/10.1371/journal.pbio.3001511",
+      "verified": true
+    },
+    {
+      "key": "findlay2025",
+      "authors": "Findlay and others",
+      "year": 2025,
+      "title": "Ocean acidification: another planetary boundary crossed",
+      "venue": "Global Change Biology 31",
+      "doi": "10.1111/gcb.70238",
+      "url": "https://doi.org/10.1111/gcb.70238",
+      "verified": true
+    },
+    {
+      "key": "smeed2018",
+      "authors": "Smeed and others",
+      "year": 2018,
+      "title": "The North Atlantic Ocean is in a state of reduced overturning",
+      "venue": "Geophysical Research Letters 45",
+      "doi": "10.1002/2017GL076350",
+      "url": "https://doi.org/10.1002/2017GL076350",
+      "verified": true
+    },
+    {
+      "key": "lobelle2020",
+      "authors": "Lobelle and others",
+      "year": 2020,
+      "title": "Detectability of an AMOC decline in current and projected climate changes",
+      "venue": "Geophysical Research Letters 47",
+      "doi": "10.1029/2020GL089974",
+      "url": "https://doi.org/10.1029/2020GL089974",
+      "verified": true
+    },
+    {
+      "key": "volkov2024",
+      "authors": "Volkov and others",
+      "year": 2024,
+      "title": "Florida Current transport observations reveal four decades of steady state",
+      "venue": "Nature Communications 15",
+      "doi": "10.1038/s41467-024-51879-5",
+      "url": "https://doi.org/10.1038/s41467-024-51879-5",
+      "verified": true
+    },
+    {
+      "key": "caesar2018",
+      "authors": "Caesar, Rahmstorf, Robinson, Feulner & Saba",
+      "year": 2018,
+      "title": "Observed fingerprint of a weakening Atlantic Ocean overturning circulation",
+      "venue": "Nature 556",
+      "doi": "10.1038/s41586-018-0006-5",
+      "url": "https://doi.org/10.1038/s41586-018-0006-5",
+      "verified": true
+    },
+    {
+      "key": "thornalley2018",
+      "authors": "Thornalley and others",
+      "year": 2018,
+      "title": "Anomalously weak Labrador Sea convection and Atlantic overturning during the past 150 years",
+      "venue": "Nature 556",
+      "doi": "10.1038/s41586-018-0007-4",
+      "url": "https://doi.org/10.1038/s41586-018-0007-4",
+      "verified": true
+    },
+    {
+      "key": "terhaar2025",
+      "authors": "Terhaar, Vogt & Foukal",
+      "year": 2025,
+      "title": "Atlantic overturning inferred from air-sea heat fluxes indicates no decline since the 1960s",
+      "venue": "Nature Communications 16",
+      "doi": "10.1038/s41467-024-55297-5",
+      "url": "https://doi.org/10.1038/s41467-024-55297-5",
+      "verified": true
+    },
+    {
+      "key": "latif2022",
+      "authors": "Latif, Sun, Visbeck & Bordbar",
+      "year": 2022,
+      "title": "Natural variability has dominated Atlantic Meridional Overturning Circulation since 1900",
+      "venue": "Nature Climate Change 12",
+      "doi": "10.1038/s41558-022-01342-4",
+      "url": "https://doi.org/10.1038/s41558-022-01342-4",
+      "verified": true
+    },
+    {
+      "key": "ditlevsen2023",
+      "authors": "Ditlevsen & Ditlevsen",
+      "year": 2023,
+      "title": "Warning of a forthcoming collapse of the Atlantic meridional overturning circulation",
+      "venue": "Nature Communications 14",
+      "doi": "10.1038/s41467-023-39810-w",
+      "url": "https://doi.org/10.1038/s41467-023-39810-w",
+      "verified": true
+    },
+    {
+      "key": "ditlevsen2025",
+      "authors": "Ditlevsen & Ditlevsen",
+      "year": 2025,
+      "title": "Author Correction: Warning of a forthcoming collapse of the Atlantic meridional overturning circulation",
+      "venue": "Nature Communications, 21 August 2025",
+      "doi": "10.1038/s41467-025-63201-y",
+      "url": "https://doi.org/10.1038/s41467-025-63201-y",
+      "verified": true
+    },
+    {
+      "key": "benyami2024",
+      "authors": "Ben-Yami, Morr, Bathiany & Boers",
+      "year": 2024,
+      "title": "Uncertainties too large to predict tipping times of major Earth system components from historical data",
+      "venue": "Science Advances 10",
+      "doi": "10.1126/sciadv.adl4841",
+      "url": "https://doi.org/10.1126/sciadv.adl4841",
+      "verified": true
+    },
+    {
+      "key": "baker2025",
+      "authors": "Baker and others",
+      "year": 2025,
+      "title": "Continued Atlantic overturning circulation even under climate extremes",
+      "venue": "Nature 638",
+      "doi": "10.1038/s41586-024-08544-0",
+      "url": "https://doi.org/10.1038/s41586-024-08544-0",
+      "verified": true
+    },
+    {
+      "key": "bonan2025",
+      "authors": "Bonan and others",
+      "year": 2025,
+      "title": "Observational constraints imply limited future Atlantic meridional overturning circulation weakening",
+      "venue": "Nature Geoscience 18",
+      "doi": "10.1038/s41561-025-01709-0",
+      "url": "https://doi.org/10.1038/s41561-025-01709-0",
+      "verified": true
+    },
+    {
+      "key": "portmann2026",
+      "authors": "Portmann, Swingedouw, Khattab & Chavent",
+      "year": 2026,
+      "title": "Observational constraints project a ~50% AMOC weakening by the end of this century",
+      "venue": "Science Advances 12",
+      "doi": "10.1126/sciadv.adx4298",
+      "url": "https://doi.org/10.1126/sciadv.adx4298",
+      "verified": true
+    },
+    {
+      "key": "vanwesten2025",
+      "authors": "van Westen & Baatsen",
+      "year": 2025,
+      "title": "European temperature extremes under different AMOC scenarios in the Community Earth System Model",
+      "venue": "Geophysical Research Letters 52",
+      "doi": "10.1029/2025GL114611",
+      "url": "https://doi.org/10.1029/2025GL114611",
+      "verified": true
+    },
+    {
+      "key": "alastrue2026",
+      "authors": "Alastrué de Asenjo & Schaumann",
+      "year": 2026,
+      "title": "AMOC weakening unlikely to cool large parts of Europe in a warming climate",
+      "venue": "Nature 660",
+      "doi": "10.1038/s41586-026-11361-2",
+      "url": "https://doi.org/10.1038/s41586-026-11361-2",
+      "verified": true
+    },
+    {
+      "key": "duchez2016",
+      "authors": "Duchez and others",
+      "year": 2016,
+      "title": "Drivers of exceptionally cold North Atlantic Ocean temperatures and their link to the 2015 European heat wave",
+      "venue": "Environmental Research Letters 11",
+      "doi": "10.1088/1748-9326/11/7/074004",
+      "url": "https://doi.org/10.1088/1748-9326/11/7/074004",
+      "verified": true
+    },
+    {
+      "key": "liu2020",
+      "authors": "Liu, Fedorov, Xie & Hu",
+      "year": 2020,
+      "title": "Climate impacts of a weakened Atlantic Meridional Overturning Circulation in a warming climate",
+      "venue": "Science Advances 6",
+      "doi": "10.1126/sciadv.aaz4876",
+      "url": "https://doi.org/10.1126/sciadv.aaz4876",
+      "verified": true
+    },
+    {
+      "key": "carbonbrief2026",
+      "authors": "Keating (Carbon Brief)",
+      "year": 2026,
+      "title": "AMOC explainer",
+      "venue": "Carbon Brief, 24 April 2026",
+      "doi": null,
+      "url": "https://interactive.carbonbrief.org/amoc-explainer/",
+      "verified": true
+    }
+  ]
+}

@@ -2,7 +2,7 @@
  * The observatory's data and the small amount of logic on top of it.
  *
  * One cycle of the 72 microseasons (4 Feb 2025 to 3 Feb 2026) for four
- * places: three city sites and the ground of a closed coal mine. Two real open sources, built by scripts/observatory/:
+ * places: three city sites, the ground of a closed coal mine and a farming hamlet on the Atlantic shore. Two real open sources, built by scripts/observatory/:
  *  - "model": Open-Meteo historical archive (default model choice; for this period most
  *    likely ECMWF IFS on a 9 km grid, not a reanalysis), daily
  *    values averaged over each microseason.
@@ -60,7 +60,7 @@ export interface Place {
   looks: Look[];
 }
 
-export const placeKeys = ['berlin', 'leipzig', 'kyoto', 'marl'] as const;
+export const placeKeys = ['berlin', 'leipzig', 'kyoto', 'marl', 'wainscott'] as const;
 export type PlaceKey = (typeof placeKeys)[number];
 
 export const observatory = raw as unknown as {

@@ -130,6 +130,7 @@ function State({ live, children }: { live: boolean; children: ReactNode }) {
 
 /** The pages the five steps do not lead to. */
 const ALSO: [string, string][] = [
+  ['Overview of every part', '/overview'],
   ['Sources and methods', '/methodology'],
   ['A world out of sync', '/living-rhythms'],
   ['Classroom programme', '/classroom'],
@@ -525,7 +526,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
               )}
             </article>
             <Link href={observatoryHref} className={`mt-4 ${under}`} style={mono}>
-              Compare {place.name}, Leipzig and Kyoto in the Observatory <Arrow />
+              Compare five places, from {place.name} to Wainscott, in the Observatory <Arrow />
             </Link>
           </div>
         </section>

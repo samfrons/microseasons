@@ -1,0 +1,33 @@
+name: Classroom pilot (2027–28)
+description: Register interest in the pilot, or tell us how a lesson went.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. To keep your school private, email contact@microseasons.xyz instead.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is this about?
+      options:
+        - I would like to join the 2027–28 pilot
+        - I taught one of the lessons
+        - A question about the kit or safety
+    validations:
+      required: true
+  - type: input
+    id: ages
+    attributes:
+      label: Students' ages and class size
+      placeholder: 12–13, about 25
+  - type: input
+    id: where
+    attributes:
+      label: Roughly where is your ground?
+      description: Region and country is enough.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: How a lesson went, what went wrong, what you would change.
