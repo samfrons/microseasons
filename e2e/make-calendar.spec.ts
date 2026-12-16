@@ -26,9 +26,14 @@ test('a place becomes a saved calendar its owner can reword, share and delete', 
 
   // 1. Name a place: its calendar is on the page without signing in, and the address names the place.
   await page.goto('/generate');
+  // Before any place is named, Berlin is on the page as an example, and the address is left alone.
+  await expect(page.getByRole('heading', { level: 2, name: 'Berlin' })).toBeVisible();
+  await expect(page.getByText('Shown as an example')).toBeVisible();
+  await expect(page).toHaveURL(/\/generate$/);
   await page.getByRole('combobox').fill('Oaxaca');
   await page.getByRole('option').first().click();
   await expect(page.getByRole('heading', { level: 2, name: /Oaxaca/ })).toBeVisible();
+  await expect(page.getByText('Shown as an example')).toBeHidden();
   await expect(page.locator('#now-name')).toBeVisible({ timeout: 45_000 });
   await expect(page.getByRole('heading', { level: 3, name: 'How far the year has moved here' })).toBeVisible();
   await expect(page.getByText('Modelled, not measured.')).toBeVisible({ timeout: 45_000 });

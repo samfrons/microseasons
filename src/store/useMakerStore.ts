@@ -42,7 +42,11 @@ interface MakerState {
   /** Which place the ties were asked for. */
   tiesFor?: string;
   run: Run;
+  /** True while the place on show is the one the page opens with, not one the visitor chose. It is not kept on the device. */
+  example: boolean;
   setPlace: (place: Place | null) => void;
+  /** Shows a place as an example: the page's own choice, until the visitor makes theirs. */
+  showExample: (place: Place) => void;
   setLanguage: (language: string) => void;
   setRun: (next: Run | ((run: Run) => Run)) => void;
   /** Read the records for the chosen place, unless they are already here or on their way. */
@@ -60,6 +64,7 @@ export const useMakerStore = create<MakerState>()(
   persist(
     (set, get) => ({
       place: null,
+      example: false,
       language: '',
       recordsFor: '',
       basics: undefined,
@@ -68,7 +73,8 @@ export const useMakerStore = create<MakerState>()(
       past: undefined,
       ties: undefined,
       run: { status: 'idle' },
-      setPlace: (place) => set({ place, language: '', run: { status: 'idle' } }),
+      setPlace: (place) => set({ place, example: false, language: '', run: { status: 'idle' } }),
+      showExample: (place) => set({ place, example: true, language: '', run: { status: 'idle' } }),
       setLanguage: (language) => set({ language }),
       setRun: (next) => set((s) => ({ run: typeof next === 'function' ? next(s.run) : next })),
       loadRecords: (again = false) => {
@@ -101,6 +107,6 @@ export const useMakerStore = create<MakerState>()(
           .catch(() => current() && set({ ties: null }));
       },
     }),
-    { name: 'microseasons-maker', partialize: (s) => ({ place: s.place, language: s.language }) },
+    { name: 'microseasons-maker', partialize: (s) => ({ place: s.example ? null : s.place, language: s.language }) },
   ),
 );

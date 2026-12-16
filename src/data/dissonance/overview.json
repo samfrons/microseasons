@@ -1,0 +1,1814 @@
+{
+  "checkedOn": "2026-12-16",
+  "summary": [
+    "The idea that the living world is 'falling out of rhythm' is partly a figure of speech. Its one measurable core is timing: two things that depend on each other, such as chicks and the insects they eat, shifting by different amounts as springs warm. Timing has shifted in many places. Whether that does harm is far less certain: the largest test on land found no general support. Most other changes called 'rhythm' are steady trends, stores running down, or switches of state.",
+    "Consequences do travel, but by different routes that share no common mechanism: through the air and oceans, through food webs, and through trade, migration and investment. Each route has its own evidence. Some links are measured; many are worked out from diagrams of cause and effect and have not been watched happening. So 'reverberation' is a fair word only when the route is named and the reader is told whether the link was observed, modelled or simply plausible.",
+    "Help does not spread the way harm does. Damaged places recover slowly and seldom completely, and the benefits measured so far mostly stay close to where the work was done. The best-known story of one small act healing a whole landscape, wolves returning to Yellowstone, was overstated. What does travel is practice, passed between people, and it spreads when it pays off locally and someone supports those who take it up.",
+    "For an art-and-science project this means narrowing its claims. Feedback is a sound scientific idea, but running a real loop of acting, measuring and adjusting is rare even for agencies with budgets and legal duties. A local action can only be said to have worked if it is compared with a similar place left alone, with measurements from before. The open records listed here are good for noticing change across a region; few are fine enough to judge one small intervention."
+  ],
+  "findings": [
+    {
+      "title": "'Out of rhythm' is a figure of speech with one testable core",
+      "text": "Timing between species that depend on each other has shifted in recent decades, but in no consistent direction. The largest test on land found no general support for the idea that such shifts harm the species left behind. Of 129 kinds of animal studied, the full chain from warming to harm had been checked for two.",
+      "refs": [
+        "kharouba2018",
+        "kharouba2023",
+        "samplonius2021"
+      ]
+    },
+    {
+      "title": "Consequences travel by several unrelated routes",
+      "text": "Distant places are linked through air and ocean, through food webs, and through trade and migration. These are separate mechanisms. In a study of 30 kinds of abrupt ecological change, 45% of pairs had a possible link on paper; that is plausibility drawn from diagrams of cause and effect, not spread that anyone watched happen.",
+      "refs": [
+        "liu2013",
+        "rocha2018",
+        "carter2021"
+      ]
+    },
+    {
+      "title": "Recovery is slower and less complete than damage",
+      "text": "Across 400 studies, damaged places were moving towards recovery but rarely got there, and progress slowed with time. While recovering, they held between about a quarter and a half less life and nutrient cycling than undamaged places. Active restoration did no better, on average, than simply ending the damage, though few studies compared the two directly.",
+      "refs": [
+        "jones2018",
+        "morenomateos2017",
+        "hobbs2024"
+      ]
+    },
+    {
+      "title": "Benefits mostly stay close to where the work is done",
+      "text": "Around marine reserves, extra fish were found mainly within about 200 metres of the boundary. In Yellowstone, counting only the tallest young trees overstated the recovery of aspen four to seven times. What spreads from place to place is practice, taken up where it pays off locally and where outside help is at hand.",
+      "refs": [
+        "dilorenzo2020",
+        "brice2022",
+        "mascia2018"
+      ]
+    },
+    {
+      "title": "Few studies can show that an action caused a change",
+      "text": "To show that an action caused a change, a study needs a similar place left alone and measurements from before. Only 23% of studies of conservation actions were built that way. In tests, such designs were roughly three to ten times more accurate than simple before-and-after or after-only comparisons.",
+      "refs": [
+        "christie2020",
+        "christie2019",
+        "baylis2016"
+      ]
+    },
+    {
+      "title": "The learning loop is announced far more often than it is run",
+      "text": "Managing by experiment has been recommended since the 1970s. Of more than 100 attempts reviewed in 2007, most never ran an experiment at all. A 2013 review found 54 projects, 13 of them with published monitoring. The causes named were too little money for monitoring, reluctance to admit uncertainty, and nobody to lead the work.",
+      "refs": [
+        "walters2007",
+        "westgate2013",
+        "taylor2014"
+      ]
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Timing mismatch between species",
+      "claim": "An animal does badly when its time of greatest need no longer falls when its food is most plentiful. The idea was first proposed for young fish and plankton, and later applied to birds, insects and plants as springs warm.",
+      "limits": "Timing has changed, but in no consistent direction. A 2023 test across food chains on land found no general support. A review of 109 papers found the full chain of evidence for only 2 of 129 kinds of animal, nearly all of them in Europe or North America.",
+      "use": "The one place where 'out of rhythm' has a definition and a measurement. It also sets a rule for every record: a shift in timing is not yet a mismatch, and a mismatch is not yet a harm.",
+      "refs": [
+        "cushing1969",
+        "cushing1990",
+        "stenseth2002",
+        "visser2019",
+        "kharouba2018",
+        "kharouba2023",
+        "samplonius2021"
+      ]
+    },
+    {
+      "name": "Leverage points",
+      "claim": "Donella Meadows listed twelve places to intervene in a system, from changing numbers such as taxes (weakest) to changing its goals and the beliefs behind them (strongest). The strong ones are hard to find, and people often push them the wrong way.",
+      "limits": "It is an essay. Meadows called the list tentative and its order 'slithery'. No test of the ranking was found. The deeper points are said to be stronger, yet a review found they are the least studied, so that claim has the least evidence behind it.",
+      "use": "A vocabulary for sorting ideas, not a method for finding them. An observatory can honestly claim to work on who gets information and on delays; most physical actions open to a small team sit at the weakest end of the list.",
+      "refs": [
+        "meadows1999",
+        "abson2017",
+        "dorninger2020"
+      ]
+    },
+    {
+      "name": "Resilience and sudden shifts of state",
+      "claim": "Some living systems can settle in more than one stable state. Slow pressure can cause a sudden switch that is hard to undo, and a system near that point may recover more slowly from small knocks, which could serve as a warning.",
+      "limits": "Clear cases are few, mostly shallow lakes. A synthesis of 36 pooled analyses rarely found thresholds in real data. Warning signs can be false alarms, or absent. Social scientists find the theory's language of systems and thresholds a poor fit for human affairs.",
+      "use": "The idea that the way back differs from the way out is the strongest argument against assuming help works like harm. Warning signs need long, dense records from one place; a calendar of 72 steps a year is too coarse.",
+      "refs": [
+        "holling1973",
+        "scheffer2001",
+        "scheffer2009",
+        "capon2015",
+        "hillebrand2020",
+        "boettiger2012",
+        "hastings2010",
+        "olsson2015"
+      ]
+    },
+    {
+      "name": "Adaptive management and plan-do-study-act",
+      "claim": "Treat each management decision as an experiment: predict, act, measure, compare, adjust. The plan-do-study-act cycle used in industry and health care is the same idea at small scale.",
+      "limits": "Of more than 100 attempts reviewed in 2007, most never ran the experiment. A 2013 review found 54 projects, only 13 with published monitoring. In health care, fewer than one in five reported cycles documented repeated rounds.",
+      "use": "The project's nine-step loop is this method under another name. The record shows the loop is announced far more often than it is run, mostly for want of monitoring money, willingness to admit uncertainty, and someone to do the work.",
+      "refs": [
+        "holling1978",
+        "walters1986",
+        "walters2007",
+        "westgate2013",
+        "taylor2014",
+        "reed2016"
+      ]
+    },
+    {
+      "name": "Teleconnections and telecoupling",
+      "claim": "Distant places are linked in two different ways. Teleconnections are links in weather and climate carried by air and ocean. Telecoupling covers links carried by people: trade, migration, investment, transported species and information.",
+      "limits": "They are not the same thing. One has no actors and follows physics; the other has senders, receivers and go-betweens, and follows prices and rules. Telecoupling is a way of describing links more than a tested theory.",
+      "use": "Each claimed 'reverberation' should say which carrier it means. A soya price is not a jet stream, and the evidence needed for each is different.",
+      "refs": [
+        "wallace1981",
+        "liu2013"
+      ]
+    },
+    {
+      "name": "Cascading, compound and cross-border risk",
+      "claim": "Hazards combine, and an impact in one place can pass through supply chains, finance and infrastructure to another. One framework describes a trigger, a first impact, a route of transmission and a place that receives it.",
+      "limits": "These are mostly frameworks and research agendas. The measured part is how often hazards coincide. Chains of several steps are largely described from interviews, workshops and single events such as the 2011 floods in Thailand.",
+      "use": "A clearer set of words than 'reverberation': name the trigger, the first impact, the route and the receiver, and say for each step whether it was observed.",
+      "refs": [
+        "zscheischler2018",
+        "lawrence2020",
+        "kemp2022",
+        "carter2021"
+      ]
+    },
+    {
+      "name": "Positive tipping points",
+      "claim": "A small push can sometimes start a change that then drives itself, as with solar power and electric cars once they became cheap enough. Supporters argue that one such shift can help to start another.",
+      "limits": "The firm examples are priced technologies moved by national policy. A 2020 list of social tipping points rests on expert opinion. Critics find the label applied too early, without stated boundaries or evidence, and say it can distract from action.",
+      "use": "A warning about the project's own proposition. None of the well-evidenced examples is a community-scale action for nature, so the project should not borrow their momentum.",
+      "refs": [
+        "otto2020",
+        "lenton2022",
+        "sharpe2021",
+        "gtp2025",
+        "milkoreit2023",
+        "kopp2025"
+      ]
+    },
+    {
+      "name": "Planetary boundaries",
+      "claim": "Nine processes keep the Earth in the stable condition of the last 12,000 years, and each has a limit. The 2026 Planetary Health Check judges seven of the nine crossed; the acidifying of the oceans was added in 2025.",
+      "limits": "It is an expert assessment by one institute with a campaigning partner. The limit for ocean acidity was redefined in the same report that found it crossed. Critics call the limit for living diversity vague, and a large synthesis found thresholds rarely show in data.",
+      "use": "Useful as a map of pressures and for placing each record on it. It should be cited as a judgement, not a measurement, and it says nothing about what a local action can change.",
+      "refs": [
+        "rockstrom2009",
+        "steffen2015",
+        "richardson2023",
+        "caesar2024",
+        "pbscience2025",
+        "pbscience2026",
+        "rockstrom2023",
+        "montoya2018",
+        "biermann2020",
+        "hillebrand2020"
+      ]
+    },
+    {
+      "name": "Shared resources and how they are governed",
+      "claim": "Elinor Ostrom showed that people who share a resource can look after it themselves, and set out the conditions that help: a resource with clear edges, known users, and rules the users make and enforce.",
+      "limits": "The evidence is about bounded local resources. It does not carry over to the open air or the ocean, and a mismatch between the scale of management and the scale of the process is a known cause of failure.",
+      "use": "Shows where community action has a record of working: a plot, a pond, a street's trees. For drivers beyond that reach, the questions belong to national and international rule-making.",
+      "refs": [
+        "ostrom2009",
+        "ostrom1990",
+        "cumming2006",
+        "biermann2012"
+      ]
+    },
+    {
+      "name": "Complexity: small causes, large effects",
+      "claim": "In some systems tiny differences at the start grow into very large ones, the 'butterfly effect'. In networks, one failure can set off others.",
+      "limits": "The butterfly effect is a limit on prediction. If a small nudge can grow without bound, nobody can say in advance which way it will go or how far. Models of spreading failure do not show that repair spreads.",
+      "use": "It supports 'small causes can have large effects' and removes 'and we can choose which'. The project should stop citing it in favour of well-placed interventions.",
+      "refs": [
+        "lorenz1963",
+        "palmer2014",
+        "watts2002",
+        "buldyrev2010",
+        "rocha2018"
+      ]
+    },
+    {
+      "name": "Citizen science and low-cost sensing",
+      "claim": "Volunteers and cheap sensors can produce useful records where none would otherwise exist. Well-run projects, with training, checking and repeated observations, can match professionals.",
+      "limits": "Quality varies from project to project. Cheap air sensors differ from unit to unit and with the weather; uncorrected, they show patterns, not true levels. Volunteers are more often male, white and in education, and sensors cluster in better-off areas.",
+      "use": "Sets the terms for any public observing: a written method, checks against a trusted instrument, and an honest map of who took part and which places were left out.",
+      "refs": [
+        "kosmala2016",
+        "castell2017",
+        "giordano2021",
+        "pateman2021",
+        "desouza2021",
+        "hughes2021"
+      ]
+    },
+    {
+      "name": "The 72-season calendar and other seasonal calendars",
+      "claim": "The 72 seasons came from China, where each of 24 solar terms was split in three. In 1685 Shibukawa Shunkai rewrote them for Japan's climate and wildlife. Many peoples keep calendars tied to plants and animals.",
+      "limits": "Japan's national observatory says the 72 include unscientific entries and are too loose to fix dates. Elders interviewed in North America report that fixed calendar dates no longer match what they see. Indigenous calendars belong to their communities and carry conditions of use.",
+      "use": "A form for paying attention, borrowed for its poetry, not a source of authority. Germany already has a calendar of ten seasons marked by plants such as hazel and apple, which is the natural local comparison.",
+      "refs": [
+        "naoj2026",
+        "ndl2026",
+        "nippon2015",
+        "unesco2016",
+        "dwd2026",
+        "chisholmhatfield2018",
+        "kassam2018",
+        "csiro2026"
+      ]
+    },
+    {
+      "name": "Sensing, observatories and art",
+      "claim": "Instruments do not simply record the world; they decide what counts and who is heard. Every view of the whole planet is assembled from particular places, by particular people, with models filling the gaps.",
+      "limits": "These are books and essays, arguments more than tested findings. A study of climate art measured what visitors felt and thought on the day, not what they did afterwards or what changed outdoors.",
+      "use": "Gives the project its questions about itself: who measures, who benefits, what the display leaves out. Earlier works, such as Critical Zones at ZKM and Feral Atlas, show the field is established, so the project must say what it adds.",
+      "refs": [
+        "haraway1988",
+        "gabrys2016",
+        "gabrys2022",
+        "edwards2010",
+        "bakker2018",
+        "mattern2015",
+        "sommer2021",
+        "zkm2020",
+        "tsing2020"
+      ]
+    }
+  ],
+  "critique": [
+    {
+      "assumption": "That many different changes in the living world can be described as one thing: a loss of rhythm, or dissonance.",
+      "objection": "The label covers four different things: timing between species, steady one-way trends such as rising carbon dioxide, stores being used up, and systems switching state. 'Dissonance' also implies a harmony that once existed, an old idea in ecology known as the balance of nature and long criticised. Even where timing has shifted, the direction is not consistent.",
+      "concede": "Dissonance is a way of framing an exhibition, not a category of nature. Each record should state which of the kinds it is and how firm the evidence is, and the word 'mismatch' should be kept for cases where harm has been measured.",
+      "refs": [
+        "kharouba2018",
+        "kharouba2023",
+        "samplonius2021",
+        "hillebrand2020",
+        "cuddington2001",
+        "noaa2026"
+      ]
+    },
+    {
+      "assumption": "That because small harms can grow, small well-placed help can grow in the same way.",
+      "objection": "The evidence points the other way. Damaged systems often hold themselves in their damaged state. Across 400 studies, recovery was rarely complete and slowed with time; recovering places ran short by roughly a quarter to a half. In Yellowstone, a twenty-year experiment found willows recovered only where other conditions were also restored.",
+      "concede": "There is no general support for the symmetry. Harm usually runs downhill, with flows of energy, nutrients or money; repair runs uphill and needs effort kept up. The claim that can be defended is narrower: some actions remove whatever is blocking a place's own recovery, and those are worth looking for.",
+      "refs": [
+        "scheffer2001",
+        "suding2004",
+        "jones2018",
+        "morenomateos2017",
+        "hobbs2024",
+        "milkoreit2023"
+      ]
+    },
+    {
+      "assumption": "That the project will be able to tell whether a local intervention worked.",
+      "objection": "Showing cause needs a comparison with a similar place left alone, and measurements from before. Only 23% of studies of conservation actions used such designs. Simple before-and-after stories were several times less accurate in tests. Year-to-year swings in weather, error in cheap sensors and slow recovery all hide a small local effect.",
+      "concede": "Without at least one matched comparison site and a record from before, the project cannot say an action worked. It should state its prediction in advance, choose outcomes it can measure well, and call anything less a trial or an observation.",
+      "refs": [
+        "ferraro2006",
+        "baylis2016",
+        "christie2019",
+        "christie2020",
+        "deser2012",
+        "castell2017",
+        "jones2018"
+      ]
+    },
+    {
+      "assumption": "That community action is a fitting response to problems on the scale of the planet.",
+      "objection": "The main drivers sit with national policy and large industry. A study of one oil company's advertising found that it framed climate change as a matter of individual responsibility. Scholars of climate delay list 'someone else should act' and faith in technical fixes among the arguments that slow change. A sensor network that asks communities to find leverage fits that pattern.",
+      "concede": "The project should name, each time, the drivers that lie beyond community reach, and point attention towards rules and access to information as well as local repair. It should not suggest that noticing and small acts are a substitute for policy.",
+      "refs": [
+        "cumming2006",
+        "supran2021",
+        "maniates2001",
+        "lamb2020",
+        "chater2023",
+        "markusson2017"
+      ]
+    },
+    {
+      "assumption": "That there was a past in which the seasons and living things kept time, against which today can be judged.",
+      "objection": "Each generation takes what it first saw as normal. The 72 seasons were rewritten for Japan in 1685 because the Chinese names did not fit, and amended again later. Organised networks of plant observers in Europe reach back only to about 1950, and the German seasonal calendar uses thirty-year reference periods chosen by convention.",
+      "concede": "There was no settled, synchronised past to return to. Each 'expected' date should name the years it is drawn from and show how much those years varied, not a single date.",
+      "refs": [
+        "pauly1995",
+        "soga2018",
+        "nippon2015",
+        "naoj2026",
+        "pep7252026",
+        "dwd2026"
+      ]
+    },
+    {
+      "assumption": "That a Japanese calendar can be taken as the frame for a project rooted in Berlin.",
+      "objection": "The form is borrowed for its beauty. Its own keepers describe parts of it as unscientific. A German calendar of ten seasons marked by plants already exists and is not the starting point. Elsewhere, seasonal calendars are the property of the communities who made them and are shared on conditions.",
+      "concede": "In the project's favour, the tradition is itself one of borrowing and rewriting for a new place. The project should say plainly that the number 72 and the five-day step are borrowed form, credit the Chinese origin, and explain why it did not begin from the local calendar.",
+      "refs": [
+        "naoj2026",
+        "dwd2026",
+        "csiro2026",
+        "whyte2017",
+        "chisholmhatfield2018"
+      ]
+    },
+    {
+      "assumption": "That an art installation can run a real loop of observing, acting and learning.",
+      "objection": "Agencies with budgets and legal duties mostly fail to complete such loops. In hospitals, fewer than one in five reported improvement cycles showed repeated rounds. Research on climate art has measured visitors' feelings and thoughts, not later behaviour or change outdoors. A work also has a carbon footprint of its own.",
+      "concede": "A real loop is possible only where the installation controls both the action and the measurement: its own plot, water, light and energy use, where its sensors sit, and what visitors do afterwards if that is followed up. Everything else is a staged or simulated loop and should be labelled so.",
+      "refs": [
+        "walters2007",
+        "westgate2013",
+        "taylor2014",
+        "sommer2021",
+        "juliesbicycle2015"
+      ]
+    },
+    {
+      "assumption": "That open data and volunteer observation give a fair view of the planet.",
+      "objection": "One study of 742 million records of living things found that under 7% of the globe had been sampled, least of all in the tropics, and that volunteer records add to the skew. People who take part are more often male, white and in education. Sensors cluster in better-off areas, and official standards decide which community measurements are accepted.",
+      "concede": "An observatory run from Berlin on these records will see wealthy countries in detail and the rest through models. It should publish its own map of coverage, say who can contribute and who benefits, and never present a model's grid square as an observation.",
+      "refs": [
+        "hughes2021",
+        "pateman2021",
+        "desouza2021",
+        "ottinger2010",
+        "couldry2019",
+        "carroll2020",
+        "haraway1988"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "name": "Copernicus Climate Data Store: ERA5",
+      "measures": "Hourly weather, ocean waves and land surface, reconstructed by a weather model from past observations.",
+      "coverage": "Global",
+      "history": "1940 to present",
+      "update": "Daily, about 5 days behind",
+      "resolution": "0.25 degrees (roughly 30 km)",
+      "access": "Free account; accept terms for each dataset; CC BY licence.",
+      "api": "https://cds.climate.copernicus.eu/how-to-api",
+      "limits": "Model output, not direct observation. Far too coarse to tell one site from its neighbour.",
+      "use": "detect",
+      "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview"
+    },
+    {
+      "name": "Copernicus Climate Data Store: ERA5-Land",
+      "measures": "Hourly land values such as soil moisture and temperature, from a model.",
+      "coverage": "Global land",
+      "history": "January 1950 to present",
+      "update": "Daily",
+      "resolution": "0.1 degrees (about 9 km)",
+      "access": "Free account; accept terms for each dataset; CC BY licence.",
+      "api": "https://cds.climate.copernicus.eu/how-to-api",
+      "limits": "Less certain further back in time. Still too coarse for a single site.",
+      "use": "detect",
+      "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=overview"
+    },
+    {
+      "name": "Copernicus Land: vegetation seasons (HR-VPP)",
+      "measures": "Start, end and length of the growing season, read from satellite images.",
+      "coverage": "Europe (not confirmed)",
+      "history": "not confirmed",
+      "update": "not confirmed",
+      "resolution": "10 metres (not confirmed)",
+      "access": "Reported as free with registration; not confirmed.",
+      "api": "https://eea.github.io/clms-api-docs/",
+      "limits": "Provider's site was down on 16 December 2026, so details are unconfirmed. Greenness seen from space is not the timing of a species.",
+      "use": "both",
+      "url": "https://land.copernicus.eu/en/products/vegetation/high-resolution-vegetation-phenology-and-productivity"
+    },
+    {
+      "name": "Copernicus Marine Service",
+      "measures": "Ocean temperature, currents, sea ice, waves and chemistry, from observations and models.",
+      "coverage": "Global and regional seas",
+      "history": "varies by product",
+      "update": "Daily to monthly, by product",
+      "resolution": "varies by product",
+      "access": "Free account; free and without quotas; credit required.",
+      "api": "https://help.marine.copernicus.eu/en/articles/7949409-copernicus-marine-toolbox-introduction",
+      "limits": "Many products are models. Choosing the right one takes specialist knowledge.",
+      "use": "detect",
+      "url": "https://marine.copernicus.eu/"
+    },
+    {
+      "name": "Copernicus Atmosphere: global reanalysis (EAC4)",
+      "measures": "Dust, smoke, ozone and other gases in the air, from a model fed with satellite data.",
+      "coverage": "Global",
+      "history": "2003 to 2025",
+      "update": "Twice a year, 4 to 6 months behind",
+      "resolution": "0.75 degrees (roughly 80 km), every 3 hours",
+      "access": "Free account; accept terms; CC BY licence.",
+      "api": "https://ads.atmosphere.copernicus.eu/how-to-api",
+      "limits": "Starts in 2003. Much too coarse for a street or a district.",
+      "use": "detect",
+      "url": "https://ads.atmosphere.copernicus.eu/datasets/cams-global-reanalysis-eac4?tab=overview"
+    },
+    {
+      "name": "Sentinel satellites (Copernicus Data Space)",
+      "measures": "Radar and colour images of land, plus ocean, air and sea-level measurements.",
+      "coverage": "Global",
+      "history": "not confirmed",
+      "update": "Every few days",
+      "resolution": "10 metres for the sharpest land images (not confirmed)",
+      "access": "Free account; monthly limits on requests and downloads.",
+      "api": "https://documentation.dataspace.copernicus.eu/APIs.html",
+      "limits": "Large files, cloud cover, and skill needed to process. The only free images sharp enough to compare neighbouring plots.",
+      "use": "both",
+      "url": "https://dataspace.copernicus.eu/"
+    },
+    {
+      "name": "ESA Climate Change Initiative",
+      "measures": "Long satellite records of 27 key climate measures, such as sea ice, soil moisture and land cover.",
+      "coverage": "Global",
+      "history": "not confirmed",
+      "update": "Reissued from time to time",
+      "resolution": "varies by measure",
+      "access": "Free and open; no registration stated.",
+      "api": "https://climate.esa.int/en/data/",
+      "limits": "Built for research, not for following events as they happen. Versions change.",
+      "use": "detect",
+      "url": "https://climate.esa.int/en/data/"
+    },
+    {
+      "name": "NASA Earthdata: MODIS, VIIRS, GRACE-FO, ECOSTRESS",
+      "measures": "Plant greenness, yearly growing-season dates, stored water and land surface temperature.",
+      "coverage": "Global; ECOSTRESS only between 52 degrees north and south",
+      "history": "Greenness from 2000; water from 2002; ECOSTRESS from 2018",
+      "update": "Daily to yearly",
+      "resolution": "70 metres to 500 metres; stored water far coarser",
+      "access": "Free; free Earthdata login for downloads.",
+      "api": "https://cmr.earthdata.nasa.gov/search/site/docs/search/api.html",
+      "limits": "Terra MODIS stopped on 1 December 2026, Suomi NPP VIIRS on 2 November 2026. ECOSTRESS ends at 52 degrees north; Berlin lies at that edge.",
+      "use": "detect",
+      "url": "https://www.earthdata.nasa.gov/"
+    },
+    {
+      "name": "NASA POWER",
+      "measures": "Daily and hourly weather and sunshine values from NASA models and satellites.",
+      "coverage": "Global",
+      "history": "Daily from 1 January 1981",
+      "update": "Within days",
+      "resolution": "About 50 km for weather, 100 km for sunshine",
+      "access": "Free; no key mentioned.",
+      "api": "https://power.larc.nasa.gov/docs/services/api/",
+      "limits": "Coarse model output. Repeated requests for one location may be blocked.",
+      "use": "detect",
+      "url": "https://power.larc.nasa.gov/"
+    },
+    {
+      "name": "Landsat (US Geological Survey)",
+      "measures": "Colour and heat images of the land surface.",
+      "coverage": "Global",
+      "history": "From 1972",
+      "update": "Every 16 days per satellite; 8 days with two",
+      "resolution": "30 metres",
+      "access": "Free since 2008; free account. A machine interface is named on the access page.",
+      "api": null,
+      "limits": "Clouds; early decades are sparse. The longest 'before' record available for any site.",
+      "use": "both",
+      "url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+    },
+    {
+      "name": "NOAA daily weather stations (GHCN-Daily)",
+      "measures": "Daily temperature, rain and snow at weather stations.",
+      "coverage": "More than 100,000 stations in 180 countries",
+      "history": "From under a year to more than 175 years",
+      "update": "Daily",
+      "resolution": "Single stations",
+      "access": "Free; no licence stated on the page.",
+      "api": "https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation",
+      "limits": "Not corrected for changes of instrument or site. Coverage is uneven.",
+      "use": "detect",
+      "url": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily"
+    },
+    {
+      "name": "NOAA sea surface temperature (OISST)",
+      "measures": "Daily sea surface temperature and its departure from normal.",
+      "coverage": "Global ocean",
+      "history": "1 September 1981 to present",
+      "update": "Daily",
+      "resolution": "0.25 degrees (roughly 25 km)",
+      "access": "Free file downloads.",
+      "api": null,
+      "limits": "Gaps are filled by estimation. Some access routes were disrupted by a move to new servers.",
+      "use": "detect",
+      "url": "https://www.ncei.noaa.gov/products/optimum-interpolation-sst"
+    },
+    {
+      "name": "NOAA Coral Reef Watch",
+      "measures": "Heat stress on coral reefs: sea temperature, hot spots and bleaching alerts.",
+      "coverage": "Global tropical seas",
+      "history": "1 January 1985 to present",
+      "update": "Daily",
+      "resolution": "5 km",
+      "access": "Free file downloads; no licence stated on the page.",
+      "api": null,
+      "limits": "The one-day alert is unreliable; the provider advises the seven-day maximum.",
+      "use": "detect",
+      "url": "https://coralreefwatch.noaa.gov/product/5km/index.php"
+    },
+    {
+      "name": "NOAA Global Monitoring Laboratory",
+      "measures": "Carbon dioxide and other heat-trapping gases in the air, including the Mauna Loa record.",
+      "coverage": "Mauna Loa and a global network",
+      "history": "From March 1958",
+      "update": "Daily, weekly and monthly",
+      "resolution": "Single sites",
+      "access": "Free text and spreadsheet files; credit requested.",
+      "api": null,
+      "limits": "Recent values may be revised. Shows the planet's trend, nothing local.",
+      "use": "detect",
+      "url": "https://gml.noaa.gov/ccgg/trends/data.html"
+    },
+    {
+      "name": "ECMWF open data",
+      "measures": "Weather forecasts from the European centre's two forecasting models.",
+      "coverage": "Global",
+      "history": "Only the latest 12 forecast runs are kept",
+      "update": "Four runs a day",
+      "resolution": "0.25 degrees; one model also at 0.1 degrees",
+      "access": "Free; CC BY 4.0 licence.",
+      "api": "https://www.ecmwf.int/en/forecasts/datasets/open-data",
+      "limits": "A forecast feed, not a record of the past. Past forecasts need a paid agreement.",
+      "use": "detect",
+      "url": "https://www.ecmwf.int/en/forecasts/datasets/open-data"
+    },
+    {
+      "name": "GBIF",
+      "measures": "Records of where and when species were seen; about 3.9 billion on 16 December 2026.",
+      "coverage": "Global",
+      "history": "not confirmed",
+      "update": "Continuous",
+      "resolution": "Single sightings",
+      "access": "Free; searching needs no account; each dataset has its own licence.",
+      "api": "https://techdocs.gbif.org/en/openapi/",
+      "limits": "Shows presence only. Heavily skewed towards wealthy countries and popular species.",
+      "use": "detect",
+      "url": "https://www.gbif.org/"
+    },
+    {
+      "name": "iNaturalist",
+      "measures": "Volunteers' photographs of plants and animals, identified by the community.",
+      "coverage": "Global",
+      "history": "not confirmed",
+      "update": "Continuous",
+      "resolution": "Single sightings",
+      "access": "Free to read; each observer chooses a licence, and some forbid commercial use.",
+      "api": "https://api.inaturalist.org/v1/swagger.json",
+      "limits": "Asks for 60 requests a minute or fewer. Follows where people go, with no record of effort.",
+      "use": "detect",
+      "url": "https://www.inaturalist.org/"
+    },
+    {
+      "name": "eBird",
+      "measures": "Bird checklists that record how long and how far the observer looked.",
+      "coverage": "Global",
+      "history": "not confirmed",
+      "update": "Full dataset on the 15th of each month",
+      "resolution": "Single checklists",
+      "access": "Free account plus a short project form, usually approved within 7 days.",
+      "api": null,
+      "limits": "Access is by request. A limited interface needs a personal key. Locations of sensitive species are hidden.",
+      "use": "detect",
+      "url": "https://support.ebird.org/en/support/solutions/articles/48000838205-download-ebird-data"
+    },
+    {
+      "name": "PEP725: European plant season records",
+      "measures": "Dates of leafing, flowering and fruiting; around 16 million observations, 14 million from Germany.",
+      "coverage": "Europe",
+      "history": "Networks from about 1950; scattered older records",
+      "update": "From time to time",
+      "resolution": "Single stations",
+      "access": "Open for science, research and education; login needed.",
+      "api": null,
+      "limits": "Very uneven across Europe. No interface for programs was found. The closest match to a European seasonal calendar.",
+      "use": "detect",
+      "url": "https://www.pep725.eu/dataset/index.php"
+    },
+    {
+      "name": "USA National Phenology Network",
+      "measures": "Volunteers' records of plant and animal timing, with maps of the start of spring.",
+      "coverage": "United States",
+      "history": "not confirmed",
+      "update": "Continuous",
+      "resolution": "Single sites; maps",
+      "access": "Free; CC BY 4.0 licence.",
+      "api": "https://www.usanpn.org/data/code",
+      "limits": "United States only. Useful as a model for how to organise observers.",
+      "use": "detect",
+      "url": "https://www.usanpn.org/data"
+    },
+    {
+      "name": "German Weather Service: plant season records",
+      "measures": "Volunteers' dates of leafing, flowering and fruiting across Germany.",
+      "coverage": "Germany",
+      "history": "not confirmed",
+      "update": "Yearly; some observers report at once",
+      "resolution": "Single stations",
+      "access": "Free files, no account; CC BY 4.0 licence.",
+      "api": null,
+      "limits": "Descriptions are in German. No interface for programs, only files. The natural comparison record for a Berlin site.",
+      "use": "both",
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/"
+    },
+    {
+      "name": "Global Forest Watch",
+      "measures": "Loss and gain of tree cover, fire and clearing alerts.",
+      "coverage": "Global",
+      "history": "not confirmed",
+      "update": "Yearly; alerts more often",
+      "resolution": "not confirmed",
+      "access": "Free account and key; each dataset has its own licence.",
+      "api": "https://data-api.globalforestwatch.org/",
+      "limits": "Tree cover is not the same as forest, and loss is not always clearing.",
+      "use": "both",
+      "url": "https://www.globalforestwatch.org/"
+    },
+    {
+      "name": "Global Carbon Budget",
+      "measures": "Yearly carbon dioxide released by fuels and land use, and taken up by oceans and land.",
+      "coverage": "Global and by country",
+      "history": "not confirmed",
+      "update": "Yearly; 2026 edition published in November 2026",
+      "resolution": "Countries; coarse maps",
+      "access": "Free spreadsheet and map files; citation requested.",
+      "api": null,
+      "limits": "The latest year is a projection. Context only for a local project.",
+      "use": "detect",
+      "url": "https://globalcarbonbudget.org/datahub/the-latest-gcb-data-2026/"
+    },
+    {
+      "name": "Our World in Data",
+      "measures": "Charts and tables gathered from other organisations' figures.",
+      "coverage": "Global, by country",
+      "history": "varies by indicator",
+      "update": "varies by indicator",
+      "resolution": "Countries",
+      "access": "Free; CC BY 4.0 licence; no key.",
+      "api": "https://docs.owid.io/projects/etl/api/chart-api/",
+      "limits": "A second-hand source: cite the original too. The interface is still changing.",
+      "use": "detect",
+      "url": "https://ourworldindata.org/"
+    },
+    {
+      "name": "European Environment Agency datahub",
+      "measures": "Official European figures on air, water, land, wildlife and climate.",
+      "coverage": "40 European countries",
+      "history": "varies by dataset",
+      "update": "varies by dataset",
+      "resolution": "varies by dataset",
+      "access": "Free to reuse with credit unless a dataset says otherwise.",
+      "api": null,
+      "limits": "Reports often lag a year or more. The agency's query service was down on 16 December 2026.",
+      "use": "detect",
+      "url": "https://www.eea.europa.eu/en/datahub"
+    },
+    {
+      "name": "OpenAQ",
+      "measures": "Air pollution measurements gathered from official stations and other providers.",
+      "coverage": "Global",
+      "history": "not confirmed",
+      "update": "Close to live",
+      "resolution": "Single stations",
+      "access": "Free key; 60 requests a minute, 2,000 an hour.",
+      "api": "https://docs.openaq.org/",
+      "limits": "Mixes instruments of different quality. Useful for judging change only where an official station is near.",
+      "use": "both",
+      "url": "https://openaq.org/"
+    },
+    {
+      "name": "Sensor.Community",
+      "measures": "Volunteers' low-cost sensors for fine dust, temperature and humidity.",
+      "coverage": "Worldwide, densest in Europe",
+      "history": "Daily files from 2015",
+      "update": "Every 5 minutes",
+      "resolution": "Single sensors",
+      "access": "Open, no account; interface described on the project's community wiki.",
+      "api": null,
+      "limits": "Uncorrected sensors misread in damp air, and their siting is unknown. Shows patterns, not true levels.",
+      "use": "detect",
+      "url": "https://sensor.community/en/"
+    },
+    {
+      "name": "Movebank",
+      "measures": "Tracks of tagged animals.",
+      "coverage": "Global",
+      "history": "varies by study",
+      "update": "varies by study",
+      "resolution": "Individual animals",
+      "access": "Free; each study sets its own terms; only public studies without login.",
+      "api": "https://github.com/movebank/movebank-api-doc/blob/master/movebank-api.md",
+      "limits": "Many studies are closed or need the owner's permission.",
+      "use": "detect",
+      "url": "https://www.movebank.org/"
+    },
+    {
+      "name": "PhenoCam",
+      "measures": "Greenness of plants through the year, from fixed cameras taking a picture every half hour.",
+      "coverage": "More than 400 cameras, mostly North America",
+      "history": "Checked data for 2000 to 2018, with later releases",
+      "update": "Close to live",
+      "resolution": "One camera's view",
+      "access": "Free account; CC BY 4.0 licence.",
+      "api": "https://phenocam.nau.edu/api/",
+      "limits": "Few European sites. The method, one camera on a treated plot and one on an untreated plot, is cheap and credible.",
+      "use": "both",
+      "url": "https://phenocam.nau.edu/webcam/"
+    },
+    {
+      "name": "FLUXNET and ICOS",
+      "measures": "Carbon dioxide, water and heat passing between land and air, measured from towers.",
+      "coverage": "FLUXNET global; ICOS Europe",
+      "history": "not confirmed",
+      "update": "Periodic releases",
+      "resolution": "The area around each tower",
+      "access": "CC BY 4.0; six FLUXNET sites restricted; ICOS account needed for downloads by program.",
+      "api": "https://www.icos-cp.eu/data-services/about-data-portal/how-to-use",
+      "limits": "Few towers, heavy processing. Useful for judging change only at a tower site.",
+      "use": "detect",
+      "url": "https://fluxnet.org/data/data-policy/"
+    },
+    {
+      "name": "Globe at Night",
+      "measures": "Volunteers' readings of how bright the night sky is.",
+      "coverage": "Global",
+      "history": "Since 2006",
+      "update": "Yearly files; 13,421 readings in 2025",
+      "resolution": "Single readings",
+      "access": "Free yearly files; CC BY 4.0 licence.",
+      "api": null,
+      "limits": "Estimates by eye, bunched around campaigns. Repeated readings could show the effect of a local change in lighting.",
+      "use": "both",
+      "url": "https://globeatnight.org/maps-data/"
+    }
+  ],
+  "openQuestions": [
+    "Which of the records is a true timing mismatch with measured harm, and which are steady trends, stores running down or switches of state?",
+    "Which years does each 'expected' date come from, and how much did those years vary?",
+    "Where is the comparison site for each planned action, and what was measured there beforehand?",
+    "Which things does the installation itself control, so that a loop of acting and measuring can really be closed?",
+    "Has any planted artwork for pollinating insects, including the garden the host foundation commissioned in Berlin, been checked against a comparison plot for its effect on insects?",
+    "Is there any published test of whether Meadows' stronger leverage points achieve more than her weaker ones?",
+    "Is there a measured case of recovery in one place spreading to another without the work being repeated there?",
+    "Why 72 seasons, and how do the project's five-day steps compare with the German Weather Service's ten seasons marked by plants?",
+    "Who will be able to contribute observations, who is likely to be left out, and who owns the record?",
+    "How will records that relied on the Terra and Suomi NPP satellites be continued now that both have stopped?"
+  ],
+  "references": [
+    {
+      "key": "cushing1969",
+      "authors": "Cushing",
+      "year": 1969,
+      "title": "The regularity of the spawning season of some fishes",
+      "venue": "ICES Journal of Marine Science 33",
+      "doi": "10.1093/icesjms/33.1.81",
+      "url": "https://doi.org/10.1093/icesjms/33.1.81",
+      "verified": true
+    },
+    {
+      "key": "cushing1990",
+      "authors": "Cushing",
+      "year": 1990,
+      "title": "Plankton production and year-class strength in fish populations: an update of the match/mismatch hypothesis",
+      "venue": "Advances in Marine Biology 26",
+      "doi": "10.1016/S0065-2881(08)60202-3",
+      "url": "https://doi.org/10.1016/S0065-2881(08)60202-3",
+      "verified": true
+    },
+    {
+      "key": "stenseth2002",
+      "authors": "Stenseth & Mysterud",
+      "year": 2002,
+      "title": "Climate, changing phenology, and other life history traits: nonlinearity and match-mismatch to the environment",
+      "venue": "Proceedings of the National Academy of Sciences 99",
+      "doi": "10.1073/pnas.212519399",
+      "url": "https://doi.org/10.1073/pnas.212519399",
+      "verified": true
+    },
+    {
+      "key": "visser2019",
+      "authors": "Visser & Gienapp",
+      "year": 2019,
+      "title": "Evolutionary and demographic consequences of phenological mismatches",
+      "venue": "Nature Ecology & Evolution 3",
+      "doi": "10.1038/s41559-019-0880-8",
+      "url": "https://doi.org/10.1038/s41559-019-0880-8",
+      "verified": true
+    },
+    {
+      "key": "kharouba2018",
+      "authors": "Kharouba and others",
+      "year": 2018,
+      "title": "Global shifts in the phenological synchrony of species interactions over recent decades",
+      "venue": "Proceedings of the National Academy of Sciences 115",
+      "doi": "10.1073/pnas.1714511115",
+      "url": "https://doi.org/10.1073/pnas.1714511115",
+      "verified": true
+    },
+    {
+      "key": "kharouba2023",
+      "authors": "Kharouba & Wolkovich",
+      "year": 2023,
+      "title": "Lack of evidence for the match-mismatch hypothesis across terrestrial trophic interactions",
+      "venue": "Ecology Letters 26",
+      "doi": "10.1111/ele.14185",
+      "url": "https://doi.org/10.1111/ele.14185",
+      "verified": true
+    },
+    {
+      "key": "samplonius2021",
+      "authors": "Samplonius and others",
+      "year": 2021,
+      "title": "Strengthening the evidence base for temperature-mediated phenological asynchrony and its impacts",
+      "venue": "Nature Ecology & Evolution 5",
+      "doi": "10.1038/s41559-020-01357-0",
+      "url": "https://doi.org/10.1038/s41559-020-01357-0",
+      "verified": true
+    },
+    {
+      "key": "meadows1999",
+      "authors": "Meadows",
+      "year": 1999,
+      "title": "Leverage Points: Places to Intervene in a System",
+      "venue": "Essay, Donella Meadows Project archive",
+      "doi": null,
+      "url": "https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/",
+      "verified": true
+    },
+    {
+      "key": "abson2017",
+      "authors": "Abson and others",
+      "year": 2017,
+      "title": "Leverage points for sustainability transformation",
+      "venue": "Ambio 46",
+      "doi": "10.1007/s13280-016-0800-y",
+      "url": "https://doi.org/10.1007/s13280-016-0800-y",
+      "verified": true
+    },
+    {
+      "key": "dorninger2020",
+      "authors": "Dorninger and others",
+      "year": 2020,
+      "title": "Leverage points for sustainability transformation: a review on interventions in food and energy systems",
+      "venue": "Ecological Economics 171",
+      "doi": "10.1016/j.ecolecon.2019.106570",
+      "url": "https://doi.org/10.1016/j.ecolecon.2019.106570",
+      "verified": true
+    },
+    {
+      "key": "holling1973",
+      "authors": "Holling",
+      "year": 1973,
+      "title": "Resilience and stability of ecological systems",
+      "venue": "Annual Review of Ecology and Systematics 4",
+      "doi": "10.1146/annurev.es.04.110173.000245",
+      "url": "https://doi.org/10.1146/annurev.es.04.110173.000245",
+      "verified": true
+    },
+    {
+      "key": "scheffer2001",
+      "authors": "Scheffer and others",
+      "year": 2001,
+      "title": "Catastrophic shifts in ecosystems",
+      "venue": "Nature 413",
+      "doi": "10.1038/35098000",
+      "url": "https://doi.org/10.1038/35098000",
+      "verified": true
+    },
+    {
+      "key": "scheffer2009",
+      "authors": "Scheffer and others",
+      "year": 2009,
+      "title": "Early-warning signals for critical transitions",
+      "venue": "Nature 461",
+      "doi": "10.1038/nature08227",
+      "url": "https://doi.org/10.1038/nature08227",
+      "verified": true
+    },
+    {
+      "key": "capon2015",
+      "authors": "Capon and others",
+      "year": 2015,
+      "title": "Regime shifts, thresholds and multiple stable states in freshwater ecosystems; a critical appraisal of the evidence",
+      "venue": "Science of the Total Environment 534",
+      "doi": "10.1016/j.scitotenv.2015.02.045",
+      "url": "https://doi.org/10.1016/j.scitotenv.2015.02.045",
+      "verified": true
+    },
+    {
+      "key": "hillebrand2020",
+      "authors": "Hillebrand and others",
+      "year": 2020,
+      "title": "Thresholds for ecological responses to global change do not emerge from empirical data",
+      "venue": "Nature Ecology & Evolution 4",
+      "doi": "10.1038/s41559-020-1256-9",
+      "url": "https://doi.org/10.1038/s41559-020-1256-9",
+      "verified": true
+    },
+    {
+      "key": "boettiger2012",
+      "authors": "Boettiger & Hastings",
+      "year": 2012,
+      "title": "Early warning signals and the prosecutor's fallacy",
+      "venue": "Proceedings of the Royal Society B 279",
+      "doi": "10.1098/rspb.2012.2085",
+      "url": "https://doi.org/10.1098/rspb.2012.2085",
+      "verified": true
+    },
+    {
+      "key": "hastings2010",
+      "authors": "Hastings & Wysham",
+      "year": 2010,
+      "title": "Regime shifts in ecological systems can occur with no warning",
+      "venue": "Ecology Letters 13",
+      "doi": "10.1111/j.1461-0248.2010.01439.x",
+      "url": "https://doi.org/10.1111/j.1461-0248.2010.01439.x",
+      "verified": true
+    },
+    {
+      "key": "olsson2015",
+      "authors": "Olsson and others",
+      "year": 2015,
+      "title": "Why resilience is unappealing to social science: theoretical and empirical investigations of the scientific use of resilience",
+      "venue": "Science Advances 1",
+      "doi": "10.1126/sciadv.1400217",
+      "url": "https://doi.org/10.1126/sciadv.1400217",
+      "verified": true
+    },
+    {
+      "key": "suding2004",
+      "authors": "Suding, Gross & Houseman",
+      "year": 2004,
+      "title": "Alternative states and positive feedbacks in restoration ecology",
+      "venue": "Trends in Ecology & Evolution 19",
+      "doi": "10.1016/j.tree.2003.10.005",
+      "url": "https://doi.org/10.1016/j.tree.2003.10.005",
+      "verified": true
+    },
+    {
+      "key": "holling1978",
+      "authors": "Holling (editor)",
+      "year": 1978,
+      "title": "Adaptive Environmental Assessment and Management",
+      "venue": "John Wiley & Sons (book)",
+      "doi": null,
+      "url": "https://pure.iiasa.ac.at/id/eprint/823/",
+      "verified": true
+    },
+    {
+      "key": "walters1986",
+      "authors": "Walters",
+      "year": 1986,
+      "title": "Adaptive Management of Renewable Resources",
+      "venue": "Macmillan (book)",
+      "doi": null,
+      "url": "https://pure.iiasa.ac.at/id/eprint/2752/",
+      "verified": true
+    },
+    {
+      "key": "walters2007",
+      "authors": "Walters",
+      "year": 2007,
+      "title": "Is adaptive management helping to solve fisheries problems?",
+      "venue": "Ambio 36",
+      "doi": "10.1579/0044-7447(2007)36[304:IAMHTS]2.0.CO;2",
+      "url": "https://doi.org/10.1579/0044-7447(2007)36%5B304:IAMHTS%5D2.0.CO;2",
+      "verified": true
+    },
+    {
+      "key": "westgate2013",
+      "authors": "Westgate, Likens & Lindenmayer",
+      "year": 2013,
+      "title": "Adaptive management of biological systems: a review",
+      "venue": "Biological Conservation 158",
+      "doi": "10.1016/j.biocon.2012.08.016",
+      "url": "https://doi.org/10.1016/j.biocon.2012.08.016",
+      "verified": true
+    },
+    {
+      "key": "taylor2014",
+      "authors": "Taylor and others",
+      "year": 2014,
+      "title": "Systematic review of the application of the plan-do-study-act method to improve quality in healthcare",
+      "venue": "BMJ Quality & Safety 23",
+      "doi": "10.1136/bmjqs-2013-001862",
+      "url": "https://doi.org/10.1136/bmjqs-2013-001862",
+      "verified": true
+    },
+    {
+      "key": "reed2016",
+      "authors": "Reed & Card",
+      "year": 2016,
+      "title": "The problem with Plan-Do-Study-Act cycles",
+      "venue": "BMJ Quality & Safety 25",
+      "doi": "10.1136/bmjqs-2015-005076",
+      "url": "https://doi.org/10.1136/bmjqs-2015-005076",
+      "verified": true
+    },
+    {
+      "key": "wallace1981",
+      "authors": "Wallace & Gutzler",
+      "year": 1981,
+      "title": "Teleconnections in the geopotential height field during the Northern Hemisphere winter",
+      "venue": "Monthly Weather Review 109",
+      "doi": "10.1175/1520-0493(1981)109<0784:TITGHF>2.0.CO;2",
+      "url": "https://doi.org/10.1175/1520-0493(1981)109%3C0784:TITGHF%3E2.0.CO;2",
+      "verified": true
+    },
+    {
+      "key": "liu2013",
+      "authors": "Liu and others",
+      "year": 2013,
+      "title": "Framing sustainability in a telecoupled world",
+      "venue": "Ecology and Society 18",
+      "doi": "10.5751/ES-05873-180226",
+      "url": "https://www.ecologyandsociety.org/vol18/iss2/art26/",
+      "verified": true
+    },
+    {
+      "key": "zscheischler2018",
+      "authors": "Zscheischler and others",
+      "year": 2018,
+      "title": "Future climate risk from compound events",
+      "venue": "Nature Climate Change 8",
+      "doi": "10.1038/s41558-018-0156-3",
+      "url": "https://doi.org/10.1038/s41558-018-0156-3",
+      "verified": true
+    },
+    {
+      "key": "lawrence2020",
+      "authors": "Lawrence, Blackett & Cradock-Henry",
+      "year": 2020,
+      "title": "Cascading climate change impacts and implications",
+      "venue": "Climate Risk Management 29",
+      "doi": "10.1016/j.crm.2020.100234",
+      "url": "https://doi.org/10.1016/j.crm.2020.100234",
+      "verified": true
+    },
+    {
+      "key": "kemp2022",
+      "authors": "Kemp and others",
+      "year": 2022,
+      "title": "Climate Endgame: exploring catastrophic climate change scenarios",
+      "venue": "Proceedings of the National Academy of Sciences 119",
+      "doi": "10.1073/pnas.2108146119",
+      "url": "https://doi.org/10.1073/pnas.2108146119",
+      "verified": true
+    },
+    {
+      "key": "carter2021",
+      "authors": "Carter and others",
+      "year": 2021,
+      "title": "A conceptual framework for cross-border impacts of climate change",
+      "venue": "Global Environmental Change 69",
+      "doi": "10.1016/j.gloenvcha.2021.102307",
+      "url": "https://doi.org/10.1016/j.gloenvcha.2021.102307",
+      "verified": true
+    },
+    {
+      "key": "rocha2018",
+      "authors": "Rocha and others",
+      "year": 2018,
+      "title": "Cascading regime shifts within and across scales",
+      "venue": "Science 362",
+      "doi": "10.1126/science.aat7850",
+      "url": "https://doi.org/10.1126/science.aat7850",
+      "verified": true
+    },
+    {
+      "key": "otto2020",
+      "authors": "Otto and others",
+      "year": 2020,
+      "title": "Social tipping dynamics for stabilizing Earth's climate by 2050",
+      "venue": "Proceedings of the National Academy of Sciences 117",
+      "doi": "10.1073/pnas.1900577117",
+      "url": "https://doi.org/10.1073/pnas.1900577117",
+      "verified": true
+    },
+    {
+      "key": "lenton2022",
+      "authors": "Lenton and others",
+      "year": 2022,
+      "title": "Operationalising positive tipping points towards global sustainability",
+      "venue": "Global Sustainability 5",
+      "doi": "10.1017/sus.2021.30",
+      "url": "https://doi.org/10.1017/sus.2021.30",
+      "verified": true
+    },
+    {
+      "key": "sharpe2021",
+      "authors": "Sharpe & Lenton",
+      "year": 2021,
+      "title": "Upward-scaling tipping cascades to meet climate goals: plausible grounds for hope",
+      "venue": "Climate Policy 21",
+      "doi": "10.1080/14693062.2020.1870097",
+      "url": "https://doi.org/10.1080/14693062.2020.1870097",
+      "verified": true
+    },
+    {
+      "key": "gtp2025",
+      "authors": "Global Tipping Points (University of Exeter and partners)",
+      "year": 2025,
+      "title": "Global Tipping Points Report 2025",
+      "venue": "University of Exeter, Global Systems Institute (report)",
+      "doi": null,
+      "url": "https://global-tipping-points.org/",
+      "verified": true
+    },
+    {
+      "key": "milkoreit2023",
+      "authors": "Milkoreit",
+      "year": 2023,
+      "title": "Social tipping points everywhere? Patterns and risks of overuse",
+      "venue": "WIREs Climate Change 14",
+      "doi": "10.1002/wcc.813",
+      "url": "https://doi.org/10.1002/wcc.813",
+      "verified": true
+    },
+    {
+      "key": "kopp2025",
+      "authors": "Kopp and others",
+      "year": 2025,
+      "title": "'Tipping points' confuse and can distract from urgent climate action",
+      "venue": "Nature Climate Change 15",
+      "doi": "10.1038/s41558-024-02196-8",
+      "url": "https://doi.org/10.1038/s41558-024-02196-8",
+      "verified": true
+    },
+    {
+      "key": "rockstrom2009",
+      "authors": "Rockström and others",
+      "year": 2009,
+      "title": "A safe operating space for humanity",
+      "venue": "Nature 461",
+      "doi": "10.1038/461472a",
+      "url": "https://doi.org/10.1038/461472a",
+      "verified": true
+    },
+    {
+      "key": "steffen2015",
+      "authors": "Steffen and others",
+      "year": 2015,
+      "title": "Planetary boundaries: guiding human development on a changing planet",
+      "venue": "Science 347",
+      "doi": "10.1126/science.1259855",
+      "url": "https://doi.org/10.1126/science.1259855",
+      "verified": true
+    },
+    {
+      "key": "richardson2023",
+      "authors": "Richardson and others",
+      "year": 2023,
+      "title": "Earth beyond six of nine planetary boundaries",
+      "venue": "Science Advances 9",
+      "doi": "10.1126/sciadv.adh2458",
+      "url": "https://doi.org/10.1126/sciadv.adh2458",
+      "verified": true
+    },
+    {
+      "key": "caesar2024",
+      "authors": "Caesar, Sakschewski and others",
+      "year": 2024,
+      "title": "Planetary Health Check Report 2024: executive summary",
+      "venue": "Potsdam Institute for Climate Impact Research (report)",
+      "doi": null,
+      "url": "https://www.planetaryhealthcheck.org/wp-content/uploads/planetaryhealthcheck2024_executive_summary.pdf",
+      "verified": true
+    },
+    {
+      "key": "pbscience2025",
+      "authors": "Planetary Boundaries Science",
+      "year": 2025,
+      "title": "Planetary Health Check 2025: executive summary",
+      "venue": "Potsdam Institute for Climate Impact Research (report)",
+      "doi": null,
+      "url": "https://www.planetaryhealthcheck.org/wp-content/uploads/PlanetaryHealthCheck2025_ExecutiveSummary.pdf",
+      "verified": true
+    },
+    {
+      "key": "pbscience2026",
+      "authors": "Planetary Boundaries Science",
+      "year": 2026,
+      "title": "Planetary Health Check 2026",
+      "venue": "Potsdam Institute for Climate Impact Research (report website)",
+      "doi": null,
+      "url": "https://www.planetaryhealthcheck.org/",
+      "verified": true
+    },
+    {
+      "key": "montoya2018",
+      "authors": "Montoya, Donohue & Pimm",
+      "year": 2018,
+      "title": "Planetary boundaries for biodiversity: implausible science, pernicious policies",
+      "venue": "Trends in Ecology & Evolution 33",
+      "doi": "10.1016/j.tree.2017.10.004",
+      "url": "https://doi.org/10.1016/j.tree.2017.10.004",
+      "verified": true
+    },
+    {
+      "key": "biermann2020",
+      "authors": "Biermann & Kim",
+      "year": 2020,
+      "title": "The boundaries of the planetary boundary framework: a critical appraisal of approaches to define a 'safe operating space' for humanity",
+      "venue": "Annual Review of Environment and Resources 45",
+      "doi": "10.1146/annurev-environ-012320-080337",
+      "url": "https://doi.org/10.1146/annurev-environ-012320-080337",
+      "verified": true
+    },
+    {
+      "key": "rockstrom2023",
+      "authors": "Rockström and others",
+      "year": 2023,
+      "title": "Safe and just Earth system boundaries",
+      "venue": "Nature 619",
+      "doi": "10.1038/s41586-023-06083-8",
+      "url": "https://doi.org/10.1038/s41586-023-06083-8",
+      "verified": true
+    },
+    {
+      "key": "ostrom2009",
+      "authors": "Ostrom",
+      "year": 2009,
+      "title": "A general framework for analyzing sustainability of social-ecological systems",
+      "venue": "Science 325",
+      "doi": "10.1126/science.1172133",
+      "url": "https://doi.org/10.1126/science.1172133",
+      "verified": true
+    },
+    {
+      "key": "ostrom1990",
+      "authors": "Ostrom",
+      "year": 1990,
+      "title": "Governing the Commons",
+      "venue": "Cambridge University Press (book)",
+      "doi": "10.1017/CBO9780511807763",
+      "url": "https://doi.org/10.1017/CBO9780511807763",
+      "verified": true
+    },
+    {
+      "key": "cumming2006",
+      "authors": "Cumming, Cumming & Redman",
+      "year": 2006,
+      "title": "Scale mismatches in social-ecological systems: causes, consequences, and solutions",
+      "venue": "Ecology and Society 11",
+      "doi": "10.5751/ES-01569-110114",
+      "url": "https://doi.org/10.5751/ES-01569-110114",
+      "verified": true
+    },
+    {
+      "key": "biermann2012",
+      "authors": "Biermann and others",
+      "year": 2012,
+      "title": "Navigating the Anthropocene: improving Earth system governance",
+      "venue": "Science 335",
+      "doi": "10.1126/science.1217255",
+      "url": "https://doi.org/10.1126/science.1217255",
+      "verified": true
+    },
+    {
+      "key": "lorenz1963",
+      "authors": "Lorenz",
+      "year": 1963,
+      "title": "Deterministic nonperiodic flow",
+      "venue": "Journal of the Atmospheric Sciences 20",
+      "doi": "10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2",
+      "url": "https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2",
+      "verified": true
+    },
+    {
+      "key": "palmer2014",
+      "authors": "Palmer, Döring & Seregin",
+      "year": 2014,
+      "title": "The real butterfly effect",
+      "venue": "Nonlinearity 27",
+      "doi": "10.1088/0951-7715/27/9/R123",
+      "url": "https://doi.org/10.1088/0951-7715/27/9/R123",
+      "verified": true
+    },
+    {
+      "key": "watts2002",
+      "authors": "Watts",
+      "year": 2002,
+      "title": "A simple model of global cascades on random networks",
+      "venue": "Proceedings of the National Academy of Sciences 99",
+      "doi": "10.1073/pnas.082090499",
+      "url": "https://doi.org/10.1073/pnas.082090499",
+      "verified": true
+    },
+    {
+      "key": "buldyrev2010",
+      "authors": "Buldyrev and others",
+      "year": 2010,
+      "title": "Catastrophic cascade of failures in interdependent networks",
+      "venue": "Nature 464",
+      "doi": "10.1038/nature08932",
+      "url": "https://doi.org/10.1038/nature08932",
+      "verified": true
+    },
+    {
+      "key": "kosmala2016",
+      "authors": "Kosmala and others",
+      "year": 2016,
+      "title": "Assessing data quality in citizen science",
+      "venue": "Frontiers in Ecology and the Environment 14",
+      "doi": "10.1002/fee.1436",
+      "url": "https://doi.org/10.1002/fee.1436",
+      "verified": true
+    },
+    {
+      "key": "castell2017",
+      "authors": "Castell and others",
+      "year": 2017,
+      "title": "Can commercial low-cost sensor platforms contribute to air quality monitoring and exposure estimates?",
+      "venue": "Environment International 99",
+      "doi": "10.1016/j.envint.2016.12.007",
+      "url": "https://doi.org/10.1016/j.envint.2016.12.007",
+      "verified": true
+    },
+    {
+      "key": "giordano2021",
+      "authors": "Giordano and others",
+      "year": 2021,
+      "title": "From low-cost sensors to high-quality data: a summary of challenges and best practices for effectively calibrating low-cost particulate matter mass sensors",
+      "venue": "Journal of Aerosol Science 158",
+      "doi": "10.1016/j.jaerosci.2021.105833",
+      "url": "https://doi.org/10.1016/j.jaerosci.2021.105833",
+      "verified": true
+    },
+    {
+      "key": "pateman2021",
+      "authors": "Pateman, Dyke & West",
+      "year": 2021,
+      "title": "The diversity of participants in environmental citizen science",
+      "venue": "Citizen Science: Theory and Practice 6",
+      "doi": "10.5334/cstp.369",
+      "url": "https://doi.org/10.5334/cstp.369",
+      "verified": true
+    },
+    {
+      "key": "desouza2021",
+      "authors": "deSouza & Kinney",
+      "year": 2021,
+      "title": "On the distribution of low-cost PM2.5 sensors in the US: demographic and air quality associations",
+      "venue": "Journal of Exposure Science & Environmental Epidemiology 31",
+      "doi": "10.1038/s41370-021-00328-2",
+      "url": "https://doi.org/10.1038/s41370-021-00328-2",
+      "verified": true
+    },
+    {
+      "key": "hughes2021",
+      "authors": "Hughes and others",
+      "year": 2021,
+      "title": "Sampling biases shape our view of the natural world",
+      "venue": "Ecography 44",
+      "doi": "10.1111/ecog.05926",
+      "url": "https://doi.org/10.1111/ecog.05926",
+      "verified": true
+    },
+    {
+      "key": "ottinger2010",
+      "authors": "Ottinger",
+      "year": 2010,
+      "title": "Buckets of resistance: standards and the effectiveness of citizen science",
+      "venue": "Science, Technology, & Human Values 35",
+      "doi": "10.1177/0162243909337121",
+      "url": "https://doi.org/10.1177/0162243909337121",
+      "verified": true
+    },
+    {
+      "key": "naoj2026",
+      "authors": "National Astronomical Observatory of Japan",
+      "year": 2026,
+      "title": "Calendar wiki: the seventy-two seasons (in Japanese)",
+      "venue": "Web page, read December 2026",
+      "doi": null,
+      "url": "https://eco.mtk.nao.ac.jp/koyomi/wiki/B5A8C0E12FBCB7BDBDC6F3B8F5.html",
+      "verified": true
+    },
+    {
+      "key": "ndl2026",
+      "authors": "National Diet Library, Japan",
+      "year": 2026,
+      "title": "The Japanese Calendar: calendar history",
+      "venue": "Web page, read December 2026",
+      "doi": null,
+      "url": "https://www.ndl.go.jp/koyomi/e/history/calendar.html",
+      "verified": true
+    },
+    {
+      "key": "nippon2015",
+      "authors": "Nippon.com",
+      "year": 2015,
+      "title": "Japan's 72 Microseasons",
+      "venue": "Nippon.com (magazine article)",
+      "doi": null,
+      "url": "https://www.nippon.com/en/features/h00124/",
+      "verified": true
+    },
+    {
+      "key": "dwd2026",
+      "authors": "Deutscher Wetterdienst",
+      "year": 2026,
+      "title": "Die phänologische Uhr (the phenological clock)",
+      "venue": "Web page, read December 2026",
+      "doi": null,
+      "url": "https://www.dwd.de/DE/klimaumwelt/klimaueberwachung/phaenologie/produkte/phaenouhr/phaenouhr.html",
+      "verified": true
+    },
+    {
+      "key": "unesco2016",
+      "authors": "UNESCO",
+      "year": 2016,
+      "title": "The Twenty-Four Solar Terms, knowledge in China of time and practices developed through observation of the sun's annual motion",
+      "venue": "Representative List of the Intangible Cultural Heritage of Humanity",
+      "doi": null,
+      "url": "https://ich.unesco.org/en/RL/the-twenty-four-solar-terms-knowledge-in-china-of-time-and-practices-developed-through-observation-of-the-suns-annual-motion-00647",
+      "verified": true
+    },
+    {
+      "key": "chisholmhatfield2018",
+      "authors": "Chisholm Hatfield and others",
+      "year": 2018,
+      "title": "Indian time: time, seasonality, and culture in Traditional Ecological Knowledge of climate change",
+      "venue": "Ecological Processes 7",
+      "doi": "10.1186/s13717-018-0136-6",
+      "url": "https://doi.org/10.1186/s13717-018-0136-6",
+      "verified": true
+    },
+    {
+      "key": "kassam2018",
+      "authors": "Kassam and others",
+      "year": 2018,
+      "title": "Anticipating climatic variability: the potential of ecological calendars",
+      "venue": "Human Ecology 46",
+      "doi": "10.1007/s10745-018-9970-5",
+      "url": "https://doi.org/10.1007/s10745-018-9970-5",
+      "verified": true
+    },
+    {
+      "key": "csiro2026",
+      "authors": "CSIRO",
+      "year": 2026,
+      "title": "Indigenous seasonal calendars: download terms and conditions",
+      "venue": "Web page (blocked automated reading; seen through a search listing)",
+      "doi": null,
+      "url": "https://www.csiro.au/en/research/indigenous-science/indigenous-knowledge/calendars/download-terms-and-conditions",
+      "verified": false
+    },
+    {
+      "key": "pep7252026",
+      "authors": "PEP725 (GeoSphere Austria and EUMETNET)",
+      "year": 2026,
+      "title": "The PEP725 dataset",
+      "venue": "Web page, read December 2026",
+      "doi": null,
+      "url": "https://www.pep725.eu/dataset/index.php",
+      "verified": true
+    },
+    {
+      "key": "whyte2017",
+      "authors": "Whyte",
+      "year": 2017,
+      "title": "Indigenous climate change studies: indigenizing futures, decolonizing the Anthropocene",
+      "venue": "English Language Notes 55",
+      "doi": "10.1215/00138282-55.1-2.153",
+      "url": "https://doi.org/10.1215/00138282-55.1-2.153",
+      "verified": true
+    },
+    {
+      "key": "haraway1988",
+      "authors": "Haraway",
+      "year": 1988,
+      "title": "Situated knowledges: the science question in feminism and the privilege of partial perspective",
+      "venue": "Feminist Studies 14",
+      "doi": "10.2307/3178066",
+      "url": "https://doi.org/10.2307/3178066",
+      "verified": true
+    },
+    {
+      "key": "gabrys2016",
+      "authors": "Gabrys",
+      "year": 2016,
+      "title": "Program Earth: Environmental Sensing Technology and the Making of a Computational Planet",
+      "venue": "University of Minnesota Press (book)",
+      "doi": "10.5749/minnesota/9780816693122.001.0001",
+      "url": "https://www.upress.umn.edu/9780816693146/program-earth/",
+      "verified": true
+    },
+    {
+      "key": "gabrys2022",
+      "authors": "Gabrys",
+      "year": 2022,
+      "title": "Citizens of Worlds: Open-Air Toolkits for Environmental Struggle",
+      "venue": "University of Minnesota Press (book, free to read)",
+      "doi": null,
+      "url": "https://manifold.umn.edu/projects/citizens-of-worlds",
+      "verified": true
+    },
+    {
+      "key": "edwards2010",
+      "authors": "Edwards",
+      "year": 2010,
+      "title": "A Vast Machine: Computer Models, Climate Data, and the Politics of Global Warming",
+      "venue": "MIT Press (book)",
+      "doi": null,
+      "url": "https://openlibrary.org/books/OL29549201M",
+      "verified": true
+    },
+    {
+      "key": "bakker2018",
+      "authors": "Bakker & Ritts",
+      "year": 2018,
+      "title": "Smart Earth: a meta-review and implications for environmental governance",
+      "venue": "Global Environmental Change 52",
+      "doi": "10.1016/j.gloenvcha.2018.07.011",
+      "url": "https://doi.org/10.1016/j.gloenvcha.2018.07.011",
+      "verified": true
+    },
+    {
+      "key": "mattern2015",
+      "authors": "Mattern",
+      "year": 2015,
+      "title": "Mission Control: a history of the urban dashboard",
+      "venue": "Places Journal (essay)",
+      "doi": "10.22269/150309",
+      "url": "https://doi.org/10.22269/150309",
+      "verified": true
+    },
+    {
+      "key": "sommer2021",
+      "authors": "Sommer & Klöckner",
+      "year": 2021,
+      "title": "Does activist art have the capacity to raise awareness in audiences? A study on climate change art at the ArtCOP21 event in Paris",
+      "venue": "Psychology of Aesthetics, Creativity, and the Arts 15",
+      "doi": "10.1037/aca0000247",
+      "url": "https://doi.org/10.1037/aca0000247",
+      "verified": true
+    },
+    {
+      "key": "zkm2020",
+      "authors": "ZKM Karlsruhe",
+      "year": 2020,
+      "title": "Critical Zones: Observatories for Earthly Politics (exhibition, 2020 to 2022)",
+      "venue": "ZKM Center for Art and Media",
+      "doi": null,
+      "url": "https://zkm.de/en/exhibition/2020/05/critical-zones",
+      "verified": true
+    },
+    {
+      "key": "tsing2020",
+      "authors": "Tsing, Deger, Keleman Saxena & Zhou",
+      "year": 2020,
+      "title": "Feral Atlas: The More-Than-Human Anthropocene",
+      "venue": "Stanford University Press (online work)",
+      "doi": "10.21627/2020fa",
+      "url": "https://feralatlas.org/",
+      "verified": true
+    },
+    {
+      "key": "juliesbicycle2015",
+      "authors": "Julie's Bicycle",
+      "year": 2015,
+      "title": "Ice Watch Carbon Footprint",
+      "venue": "Report for Studio Olafur Eliasson (seen through a search listing)",
+      "doi": null,
+      "url": "https://res.cloudinary.com/olafureliasson-net/image/upload/img/static/icewatch/paris/press/Ice_Watch_Carbon_Footprint.pdf",
+      "verified": false
+    },
+    {
+      "key": "jones2018",
+      "authors": "Jones and others",
+      "year": 2018,
+      "title": "Restoration and repair of Earth's damaged ecosystems",
+      "venue": "Proceedings of the Royal Society B 285",
+      "doi": "10.1098/rspb.2017.2577",
+      "url": "https://doi.org/10.1098/rspb.2017.2577",
+      "verified": true
+    },
+    {
+      "key": "morenomateos2017",
+      "authors": "Moreno-Mateos and others",
+      "year": 2017,
+      "title": "Anthropogenic ecosystem disturbance and the recovery debt",
+      "venue": "Nature Communications 8",
+      "doi": "10.1038/ncomms14163",
+      "url": "https://doi.org/10.1038/ncomms14163",
+      "verified": true
+    },
+    {
+      "key": "hobbs2024",
+      "authors": "Hobbs and others",
+      "year": 2024,
+      "title": "Does restoring apex predators to food webs restore ecosystems? Large carnivores in Yellowstone as a model system",
+      "venue": "Ecological Monographs 94",
+      "doi": "10.1002/ecm.1598",
+      "url": "https://doi.org/10.1002/ecm.1598",
+      "verified": true
+    },
+    {
+      "key": "brice2022",
+      "authors": "Brice, Larsen & MacNulty",
+      "year": 2022,
+      "title": "Sampling bias exaggerates a textbook example of a trophic cascade",
+      "venue": "Ecology Letters 25",
+      "doi": "10.1111/ele.13915",
+      "url": "https://doi.org/10.1111/ele.13915",
+      "verified": true
+    },
+    {
+      "key": "dilorenzo2020",
+      "authors": "Di Lorenzo and others",
+      "year": 2020,
+      "title": "Assessing spillover from marine protected areas and its drivers: a meta-analytical approach",
+      "venue": "Fish and Fisheries 21",
+      "doi": "10.1111/faf.12469",
+      "url": "https://doi.org/10.1111/faf.12469",
+      "verified": true
+    },
+    {
+      "key": "mascia2018",
+      "authors": "Mascia & Mills",
+      "year": 2018,
+      "title": "When conservation goes viral: the diffusion of innovative biodiversity conservation policies and practices",
+      "venue": "Conservation Letters 11",
+      "doi": "10.1111/conl.12442",
+      "url": "https://doi.org/10.1111/conl.12442",
+      "verified": true
+    },
+    {
+      "key": "ferraro2006",
+      "authors": "Ferraro & Pattanayak",
+      "year": 2006,
+      "title": "Money for nothing? A call for empirical evaluation of biodiversity conservation investments",
+      "venue": "PLoS Biology 4",
+      "doi": "10.1371/journal.pbio.0040105",
+      "url": "https://doi.org/10.1371/journal.pbio.0040105",
+      "verified": true
+    },
+    {
+      "key": "baylis2016",
+      "authors": "Baylis and others",
+      "year": 2016,
+      "title": "Mainstreaming impact evaluation in nature conservation",
+      "venue": "Conservation Letters 9",
+      "doi": "10.1111/conl.12180",
+      "url": "https://doi.org/10.1111/conl.12180",
+      "verified": true
+    },
+    {
+      "key": "christie2019",
+      "authors": "Christie and others",
+      "year": 2019,
+      "title": "Simple study designs in ecology produce inaccurate estimates of biodiversity responses",
+      "venue": "Journal of Applied Ecology 56",
+      "doi": "10.1111/1365-2664.13499",
+      "url": "https://doi.org/10.1111/1365-2664.13499",
+      "verified": true
+    },
+    {
+      "key": "christie2020",
+      "authors": "Christie and others",
+      "year": 2020,
+      "title": "Quantifying and addressing the prevalence and bias of study designs in the environmental and social sciences",
+      "venue": "Nature Communications 11",
+      "doi": "10.1038/s41467-020-20142-y",
+      "url": "https://doi.org/10.1038/s41467-020-20142-y",
+      "verified": true
+    },
+    {
+      "key": "deser2012",
+      "authors": "Deser and others",
+      "year": 2012,
+      "title": "Uncertainty in climate change projections: the role of internal variability",
+      "venue": "Climate Dynamics 38",
+      "doi": "10.1007/s00382-010-0977-x",
+      "url": "https://doi.org/10.1007/s00382-010-0977-x",
+      "verified": true
+    },
+    {
+      "key": "supran2021",
+      "authors": "Supran & Oreskes",
+      "year": 2021,
+      "title": "Rhetoric and frame analysis of ExxonMobil's climate change communications",
+      "venue": "One Earth 4",
+      "doi": "10.1016/j.oneear.2021.04.014",
+      "url": "https://doi.org/10.1016/j.oneear.2021.04.014",
+      "verified": true
+    },
+    {
+      "key": "maniates2001",
+      "authors": "Maniates",
+      "year": 2001,
+      "title": "Individualization: plant a tree, buy a bike, save the world?",
+      "venue": "Global Environmental Politics 1",
+      "doi": "10.1162/152638001316881395",
+      "url": "https://doi.org/10.1162/152638001316881395",
+      "verified": true
+    },
+    {
+      "key": "lamb2020",
+      "authors": "Lamb and others",
+      "year": 2020,
+      "title": "Discourses of climate delay",
+      "venue": "Global Sustainability 3",
+      "doi": "10.1017/sus.2020.13",
+      "url": "https://doi.org/10.1017/sus.2020.13",
+      "verified": true
+    },
+    {
+      "key": "chater2023",
+      "authors": "Chater & Loewenstein",
+      "year": 2023,
+      "title": "The i-frame and the s-frame: how focusing on individual-level solutions has led behavioral public policy astray",
+      "venue": "Behavioral and Brain Sciences 46",
+      "doi": "10.1017/S0140525X22002023",
+      "url": "https://doi.org/10.1017/S0140525X22002023",
+      "verified": true
+    },
+    {
+      "key": "markusson2017",
+      "authors": "Markusson and others",
+      "year": 2017,
+      "title": "The political economy of technical fixes: the (mis)alignment of clean fossil and political regimes",
+      "venue": "Energy Research & Social Science 23",
+      "doi": "10.1016/j.erss.2016.11.004",
+      "url": "https://doi.org/10.1016/j.erss.2016.11.004",
+      "verified": true
+    },
+    {
+      "key": "pauly1995",
+      "authors": "Pauly",
+      "year": 1995,
+      "title": "Anecdotes and the shifting baseline syndrome of fisheries",
+      "venue": "Trends in Ecology & Evolution 10",
+      "doi": "10.1016/S0169-5347(00)89171-5",
+      "url": "https://doi.org/10.1016/S0169-5347(00)89171-5",
+      "verified": true
+    },
+    {
+      "key": "soga2018",
+      "authors": "Soga & Gaston",
+      "year": 2018,
+      "title": "Shifting baseline syndrome: causes, consequences, and implications",
+      "venue": "Frontiers in Ecology and the Environment 16",
+      "doi": "10.1002/fee.1794",
+      "url": "https://doi.org/10.1002/fee.1794",
+      "verified": true
+    },
+    {
+      "key": "cuddington2001",
+      "authors": "Cuddington",
+      "year": 2001,
+      "title": "The 'balance of nature' metaphor and equilibrium in population ecology",
+      "venue": "Biology and Philosophy 16",
+      "doi": "10.1023/A:1011910014900",
+      "url": "https://doi.org/10.1023/A:1011910014900",
+      "verified": true
+    },
+    {
+      "key": "noaa2026",
+      "authors": "NOAA Global Monitoring Laboratory",
+      "year": 2026,
+      "title": "Trends in atmospheric carbon dioxide: Mauna Loa",
+      "venue": "Web page, read December 2026",
+      "doi": null,
+      "url": "https://gml.noaa.gov/ccgg/trends/",
+      "verified": true
+    },
+    {
+      "key": "couldry2019",
+      "authors": "Couldry & Mejias",
+      "year": 2019,
+      "title": "Data colonialism: rethinking big data's relation to the contemporary subject",
+      "venue": "Television & New Media 20",
+      "doi": "10.1177/1527476418796632",
+      "url": "https://doi.org/10.1177/1527476418796632",
+      "verified": true
+    },
+    {
+      "key": "carroll2020",
+      "authors": "Carroll and others",
+      "year": 2020,
+      "title": "The CARE Principles for Indigenous Data Governance",
+      "venue": "Data Science Journal 19",
+      "doi": "10.5334/dsj-2020-043",
+      "url": "https://doi.org/10.5334/dsj-2020-043",
+      "verified": true
+    }
+  ]
+}

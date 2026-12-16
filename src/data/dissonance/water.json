@@ -1,0 +1,2274 @@
+{
+  "entries": [
+    {
+      "slug": "lakes-layering-longer",
+      "name": "Lakes layering longer and losing deep-water oxygen",
+      "system": "water",
+      "kind": "timing",
+      "oneLine": "Lakes such as Berlin's Müggelsee warm earlier and stay layered longer, so deep water runs short of oxygen and, in some lakes, the spring algae and their grazers part company.",
+      "figure": {
+        "value": "over 20 days",
+        "label": "earlier start of summer layering and of the spring diatom bloom in Lake Washington since 1962",
+        "ref": "winder2004",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "A temperate lake mixes from top to bottom in spring and autumn, which refills the deep water with oxygen. In summer warm water lies over cold, and the deep water is cut off until the autumn turnover. In spring, light and the first layering set off a bloom of diatoms, a kind of algae, and the water flea Daphnia grazes it down.",
+      "keptBy": "Winter cold, spring sun and wind set the dates. Shallow Müggelsee normally mixes all summer; layering there is an event lasting about a week to two months.",
+      "outOfStep": "Lakes are warming and layering lasts longer: in more than 400 lakes studied it lengthened in over three quarters, which gives decay more time to use up the oxygen below. In Lake Washington layering and the diatom bloom have moved more than 20 days earlier since 1962, and Daphnia did not follow. Müggelsee reached 30.2 °C on 29 June 2026, its highest recorded value.",
+      "drivers": [
+        "Warmer air and water",
+        "Less winter ice",
+        "Murkier water from algae"
+      ],
+      "tempo": "seasonal",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Deep water is short of oxygen for longer each summer: in more than 400 lakes, layering lengthened in over three quarters, and the share of water below oxygen thresholds grew by 0.9 to 1.7% a decade.",
+          "level": "observed",
+          "refs": [
+            "jane2023"
+          ]
+        },
+        "second": {
+          "text": "In Müggelsee, layering during heatwaves drew down deep-water oxygen, let dissolved phosphorus build up, and was followed by pulses of nutrients and strong growth of algae.",
+          "level": "observed",
+          "refs": [
+            "wilhelm2008"
+          ]
+        },
+        "third": {
+          "text": "Warmer bottom water is projected to raise the making of methane in lake mud by 13 to 40% by 2100. This is a model result.",
+          "level": "modelled",
+          "refs": [
+            "jansen2022"
+          ]
+        }
+      },
+      "affected": "Fish that need cold, oxygen-rich deep water lose room to live; in Lake Washington, Daphnia declined. People are touched through the growth of algae that follows when nutrients are released.",
+      "travels": "A warm spring sets the date of layering; the shortage of oxygen then builds all summer and is cleared only at the autumn turnover. In Müggelsee, nutrients that built up during layering were followed by strong growth of algae.",
+      "amplifies": "Blooms of algae make water murkier, which traps heat near the surface and strengthens layering.",
+      "dampens": "Wind and autumn cooling mix the lake and refill the deep water with oxygen every year.",
+      "tipping": "In lakes of a certain depth, murkier water can flip the lake from mixing all summer to staying layered from spring to autumn.",
+      "surprise": "In Müggelsee the spring diatoms and Daphnia both moved about a month earlier, together, so no spring mismatch opened there. And in some productive lakes surface oxygen rose instead of falling, because of more growth of algae.",
+      "claims": [
+        {
+          "text": "Dissolved oxygen has fallen in both surface and deep water across 393 temperate lakes between 1941 and 2017; the declines are 2.75 to 9.3 times those seen in the oceans.",
+          "level": "observed",
+          "refs": [
+            "jane2021"
+          ]
+        },
+        {
+          "text": "In Lake Washington a long decline of Daphnia is associated with a growing gap between its timing and that of the spring diatom bloom.",
+          "level": "correlation",
+          "refs": [
+            "winder2004"
+          ]
+        },
+        {
+          "text": "In Müggelsee the spring diatoms and Daphnia both advanced by about a month, in step with each other; slower-growing summer species each responded in their own way.",
+          "level": "observed",
+          "refs": [
+            "adrian2006"
+          ]
+        },
+        {
+          "text": "Under high emissions, layering in Northern Hemisphere lakes is projected to begin about 22 days earlier and end about 11 days later by the end of the century.",
+          "level": "modelled",
+          "refs": [
+            "woolway2021"
+          ]
+        },
+        {
+          "text": "Müggelsee reached 30.2 °C on 29 June 2026, the highest water temperature recorded there.",
+          "level": "observed",
+          "refs": [
+            "igb2026a"
+          ]
+        },
+        {
+          "text": "Blooms of algae make the water murkier, and in lakes of a certain depth this may flip a lake from mixing all summer to staying layered.",
+          "level": "plausible",
+          "refs": [
+            "shatwell2016"
+          ]
+        }
+      ],
+      "evidenceEnds": "The step from plankton mismatch to fewer fish rests on one lake. Nobody has shown that spring mismatch is general, and Müggelsee is a counter-case. How much of the deep-water oxygen loss comes from climate and how much from murkier water is not settled.",
+      "weakFit": "The plankton case is a true timing mismatch, but only where the two partners follow different cues. The loss of oxygen is a season growing longer, not two clocks drifting apart.",
+      "berlin": {
+        "visible": true,
+        "note": "The IGB institute has sampled Müggelsee since the 1970s and keeps a measuring station on the lake. Wasserportal Berlin shows water temperature and oxygen at city stations."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "IGB long-term monitoring",
+          "measures": "Weather, water temperature, oxygen, nutrients and plankton in Müggelsee (since the 1970s), Lake Stechlin and Arendsee",
+          "url": "https://www.igb-berlin.de/en/node/12957",
+          "access": "Mostly on request to the responsible scientist",
+          "api": null
+        },
+        {
+          "name": "Wasserportal Berlin",
+          "measures": "Water temperature, oxygen, conductivity, acidity, level and flow at Berlin stations",
+          "url": "https://wasserportal.berlin.de/start.php",
+          "access": "Free to view and download; unchecked raw data. The page says the data can also be reached through a programming interface; the guide to it was not opened.",
+          "api": null
+        },
+        {
+          "name": "ESA CCI Lakes",
+          "measures": "Lake level, extent, surface temperature, ice cover and water colour for 2,024 lakes, 1992 to 2023, daily on a grid of about 1 km",
+          "url": "https://climate.esa.int/en/projects/lakes/",
+          "access": "Free from the CEDA archive; whether a Berlin lake is included was not checked",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Cut the nutrients reaching lakes, so that longer layering does less harm, and keep the long lake records going and open.",
+        "actor": 4
+      },
+      "perceptible": "The deep water of a lake slowly running out of oxygen through the summer, and the day in autumn when the lake turns over and takes a breath."
+    },
+    {
+      "slug": "lakes-kept-murky-by-stored-phosphorus",
+      "name": "Lakes kept murky by stored phosphorus",
+      "system": "water",
+      "kind": "threshold",
+      "oneLine": "Phosphorus from fertiliser and sewage, stored in soil and lake mud, stayed high in Berlin's Müggelsee for about 20 years after the inputs were cut, and can hold a lake murky.",
+      "figure": {
+        "value": "about 20 years",
+        "label": "time phosphorus stayed high in Müggelsee after the nutrients flowing in were cut",
+        "ref": "shatwell2019",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "causal",
+      "inStep": "Phosphorus is a nutrient that plants and algae need. What enters a lake is mostly buried in the mud, bound to iron and other minerals. A shallow lake can then stay clear, with underwater plants, or turn murky with algae; each state tends to keep itself going.",
+      "keptBy": "Small inputs from the land, and minerals in the mud able to bind what arrives.",
+      "outOfStep": "Fertiliser and sewage have loaded soils and lake mud with more phosphorus than they can hold. Lakes turn green with algae and with cyanobacteria, which can be toxic. When the inputs are cut, the mud gives phosphorus back for years. In Lake Stechlin in Brandenburg, deep and once very clear, phosphorus quadrupled within a decade, driven from inside the lake.",
+      "drivers": [
+        "Fertiliser and manure",
+        "Sewage",
+        "Phosphorus stored in lake mud",
+        "Warmer summers, longer layering"
+      ],
+      "tempo": "cumulative",
+      "reach": "region",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Algae bloom more strongly: peak summer bloom intensity rose in 68% of 71 large lakes over three decades and fell in 8%. The authors call the reason unclear.",
+          "level": "observed",
+          "refs": [
+            "ho2019"
+          ]
+        },
+        "second": {
+          "text": "After inputs are cut, release from the mud delays recovery: in most of 35 lakes studied, a new balance for phosphorus was reached after 10 to 15 years.",
+          "level": "observed",
+          "refs": [
+            "jeppesen2005"
+          ]
+        },
+        "third": {
+          "text": "Clearing the phosphorus stored in farmed catchments by runoff alone would take about 100 to more than 2,000 years, by a simple decay model.",
+          "level": "modelled",
+          "refs": [
+            "goyette2018"
+          ]
+        }
+      },
+      "affected": "Swimmers, anglers and drinking-water works; fish and underwater plants. Blooms of cyanobacteria can be toxic and spoil water for bathing, drinking and fishing.",
+      "travels": "From field to stream to lake, with stores at every step that hide the effect of cutting inputs. Phosphorus laid down in the mud decades ago returns to the water in summer.",
+      "amplifies": "Warmer water and longer summer layering favour cyanobacteria and the release of nutrients from the mud. Less iron in the top of the mud means less phosphorus held there.",
+      "dampens": "Cutting nitrogen as well as phosphorus; minerals in the mud that can bind phosphorus; underwater plants on the shallow parts of the lake bed.",
+      "tipping": "A shallow lake can switch suddenly from clear water with plants to murky water with algae. A slow loss of resilience usually paves the way for the switch.",
+      "surprise": "Pumping oxygen into deep water has repeatedly failed to stop the mud releasing phosphorus. And in Müggelsee it was the cut in nitrogen, not in phosphorus alone, that brought the summer cyanobacteria down.",
+      "claims": [
+        {
+          "text": "In Müggelsee the inputs of nitrogen and phosphorus fell by 79% and 69% over 37 years. Nitrogen in the lake fell at once, phosphorus stayed high for about 20 years, and cyanobacteria fell by 89%.",
+          "level": "observed",
+          "refs": [
+            "shatwell2019"
+          ]
+        },
+        {
+          "text": "In Lake Stechlin total phosphorus quadrupled within a decade while the oxygen-free zone in deep water grew, driven from inside the lake; it has fallen since 2020, but deep-water oxygen has not yet recovered.",
+          "level": "observed",
+          "refs": [
+            "gonsiorczyk2024",
+            "igb2024"
+          ]
+        },
+        {
+          "text": "The textbook rule that mud releases phosphorus because oxygen runs out is too simple: over years, release depends on how much settles against how much the mud's minerals can bind.",
+          "level": "correlation",
+          "refs": [
+            "hupfer2008"
+          ]
+        },
+        {
+          "text": "In 23 North American catchments over 110 years, losses of phosphorus to rivers speeded up once about 2.1 tonnes per square kilometre had built up in the soil.",
+          "level": "observed",
+          "refs": [
+            "goyette2018"
+          ]
+        },
+        {
+          "text": "Only 37% of Europe's surface water bodies reached good or high ecological status in 2021.",
+          "level": "observed",
+          "refs": [
+            "eea2024"
+          ]
+        },
+        {
+          "text": "Erosion by water accounts for more than half of the phosphorus lost from the world's cropland soils, which also depend on a mined supply.",
+          "level": "modelled",
+          "refs": [
+            "alewell2020"
+          ]
+        }
+      ],
+      "evidenceEnds": "Why blooms are growing stronger worldwide is not known. The causes of the change in Lake Stechlin are still under study. Figures for how long the world's mined phosphate will last could not be opened and are not given.",
+      "weakFit": "This is a store and a switch, not a rhythm: decades of phosphorus held in soil and mud, and a lake that can flip state. Phosphorus as a mined resource is a one-way flow and fits the idea least.",
+      "berlin": {
+        "visible": true,
+        "note": "Müggelsee in Berlin and Lake Stechlin in Brandenburg are two of the best-recorded cases, both sampled by the IGB institute for decades. Most of the records are available on request."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "IGB long-term monitoring",
+          "measures": "Weather, water temperature, oxygen, nutrients and plankton in Müggelsee (since the 1970s), Lake Stechlin and Arendsee",
+          "url": "https://www.igb-berlin.de/en/node/12957",
+          "access": "Mostly on request to the responsible scientist",
+          "api": null
+        },
+        {
+          "name": "EEA Waterbase, water quality",
+          "measures": "Nutrients and other measures in European rivers, lakes and groundwater",
+          "url": "https://www.eea.europa.eu/en/datahub/datahubitem-view/fbf3717c-cd7b-4785-933a-d0cf510542e1",
+          "access": "Free download as CSV or SQLite, yearly editions, records from 1900 to 2025",
+          "api": null
+        },
+        {
+          "name": "LUCAS topsoil survey",
+          "measures": "Phosphorus and other nutrients, carbon and acidity in the top 20 cm of soil at about 19,000 to 22,000 points across the EU in each round from 2009 to 2018",
+          "url": "https://esdac.jrc.ec.europa.eu/projects/lucas",
+          "access": "Free after a request form",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Nutrient budgets on farms and unfertilised strips along streams, and protection of the shallow plant zones of clear lakes, as IGB advises for Lake Stechlin.",
+        "actor": 4
+      },
+      "perceptible": "Decades of fertiliser lying in soil and lake mud and still leaking: a lake's memory, shown as a curve that trails the cuts in pollution by twenty years."
+    },
+    {
+      "slug": "land-water-store-running-low",
+      "name": "Dry soils, falling groundwater and shrinking lakes",
+      "system": "water",
+      "kind": "stock",
+      "oneLine": "In the drought of 2018 to 2020, Central Europe's soils, groundwater and lakes, among them Groß Glienicker See in Berlin, held far less water than normal, more than one winter could refill.",
+      "figure": {
+        "value": "145 bn tonnes",
+        "label": "water deficit of Central Europe in 2019, measured from satellites by the pull of gravity",
+        "ref": "boergens2020",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "causal",
+      "inStep": "Winter rain and snow refill the soil and, more slowly, the groundwater. In summer, wet soil spends the sun's energy on evaporation, which cools the air, and groundwater keeps lakes and rivers supplied through dry weeks. Brandenburg's lakes are largely fed by groundwater, so their levels follow the refilling with a delay.",
+      "keptBy": "Winter refilling roughly matched summer loss. Runs of dry years are normal: north German lake levels were also low in 1976 to 77, 1992 to 93 and 2004 to 06.",
+      "outOfStep": "The drought of 2018 to 2020 set a new benchmark in a European record that begins in 1766, with air 2.8 °C warmer than usual. Satellites measured a shortage of water in Central Europe close to a whole normal seasonal swing, too large to refill within a year. By 2021, 21 north German lowland lakes stood about 20 cm below their level of 2014.",
+      "drivers": [
+        "Rainfall below average for years",
+        "Hotter air",
+        "Pumping of groundwater",
+        "Mine drainage in Lusatia"
+      ],
+      "tempo": "cumulative",
+      "reach": "continent",
+      "pace": "years",
+      "cascade": {
+        "first": {
+          "text": "Lake and groundwater levels fall: the gauge at Groß Glienicker See in Berlin read 192 cm in April 2018 and 110 cm in October 2020.",
+          "level": "observed",
+          "refs": [
+            "uba2023b"
+          ]
+        },
+        "second": {
+          "text": "Dry soil makes heatwaves hotter: in 2003 and 2010 drying ground and heat stored in the air overnight built on each other, and about 30% of the heat carried in by wind came from drought upwind.",
+          "level": "causal",
+          "refs": [
+            "miralles2014",
+            "schumacher2019"
+          ]
+        },
+        "third": {
+          "text": "After coal mining ends in Lusatia, the Spree is projected to run short by about 95 million cubic metres a year in Saxony and 126 million on its lower stretch.",
+          "level": "modelled",
+          "refs": [
+            "uba2023a"
+          ]
+        }
+      },
+      "affected": "Farmers, through crop losses; lakeside towns such as Strausberg; the Spreewald; Berlin's largest waterworks at Friedrichshagen, which the projected shortage on the Spree would reach.",
+      "travels": "A dry winter shows in the topsoil at once and in groundwater and lakes later. Heat from dried-out land is carried downwind. Water pumped from mines in Lusatia reaches Berlin down the Spree.",
+      "amplifies": "Dry soil cannot cool the air by evaporation, so the air heats and the soil dries faster. Rain breaks this loop.",
+      "dampens": "A wet winter refills the topsoil quickly; deep soil, groundwater and lakes take longer. Some aquifers have recovered after changes of policy or after water was put back.",
+      "tipping": null,
+      "surprise": "Just over half of the Spree's water at Cottbus is pumped out of lignite mines, and up to 75% in hot summers. Ending coal, a climate measure, takes water out of the river that supplies Berlin.",
+      "claims": [
+        {
+          "text": "The 2018 to 2020 drought covered 35.6% of Europe on average, lasted 12.2 months on average and came with air 2.8 °C warmer than usual: a new benchmark in a record from 1766.",
+          "level": "observed",
+          "refs": [
+            "rakovec2022"
+          ]
+        },
+        {
+          "text": "Central Europe was short of 112 billion tonnes of water in 2018 and 145 billion in 2019, which is 73% and 94% of the normal swing between seasons.",
+          "level": "observed",
+          "refs": [
+            "boergens2020"
+          ]
+        },
+        {
+          "text": "In wells around the world, falls of groundwater faster than half a metre a year are widespread, and the fall has speeded up in 30% of regional aquifers; some have recovered.",
+          "level": "observed",
+          "refs": [
+            "jasechko2024"
+          ]
+        },
+        {
+          "text": "Just over half of the Spree's water at Cottbus is groundwater pumped from lignite mines, rising to as much as 75% in hot summer months.",
+          "level": "observed",
+          "refs": [
+            "uba2023a"
+          ]
+        },
+        {
+          "text": "Whether Germany is drying in the long run is disputed: two decades of satellite gravity data show a loss, but analyses differ widely on its size.",
+          "level": "correlation",
+          "refs": [
+            "guntner2023"
+          ]
+        },
+        {
+          "text": "At Straussee, east of Berlin, the Brandenburg ministry names the weather as the main cause of the falling level and says the study in hand cannot settle the part played by a nearby waterworks.",
+          "level": "plausible",
+          "refs": [
+            "brandenburg2020"
+          ]
+        }
+      ],
+      "evidenceEnds": "Twenty years of satellite data are short against natural wet and dry swings, and estimates of Germany's loss differ widely. How far the stores refilled after the wet winter of 2023 to 24 was not checked. At Straussee the share due to pumping is unmeasured.",
+      "weakFit": "This is a store pushed below its usual range, not two things losing time with each other. Only the loop between dry soil and heat behaves like a rhythm, and rain resets it.",
+      "berlin": {
+        "visible": true,
+        "note": "The gauge at Groß Glienicker See and the falling level of Straussee show it. The UFZ drought monitor maps soil moisture every night; Wasserportal Berlin gives groundwater and lake levels."
+      },
+      "distant": [
+        {
+          "place": "Lusatia, up the Spree",
+          "text": "Pumping from lignite mines there supplies more than half of the Spree's flow at Cottbus; when it ends, less water reaches the Spreewald and Berlin.",
+          "level": "observed"
+        },
+        {
+          "place": "Drought regions upwind",
+          "text": "About 30% of the heat carried in by wind during the European heatwaves of 2003 and 2010 came from drought upwind.",
+          "level": "causal"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "UFZ Dürremonitor (German drought monitor)",
+          "measures": "Soil moisture index for the whole soil and the top 25 cm, and water available to plants; every night on a grid of about 1.2 km; monthly history from 1950",
+          "url": "https://www.ufz.de/index.php?de=37937",
+          "access": "Open files and maps; a credit line is required on maps",
+          "api": null
+        },
+        {
+          "name": "Wasserportal Berlin",
+          "measures": "Groundwater levels, soil moisture, and lake and river levels at Berlin stations",
+          "url": "https://wasserportal.berlin.de/start.php",
+          "access": "Free to view and download; unchecked raw data. The page says the data can also be reached through a programming interface; the guide to it was not opened.",
+          "api": null
+        },
+        {
+          "name": "GRACE and GRACE-FO satellites",
+          "measures": "Monthly change in all water stored on and under the land, on grids of 0.5 and 1 degree",
+          "url": "https://grace.jpl.nasa.gov/data/get-data/",
+          "access": "Free from the NASA data portal, with a browser tool for river basins",
+          "api": null
+        },
+        {
+          "name": "Federal Environment Agency lake-level indicator",
+          "measures": "Water level of 21 north German lowland lakes against 2014, for 1961 to 2021",
+          "url": "https://www.umweltbundesamt.de/node/81612",
+          "access": "Web page and chart",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Hold water in the landscape, for instance by blocking drainage ditches, and tie pumping permits to how fast groundwater refills; the Federal Environment Agency proposes a cross-state plan for the Spree.",
+        "actor": 5
+      },
+      "perceptible": "The water table, which nobody sees fall until a shore retreats or a gauge stands dry; and the weight of the missing water, sensed from orbit as a change in gravity."
+    },
+    {
+      "slug": "oder-salt-heat-low-water",
+      "name": "The Oder fish kill: salt, heat, low water",
+      "system": "water",
+      "kind": "pressure",
+      "oneLine": "In August 2022 salt in a hot, low Oder let a brackish-water alga bloom along about 500 km of river, and its toxin killed fish, mussels and snails.",
+      "figure": {
+        "value": "23,500 tonnes",
+        "label": "extra sodium chloride carried past Frankfurt (Oder) from 5 to 15 August 2022, by the German federal report",
+        "ref": "bmuv2022",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "causal",
+      "inStep": "A river's year has high water and low water at roughly fixed seasons. Fresh water is low in salt, and most freshwater animals have no recent evolutionary history with high salt. Mussels and other large filter feeders are part of what keeps algae in check.",
+      "keptBy": "Enough flow to dilute what enters the river. Low water is normal in itself: many of the world's rivers stop flowing for part of the year.",
+      "outOfStep": "Chloride in the middle Oder had been above the standard of 200 mg per litre for many years, with growing peaks. In early August 2022 the water was 22 to 27 °C and the flow far below average. Conductivity, a measure of dissolved salt, rose at Frankfurt (Oder) from about 1,200 to more than 1,900 microsiemens per centimetre. The brackish-water alga Prymnesium parvum bloomed and gave off a toxin. The German report says the sources of the salt are unclear.",
+      "drivers": [
+        "Long-standing salt pollution",
+        "Heatwave and low flow",
+        "Nutrient pollution",
+        "Dammed channels upstream"
+      ],
+      "tempo": "episodic",
+      "reach": "region",
+      "pace": "weeks",
+      "cascade": {
+        "first": {
+          "text": "Fish, mussels and snails died along about 500 km of river; only animals that breathe through gills died in numbers, which points to the toxin.",
+          "level": "observed",
+          "refs": [
+            "bmuv2022",
+            "polish2022"
+          ]
+        },
+        "second": {
+          "text": "The loss of large filter feeders and the spread of the alga's cells and resting stages may leave the river more open to new blooms.",
+          "level": "plausible",
+          "refs": [
+            "kohler2024"
+          ]
+        },
+        "third": {
+          "text": "Fewer mussels, snails and fish mean less food for the animals of the river bank. Nobody has measured this on the Oder.",
+          "level": "speculative",
+          "refs": []
+        }
+      },
+      "affected": "The gill-breathing animals of the Oder, fish, mussels and snails, along about 500 km of river in Poland and Germany. The reports read put no figure on the cost to people.",
+      "travels": "Downstream with the water. The peer-reviewed study finds that the alga multiplied first in dammed channels upstream, very high in salt and nutrients, before the bloom ran down the river.",
+      "amplifies": "Heat, strong sunshine, low flow and plentiful nutrients together, on top of salt that had been high for years.",
+      "dampens": "More water in the river dilutes the salt. Conditions can also hold the toxin back: the denser bloom of 2024 killed few fish.",
+      "tipping": "Possibly. The loss of large filter feeders and the spread of the alga's resting stages may leave the river more open to new blooms; this is proposed, not shown.",
+      "surprise": "In 2024 the same strain bloomed at more than 200,000 cells per millilitre, twice the density of 2022, and few fish died. The strength of the toxin depends on conditions, so a harmless year does not show that the danger has passed.",
+      "claims": [
+        {
+          "text": "The toxin of the alga Prymnesium parvum killed the fish: both national reports identify the alga and its toxin, and the Polish team ruled out heavy metals, pesticides and oil products.",
+          "level": "causal",
+          "refs": [
+            "bmuv2022",
+            "polish2022"
+          ]
+        },
+        {
+          "text": "The German expert group calls high salt 'the most plausible hypothesis' for what set off the bloom, and states that the sources of the salts are unclear.",
+          "level": "correlation",
+          "refs": [
+            "bmuv2022"
+          ]
+        },
+        {
+          "text": "Dead fish, from about 250 to about 1,000 tonnes: 'several hundred tonnes in the media' (German report); 249 tonnes collected in Poland (Polish government team); about 360 tonnes, both countries (EU Joint Research Centre); about 1,000 tonnes (peer-reviewed study).",
+          "level": "observed",
+          "refs": [
+            "bmuv2022",
+            "polish2022",
+            "free2023",
+            "kohler2024"
+          ]
+        },
+        {
+          "text": "Only the meeting of long-standing salt and nutrient pollution with high water temperature and low flow during a heatwave allowed the bloom.",
+          "level": "causal",
+          "refs": [
+            "kohler2024"
+          ]
+        },
+        {
+          "text": "A bloom of the same strain in 2024 passed 200,000 cells per millilitre, twice the density of 2022, and affected only a few fish.",
+          "level": "observed",
+          "refs": [
+            "igb2025"
+          ]
+        },
+        {
+          "text": "Sulphate from lignite mining in Lusatia, up to 3,000 mg per litre in new mine lakes, travels down the Spree to Müggelsee, Berlin's drinking-water lake; IGB has sampled it every year since 2015.",
+          "level": "observed",
+          "refs": [
+            "igb2026b"
+          ]
+        }
+      ],
+      "evidenceEnds": "Who discharged the salt is not established in the reports read. The figures for dead fish differ fourfold because some count what was collected and others estimate the whole. Whether the loss of mussels makes repeat blooms likelier is untested.",
+      "weakFit": "This was a long-standing pressure meeting a hot, dry spell, not a seasonal clock slipping. The only rhythm involved is the ordinary low water of summer, which left too little flow to dilute the salt.",
+      "berlin": {
+        "visible": true,
+        "note": "The Oder is Brandenburg's eastern border. Closer to Berlin, sulphate from Lusatian mining comes down the Spree to Müggelsee. Conductivity is published for Berlin stations."
+      },
+      "distant": [
+        {
+          "place": "Dammed channels upstream",
+          "text": "The alga multiplied first in dammed channels upstream, very high in salt and nutrients, and then spread down the river.",
+          "level": "observed"
+        },
+        {
+          "place": "Lusatia, up the Spree",
+          "text": "Sulphate from lignite mining there travels down the Spree to Müggelsee, Berlin's drinking-water lake.",
+          "level": "observed"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "PEGELONLINE",
+          "measures": "Water level at gauges on federal waterways, near live, 31 days back",
+          "url": "https://www.pegelonline.wsv.de/webservice/guideRestapi",
+          "access": "Free, licence DL-DE Zero 2.0; raw and unchecked",
+          "api": "https://www.pegelonline.wsv.de/webservice/guideRestapi"
+        },
+        {
+          "name": "Wasserportal Berlin",
+          "measures": "Conductivity, water temperature, oxygen, level and flow at Berlin stations",
+          "url": "https://wasserportal.berlin.de/start.php",
+          "access": "Free to view and download; unchecked raw data. The page says the data can also be reached through a programming interface; the guide to it was not opened.",
+          "api": null
+        },
+        {
+          "name": "IGB sulphate in the Spree",
+          "measures": "Sulphate from the source of the Spree to the Havel and in Müggelsee, sampled yearly since 2015",
+          "url": "https://www.igb-berlin.de/en/node/7710",
+          "access": "Charts on the project page; access to the raw figures is not stated",
+          "api": null
+        },
+        {
+          "name": "EEA Waterbase, water quality",
+          "measures": "Salt, nutrients and other measures in European rivers, lakes and groundwater",
+          "url": "https://www.eea.europa.eu/en/datahub/datahubitem-view/fbf3717c-cd7b-4785-933a-d0cf510542e1",
+          "access": "Free download as CSV or SQLite, yearly editions, records from 1900 to 2025",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Review the permits for discharging salt and tie them to how much water the river is carrying, with continuous measurement of conductivity as an alarm.",
+        "actor": 6
+      },
+      "perceptible": "Salt. A river can be clear, cool and lethal: conductivity began to rise at Frankfurt (Oder) on 1 August 2022, and the first dead fish on the German side were reported on 9 August."
+    },
+    {
+      "slug": "fertiliser-nitrogen-building-up",
+      "name": "Fertiliser nitrogen building up in water and air",
+      "system": "water",
+      "kind": "stock",
+      "oneLine": "Nitrogen made usable for fertiliser piles up in soil, groundwater and air: a quarter of Germany's farm-influenced groundwater sites exceed the nitrate limit, and the share has barely moved.",
+      "figure": {
+        "value": "25.6%",
+        "label": "of farm-influenced groundwater sites in Germany above 50 mg of nitrate per litre in 2020 to 2022",
+        "ref": "uba2026",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "causal",
+      "inStep": "Almost all nitrogen is an inert gas in the air. Only the small part made 'reactive' can be used by living things, and it leaves circulation only when it is turned back into the inert gas. Heaths, bogs and poor grasslands are made up of plants adapted to having little of it.",
+      "keptBy": "Before industry, the amount of reactive nitrogen in circulation stayed small.",
+      "outOfStep": "Producing food and energy is now the main process on land that makes nitrogen reactive. One atom can cause a chain of effects in air, soil, fresh water and sea, and it piles up wherever it moves slowly. The world's farms had a nitrogen surplus of 119 million tonnes in 2010, against 43 million that would respect regional limits for water and ecosystems.",
+      "drivers": [
+        "Synthetic fertiliser",
+        "Manure from dense livestock",
+        "Burning of fuels"
+      ],
+      "tempo": "cumulative",
+      "reach": "planet",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Plant species are lost where nitrogen falls from the air: across 68 British grasslands, one species fewer per 4 square metres for every 2.5 kg of nitrogen per hectare a year.",
+          "level": "correlation",
+          "refs": [
+            "stevens2004"
+          ]
+        },
+        "second": {
+          "text": "Nitrate reaches groundwater and stays there: 15.7% of 1,147 German monitoring sites were above 50 mg per litre in 2024.",
+          "level": "observed",
+          "refs": [
+            "uba2026"
+          ]
+        },
+        "third": {
+          "text": "More nitrogen means more nitrous oxide, a long-lived greenhouse gas, and process models show warming itself beginning to raise emissions.",
+          "level": "modelled",
+          "refs": [
+            "tian2020"
+          ]
+        }
+      },
+      "affected": "People who drink groundwater; the plants of heath, bog and poor grassland; rivers, lakes and seas downstream; the climate, through nitrous oxide.",
+      "travels": "Through the air and down with rain; through soil to groundwater; down rivers to the sea. Stores in soil and groundwater keep feeding rivers long after the inputs fall.",
+      "amplifies": "Stores that fill faster than they drain. Thaw after the soil has frozen releases bursts of nitrous oxide.",
+      "dampens": "The conversion of reactive nitrogen back into inert gas, which is the only way out of circulation.",
+      "tipping": null,
+      "surprise": "Nitrogen from the air fertilises forests. Across 442 European stands it mattered at least as much as climate for growth, with a turning point near 30 kg per hectare a year beyond which the effect may reverse.",
+      "claims": [
+        {
+          "text": "At German groundwater sites influenced by farming, the share above the nitrate limit went from 26.6% in 2016 to 2019 to 25.6% in 2020 to 2022; the Federal Environment Agency calls this only a slight improvement.",
+          "level": "observed",
+          "refs": [
+            "uba2026"
+          ]
+        },
+        {
+          "text": "Nitrous oxide emissions caused by people grew by 30% over four decades to 7.3 million tonnes of nitrogen a year, mainly from nitrogen added to cropland.",
+          "level": "observed",
+          "refs": [
+            "tian2020"
+          ]
+        },
+        {
+          "text": "Nitrogen from the air was at least as important as climate for the growth of 442 European forest stands, with a turning point near 30 kg per hectare a year.",
+          "level": "correlation",
+          "refs": [
+            "etzold2020"
+          ]
+        },
+        {
+          "text": "Even if farm nitrogen inputs to the Mississippi basin stopped, the 60% cut in river load needed for the Gulf of Mexico would take about 30 years.",
+          "level": "modelled",
+          "refs": [
+            "vanmeter2018"
+          ]
+        },
+        {
+          "text": "Build-up of nitrogen is the main driver of change in which plant species grow where, across ecosystem types, in field experiments reviewed worldwide.",
+          "level": "causal",
+          "refs": [
+            "bobbink2010"
+          ]
+        },
+        {
+          "text": "The regional limits for farm nitrogen surplus add up to 43 million tonnes a year, 64% below the surplus of 119 million tonnes in 2010.",
+          "level": "modelled",
+          "refs": [
+            "schulteuebbing2022"
+          ]
+        }
+      ],
+      "evidenceEnds": "No German estimate was found of how long nitrate takes to reach groundwater, so it cannot be said whether the small improvement shows the rules working or a delay still playing out. The feedback from warming to nitrous oxide is a model result.",
+      "weakFit": "This is overload and delay, not rhythm. Nothing here has lost time with a partner; a store is filling faster than it drains. The only seasonal beat is the burst of nitrous oxide at thaw.",
+      "berlin": {
+        "visible": true,
+        "note": "Not visible to the eye, but measured: Wasserportal Berlin publishes groundwater quality, and the Federal Environment Agency reports nitrate for the national network every year."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "Federal Environment Agency groundwater nitrate indicator",
+          "measures": "Share of monitoring sites above 50 mg of nitrate per litre, yearly, national networks",
+          "url": "https://www.umweltbundesamt.de/daten/wasser/grundwasserbeschaffenheit",
+          "access": "Web page",
+          "api": null
+        },
+        {
+          "name": "Wasserportal Berlin",
+          "measures": "Groundwater quality and levels at Berlin wells",
+          "url": "https://wasserportal.berlin.de/start.php",
+          "access": "Free to view and download; unchecked raw data. The page says the data can also be reached through a programming interface; the guide to it was not opened.",
+          "api": null
+        },
+        {
+          "name": "EEA Waterbase, water quality",
+          "measures": "Nitrate and other measures in European rivers, lakes and groundwater",
+          "url": "https://www.eea.europa.eu/en/datahub/datahubitem-view/fbf3717c-cd7b-4785-933a-d0cf510542e1",
+          "access": "Free download as CSV or SQLite, yearly editions, records from 1900 to 2025",
+          "api": null
+        },
+        {
+          "name": "ICOS",
+          "measures": "Continuous tower measurements of gas exchange between land and air at European stations",
+          "url": "https://www.icos-cp.eu/data-services/about-data-portal",
+          "access": "Free from the ICOS data portal under CC BY 4.0",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Fertiliser rules and livestock numbers matched to what land and water can take; on the farm, catch crops and precise spreading.",
+        "actor": 5
+      },
+      "perceptible": "The fertiliser of past decades still travelling down to the water table: a slow fall through the ground that outlasts the season it was spread in."
+    },
+    {
+      "slug": "drained-peat-and-the-rewetting-trade-off",
+      "name": "Drained peat giving up its carbon",
+      "system": "water",
+      "kind": "stock",
+      "oneLine": "More than nine tenths of Germany's peat soils are drained and release carbon stored over thousands of years; rewetting stops that loss but brings methane back for a decade or more.",
+      "figure": {
+        "value": "over 7%",
+        "label": "share of Germany's greenhouse gas emissions from drained peat soils in 2020, by the Federal Environment Agency",
+        "ref": "uba2022",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "causal",
+      "inStep": "A living peatland is kept wet by a high water table. Dead plants do not rot fully under water, so carbon builds up slowly, layer on layer. Wet peat also makes methane, more when it is warm. The height of the water table decides the balance of gases more than anything else.",
+      "keptBy": "Water standing at or near the surface all year.",
+      "outOfStep": "Drains lower the water table, air reaches the peat, and it turns to carbon dioxide while the ground sinks. Drained peatlands give off around 3% of all greenhouse gases from human activity. In Germany they emitted about 53 million tonnes of carbon dioxide equivalent in 2020. About a fifth of the world's inland wetland area has been lost since 1700, mostly to cropland, above all in Europe, the United States and China.",
+      "drivers": [
+        "Drainage for farming",
+        "Wetlands turned into cropland",
+        "Warmer, wetter years (methane)"
+      ],
+      "tempo": "cumulative",
+      "reach": "planet",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Drained peat rots away and the ground sinks: a thousand years of drainage lowered the Dutch coastal plain by 1.9 m on average.",
+          "level": "observed",
+          "refs": [
+            "erkens2016"
+          ]
+        },
+        "second": {
+          "text": "Rewetting stops the loss of carbon dioxide but restarts methane. At sites in north-east Germany methane stayed high for 9 to 14 years, and emissions came down to the standard reporting values only 13 to 16 years after rewetting.",
+          "level": "observed",
+          "refs": [
+            "franz2016",
+            "antonijevic2023",
+            "kalhori2024"
+          ]
+        },
+        "third": {
+          "text": "A warmer, wetter climate may raise methane from natural wetlands and so add to warming. Models suggest it; the size is disputed, and the yearly rise of methane in the air has slowed since 2021.",
+          "level": "modelled",
+          "refs": [
+            "peng2022",
+            "zhang2023",
+            "noaa2026"
+          ]
+        }
+      },
+      "affected": "Farmers on peat, whose land sinks; the plants of fens and bogs, which do not come back as they were after rewetting; everyone, through the climate.",
+      "travels": "Carbon laid down over thousands of years leaves as gas and mixes through the whole atmosphere, where the worldwide methane record picks up the yearly rise.",
+      "amplifies": "As the ground sinks, drains are dug deeper to keep the land dry, which exposes more peat. This loop runs through human decisions.",
+      "dampens": "Raising the water table, even part of the way, cuts emissions without necessarily ending farming on the land.",
+      "tipping": "The water table works as a switch at each site: peat is kept under water and lost above it. Rewetted fens do not go back to what they were.",
+      "surprise": "Rewetting raises methane at first, for a decade or more, and still cools the climate in the long run by a forcing model; putting it off adds to warming. By one analysis, cleaner air during the lockdowns of 2020 let methane last longer.",
+      "claims": [
+        {
+          "text": "Drained peat and other organic soils in Germany emit more than 55 million tonnes of greenhouse gases a year, 91% as carbon dioxide: about 6.6% of national emissions in 2014. The Federal Environment Agency gives over 7% for 2020.",
+          "level": "observed",
+          "refs": [
+            "tiemeyer2020",
+            "uba2022"
+          ]
+        },
+        {
+          "text": "The methane that returns with rewetting does not cancel the benefit to the climate; postponing rewetting increases long-term warming through continued loss of carbon dioxide.",
+          "level": "modelled",
+          "refs": [
+            "gunther2020"
+          ]
+        },
+        {
+          "text": "Each 10 cm that the water table is raised cuts the warming effect by at least 3 tonnes of carbon dioxide equivalent per hectare a year, until the water is within about 30 cm of the surface.",
+          "level": "observed",
+          "refs": [
+            "evans2021"
+          ]
+        },
+        {
+          "text": "Rewetted fens stay different from near-natural ones in their plants, chemistry and water, in a comparison of 320 rewetted and 243 near-natural sites across temperate Europe.",
+          "level": "observed",
+          "refs": [
+            "kreyling2021"
+          ]
+        },
+        {
+          "text": "The record rise of methane in 2020 is read in two ways: about half from a weaker chemical sink in cleaner air and half from wetlands, or mainly from microbial sources with the weaker sink rejected as the main driver.",
+          "level": "correlation",
+          "refs": [
+            "peng2022",
+            "michel2024"
+          ]
+        },
+        {
+          "text": "The loss of wetlands since 1700 is put at 21% of their area by a reconstruction from drainage records, against as much as 87% in an earlier review of reports.",
+          "level": "modelled",
+          "refs": [
+            "fluetchouinard2023",
+            "davidson2014"
+          ]
+        }
+      ],
+      "evidenceEnds": "The long methane records after rewetting come from a few nutrient-rich fens in north-east Germany; how general they are is unknown. That wetlands are already feeding warming in a self-reinforcing way is not shown.",
+      "weakFit": "This is a store being lost and a switch being thrown, not a problem of timing. The seasonal part, methane rising and falling with warmth and wetness, is normal behaviour.",
+      "berlin": {
+        "visible": false,
+        "note": "The long gas measurements come from rewetted fens in north-east Germany, such as the Peene valley. No open local record of peat water tables or gases was found for Berlin or Brandenburg."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "NOAA methane record",
+          "measures": "Monthly and yearly averages of methane in the air worldwide, and its yearly rise",
+          "url": "https://gml.noaa.gov/ccgg/trends_ch4/",
+          "access": "Free text and CSV files",
+          "api": null
+        },
+        {
+          "name": "Global Peatland Map 2.0",
+          "measures": "Where peat lies, worldwide, on a 1 km grid, from the Global Peatland Database",
+          "url": "https://www.greifswaldmoor.de/global-peatland-database-en.html",
+          "access": "Free download; the fuller database is not openly described",
+          "api": null
+        },
+        {
+          "name": "FLUXNET",
+          "measures": "Tower measurements of carbon dioxide, methane and water vapour exchange; 212 sites in the 2015 release",
+          "url": "https://fluxnet.org/data/",
+          "access": "Download pages; terms not stated on the page opened",
+          "api": null
+        },
+        {
+          "name": "ICOS",
+          "measures": "Continuous tower measurements of gas exchange between land and air at European stations",
+          "url": "https://www.icos-cp.eu/data-services/about-data-portal",
+          "access": "Free from the ICOS data portal under CC BY 4.0",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Raise the water table on drained peat, even part of the way, and keep gas measurements running through the first fifteen years, so that early methane is not mistaken for failure.",
+        "actor": 4
+      },
+      "perceptible": "Ground slowly dropping as peat turns to gas, and the long years after rewetting when a site looks restored but still gives off methane."
+    },
+    {
+      "slug": "farm-calendars-moving-earlier",
+      "name": "Sowing, flowering and harvest moving earlier",
+      "system": "water",
+      "kind": "trend",
+      "oneLine": "Farm dates in Germany moved about a day earlier each decade from 1951 to 2004, and Burgundy's grape harvest now starts 13 days earlier than its average over six centuries.",
+      "figure": {
+        "value": "13 days",
+        "label": "earlier start of the Beaune grape harvest in 1988 to 2018 than its average for 1354 to 1987",
+        "ref": "labbe2019",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "modelled",
+      "inStep": "Sowing, flowering and harvest follow temperature and day length, and farmers choose varieties and dates to fit the local season. The record of the grape harvest at Beaune in Burgundy runs from 1354 to 2018: until 1987 picking began on average on 28 September, and very early years were rare.",
+      "keptBy": "A climate steady enough for inherited dates and varieties to keep working, with good and bad years scattered around a stable average.",
+      "outOfStep": "In Germany 78 farm and garden events moved earlier by 1.1 to 1.3 days a decade between 1951 and 2004. Across Europe the growing season has lengthened, yet the stretch from flowering to ripeness has shortened in crops. In France an early grape harvest used to need both heat and drought; since 1981 heat alone is enough.",
+      "drivers": [
+        "Warmer springs and summers",
+        "New crop varieties",
+        "Farmers' own choices"
+      ],
+      "tempo": "seasonal",
+      "reach": "continent",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Crops flower earlier, and not only because of warmth: in western Germany modern winter wheat needs 14 to 18% less accumulated warmth to reach flowering than the varieties of the 1950s and 60s.",
+          "level": "observed",
+          "refs": [
+            "rezaei2018"
+          ]
+        },
+        "second": {
+          "text": "The stretch from flowering to ripeness has shortened in farm crops while it stayed constant in wild plants.",
+          "level": "observed",
+          "refs": [
+            "menzel2020"
+          ]
+        },
+        "third": {
+          "text": "Losses of wheat, rice and maize to insects are modelled to rise by 10 to 25% for each degree of warming, most of all in temperate regions.",
+          "level": "modelled",
+          "refs": [
+            "deutsch2018"
+          ]
+        }
+      },
+      "affected": "Farmers, wine growers and plant breeders, and in the end the people who buy food.",
+      "travels": "Mostly within the field and the season. Crop pests and diseases have been spreading towards the poles.",
+      "amplifies": "Earlier growth meets the same frost dates and draws on soil water earlier in the year; no measurement of this for German crops was found.",
+      "dampens": "Farmers and breeders adjust sowing dates and varieties. In a world crop model, doing so in good time lifts yields against not doing so.",
+      "tipping": null,
+      "surprise": "Part of the 'climate signal' in crop dates is plant breeding. And the tie between drought and early wine harvests, steady for almost four centuries, has broken down since 1981.",
+      "claims": [
+        {
+          "text": "In Germany between 1951 and 2004, 78 farm and garden events advanced by a mean of 1.1 to 1.3 days a decade, or 3.7 to 4.3 days for each degree of spring warming.",
+          "level": "observed",
+          "refs": [
+            "estrella2007"
+          ]
+        },
+        {
+          "text": "At Beaune, harvests in 1988 to 2018 began 13 days earlier than the average for 1354 to 1987; hot, dry years that were once outliers have become the norm.",
+          "level": "observed",
+          "refs": [
+            "labbe2019"
+          ]
+        },
+        {
+          "text": "From 1600 to 1980 an early French harvest needed heat and drought together; since 1981 the tie to drought has broken down, because warming now supplies the heat without it.",
+          "level": "observed",
+          "refs": [
+            "cook2016"
+          ]
+        },
+        {
+          "text": "In western German winter wheat, warming and the change of varieties contributed about equally to earlier flowering, while the date of sowing hardly mattered.",
+          "level": "observed",
+          "refs": [
+            "rezaei2018"
+          ]
+        },
+        {
+          "text": "Hundreds of crop pests and diseases have shifted towards the poles by about 2.7 km a year since 1960; the authors note that uneven reporting between countries affects such figures.",
+          "level": "observed",
+          "refs": [
+            "bebber2013"
+          ]
+        },
+        {
+          "text": "Adjusting sowing dates and varieties in good time could raise yields by about 12% by the end of the century, compared with no adjustment.",
+          "level": "modelled",
+          "refs": [
+            "minoli2022"
+          ]
+        }
+      ],
+      "evidenceEnds": "Whether the shorter ripening period has already cost yield in Germany was not found. No checked source was found for the demand for irrigation against supply in Brandenburg, or for winter crops missing the cold they need.",
+      "weakFit": "Farmers and breeders are a second clock that re-times itself on purpose, so most of this is managed change, not dissonance. The cases that fit are those management cannot move: the shorter ripening period and the break between drought and harvest.",
+      "berlin": {
+        "visible": true,
+        "note": "The German Weather Service publishes the dates of sowing, emergence, flowering and harvest reported by volunteer observers across Germany, as open files."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "German Weather Service phenology",
+          "measures": "Dates of sowing, emergence, flowering and harvest for winter wheat, maize, winter rape, apple and many other plants, from yearly and same-season reports",
+          "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/",
+          "access": "Open file folder",
+          "api": null
+        },
+        {
+          "name": "Beaune grape harvest dates, 1354 to 2018",
+          "measures": "The date on which the grape harvest began each year at Beaune in Burgundy",
+          "url": "https://doi.org/10.5194/cp-15-1485-2019",
+          "access": "Published with the open-access paper",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Breeding for a longer ripening period, and the choice of varieties and sowing dates on the farm.",
+        "actor": 3
+      },
+      "perceptible": "A line of harvest dates 664 years long, level for six centuries and then stepping down within one working life."
+    },
+    {
+      "slug": "stream-insects-and-the-birds-above",
+      "name": "Stream insects emerging before the birds need them",
+      "system": "water",
+      "kind": "timing",
+      "oneLine": "Insects hatching from streams feed the birds above, but at one long-watched site they now peak before the nestlings need them, and at a stream in Hesse their numbers have collapsed.",
+      "figure": {
+        "value": "13.4 days",
+        "label": "earlier peak emergence of stream insects at the Breitenbach in Hesse between 1969 and 2010",
+        "ref": "baranov2020",
+        "level": "observed"
+      },
+      "core": "observed",
+      "harm": "correlation",
+      "inStep": "Streams and their banks feed each other at different seasons. In a Japanese forest stream, insects emerged from the water mainly in spring, when insects on land were scarce, and land insects fell into the stream in summer, when its own prey was at its lowest. Insects from water are rich in omega-3 fats that land insects largely lack.",
+      "keptBy": "Insects and birds each follow their own seasonal cues, which used to bring the hatch and the nestlings together.",
+      "outOfStep": "At a site sampled for 25 years, insects from water and from land have both moved earlier much faster than the birds that eat them, so the peak supply of omega-3 fats no longer falls when chicks are growing. At the Breitenbach, a protected stream in Hesse, the water warmed by 1.88 °C between 1969 and 2010, peak emergence came 13.4 days earlier and the number of insects fell by 81.6%.",
+      "drivers": [
+        "Warmer water",
+        "Insects advancing faster than birds"
+      ],
+      "tempo": "seasonal",
+      "reach": "site",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "The peak supply of omega-3 fats has moved away from the weeks when nestlings need it. Land insects cannot stand in: insects from water carry 4 to 34 times more of these fats.",
+          "level": "observed",
+          "refs": [
+            "shipley2022"
+          ]
+        },
+        "second": {
+          "text": "Over 24 years, tree swallows fledged more young when insects from water were plentiful while the chicks grew; insects from land made little difference.",
+          "level": "correlation",
+          "refs": [
+            "twining2018"
+          ]
+        },
+        "third": {
+          "text": "Fewer or mistimed water insects could mean fewer swallows and bats along rivers. Nobody has followed the effect through to their numbers.",
+          "level": "plausible",
+          "refs": []
+        }
+      },
+      "affected": "Birds, bats, lizards and spiders near water, which draw 25 to 100% of their energy or carbon from emerging insects; stream fish, fed in turn by insects falling from the land.",
+      "travels": "From the stream bed into the air above the bank and on into the woods; the supply falls away quickly with distance from the water.",
+      "amplifies": "Fewer insects altogether: the fall in numbers at the Breitenbach comes on top of the shift in timing.",
+      "dampens": "At the Breitenbach the season of emergence now lasts 15.2 days longer, which may spread the supply over more weeks.",
+      "tipping": null,
+      "surprise": "Pooled surveys found freshwater insects increasing, perhaps thanks to cleaner water, while the best single record, from a stream that was never polluted, shows an 81.6% fall. In Europe's rivers the recovery levelled off in the 2010s.",
+      "claims": [
+        {
+          "text": "At the Breitenbach in Hesse between 1969 and 2010 the water warmed by 1.88 °C, insect numbers fell by 81.6%, the count of species rose by 8.5%, peak emergence came 13.4 days earlier and the season of emergence grew 15.2 days longer.",
+          "level": "observed",
+          "refs": [
+            "baranov2020"
+          ]
+        },
+        {
+          "text": "At a site sampled for 25 years, insects from both water and land advanced substantially faster than the insect-eating birds.",
+          "level": "observed",
+          "refs": [
+            "shipley2022"
+          ]
+        },
+        {
+          "text": "In a Japanese forest stream the two-way traffic of insects supplied 25.6% of the yearly energy of forest birds and 44.0% of that of stream fish.",
+          "level": "observed",
+          "refs": [
+            "nakano2001"
+          ]
+        },
+        {
+          "text": "A pooled analysis of 166 surveys found insects on land declining but freshwater insects increasing.",
+          "level": "observed",
+          "refs": [
+            "vanklink2020"
+          ]
+        },
+        {
+          "text": "Across 1,816 records of small river animals in 22 European countries, 1968 to 2020, variety and numbers rose, mostly before the 2010s, and have since levelled off; sites that warmed faster gained less.",
+          "level": "observed",
+          "refs": [
+            "haase2023"
+          ]
+        },
+        {
+          "text": "Insects emerging from streams supply 25 to 100% of the energy or carbon of birds, bats, lizards and spiders living near them.",
+          "level": "observed",
+          "refs": [
+            "baxter2005"
+          ]
+        }
+      ],
+      "evidenceEnds": "The gap in timing is measured at one site and the collapse in numbers at one stream. No long record of insect emergence was found for Berlin or Brandenburg, and nobody has followed the effect through to the numbers of birds or bats.",
+      "weakFit": "The idea of dissonance fits this case well, on thin evidence. The fall in insect numbers is a separate matter from timing and should not be folded into it.",
+      "berlin": {
+        "visible": false,
+        "note": "No long record of when insects emerge was found for Berlin or Brandenburg, so the shift cannot be read locally. The nearest long record is the Breitenbach in Hesse."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "Wasserportal Berlin",
+          "measures": "Water temperature at Berlin stations, the main cue for emergence; no insect counts",
+          "url": "https://wasserportal.berlin.de/start.php",
+          "access": "Free to view and download; unchecked raw data. The page says the data can also be reached through a programming interface; the guide to it was not opened.",
+          "api": null
+        },
+        {
+          "name": "EEA Waterbase, water quality",
+          "measures": "Water quality across Europe; whether its biology tables give dated samples of small river animals was not checked",
+          "url": "https://www.eea.europa.eu/en/datahub/datahubitem-view/fbf3717c-cd7b-4785-933a-d0cf510542e1",
+          "access": "Free download as CSV or SQLite, yearly editions, records from 1900 to 2025",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Weekly emergence traps at a few streams in Berlin and Brandenburg, run by a research group with schools or volunteers, to begin the record that does not exist.",
+        "actor": 3
+      },
+      "perceptible": "The evening rise of insects from the water, seen as a delivery of fat to the birds overhead, and the week in which it now arrives."
+    },
+    {
+      "slug": "soil-carbon-and-the-microbial-pulse",
+      "name": "Soil losing carbon, and its bursts of breath",
+      "system": "water",
+      "kind": "stock",
+      "oneLine": "Farming has cost the world's soils about 133 billion tonnes of carbon, and soil microbes give off more in short bursts when rain ends a dry spell or frozen ground thaws.",
+      "figure": {
+        "value": "0.54 to 0.63",
+        "label": "rise in the share of soil respiration that comes from microbes, worldwide, 1990 to 2014",
+        "ref": "bondlamberty2018",
+        "level": "observed"
+      },
+      "core": "modelled",
+      "harm": "modelled",
+      "inStep": "Soil holds at least twice as much carbon as the air. Plants put it in; microbes breathe it out again. The microbes keep time with water and warmth: they slow down in dry or frozen soil and surge when rain or thaw returns.",
+      "keptBy": "Plant cover feeding the soil, and a regular round of wetting and drying, freezing and thawing.",
+      "outOfStep": "Ploughing, erosion and heavier machines have run the store down and changed the ground the microbes live in. Water moved about 35.9 billion tonnes of soil in 2012; erosion-prone land in the European Union loses 2.46 tonnes per hectare a year on average. Warming experiments point to further losses, though how large is disputed. Deeper droughts and heavier rain mean bigger swings between dry and wet.",
+      "drivers": [
+        "Ploughing and bare ground",
+        "Erosion by water",
+        "Heavier farm machines",
+        "Warming",
+        "Deeper droughts, heavier rain"
+      ],
+      "tempo": "cumulative",
+      "reach": "planet",
+      "pace": "decades",
+      "cascade": {
+        "first": {
+          "text": "Microbes are breathing out a growing share of the carbon leaving the soil: their part of soil respiration rose from 0.54 to 0.63 between 1990 and 2014.",
+          "level": "observed",
+          "refs": [
+            "bondlamberty2018"
+          ]
+        },
+        "second": {
+          "text": "Rain that ends a drought sets off a burst of microbial activity, and thaw sets off a burst of nitrous oxide that grows with the number of days the soil was frozen.",
+          "level": "causal",
+          "refs": [
+            "schimel2018",
+            "wagnerriddle2017"
+          ]
+        },
+        "third": {
+          "text": "Loss of soil carbon through warming would add to warming. Field experiments were scaled up to 55 billion tonnes of carbon lost by 2050 under high emissions, give or take 50 billion.",
+          "level": "modelled",
+          "refs": [
+            "crowther2016"
+          ]
+        }
+      },
+      "affected": "Farmers, through the water their subsoil can pass and hold; rivers and lakes, which receive the phosphorus carried off with eroded soil; soil animals, whose food webs are simpler under intensive farming.",
+      "travels": "Eroded soil carries phosphorus into rivers and lakes. Carbon lost from one field mixes through the whole atmosphere. A burst after rain lasts hours to days; rebuilding the store takes far longer.",
+      "amplifies": "Bigger swings between drought and downpour. Less snow can leave soil more often frozen in winter, which would mean bigger bursts at thaw; nobody has shown this for central Europe.",
+      "dampens": "Cover crops, less ploughing, lighter machines, and hedges and grass strips against erosion are the leads named. How fast they work was not researched.",
+      "tipping": null,
+      "surprise": "It is still unclear whether drought acts on soil through the drying or the rewetting, and whether the burst after rain comes from growing microbes or from the physical release of organic matter.",
+      "claims": [
+        {
+          "text": "Farming has cost soils about 133 billion tonnes of carbon over 12,000 years, by a statistical model of the history of land use.",
+          "level": "modelled",
+          "refs": [
+            "sanderman2017"
+          ]
+        },
+        {
+          "text": "Water moved about 35.9 billion tonnes of soil in 2012. Erosion-prone land in the European Union loses 2.46 tonnes per hectare a year on average, 970 million tonnes in all.",
+          "level": "modelled",
+          "refs": [
+            "borrelli2017",
+            "panagos2015"
+          ]
+        },
+        {
+          "text": "Leaving out the bursts at thaw would understate nitrous oxide from farm soils by 17 to 28%; the burst grows with the number of days the soil was below freezing.",
+          "level": "causal",
+          "refs": [
+            "wagnerriddle2017"
+          ]
+        },
+        {
+          "text": "How much carbon the world's soils will lose to warming is disputed: a published reply contests the scaling-up from field experiments.",
+          "level": "plausible",
+          "refs": [
+            "vangestel2018"
+          ]
+        },
+        {
+          "text": "Germany's first inventory of farm soils sampled 3,104 sites on an 8 km grid and found 2.5 billion tonnes of carbon in the top metre. It is a single survey, so change cannot yet be read from it.",
+          "level": "observed",
+          "refs": [
+            "poeplau2020"
+          ]
+        },
+        {
+          "text": "More intensive farming went with simpler soil food webs and smaller-bodied animals in all four European regions compared.",
+          "level": "observed",
+          "refs": [
+            "tsiafouli2015"
+          ]
+        }
+      ],
+      "evidenceEnds": "No long record shows that the bursts after rain or thaw are shifting in season or growing in central Europe. Soil life was compared between styles of farming, not followed through time. Germany has a baseline survey but no repeat.",
+      "weakFit": "The bursts after rain and thaw are a real rhythm, but a change in that rhythm is poorly measured. Most of this record is a store running down slowly.",
+      "berlin": {
+        "visible": false,
+        "note": "Nothing to see without instruments. Wasserportal Berlin lists soil moisture and soil temperature, which set the timing of the bursts; no open local record of soil respiration was found."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "LUCAS topsoil survey",
+          "measures": "Carbon, nutrients and acidity in the top 20 cm of soil at about 19,000 to 22,000 points across the EU in each round from 2009 to 2018; the 2018 round adds soil density and soil life",
+          "url": "https://esdac.jrc.ec.europa.eu/projects/lucas",
+          "access": "Free after a request form",
+          "api": null
+        },
+        {
+          "name": "SoilGrids",
+          "measures": "World maps of soil properties, including carbon, at 250 m and six depths",
+          "url": "https://www.isric.org/explore/soilgrids",
+          "access": "Maps free under CC BY 4.0; the query service is paused",
+          "api": null
+        },
+        {
+          "name": "ICOS",
+          "measures": "Continuous tower measurements of gas exchange between land and air at European stations",
+          "url": "https://www.icos-cp.eu/data-services/about-data-portal",
+          "access": "Free from the ICOS data portal under CC BY 4.0",
+          "api": null
+        },
+        {
+          "name": "FLUXNET",
+          "measures": "Tower measurements of carbon dioxide, methane and water vapour exchange; 212 sites in the 2015 release",
+          "url": "https://fluxnet.org/data/",
+          "access": "Download pages; terms not stated on the page opened",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Cover crops, less ploughing and lighter machines on the farm, and a repeat of the national soil inventory so that change can be measured.",
+        "actor": 5
+      },
+      "perceptible": "The soil's breath after the first rain on dry ground, and the burst of gas at thaw. Each lasts hours to days and passes unseen."
+    },
+    {
+      "slug": "electric-microbes-and-the-breathing-of-mud",
+      "name": "Electric microbes and the breathing of mud",
+      "system": "water",
+      "kind": "trend",
+      "oneLine": "In the mud under lakes, streams and seas, bacteria pass electric current over centimetres and the chemistry shifts with the oxygen above; no study yet shows this rhythm changing.",
+      "figure": {
+        "value": "over 12 mm",
+        "label": "depth in sea-floor mud at which sulphide answered within an hour to a change in the oxygen above",
+        "ref": "nielsen2010",
+        "level": "causal"
+      },
+      "core": "observed",
+      "harm": "speculative",
+      "inStep": "In mud under water, microbes use up the oxygen in the top few millimetres. Below that, others live without it. In 2010 researchers showed that electric currents link the oxygen used at the surface with sulphide more than a centimetre below. The conductors are long, thread-like bacteria, now called cable bacteria.",
+      "keptBy": "The oxygen in the water above the mud, which rises and falls through the year as a lake mixes and layers.",
+      "outOfStep": "No change in this rhythm has been measured. One route by which a change could come is known: lakes now stay layered for longer, which lengthens the season in which the water over the mud is short of oxygen. In Müggelsee each spell of layering is followed by a loss of oxygen and a release of phosphorus at the bottom.",
+      "drivers": [
+        "Longer summer layering of lakes",
+        "Warmer bottom water"
+      ],
+      "tempo": "seasonal",
+      "reach": "site",
+      "pace": "years",
+      "cascade": {
+        "first": {
+          "text": "In a sea basin that runs short of oxygen each year, cable bacteria build up a store of oxidised iron that later binds toxic sulphide when the oxygen is gone: a 'firewall'.",
+          "level": "observed",
+          "refs": [
+            "seitaj2015"
+          ]
+        },
+        "second": {
+          "text": "In freshwater sediment, cable bacteria raised sulphate three to ten times and its use by other microbes 4.5 times: a hidden cycle of sulphur that may bear on methane.",
+          "level": "observed",
+          "refs": [
+            "sandfeld2020"
+          ]
+        },
+        "third": {
+          "text": "Longer oxygen-poor seasons could change, through these microbes, how much phosphorus and methane lake mud gives off. Nobody has measured this.",
+          "level": "speculative",
+          "refs": []
+        }
+      },
+      "affected": "No harm is documented. The chemistry of the mud bears on whether sulphide reaches the water and on the mud's phosphorus and methane, so lake life and the climate are touched indirectly at most.",
+      "travels": "Over centimetres within the mud, and within an hour: a change in the oxygen above was answered by a change in sulphide below, too fast for molecules to have drifted there.",
+      "amplifies": "Nothing is known to amplify a change here, because no change has been measured.",
+      "dampens": "The autumn turnover of a lake returns oxygen to the water over the mud each year.",
+      "tipping": null,
+      "surprise": "Living electrical cables centimetres long are at work in ordinary mud. They have been found at the roots of 16 of 28 kinds of water plant examined, on four continents.",
+      "claims": [
+        {
+          "text": "Electric currents link the use of oxygen at the surface of sea-floor mud with the oxidation of sulphide more than 12 mm below; changing the oxygen above changed the sulphide below in under an hour.",
+          "level": "causal",
+          "refs": [
+            "nielsen2010"
+          ]
+        },
+        {
+          "text": "The conductors are long, many-celled thread bacteria that carry electrons over centimetre distances.",
+          "level": "observed",
+          "refs": [
+            "pfeffer2012"
+          ]
+        },
+        {
+          "text": "Cable bacteria also live in fresh water: their electric fields were measured in place in the waterlogged banks of a Danish stream, and they occur in the sediment of an aquifer.",
+          "level": "observed",
+          "refs": [
+            "risgaardpetersen2015",
+            "muller2016"
+          ]
+        },
+        {
+          "text": "They were found at the roots of 16 of 28 kinds of water plant, at 36 of 55 sites on four continents, in lakes, streams and rice fields among other places.",
+          "level": "observed",
+          "refs": [
+            "scholz2021"
+          ]
+        },
+        {
+          "text": "In pots of rice-planted soil, the presence of cable bacteria went with five times more sulphate and 93% less methane given off. This has not been shown in open fields or lakes.",
+          "level": "causal",
+          "refs": [
+            "scholz2020"
+          ]
+        },
+        {
+          "text": "That a changing climate is shifting the timing or strength of these microbial rhythms in lakes is a scenario; no study found measures it.",
+          "level": "speculative",
+          "refs": []
+        }
+      ],
+      "evidenceEnds": "The seasonal role is documented in one sea basin, and the effect on methane only in pots. No study follows these microbes through the year in a lake, none was found for the waters of Berlin or Brandenburg, and no open record of mud chemistry exists.",
+      "weakFit": "This is a natural rhythm worth showing, not a documented dissonance. None of the page's five kinds fits; 'trend' is used only because the one known route to change is the lengthening oxygen-poor season in lakes.",
+      "berlin": {
+        "visible": false,
+        "note": "No measurement of these microbes in local waters was found. Indirect signs are in lake records: oxygen in the bottom water, dissolved phosphorus, iron and sulphate at Müggelsee."
+      },
+      "distant": [],
+      "datasets": [
+        {
+          "name": "IGB long-term monitoring",
+          "measures": "Weather, water temperature, oxygen, nutrients and plankton in Müggelsee (since the 1970s), Lake Stechlin and Arendsee",
+          "url": "https://www.igb-berlin.de/en/node/12957",
+          "access": "Mostly on request to the responsible scientist",
+          "api": null
+        },
+        {
+          "name": "Wasserportal Berlin",
+          "measures": "Oxygen and conductivity at Berlin stations: indirect signs only; no record of mud chemistry",
+          "url": "https://wasserportal.berlin.de/start.php",
+          "access": "Free to view and download; unchecked raw data. The page says the data can also be reached through a programming interface; the guide to it was not opened.",
+          "api": null
+        }
+      ],
+      "lead": {
+        "text": "Observe before anything else: a research group could follow the natural course of oxygen and sulphide in the mud of one local lake through a full year.",
+        "actor": 3
+      },
+      "perceptible": "A living electric current a few centimetres long in ordinary mud, switching within an hour when the oxygen above it changes."
+    }
+  ],
+  "references": [
+    {
+      "key": "adrian2006",
+      "authors": "Adrian, Wilhelm & Gerten",
+      "year": 2006,
+      "title": "Life-history traits of lake plankton species may govern their phenological response to climate warming",
+      "venue": "Global Change Biology 12",
+      "doi": "10.1111/j.1365-2486.2006.01125.x",
+      "url": "https://doi.org/10.1111/j.1365-2486.2006.01125.x",
+      "verified": true
+    },
+    {
+      "key": "alewell2020",
+      "authors": "Alewell et al.",
+      "year": 2020,
+      "title": "Global phosphorus shortage will be aggravated by soil erosion",
+      "venue": "Nature Communications 11",
+      "doi": "10.1038/s41467-020-18326-7",
+      "url": "https://doi.org/10.1038/s41467-020-18326-7",
+      "verified": true
+    },
+    {
+      "key": "antonijevic2023",
+      "authors": "Antonijević et al.",
+      "year": 2023,
+      "title": "The unexpected long period of elevated CH4 emissions from an inundated fen meadow ended only with the occurrence of cattail (Typha latifolia)",
+      "venue": "Global Change Biology 29",
+      "doi": "10.1111/gcb.16713",
+      "url": "https://doi.org/10.1111/gcb.16713",
+      "verified": true
+    },
+    {
+      "key": "baranov2020",
+      "authors": "Baranov et al.",
+      "year": 2020,
+      "title": "Complex and nonlinear climate-driven changes in freshwater insect communities over 42 years",
+      "venue": "Conservation Biology 34",
+      "doi": "10.1111/cobi.13477",
+      "url": "https://doi.org/10.1111/cobi.13477",
+      "verified": true
+    },
+    {
+      "key": "baxter2005",
+      "authors": "Baxter, Fausch & Saunders",
+      "year": 2005,
+      "title": "Tangled webs: reciprocal flows of invertebrate prey link streams and riparian zones",
+      "venue": "Freshwater Biology 50",
+      "doi": "10.1111/j.1365-2427.2004.01328.x",
+      "url": "https://doi.org/10.1111/j.1365-2427.2004.01328.x",
+      "verified": true
+    },
+    {
+      "key": "bebber2013",
+      "authors": "Bebber, Ramotowski & Gurr",
+      "year": 2013,
+      "title": "Crop pests and pathogens move polewards in a warming world",
+      "venue": "Nature Climate Change 3",
+      "doi": "10.1038/nclimate1990",
+      "url": "https://doi.org/10.1038/nclimate1990",
+      "verified": true
+    },
+    {
+      "key": "bmuv2022",
+      "authors": "BMUV & Umweltbundesamt",
+      "year": 2022,
+      "title": "Fish die-off in the Oder River, August 2022: status report of the national expert group, as of 30 September 2022",
+      "venue": "German Federal Ministry for the Environment (BMUV)",
+      "doi": null,
+      "url": "https://www.bundesumweltministerium.de/fileadmin/Daten_BMU/Download_PDF/Binnengewaesser/Bericht_-_Fischsterben_in_der_Oder_20220929_en_bf.pdf",
+      "verified": true
+    },
+    {
+      "key": "bobbink2010",
+      "authors": "Bobbink et al.",
+      "year": 2010,
+      "title": "Global assessment of nitrogen deposition effects on terrestrial plant diversity: a synthesis",
+      "venue": "Ecological Applications 20",
+      "doi": "10.1890/08-1140.1",
+      "url": "https://doi.org/10.1890/08-1140.1",
+      "verified": true
+    },
+    {
+      "key": "boergens2020",
+      "authors": "Boergens, Güntner, Dobslaw & Dahle",
+      "year": 2020,
+      "title": "Quantifying the Central European Droughts in 2018 and 2019 With GRACE Follow-On",
+      "venue": "Geophysical Research Letters 47",
+      "doi": "10.1029/2020GL087285",
+      "url": "https://doi.org/10.1029/2020GL087285",
+      "verified": true
+    },
+    {
+      "key": "bondlamberty2018",
+      "authors": "Bond-Lamberty et al.",
+      "year": 2018,
+      "title": "Globally rising soil heterotrophic respiration over recent decades",
+      "venue": "Nature 560",
+      "doi": "10.1038/s41586-018-0358-x",
+      "url": "https://doi.org/10.1038/s41586-018-0358-x",
+      "verified": true
+    },
+    {
+      "key": "borrelli2017",
+      "authors": "Borrelli et al.",
+      "year": 2017,
+      "title": "An assessment of the global impact of 21st century land use change on soil erosion",
+      "venue": "Nature Communications 8",
+      "doi": "10.1038/s41467-017-02142-7",
+      "url": "https://doi.org/10.1038/s41467-017-02142-7",
+      "verified": true
+    },
+    {
+      "key": "brandenburg2020",
+      "authors": "Brandenburg environment ministry",
+      "year": 2020,
+      "title": "Position paper on Straussee",
+      "venue": "Brandenburg environment ministry; undated, written after September 2020",
+      "doi": null,
+      "url": "https://mleuv.brandenburg.de/sixcms/media.php/9/Positionspapier-Straussee.pdf",
+      "verified": true
+    },
+    {
+      "key": "cook2016",
+      "authors": "Cook & Wolkovich",
+      "year": 2016,
+      "title": "Climate change decouples drought from early wine grape harvests in France",
+      "venue": "Nature Climate Change 6",
+      "doi": "10.1038/nclimate2960",
+      "url": "https://doi.org/10.1038/nclimate2960",
+      "verified": true
+    },
+    {
+      "key": "crowther2016",
+      "authors": "Crowther et al.",
+      "year": 2016,
+      "title": "Quantifying global soil carbon losses in response to warming",
+      "venue": "Nature 540",
+      "doi": "10.1038/nature20150",
+      "url": "https://doi.org/10.1038/nature20150",
+      "verified": true
+    },
+    {
+      "key": "davidson2014",
+      "authors": "Davidson",
+      "year": 2014,
+      "title": "How much wetland has the world lost? Long-term and recent trends in global wetland area",
+      "venue": "Marine and Freshwater Research 65",
+      "doi": "10.1071/mf14173",
+      "url": "https://doi.org/10.1071/mf14173",
+      "verified": true
+    },
+    {
+      "key": "deutsch2018",
+      "authors": "Deutsch et al.",
+      "year": 2018,
+      "title": "Increase in crop losses to insect pests in a warming climate",
+      "venue": "Science 361",
+      "doi": "10.1126/science.aat3466",
+      "url": "https://doi.org/10.1126/science.aat3466",
+      "verified": true
+    },
+    {
+      "key": "eea2024",
+      "authors": "European Environment Agency",
+      "year": 2024,
+      "title": "Europe's state of water 2024",
+      "venue": "EEA Report 07/2024",
+      "doi": null,
+      "url": "https://www.eea.europa.eu/en/analysis/publications/europes-state-of-water-2024",
+      "verified": true
+    },
+    {
+      "key": "erkens2016",
+      "authors": "Erkens, van der Meulen & Middelkoop",
+      "year": 2016,
+      "title": "Double trouble: subsidence and CO2 respiration due to 1,000 years of Dutch coastal peatlands cultivation",
+      "venue": "Hydrogeology Journal 24",
+      "doi": "10.1007/s10040-016-1380-4",
+      "url": "https://doi.org/10.1007/s10040-016-1380-4",
+      "verified": true
+    },
+    {
+      "key": "estrella2007",
+      "authors": "Estrella, Sparks & Menzel",
+      "year": 2007,
+      "title": "Trends and temperature response in the phenology of crops in Germany",
+      "venue": "Global Change Biology 13",
+      "doi": "10.1111/j.1365-2486.2007.01374.x",
+      "url": "https://doi.org/10.1111/j.1365-2486.2007.01374.x",
+      "verified": true
+    },
+    {
+      "key": "etzold2020",
+      "authors": "Etzold et al.",
+      "year": 2020,
+      "title": "Nitrogen deposition is the most important environmental driver of growth of pure, even-aged and managed European forests",
+      "venue": "Forest Ecology and Management 458",
+      "doi": "10.1016/j.foreco.2019.117762",
+      "url": "https://doi.org/10.1016/j.foreco.2019.117762",
+      "verified": true
+    },
+    {
+      "key": "evans2021",
+      "authors": "Evans et al.",
+      "year": 2021,
+      "title": "Overriding water table control on managed peatland greenhouse gas emissions",
+      "venue": "Nature 593",
+      "doi": "10.1038/s41586-021-03523-1",
+      "url": "https://doi.org/10.1038/s41586-021-03523-1",
+      "verified": true
+    },
+    {
+      "key": "fluetchouinard2023",
+      "authors": "Fluet-Chouinard et al.",
+      "year": 2023,
+      "title": "Extensive global wetland loss over the past three centuries",
+      "venue": "Nature 614",
+      "doi": "10.1038/s41586-022-05572-6",
+      "url": "https://doi.org/10.1038/s41586-022-05572-6",
+      "verified": true
+    },
+    {
+      "key": "franz2016",
+      "authors": "Franz et al.",
+      "year": 2016,
+      "title": "High net CO2 and CH4 release at a eutrophic shallow lake on a formerly drained fen",
+      "venue": "Biogeosciences 13",
+      "doi": "10.5194/bg-13-3051-2016",
+      "url": "https://doi.org/10.5194/bg-13-3051-2016",
+      "verified": true
+    },
+    {
+      "key": "free2023",
+      "authors": "Free et al.",
+      "year": 2023,
+      "title": "The River Oder Disaster: Key lessons to learn",
+      "venue": "European Commission, Joint Research Centre, JRC134694",
+      "doi": null,
+      "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC134694",
+      "verified": true
+    },
+    {
+      "key": "gonsiorczyk2024",
+      "authors": "Gonsiorczyk, Hupfer, Hilt & Gessner",
+      "year": 2024,
+      "title": "Rapid Eutrophication of a Clearwater Lake: Trends and Potential Causes Inferred From Phosphorus Mass Balance Analyses",
+      "venue": "Global Change Biology 30",
+      "doi": "10.1111/gcb.17575",
+      "url": "https://doi.org/10.1111/gcb.17575",
+      "verified": true
+    },
+    {
+      "key": "goyette2018",
+      "authors": "Goyette, Bennett & Maranger",
+      "year": 2018,
+      "title": "Low buffering capacity and slow recovery of anthropogenic phosphorus pollution in watersheds",
+      "venue": "Nature Geoscience 11",
+      "doi": "10.1038/s41561-018-0238-x",
+      "url": "https://doi.org/10.1038/s41561-018-0238-x",
+      "verified": true
+    },
+    {
+      "key": "gunther2020",
+      "authors": "Günther et al.",
+      "year": 2020,
+      "title": "Prompt rewetting of drained peatlands reduces climate warming despite methane emissions",
+      "venue": "Nature Communications 11",
+      "doi": "10.1038/s41467-020-15499-z",
+      "url": "https://doi.org/10.1038/s41467-020-15499-z",
+      "verified": true
+    },
+    {
+      "key": "guntner2023",
+      "authors": "Güntner et al.",
+      "year": 2023,
+      "title": "Veränderungen der Wasserspeicherung in Deutschland seit 2002 aus Beobachtungen der Satellitengravimetrie",
+      "venue": "Hydrologie und Wasserbewirtschaftung 67(2)",
+      "doi": "10.5675/HyWa_2023.2_1",
+      "url": "https://doi.org/10.5675/HyWa_2023.2_1",
+      "verified": false
+    },
+    {
+      "key": "haase2023",
+      "authors": "Haase et al.",
+      "year": 2023,
+      "title": "The recovery of European freshwater biodiversity has come to a halt",
+      "venue": "Nature 620",
+      "doi": "10.1038/s41586-023-06400-1",
+      "url": "https://doi.org/10.1038/s41586-023-06400-1",
+      "verified": true
+    },
+    {
+      "key": "ho2019",
+      "authors": "Ho, Michalak & Pahlevan",
+      "year": 2019,
+      "title": "Widespread global increase in intense lake phytoplankton blooms since the 1980s",
+      "venue": "Nature 574",
+      "doi": "10.1038/s41586-019-1648-7",
+      "url": "https://doi.org/10.1038/s41586-019-1648-7",
+      "verified": true
+    },
+    {
+      "key": "hupfer2008",
+      "authors": "Hupfer & Lewandowski",
+      "year": 2008,
+      "title": "Oxygen Controls the Phosphorus Release from Lake Sediments – a Long-Lasting Paradigm in Limnology",
+      "venue": "International Review of Hydrobiology 93",
+      "doi": "10.1002/iroh.200711054",
+      "url": "https://doi.org/10.1002/iroh.200711054",
+      "verified": true
+    },
+    {
+      "key": "igb2024",
+      "authors": "IGB",
+      "year": 2024,
+      "title": "Press release on Lake Stechlin, 29 November 2024",
+      "venue": "Informationsdienst Wissenschaft (idw)",
+      "doi": null,
+      "url": "https://idw-online.de/en/news843868",
+      "verified": true
+    },
+    {
+      "key": "igb2025",
+      "authors": "IGB",
+      "year": 2025,
+      "title": "Press release on Glenn et al. 2025: toxicity of the Oder alga, and the 2024 bloom",
+      "venue": "Leibniz Institute of Freshwater Ecology and Inland Fisheries (IGB)",
+      "doi": null,
+      "url": "https://www.igb-berlin.de/en/node/14252",
+      "verified": true
+    },
+    {
+      "key": "igb2026a",
+      "authors": "IGB",
+      "year": 2026,
+      "title": "Long-term monitoring (overview page)",
+      "venue": "Leibniz Institute of Freshwater Ecology and Inland Fisheries (IGB), web page",
+      "doi": null,
+      "url": "https://www.igb-berlin.de/en/node/12957",
+      "verified": true
+    },
+    {
+      "key": "igb2026b",
+      "authors": "IGB",
+      "year": 2026,
+      "title": "Sulphate in River Spree and Lake Müggelsee",
+      "venue": "Leibniz Institute of Freshwater Ecology and Inland Fisheries (IGB), project page, undated, read in 2026",
+      "doi": null,
+      "url": "https://www.igb-berlin.de/en/node/7710",
+      "verified": true
+    },
+    {
+      "key": "jane2021",
+      "authors": "Jane et al.",
+      "year": 2021,
+      "title": "Widespread deoxygenation of temperate lakes",
+      "venue": "Nature 594",
+      "doi": "10.1038/s41586-021-03550-y",
+      "url": "https://doi.org/10.1038/s41586-021-03550-y",
+      "verified": true
+    },
+    {
+      "key": "jane2023",
+      "authors": "Jane et al.",
+      "year": 2023,
+      "title": "Longer duration of seasonal stratification contributes to widespread increases in lake hypoxia and anoxia",
+      "venue": "Global Change Biology 29",
+      "doi": "10.1111/gcb.16525",
+      "url": "https://doi.org/10.1111/gcb.16525",
+      "verified": true
+    },
+    {
+      "key": "jansen2022",
+      "authors": "Jansen et al.",
+      "year": 2022,
+      "title": "Global increase in methane production under future warming of lake bottom waters",
+      "venue": "Global Change Biology 28",
+      "doi": "10.1111/gcb.16298",
+      "url": "https://doi.org/10.1111/gcb.16298",
+      "verified": true
+    },
+    {
+      "key": "jasechko2024",
+      "authors": "Jasechko et al.",
+      "year": 2024,
+      "title": "Rapid groundwater decline and some cases of recovery in aquifers globally",
+      "venue": "Nature 625",
+      "doi": "10.1038/s41586-023-06879-8",
+      "url": "https://doi.org/10.1038/s41586-023-06879-8",
+      "verified": true
+    },
+    {
+      "key": "jeppesen2005",
+      "authors": "Jeppesen et al.",
+      "year": 2005,
+      "title": "Lake responses to reduced nutrient loading – an analysis of contemporary long-term data from 35 case studies",
+      "venue": "Freshwater Biology 50",
+      "doi": "10.1111/j.1365-2427.2005.01415.x",
+      "url": "https://doi.org/10.1111/j.1365-2427.2005.01415.x",
+      "verified": true
+    },
+    {
+      "key": "kalhori2024",
+      "authors": "Kalhori et al.",
+      "year": 2024,
+      "title": "Temporally dynamic carbon dioxide and methane emission factors for rewetted peatlands",
+      "venue": "Communications Earth & Environment 5",
+      "doi": "10.1038/s43247-024-01226-9",
+      "url": "https://doi.org/10.1038/s43247-024-01226-9",
+      "verified": true
+    },
+    {
+      "key": "kohler2024",
+      "authors": "Köhler et al.",
+      "year": 2024,
+      "title": "Unpredicted ecosystem response to compound human impacts in a European river",
+      "venue": "Scientific Reports 14",
+      "doi": "10.1038/s41598-024-66943-9",
+      "url": "https://doi.org/10.1038/s41598-024-66943-9",
+      "verified": true
+    },
+    {
+      "key": "kreyling2021",
+      "authors": "Kreyling et al.",
+      "year": 2021,
+      "title": "Rewetting does not return drained fen peatlands to their old selves",
+      "venue": "Nature Communications 12",
+      "doi": "10.1038/s41467-021-25619-y",
+      "url": "https://doi.org/10.1038/s41467-021-25619-y",
+      "verified": true
+    },
+    {
+      "key": "labbe2019",
+      "authors": "Labbé et al.",
+      "year": 2019,
+      "title": "The longest homogeneous series of grape harvest dates, Beaune 1354–2018, and its significance for the understanding of past and present climate",
+      "venue": "Climate of the Past 15",
+      "doi": "10.5194/cp-15-1485-2019",
+      "url": "https://doi.org/10.5194/cp-15-1485-2019",
+      "verified": true
+    },
+    {
+      "key": "menzel2020",
+      "authors": "Menzel et al.",
+      "year": 2020,
+      "title": "Climate change fingerprints in recent European plant phenology",
+      "venue": "Global Change Biology 26",
+      "doi": "10.1111/gcb.15000",
+      "url": "https://doi.org/10.1111/gcb.15000",
+      "verified": true
+    },
+    {
+      "key": "michel2024",
+      "authors": "Michel et al.",
+      "year": 2024,
+      "title": "Rapid shift in methane carbon isotopes suggests microbial emissions drove record high atmospheric methane growth in 2020–2022",
+      "venue": "Proceedings of the National Academy of Sciences 121",
+      "doi": "10.1073/pnas.2411212121",
+      "url": "https://doi.org/10.1073/pnas.2411212121",
+      "verified": true
+    },
+    {
+      "key": "minoli2022",
+      "authors": "Minoli et al.",
+      "year": 2022,
+      "title": "Global crop yields can be lifted by timely adaptation of growing periods to climate change",
+      "venue": "Nature Communications 13",
+      "doi": "10.1038/s41467-022-34411-5",
+      "url": "https://doi.org/10.1038/s41467-022-34411-5",
+      "verified": true
+    },
+    {
+      "key": "miralles2014",
+      "authors": "Miralles, Teuling, van Heerwaarden & Vilà-Guerau de Arellano",
+      "year": 2014,
+      "title": "Mega-heatwave temperatures due to combined soil desiccation and atmospheric heat accumulation",
+      "venue": "Nature Geoscience 7",
+      "doi": "10.1038/ngeo2141",
+      "url": "https://doi.org/10.1038/ngeo2141",
+      "verified": true
+    },
+    {
+      "key": "muller2016",
+      "authors": "Müller et al.",
+      "year": 2016,
+      "title": "Long-distance electron transfer by cable bacteria in aquifer sediments",
+      "venue": "The ISME Journal 10",
+      "doi": "10.1038/ismej.2015.250",
+      "url": "https://doi.org/10.1038/ismej.2015.250",
+      "verified": true
+    },
+    {
+      "key": "nakano2001",
+      "authors": "Nakano & Murakami",
+      "year": 2001,
+      "title": "Reciprocal subsidies: Dynamic interdependence between terrestrial and aquatic food webs",
+      "venue": "Proceedings of the National Academy of Sciences 98",
+      "doi": "10.1073/pnas.98.1.166",
+      "url": "https://doi.org/10.1073/pnas.98.1.166",
+      "verified": true
+    },
+    {
+      "key": "nielsen2010",
+      "authors": "Nielsen et al.",
+      "year": 2010,
+      "title": "Electric currents couple spatially separated biogeochemical processes in marine sediment",
+      "venue": "Nature 463",
+      "doi": "10.1038/nature08790",
+      "url": "https://doi.org/10.1038/nature08790",
+      "verified": true
+    },
+    {
+      "key": "noaa2026",
+      "authors": "NOAA Global Monitoring Laboratory",
+      "year": 2026,
+      "title": "Trends in atmospheric methane",
+      "venue": "NOAA web page",
+      "doi": null,
+      "url": "https://gml.noaa.gov/ccgg/trends_ch4/",
+      "verified": true
+    },
+    {
+      "key": "panagos2015",
+      "authors": "Panagos et al.",
+      "year": 2015,
+      "title": "The new assessment of soil loss by water erosion in Europe",
+      "venue": "Environmental Science & Policy 54",
+      "doi": "10.1016/j.envsci.2015.08.012",
+      "url": "https://doi.org/10.1016/j.envsci.2015.08.012",
+      "verified": true
+    },
+    {
+      "key": "peng2022",
+      "authors": "Peng et al.",
+      "year": 2022,
+      "title": "Wetland emission and atmospheric sink changes explain methane growth in 2020",
+      "venue": "Nature 612",
+      "doi": "10.1038/s41586-022-05447-w",
+      "url": "https://doi.org/10.1038/s41586-022-05447-w",
+      "verified": true
+    },
+    {
+      "key": "pfeffer2012",
+      "authors": "Pfeffer et al.",
+      "year": 2012,
+      "title": "Filamentous bacteria transport electrons over centimetre distances",
+      "venue": "Nature 491",
+      "doi": "10.1038/nature11586",
+      "url": "https://doi.org/10.1038/nature11586",
+      "verified": true
+    },
+    {
+      "key": "poeplau2020",
+      "authors": "Poeplau et al.",
+      "year": 2020,
+      "title": "Stocks of organic carbon in German agricultural soils—Key results of the first comprehensive inventory",
+      "venue": "Journal of Plant Nutrition and Soil Science 183",
+      "doi": "10.1002/jpln.202000113",
+      "url": "https://doi.org/10.1002/jpln.202000113",
+      "verified": true
+    },
+    {
+      "key": "polish2022",
+      "authors": "Polish government team on the Oder",
+      "year": 2022,
+      "title": "Report of the team for the situation on the Oder (summary page of the preliminary report of 30 September 2022)",
+      "venue": "gov.pl, Oder information site",
+      "doi": null,
+      "url": "https://www.gov.pl/web/odra/raport-zespolu-do-spraw-sytuacji-powstalej-na-rzece-odrze-podstawa-do-dalszych-badan",
+      "verified": true
+    },
+    {
+      "key": "rakovec2022",
+      "authors": "Rakovec et al.",
+      "year": 2022,
+      "title": "The 2018–2020 Multi-Year Drought Sets a New Benchmark in Europe",
+      "venue": "Earth's Future 10",
+      "doi": "10.1029/2021EF002394",
+      "url": "https://doi.org/10.1029/2021EF002394",
+      "verified": true
+    },
+    {
+      "key": "rezaei2018",
+      "authors": "Rezaei, Siebert, Hüging & Ewert",
+      "year": 2018,
+      "title": "Climate change effect on wheat phenology depends on cultivar change",
+      "venue": "Scientific Reports 8",
+      "doi": "10.1038/s41598-018-23101-2",
+      "url": "https://doi.org/10.1038/s41598-018-23101-2",
+      "verified": true
+    },
+    {
+      "key": "risgaardpetersen2015",
+      "authors": "Risgaard-Petersen et al.",
+      "year": 2015,
+      "title": "Cable Bacteria in Freshwater Sediments",
+      "venue": "Applied and Environmental Microbiology 81",
+      "doi": "10.1128/AEM.01064-15",
+      "url": "https://doi.org/10.1128/AEM.01064-15",
+      "verified": true
+    },
+    {
+      "key": "sanderman2017",
+      "authors": "Sanderman, Hengl & Fiske",
+      "year": 2017,
+      "title": "Soil carbon debt of 12,000 years of human land use",
+      "venue": "Proceedings of the National Academy of Sciences 114",
+      "doi": "10.1073/pnas.1706103114",
+      "url": "https://doi.org/10.1073/pnas.1706103114",
+      "verified": true
+    },
+    {
+      "key": "sandfeld2020",
+      "authors": "Sandfeld et al.",
+      "year": 2020,
+      "title": "Electrogenic sulfide oxidation mediated by cable bacteria stimulates sulfate reduction in freshwater sediments",
+      "venue": "The ISME Journal 14",
+      "doi": "10.1038/s41396-020-0607-5",
+      "url": "https://doi.org/10.1038/s41396-020-0607-5",
+      "verified": true
+    },
+    {
+      "key": "schimel2018",
+      "authors": "Schimel",
+      "year": 2018,
+      "title": "Life in Dry Soils: Effects of Drought on Soil Microbial Communities and Processes",
+      "venue": "Annual Review of Ecology, Evolution, and Systematics 49",
+      "doi": "10.1146/annurev-ecolsys-110617-062614",
+      "url": "https://doi.org/10.1146/annurev-ecolsys-110617-062614",
+      "verified": true
+    },
+    {
+      "key": "scholz2020",
+      "authors": "Scholz, Meckenstock, Nielsen & Risgaard-Petersen",
+      "year": 2020,
+      "title": "Cable bacteria reduce methane emissions from rice-vegetated soils",
+      "venue": "Nature Communications 11",
+      "doi": "10.1038/s41467-020-15812-w",
+      "url": "https://doi.org/10.1038/s41467-020-15812-w",
+      "verified": true
+    },
+    {
+      "key": "scholz2021",
+      "authors": "Scholz et al.",
+      "year": 2021,
+      "title": "Cable bacteria at oxygen-releasing roots of aquatic plants: a widespread and diverse plant–microbe association",
+      "venue": "New Phytologist 232",
+      "doi": "10.1111/nph.17415",
+      "url": "https://doi.org/10.1111/nph.17415",
+      "verified": true
+    },
+    {
+      "key": "schulteuebbing2022",
+      "authors": "Schulte-Uebbing, Beusen, Bouwman & de Vries",
+      "year": 2022,
+      "title": "From planetary to regional boundaries for agricultural nitrogen pollution",
+      "venue": "Nature 610",
+      "doi": "10.1038/s41586-022-05158-2",
+      "url": "https://doi.org/10.1038/s41586-022-05158-2",
+      "verified": true
+    },
+    {
+      "key": "schumacher2019",
+      "authors": "Schumacher et al.",
+      "year": 2019,
+      "title": "Amplification of mega-heatwaves through heat torrents fuelled by upwind drought",
+      "venue": "Nature Geoscience 12",
+      "doi": "10.1038/s41561-019-0431-6",
+      "url": "https://doi.org/10.1038/s41561-019-0431-6",
+      "verified": true
+    },
+    {
+      "key": "seitaj2015",
+      "authors": "Seitaj et al.",
+      "year": 2015,
+      "title": "Cable bacteria generate a firewall against euxinia in seasonally hypoxic basins",
+      "venue": "Proceedings of the National Academy of Sciences 112",
+      "doi": "10.1073/pnas.1510152112",
+      "url": "https://doi.org/10.1073/pnas.1510152112",
+      "verified": true
+    },
+    {
+      "key": "shatwell2016",
+      "authors": "Shatwell, Adrian & Kirillin",
+      "year": 2016,
+      "title": "Planktonic events may cause polymictic-dimictic regime shifts in temperate lakes",
+      "venue": "Scientific Reports 6",
+      "doi": "10.1038/srep24361",
+      "url": "https://doi.org/10.1038/srep24361",
+      "verified": true
+    },
+    {
+      "key": "shatwell2019",
+      "authors": "Shatwell & Köhler",
+      "year": 2019,
+      "title": "Decreased nitrogen loading controls summer cyanobacterial blooms without promoting nitrogen-fixing taxa: Long-term response of a shallow lake",
+      "venue": "Limnology and Oceanography 64",
+      "doi": "10.1002/lno.11002",
+      "url": "https://doi.org/10.1002/lno.11002",
+      "verified": true
+    },
+    {
+      "key": "shipley2022",
+      "authors": "Shipley et al.",
+      "year": 2022,
+      "title": "Climate change shifts the timing of nutritional flux from aquatic insects",
+      "venue": "Current Biology 32",
+      "doi": "10.1016/j.cub.2022.01.057",
+      "url": "https://doi.org/10.1016/j.cub.2022.01.057",
+      "verified": true
+    },
+    {
+      "key": "stevens2004",
+      "authors": "Stevens, Dise, Mountford & Gowing",
+      "year": 2004,
+      "title": "Impact of Nitrogen Deposition on the Species Richness of Grasslands",
+      "venue": "Science 303",
+      "doi": "10.1126/science.1094678",
+      "url": "https://doi.org/10.1126/science.1094678",
+      "verified": true
+    },
+    {
+      "key": "tian2020",
+      "authors": "Tian et al.",
+      "year": 2020,
+      "title": "A comprehensive quantification of global nitrous oxide sources and sinks",
+      "venue": "Nature 586",
+      "doi": "10.1038/s41586-020-2780-0",
+      "url": "https://doi.org/10.1038/s41586-020-2780-0",
+      "verified": true
+    },
+    {
+      "key": "tiemeyer2020",
+      "authors": "Tiemeyer et al.",
+      "year": 2020,
+      "title": "A new methodology for organic soils in national greenhouse gas inventories: Data synthesis, derivation and application",
+      "venue": "Ecological Indicators 109",
+      "doi": "10.1016/j.ecolind.2019.105838",
+      "url": "https://doi.org/10.1016/j.ecolind.2019.105838",
+      "verified": true
+    },
+    {
+      "key": "tsiafouli2015",
+      "authors": "Tsiafouli et al.",
+      "year": 2015,
+      "title": "Intensive agriculture reduces soil biodiversity across Europe",
+      "venue": "Global Change Biology 21",
+      "doi": "10.1111/gcb.12752",
+      "url": "https://doi.org/10.1111/gcb.12752",
+      "verified": true
+    },
+    {
+      "key": "twining2018",
+      "authors": "Twining, Shipley & Winkler",
+      "year": 2018,
+      "title": "Aquatic insects rich in omega-3 fatty acids drive breeding success in a widespread bird",
+      "venue": "Ecology Letters 21",
+      "doi": "10.1111/ele.13156",
+      "url": "https://doi.org/10.1111/ele.13156",
+      "verified": true
+    },
+    {
+      "key": "uba2022",
+      "authors": "Umweltbundesamt",
+      "year": 2022,
+      "title": "Information on peatland climate protection",
+      "venue": "Umweltbundesamt (German Federal Environment Agency), web page dated 20 November 2022",
+      "doi": null,
+      "url": "https://www.umweltbundesamt.de/themen/neues-informationsangebot-moorklimaschutz",
+      "verified": true
+    },
+    {
+      "key": "uba2023a",
+      "authors": "Umweltbundesamt",
+      "year": 2023,
+      "title": "Spree droht nach Kohleausstieg in der Lausitz ... (press release on the Spree after the end of coal in Lusatia)",
+      "venue": "Umweltbundesamt press release 19/2023, 12 June 2023",
+      "doi": null,
+      "url": "https://www.umweltbundesamt.de/presse/pressemitteilungen/spree-droht-nach-kohleausstieg-in-der-lausitz",
+      "verified": true
+    },
+    {
+      "key": "uba2023b",
+      "authors": "Umweltbundesamt",
+      "year": 2023,
+      "title": "Indicator WW-I-7: lake water levels",
+      "venue": "Umweltbundesamt indicator page, updated 28 November 2023",
+      "doi": null,
+      "url": "https://www.umweltbundesamt.de/node/81612",
+      "verified": true
+    },
+    {
+      "key": "uba2026",
+      "authors": "Umweltbundesamt",
+      "year": 2026,
+      "title": "Groundwater quality",
+      "venue": "Umweltbundesamt data page, updated 10 February 2026",
+      "doi": null,
+      "url": "https://www.umweltbundesamt.de/daten/wasser/grundwasserbeschaffenheit",
+      "verified": true
+    },
+    {
+      "key": "vangestel2018",
+      "authors": "van Gestel et al.",
+      "year": 2018,
+      "title": "Predicting soil carbon loss with warming",
+      "venue": "Nature 554",
+      "doi": "10.1038/nature25745",
+      "url": "https://doi.org/10.1038/nature25745",
+      "verified": false
+    },
+    {
+      "key": "vanklink2020",
+      "authors": "van Klink et al.",
+      "year": 2020,
+      "title": "Meta-analysis reveals declines in terrestrial but increases in freshwater insect abundances",
+      "venue": "Science 368",
+      "doi": "10.1126/science.aax9931",
+      "url": "https://doi.org/10.1126/science.aax9931",
+      "verified": true
+    },
+    {
+      "key": "vanmeter2018",
+      "authors": "Van Meter, Van Cappellen & Basu",
+      "year": 2018,
+      "title": "Legacy nitrogen may prevent achievement of water quality goals in the Gulf of Mexico",
+      "venue": "Science 360",
+      "doi": "10.1126/science.aar4462",
+      "url": "https://doi.org/10.1126/science.aar4462",
+      "verified": true
+    },
+    {
+      "key": "wagnerriddle2017",
+      "authors": "Wagner-Riddle et al.",
+      "year": 2017,
+      "title": "Globally important nitrous oxide emissions from croplands induced by freeze–thaw cycles",
+      "venue": "Nature Geoscience 10",
+      "doi": "10.1038/ngeo2907",
+      "url": "https://doi.org/10.1038/ngeo2907",
+      "verified": true
+    },
+    {
+      "key": "wilhelm2008",
+      "authors": "Wilhelm & Adrian",
+      "year": 2008,
+      "title": "Impact of summer warming on the thermal characteristics of a polymictic lake and consequences for oxygen, nutrients and phytoplankton",
+      "venue": "Freshwater Biology 53",
+      "doi": "10.1111/j.1365-2427.2007.01887.x",
+      "url": "https://doi.org/10.1111/j.1365-2427.2007.01887.x",
+      "verified": true
+    },
+    {
+      "key": "winder2004",
+      "authors": "Winder & Schindler",
+      "year": 2004,
+      "title": "Climate Change Uncouples Trophic Interactions In An Aquatic Ecosystem",
+      "venue": "Ecology 85",
+      "doi": "10.1890/04-0151",
+      "url": "https://doi.org/10.1890/04-0151",
+      "verified": true
+    },
+    {
+      "key": "woolway2021",
+      "authors": "Woolway et al.",
+      "year": 2021,
+      "title": "Phenological shifts in lake stratification under climate change",
+      "venue": "Nature Communications 12",
+      "doi": "10.1038/s41467-021-22657-4",
+      "url": "https://doi.org/10.1038/s41467-021-22657-4",
+      "verified": true
+    },
+    {
+      "key": "zhang2023",
+      "authors": "Zhang et al.",
+      "year": 2023,
+      "title": "Recent intensification of wetland methane feedback",
+      "venue": "Nature Climate Change 13",
+      "doi": "10.1038/s41558-023-01629-0",
+      "url": "https://doi.org/10.1038/s41558-023-01629-0",
+      "verified": true
+    }
+  ]
+}
