@@ -1,0 +1,36 @@
+name: Add a place to the observatory
+description: Suggest a place, or tell us about your own copy of Microseasons.
+labels: [enhancement]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: Place and site
+      placeholder: Leipzig, Auwald floodplain forest
+    validations:
+      required: true
+  - type: input
+    id: coords
+    attributes:
+      label: Latitude and longitude of the site
+      placeholder: 51.357, 12.325
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this place?
+      description: Who keeps it, what has changed there, what records exist.
+    validations:
+      required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - I can run the data scripts and open a pull request
+        - I know the place and can check the result
+        - I am only suggesting it
+  - type: input
+    id: own
+    attributes:
+      label: If you run your own copy, where is it?
+      placeholder: https://...

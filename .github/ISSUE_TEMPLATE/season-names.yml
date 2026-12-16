@@ -1,0 +1,33 @@
+name: Season names for my place
+description: Name the seasons of your own ground, or correct a calendar the site drafted.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Your words stay yours: we will credit them as you ask, and only use them with your permission.
+  - type: input
+    id: place
+    attributes:
+      label: Where?
+      description: A town, a park, a field, a river bank.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the calendar you made on the site, if any
+      placeholder: https://microseasons.xyz/c/...
+  - type: textarea
+    id: seasons
+    attributes:
+      label: The seasons
+      description: As many as you like, with roughly when each happens and what a person would notice.
+      placeholder: "Late March: the first blackbird sings before dawn on our street"
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: How should we credit you?
+      placeholder: Your name, your class, your group, or "no credit"
