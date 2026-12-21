@@ -18,6 +18,8 @@ import { REPO_URL } from '@/data/status';
 import { StatusStrip } from '@/components/Commons/StatusStrip';
 import { Fold, FoldList } from '@/components/Commons/Fold';
 import { sized } from '@/lib/img';
+import { SectionRail } from '@/components/Las/SectionRail';
+import { LasHall } from '@/components/Las/LasHall';
 
 export const metadata: Metadata = {
   title: 'Microseasons × LAS | Mozilla Fellowship application',
@@ -42,6 +44,44 @@ const guide = [
   { title: 'Who may change what', shows: 'The proposed rules: instrument data untouchable by hand, notes added and never erased, names ratified in the open.', href: '/methodology#review', where: 'Methodology' },
   { title: 'The design, checked before building', shows: 'The installation’s own figures tested against published cells, with the ones that fail marked as failing.', href: '/installation#checks', where: 'Installation' },
   { title: 'The code and the data', shows: 'Every script, data file and drawing, open to copy.', href: REPO_URL, where: 'GitHub' },
+];
+
+/** The sections of this page, in order, for the bar that stays in view while the reader scrolls. */
+const sections = [
+  { id: 'project', label: 'The project' },
+  { id: 'guide', label: 'Two minutes' },
+  { id: 'concept', label: 'Concept' },
+  { id: 'rfp', label: 'The call' },
+  { id: 'serves', label: 'Who it serves' },
+  { id: 'evidence', label: 'Evidence' },
+  { id: 'object', label: 'The hall' },
+  { id: 'questions', label: 'Questions' },
+  { id: 'year', label: 'The year' },
+  { id: 'next', label: 'What’s next' },
+  { id: 'judged', label: 'Judging' },
+  { id: 'answers', label: 'Answers' },
+];
+
+type Stage = 'working' | 'design' | 'planned';
+const STAGES: Record<Stage, { label: string; chip: string }> = {
+  working: { label: 'Working now', chip: 'acid' },
+  design: { label: 'Designed, not built', chip: 'ghost' },
+  planned: { label: 'Planned for 2027–28', chip: 'ghost' },
+};
+
+const O = '/images/overview/';
+const M = '/images/models/';
+
+/** Every part of the project as a picture: stills of the pages themselves, and of the 3D models. */
+const parts: { href: string; title: string; what: string; img: string; alt: string; stage: Stage; fit?: 'contain' }[] = [
+  { href: '/observatory', title: 'The Observatory', what: 'One season at a time, at five places: from above, from below, from here, and not seen.', img: `${O}observatory.jpg`, alt: 'One season in the Observatory: Berlin from orbit, the field close up, and a hooded crow photographed on the ground', stage: 'working' },
+  { href: '/observatory/instrument', title: 'The instrument', what: 'The same records on one screen: a place, a season, and any year from 801 to 2044.', img: `${O}instrument.jpg`, alt: 'The one-screen instrument: a season’s facts on the left, the hall of panels in the middle, a timeline of records below', stage: 'working' },
+  { href: '/calendar', title: 'Berlin’s 72 seasons', what: 'The whole year as a wheel and a list, the Berlin name beside the Japanese one.', img: `${O}calendar.jpg`, alt: 'The calendar page: a wheel of 72 coloured segments with today’s season in the middle', stage: 'working' },
+  { href: '/generate', title: 'A calendar for any town', what: 'Name a place and its 72 seasons are written from its own weather and sightings.', img: `${O}generate.jpg`, alt: 'The make-your-own page: a box for the name of a town beside a wheel of 72 seasons', stage: 'working' },
+  { href: '/installation', title: 'The living installation', what: 'One panel of algae and mud, taken apart and put together, then joined into seventy-two.', img: `${M}panel-apart.jpg`, alt: 'A model of one panel pulled apart: glass, green culture over brown mud, frame, pipes and hangers', stage: 'design', fit: 'contain' },
+  { href: '/standing-calendar', title: 'The standing version', what: 'The year as one lit object on a steel stand, small enough for one room.', img: `${M}standing-grid.jpg`, alt: 'A model of the standing calendar: a grid of small lit panels on a black steel stand with a jar of green culture below', stage: 'design', fit: 'contain' },
+  { href: '/classroom', title: 'The classroom programme', what: 'A class keeps a jar of local mud, names its own seasons and shares its readings.', img: `${O}classroom.jpg`, alt: 'The classroom page’s list of four lessons, beginning with “A battery powered by mud”', stage: 'planned' },
+  { href: '/methodology', title: 'Sources and methods', what: 'Where every number comes from, and how far to trust it.', img: `${O}methodology.jpg`, alt: 'The sources and methods page, headed “Where every number comes from, and how far to trust it”', stage: 'working' },
 ];
 
 /** Per place and per microseason: did each satellite get a usable look? */
@@ -232,7 +272,7 @@ function YearPlan() {
       </div>
       <div className="relative h-6 border-t" style={{ borderColor: 'var(--obs-ink)' }}>
         {monthTicks.map((mt) => (
-          <span key={mt.iso} className="obs-label absolute pt-1" style={{ left: `${X(mt.iso)}%`, color: 'var(--obs-2)' }}>
+          <span key={mt.iso} className={`obs-label absolute pt-1 ${mt.m === 'Jun' || mt.m === 'Sep' || mt.m === 'Dec' || mt.m === 'Mar' ? '' : 'hidden md:inline'}`} style={{ left: `${X(mt.iso)}%`, color: 'var(--obs-2)' }}>
             {mt.m}
             {mt.m === 'Jan' || mt.m === 'Jun' ? ` ${String(mt.y).slice(2)}` : ''}
           </span>
@@ -316,21 +356,11 @@ export default function LasPage() {
   return (
     <div className="obs">
       {/* ── Hero ── */}
-      <section className="obs-dark relative flex min-h-[100svh] flex-col overflow-hidden">
+      <section className="obs-dark relative flex min-h-[calc(100svh-49px)] flex-col overflow-hidden">
         <header className="relative z-10 flex items-center justify-between px-5 pt-20 md:px-10 lg:pt-24">
           <Link href="/observatory" className="obs-label inline-flex min-h-[44px] items-center whitespace-nowrap">
             ← Microseasons Observatory
           </Link>
-          <nav className="obs-label hidden gap-8 whitespace-nowrap lg:flex" aria-label="On this page">
-            <a href="#guide">Two minutes</a>
-            <a href="#concept">Concept</a>
-            <a href="#rfp">The call</a>
-            <a href="#serves">Who it serves</a>
-            <a href="#evidence">Evidence</a>
-            <a href="#year">Year</a>
-            <a href="#next">What&apos;s next</a>
-            <a href="#answers">Answers</a>
-          </nav>
         </header>
         {/* The hall, rendered by the observatory itself */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -386,7 +416,7 @@ export default function LasPage() {
                 Panel 61 | Cold sets in, winter begins
               </figcaption>
             </figure>
-          <dl className="obs-label grid w-full grid-cols-2 gap-x-6 gap-y-3 gap-x-6 gap-y-3 rounded-2xl bg-[rgba(5,6,14,0.72)] p-4 backdrop-blur-sm md:text-right">
+          <dl className="obs-label grid w-full grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-3 rounded-2xl bg-[rgba(5,6,14,0.72)] p-4 backdrop-blur-sm md:text-right">
             <dt style={{ color: '#9a9a9a' }}>Host</dt>
             <dd>
               {application.host}, {application.hostPlace}
@@ -399,7 +429,7 @@ export default function LasPage() {
             <dd>{usd(m.total)}</dd>
             <dt style={{ color: '#9a9a9a' }}>Status</dt>
             <dd>
-              <span className="rounded-full px-2 py-0.5" style={{ background: 'var(--obs-acid)', color: '#000' }}>
+              <span className="inline-block rounded-xl px-2 py-0.5" style={{ background: 'var(--obs-acid)', color: '#000' }}>
                 {application.status}
               </span>
             </dd>
@@ -411,12 +441,57 @@ export default function LasPage() {
         </p>
       </section>
 
+      <SectionRail items={sections} />
+
+      {/* ── The whole project in pictures: every part, what state it is in, and a way in ── */}
+      <section id="project" className="scroll-mt-[128px] px-5 pt-16 md:px-10 md:pt-24">
+        <Kicker>The whole project | eight parts, each one step from here</Kicker>
+        <div className="mt-4 grid grid-cols-12 items-end gap-x-4 gap-y-6 lg:gap-x-6">
+          <h2 className="obs-title col-span-12 max-w-[18ch] text-[clamp(2rem,4.4vw,4rem)] lg:col-span-7">What works today, and what is only drawn.</h2>
+          <p className="col-span-12 min-w-0 leading-[1.5] lg:col-span-5" style={{ color: 'var(--obs-2)' }}>
+            Each picture is the part itself and opens it. The label on each says whether it runs today or is still a design.
+          </p>
+        </div>
+        <ul className="mt-10 grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4 lg:grid-cols-4">
+          {parts.map((c) => (
+            <li key={c.href} className="min-w-0">
+              <Link href={c.href} className="group block">
+                <span className="relative block w-full overflow-hidden rounded-2xl border" style={{ aspectRatio: '16 / 9', borderColor: 'var(--obs-line)', background: 'var(--obs-soft)' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    {...sized(c.img, '(min-width: 1024px) 25vw, 50vw')}
+                    alt={c.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className={`absolute inset-0 h-full w-full ${c.fit === 'contain' ? 'object-contain' : 'object-cover object-top'} transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100`}
+                  />
+                </span>
+                <span className={`obs-chip obs-label mt-3 max-w-full ${STAGES[c.stage].chip}`} style={{ whiteSpace: 'normal' }}>
+                  {STAGES[c.stage].label}
+                </span>
+                <span className="obs-title mt-2 block text-[clamp(1.1rem,1.7vw,1.5rem)] leading-[1.1] underline-offset-4 group-hover:underline">{c.title} →</span>
+                <span className="mt-2 hidden leading-[1.45] sm:block" style={{ color: 'var(--obs-2)' }}>
+                  {c.what}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <StatusStrip className="mt-10 max-w-[1100px]" />
+        <p className="mt-6">
+          <Link href="/overview" className="obs-label inline-flex min-h-[44px] items-center underline underline-offset-4">
+            Every page of the site, part by part →
+          </Link>
+        </p>
+      </section>
+
       {/* ── For a reviewer with two minutes: where each claim can be seen working ── */}
-      <section id="guide" className="scroll-mt-20 px-5 pt-24 md:px-10">
-        <Kicker>If you have two minutes | six stops on the live site</Kicker>
-        <h2 className="obs-title mt-4 max-w-[22ch] text-[clamp(2rem,4.4vw,4rem)]">What works today, and what is only drawn.</h2>
-        <StatusStrip className="mt-8 max-w-[1100px]" />
-        <ol className="mt-10 border-t" style={{ borderColor: 'var(--obs-ink)' }}>
+      <section id="guide" className="scroll-mt-[128px] px-5 pt-20 md:px-10">
+        <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
+          <Kicker>If you have two minutes | six stops on the live site</Kicker>
+        </div>
+        <h2 className="obs-title mt-8 max-w-[22ch] text-[clamp(2rem,4vw,3.6rem)]">Where each claim can be seen working.</h2>
+        <ol className="mt-10 border-t" style={{ borderColor: 'var(--obs-line)' }}>
           {guide.map((g, i) => (
             <li key={g.href} className="border-b" style={{ borderColor: 'var(--obs-line)' }}>
               <a href={g.href} className="group grid grid-cols-12 items-baseline gap-x-4 gap-y-1 py-5 lg:gap-x-6">
@@ -435,7 +510,7 @@ export default function LasPage() {
       </section>
 
       {/* ── Thesis ── */}
-      <section id="concept" className="scroll-mt-20 px-5 py-24 md:px-10 md:py-32">
+      <section id="concept" className="scroll-mt-[128px] px-5 py-24 md:px-10 md:py-32">
         <p className="obs-title max-w-[20ch] text-[clamp(2.2rem,5.6vw,5.4rem)]">Who gets to say what season it is?</p>
         <div className="mt-14 grid grid-cols-12 gap-6">
           <div className="col-span-12 space-y-5 text-[clamp(1.05rem,1.4vw,1.3rem)] leading-[1.5] md:col-span-6 md:col-start-7" style={{ color: 'var(--obs-2)' }}>
@@ -454,7 +529,7 @@ export default function LasPage() {
       </section>
 
       {/* ── The RFP in short: who is asking, on which track, through which host ── */}
-      <section id="rfp" className="scroll-mt-20 px-5 pb-24 md:px-10">
+      <section id="rfp" className="scroll-mt-[128px] px-5 pb-24 md:px-10">
         <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
           <Kicker>The RFP | {call.source}</Kicker>
         </div>
@@ -500,7 +575,7 @@ export default function LasPage() {
       </section>
 
       {/* ── The call, and the brief clause by clause ── */}
-      <section id="call" className="scroll-mt-20 px-5 pb-24 md:px-10">
+      <section id="call" className="scroll-mt-[128px] px-5 pb-24 md:px-10">
         <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
           <Kicker>The call | {application.programme} | {application.track} | set by {application.host}</Kicker>
         </div>
@@ -580,7 +655,7 @@ export default function LasPage() {
       </section>
 
       {/* ── Who it serves ── */}
-      <section id="serves" className="scroll-mt-20 px-5 pb-24 md:px-10">
+      <section id="serves" className="scroll-mt-[128px] px-5 pb-24 md:px-10">
         <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
           <Kicker>Who it serves | the four groups the call names</Kicker>
         </div>
@@ -621,7 +696,7 @@ export default function LasPage() {
       </section>
 
       {/* ── Evidence: what was seen ── */}
-      <section id="evidence" className="obs-soft scroll-mt-20 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
+      <section id="evidence" className="obs-soft scroll-mt-[128px] px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
         <Kicker>What the prototype already shows | real open data, one cycle</Kicker>
         <p className="obs-title mt-6 max-w-[22ch] text-[clamp(2rem,4.4vw,4rem)]">
           From orbit, most of the year goes{' '}
@@ -673,66 +748,79 @@ export default function LasPage() {
       </section>
 
       {/* ── Time ── */}
-      <section className="obs-dark px-5 py-24 md:px-10">
+      <section className="px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
         <div className="grid grid-cols-12 gap-6">
           <div className="col-span-12 md:col-span-4">
-            <Kicker dark>Time | the same five days, every year</Kicker>
+            <Kicker>Time | the same five days, every year</Kicker>
             <h2 className="obs-title mt-4 text-[clamp(2rem,4vw,3.6rem)]">The almanac has drifted.</h2>
-            <p className="mt-5 leading-[1.5]" style={{ color: '#b5b5b5' }}>
+            <p className="mt-5 leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
               Each entry reaches back through the station record ({history.berlin.from}–{history.berlin.to} in Berlin) and forward through{' '}
               {history.berlin.future.models} climate models. Measured, interpreted and projected stay three different things.
             </p>
           </div>
-          <div className="col-span-12 md:col-span-8" style={{ ['--obs-ink' as string]: '#fff', ['--obs-2' as string]: '#9a9a9a' }}>
+          <div className="col-span-12 min-w-0 md:col-span-8">
             <Warming />
           </div>
         </div>
       </section>
 
-      {/* ── The hall ── */}
-      <section className="px-5 py-24 md:px-10">
-        <div className="grid grid-cols-12 gap-6">
-          <div className="col-span-12 md:col-span-5">
-            <Kicker>The object | what LAS can commission</Kicker>
-            <h2 className="obs-title mt-4 text-[clamp(2rem,4vw,3.6rem)]">A year you can walk between.</h2>
-            <p className="mt-5 leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
-              72 hanging panels of algae and mud, 55 by 86 cm, in a ring 16 m across. Each panel is one microseason. The hall can be lit by what the
-              satellite saw, or by what visitors wrote; an unread season stays dark. The light is a mains backlight; the cells are measured, not used
-              for power. The installation is not built yet: the drawing set is on <Link href="/installation" className="underline">microseasons.xyz/installation</Link>.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-2">
-              <Link href="/observatory#hall" className="obs-btn obs-label">
-                Walk the hall →
-              </Link>
-              <Link href="/installation" className="obs-btn obs-label">
-                How a panel is built →
-              </Link>
-              <Link href="/classroom" className="obs-btn obs-label">
-                Classroom edition →
-              </Link>
-            </div>
+      {/* ── The hall: the 3D model itself, with the outputs under it ── */}
+      <section
+        id="object"
+        className="obs-dark scroll-mt-[128px] px-5 py-20 md:px-10 md:py-24"
+        style={{ ['--obs-ink' as string]: '#fff', ['--obs-2' as string]: '#b5b5b5', ['--obs-soft' as string]: 'rgba(255,255,255,0.07)', ['--obs-line' as string]: 'rgba(255,255,255,0.18)' }}
+      >
+        <div className="grid grid-cols-12 items-end gap-x-4 gap-y-6 lg:gap-x-6">
+          <div className="col-span-12 min-w-0 lg:col-span-6">
+            <Kicker dark>The object | what LAS can commission</Kicker>
+            <h2 className="obs-title mt-4 text-[clamp(2.2rem,5vw,4.6rem)]">A year you can walk between.</h2>
           </div>
-          <div className="col-span-12 md:col-span-7">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {outputs.map((o) => (
-                <div key={o.kind} className="obs-card">
-                  <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
-                    Output | {o.kind}
-                  </p>
-                  <p className="mt-3 text-[1.15rem] leading-snug">{o.what}</p>
-                </div>
-              ))}
-              <div className="obs-card" style={{ background: 'var(--obs-acid)' }}>
-                <p className="obs-label">Stage</p>
-                <p className="mt-3 text-[1.15rem] leading-snug">Prototype: interface and drawings exist; the object and the readings do not.</p>
-              </div>
+          <p className="col-span-12 min-w-0 leading-[1.5] lg:col-span-6" style={{ color: '#d0d0d0' }}>
+            72 hanging panels of algae and mud, 55 by 86 cm, in a ring 16 m across. Each panel is one microseason. The hall can be lit by what the
+            satellite saw, or by what visitors wrote; an unread season stays dark. The light is a mains backlight; the cells are measured, not used
+            for power. <span style={{ color: '#fff' }}>The installation is not built yet:</span> the drawing set is on{' '}
+            <Link href="/installation" className="underline underline-offset-4">
+              the installation page
+            </Link>
+            .
+          </p>
+        </div>
+        <div className="mt-10">
+          <LasHall names={microseasons.map((x) => x.nameEn)} start={61} seen={count('berlin', 'modis')} />
+        </div>
+        <div className="mt-8 flex flex-wrap gap-2">
+          {[
+            ['/observatory#hall', 'Walk the hall'],
+            ['/installation', 'How a panel is built'],
+            ['/standing-calendar', 'The standing version'],
+            ['/classroom', 'Classroom edition'],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="obs-btn obs-label hover:!text-black">
+              {label} →
+            </Link>
+          ))}
+        </div>
+        <div className="mt-14 border-t pt-6" style={{ borderColor: 'var(--obs-line)' }}>
+          <Kicker dark>What the year produces | the five kinds of output the form asks about</Kicker>
+        </div>
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {outputs.map((o) => (
+            <div key={o.kind} className="obs-card min-w-0">
+              <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
+                Output | {o.kind}
+              </p>
+              <p className="mt-3 text-[1.15rem] leading-snug">{o.what}</p>
             </div>
+          ))}
+          <div className="obs-card min-w-0" style={{ background: 'var(--obs-acid)', color: '#000' }}>
+            <p className="obs-label">Stage</p>
+            <p className="mt-3 text-[1.15rem] leading-snug">Prototype: interface and drawings exist; the object and the readings do not.</p>
           </div>
         </div>
       </section>
 
       {/* ── LAS's questions ── */}
-      <section id="questions" className="scroll-mt-20 px-5 pb-24 md:px-10">
+      <section id="questions" className="scroll-mt-[128px] px-5 pb-24 pt-24 md:px-10">
         <div className="border-t pt-6" style={{ borderColor: 'var(--obs-ink)' }}>
           <Kicker>The questions LAS names | and where the observatory answers them</Kicker>
         </div>
@@ -759,7 +847,7 @@ export default function LasPage() {
       </section>
 
       {/* ── The year ── */}
-      <section id="year" className="scroll-mt-20 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
+      <section id="year" className="scroll-mt-[128px] px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
         <Kicker>Milestones | quarterly from June 2027 | refined with LAS in the first weeks</Kicker>
         <h2 className="obs-title mt-4 max-w-[20ch] text-[clamp(2rem,4.4vw,4rem)]">One full turn of the 72.</h2>
         <div className="mt-14">
@@ -781,7 +869,7 @@ export default function LasPage() {
       </section>
 
       {/* ── After the fellowship ── */}
-      <section id="next" className="scroll-mt-20 px-5 py-24 md:px-10">
+      <section id="next" className="scroll-mt-[128px] px-5 py-24 md:px-10">
         <Kicker>After the fellowship | the next doors, and who would need to say yes</Kicker>
         <h2 className="obs-title mt-4 max-w-[20ch] text-[clamp(2rem,4.4vw,4rem)]">What the year opens.</h2>
         <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
@@ -816,7 +904,7 @@ export default function LasPage() {
       </section>
 
       {/* ── How the call is judged ── */}
-      <section id="judged" className="scroll-mt-20 px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
+      <section id="judged" className="scroll-mt-[128px] px-5 py-24 md:px-10" style={{ background: 'var(--obs-soft)' }}>
         <Kicker>How Mozilla decides | its questions about the project, and the short answer to each</Kicker>
         <h2 className="obs-title mt-4 max-w-[20ch] text-[clamp(2rem,4.4vw,4rem)]">Measured against the call.</h2>
         <div className="mt-10 border-t" style={{ borderColor: 'var(--obs-ink)' }}>
@@ -860,7 +948,7 @@ export default function LasPage() {
       </section>
 
       {/* ── Answers ── */}
-      <section id="answers" className="scroll-mt-20 px-5 py-24 md:px-10">
+      <section id="answers" className="scroll-mt-[128px] px-5 py-24 md:px-10">
         <Kicker>The application | Letter of Intent due {application.loiDue}</Kicker>
         <h2 className="obs-title mt-4 text-[clamp(2rem,4.4vw,4rem)]">Every project answer, within its limit.</h2>
         <p className="mt-6 max-w-[60ch] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
@@ -874,7 +962,7 @@ export default function LasPage() {
               <Fold
                 key={a.id}
                 id={a.id}
-                className="scroll-mt-20"
+                className="scroll-mt-[128px]"
                 title={<span className="obs-title text-[1.35rem]">{a.question}</span>}
                 note={
                   <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
