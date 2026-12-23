@@ -57,6 +57,17 @@ interface Props {
   field: { day: string; src: string; cloud: number }[];
   /** Width of those pictures on the ground, in km. */
   fieldKm: number;
+  /** What the records of the quoted place already show: how often each satellite saw it, and the seasons that used to freeze. */
+  shown: {
+    /** Of 72 seasons, how many hold a usable look from the coarse satellite, and a clear one from the finer. */
+    coarse: number;
+    fine: number;
+    /** Width of the coarse satellite's square, in metres. */
+    coarseM: number;
+    year: string;
+    /** Seasons averaging below freezing in the earlier and the recent thirty years; null if the station cannot fill both. */
+    frost: { then: number; now: number; base: string; recent: string; station: string } | null;
+  };
 }
 
 /** The dark ground of the opening: the colour the hall clears to, so the model has no edge. */
@@ -102,6 +113,9 @@ const KINDS: [string, string][] = [
   ['Interpreted', 'we wrote it from the records'],
   ['Proposed', 'designed, not built or tested'],
 ];
+
+/** Small counts written as words at the start of a sentence. */
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', lineHeight: 1.6 };
 const Arrow = () => (
@@ -152,7 +166,7 @@ const VIEWS: { img: string; kind: string; title: string; what: string; at: strin
   { img: '/images/observatory/decades/berlin-1985.jpg', kind: 'Satellite record', title: 'Forty years from orbit', what: 'The same place since 1985, beside its weather.', at: 'observatory:#time', alt: 'Berlin from orbit in 1985' },
 ];
 
-export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
+export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props) {
   const [ko, setKo] = useState(initialKo);
   const [todayKo, setTodayKo] = useState(initialKo);
   // The page may have been built on another day: settle on the season that holds the reader's own date.
@@ -274,8 +288,8 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
               The year in 72 short seasons.
             </h1>
             <p className="text-[clamp(1.05rem,1.45vw,1.3rem)]" style={{ margin: '20px 0 0', lineHeight: 1.45, maxWidth: '40ch', color: '#ededed' }}>
-              Japan’s old calendar names a new season about every five days. This project names the same days again for one field in {place.name}, from a year of records, and
-              imagines them as a room of 72 living panels.
+              Japan’s old calendar names a new season about every five days. This project names the same days again for one field in {place.name}, sets each name beside what
+              satellites and passers-by recorded there, and imagines the year as a room of 72 living panels.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link href="/generate" className="transition-colors hover:bg-white" style={{ ...round, background: ACID, color: '#000', border: `1px solid ${ACID}` }}>
@@ -394,6 +408,70 @@ export function Home({ seasons, initialKo, place, field, fieldKm }: Props) {
             <Link href={`/calendar#${s.slug}`} className={under} style={mono}>
               All 72 seasons <Arrow />
             </Link>
+          </div>
+        </section>
+
+        {/* ── Why it matters, in three findings: what a season is, what the satellites saw of it, and what has stopped coming ── */}
+        <section id="shown" aria-labelledby="shown-title" className="scroll-mt-16" style={{ background: NIGHT, color: '#fff' }}>
+          <div className={`${wrap} py-16 md:py-24`}>
+            <p style={{ ...mono, color: PALE, margin: 0 }}>Why keep such a calendar</p>
+            <h2 id="shown-title" className={sectionTitle} style={{ ...titleStyle, maxWidth: '16ch' }}>
+              A season is a meeting.
+            </h2>
+            <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '58ch', color: '#ededed' }}>
+              A flower is in season when its bee is flying. A nest is in season when the caterpillars are fat. Warming moves the two sides by different amounts, so each still
+              happens but the meeting may not. Five days is short enough to see that, and short enough to show what our instruments miss.
+            </p>
+
+            <div className="mt-10 grid min-w-0 gap-x-10 gap-y-10 lg:grid-cols-2">
+              <article className="min-w-0 pt-5" style={{ borderTop: '1px solid #fff' }}>
+                <p style={{ ...mono, color: PALE, margin: 0 }}>
+                  <span style={{ color: '#fff' }}>Recorded</span> · how much of a season a satellite sees
+                </p>
+                <p className="m-0 mt-4 flex flex-wrap items-baseline gap-x-3 text-[clamp(2.6rem,6vw,4.6rem)] tabular-nums" style={{ letterSpacing: '-0.04em', lineHeight: 1 }}>
+                  <span style={{ color: ACID }}>{shown.coarse}</span>
+                  <span className="text-[0.45em]" style={{ color: PALE, letterSpacing: '-0.01em' }}>and</span>
+                  <span>{shown.fine}</span>
+                  <span className="text-[0.45em]" style={{ color: PALE, letterSpacing: '-0.01em' }}>of 72</span>
+                </p>
+                <p style={{ margin: '14px 0 0', lineHeight: 1.55, maxWidth: '54ch', color: '#ededed' }}>
+                  Over {place.site} in {shown.year}, NASA’s vegetation record gave a usable look in {shown.coarse} of the 72 seasons, and Europe’s finer Sentinel-2 a clear one in{' '}
+                  {shown.fine}. The rest passed under cloud or between looks.
+                </p>
+                <p style={{ ...mono, fontSize: 10, color: PALE, margin: '12px 0 0', textTransform: 'none', letterSpacing: '0.02em', maxWidth: '64ch' }}>
+                  The limits: one {shown.coarseM} m square, one year, and a NASA record (MODIS MOD13Q1) that keeps a single best look per 16 days, so it cannot fill every five. It says
+                  nothing of other places or years.
+                </p>
+                <Link href={`${observatoryHref}#instrument`} className={under} style={{ ...mono, marginTop: 6 }}>
+                  The same five days, four answers <Arrow />
+                </Link>
+              </article>
+
+              {shown.frost && (
+                <article className="min-w-0 pt-5" style={{ borderTop: '1px solid #fff' }}>
+                  <p style={{ ...mono, color: PALE, margin: 0 }}>
+                    <span style={{ color: '#fff' }}>Interpreted</span> · seasons that average below freezing
+                  </p>
+                  <p className="m-0 mt-4 flex flex-wrap items-baseline gap-x-3 text-[clamp(2.6rem,6vw,4.6rem)] tabular-nums" style={{ letterSpacing: '-0.04em', lineHeight: 1 }}>
+                    <span>{shown.frost.then}</span>
+                    <span aria-hidden style={{ color: PALE }}>→</span>
+                    <span className="sr-only">down to</span>
+                    <span style={{ color: ACID }}>{shown.frost.now}</span>
+                  </p>
+                  <p style={{ margin: '14px 0 0', lineHeight: 1.55, maxWidth: '54ch', color: '#ededed' }}>
+                    {shown.frost.then === 1 ? 'One five-day season' : `${WORDS[shown.frost.then] ?? shown.frost.then} five-day seasons`} in {place.name} averaged below freezing over {shown.frost.base}. Over{' '}
+                    {shown.frost.recent}, {shown.frost.now === 0 ? 'none did' : `${shown.frost.now} did`}. Frost still comes, but the calendar can no longer count on it. A season that
+                    stops coming is kept and marked, never deleted.
+                  </p>
+                  <p style={{ ...mono, fontSize: 10, color: PALE, margin: '12px 0 0', textTransform: 'none', letterSpacing: '0.02em', maxWidth: '64ch' }}>
+                    The limits: our count from the {shown.frost.station} weather station’s daily record. An average over thirty years; it does not mean those days froze every year.
+                  </p>
+                  <Link href="/living-rhythms#memory" className={under} style={{ ...mono, marginTop: 6 }}>
+                    The seasons we are losing <Arrow />
+                  </Link>
+                </article>
+              )}
+            </div>
           </div>
         </section>
 
