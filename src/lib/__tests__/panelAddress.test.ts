@@ -27,6 +27,8 @@ describe('panel addresses on the Observatory', () => {
 
   it('turns down anything else', () => {
     expect(parseDetail(['nonsense'])).toBeNull();
+    // Words every object answers to are not views.
+    for (const word of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) expect(parseDetail([word])).toBeNull();
     expect(parseDetail(['panel', 'anode'])).toBeNull();
     expect(parseDetail(['taken-apart', 'not-a-part'])).toBeNull();
     expect(parseDetail(['panel', 'through-time', 'extra'])).toBeNull();

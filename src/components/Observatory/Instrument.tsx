@@ -221,6 +221,8 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
     if (!asked || asked === firstAsk.current) return;
     if (!asked.open) return closePanel();
     setOpen(true);
+    // The year wheel has no address of its own: leave it for the hall, or the panel asked for would stay hidden behind it.
+    setView((v) => (v === 'wheel' ? layout : v));
     setWalking(true);
     setArrived(true);
     setApart(asked.show === 'apart');
@@ -228,6 +230,8 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
     setDrawing(asked.show === 'drawing');
     setSel(asked.part);
     setTab(asked.tab);
+    // layout is read as it stands when the address changes; a change of layout alone must not re-apply the address.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asked, closePanel]);
   // The columns' contents are loaded the first time a panel is opened, and kept, so they can slide away and back.
   const [everOpen, setEverOpen] = useState(!embedded || !!asked?.open);

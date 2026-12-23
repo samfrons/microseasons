@@ -25,7 +25,8 @@ export interface PanelDetail {
 export const CLOSED: PanelDetail = { open: false, show: 'own', part: null, tab: 'season' };
 
 const WORD: Record<PanelShow, string> = { own: 'panel', drawing: 'drawing', apart: 'taken-apart', hall: 'in-the-hall' };
-const SHOW = Object.fromEntries(Object.entries(WORD).map(([k, v]) => [v, k])) as Record<string, PanelShow>;
+// A Map, not a plain object: an address word such as "constructor" must not be taken for a view.
+const SHOW = new Map(Object.entries(WORD).map(([k, v]) => [v, k as PanelShow]));
 const TIME = 'through-time';
 const PART_IDS = new Set(PARTS.map((p) => p.id));
 
@@ -42,7 +43,7 @@ export function detailSegments(d: PanelDetail): string[] {
 export function parseDetail(segments: string[] | undefined): PanelDetail | null {
   const s = [...(segments ?? [])];
   if (s.length === 0) return CLOSED;
-  const show = SHOW[s.shift() as string];
+  const show = SHOW.get(s.shift() as string);
   if (!show) return null;
   let part: string | null = null;
   if (show === 'apart' && s[0] && PART_IDS.has(s[0])) part = s.shift() as string;

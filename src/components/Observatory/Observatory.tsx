@@ -46,6 +46,9 @@ export function Observatory({ analysis, initialKo, initialDetail }: { analysis: 
   // What is open on the hall: told by the instrument as it changes, and sent back to it when Back or Forward moves the address.
   const [detail, setDetail] = useState<PanelDetail>(initialDetail ?? CLOSED);
   const [detailAsked, setDetailAsked] = useState<PanelDetail>(initialDetail ?? CLOSED);
+  // The instrument reports what is open when it first appears too. The same view again changes nothing,
+  // so the address is not rewritten while a place named in it (?place=kyoto) is still being fetched.
+  const reportDetail = useCallback((d: PanelDetail) => setDetail((was) => (detailSegments(was).join('/') === detailSegments(d).join('/') ? was : d)), []);
   const [notes, setNotes] = useState<Note[]>([]);
 
   // Open on the microseason that holds today's month and day.
@@ -93,7 +96,7 @@ export function Observatory({ analysis, initialKo, initialDetail }: { analysis: 
     const view = (d: PanelDetail) => detailSegments({ ...d, part: null }).join('/');
     const sameDetail = view(parseDetail(window.location.pathname.split('/').slice(3)) ?? CLOSED) === view(detail);
     if (sameDetail) window.history.replaceState(window.history.state, '', `${next}${window.location.hash}`);
-    else window.history.pushState(window.history.state, '', next);
+    else window.history.pushState(window.history.state, '', `${next}${window.location.hash}`);
   }, [ko, place, detail]);
 
   // Back and Forward: read the season and what is open from the address.
@@ -126,7 +129,7 @@ export function Observatory({ analysis, initialKo, initialDetail }: { analysis: 
   return (
     <div className="obs">
       {/* ── The opening: the hall, the records beside it and the long timeline, on one screen ── */}
-      <Instrument embedded ko={ko} onKo={setKo} place={place} onPlace={setPlace} written={written} detail={detailAsked} onDetail={setDetail} />
+      <Instrument embedded ko={ko} onKo={setKo} place={place} onPlace={setPlace} written={written} detail={detailAsked} onDetail={reportDetail} />
       <LongRead analysis={analysis} place={place} setPlace={setPlace} ko={ko} setKo={setKo} notes={notes} save={save} />
     </div>
   );
