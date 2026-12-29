@@ -45,6 +45,8 @@ export const common = {
       { part: 'Voltmeter', note: 'Reads the voltage across the resistor, once per microseason.' },
     ],
   },
+  /** The small words on an example season card. */
+  cardLabels: { number: 'Microseason {n}', school: 'Your school', begins: 'begins when', predict: 'we predict' },
   seasonCards: localSeasonExamples.map((e) => ({ name: e.name, signal: e.signal, prediction: e.prediction })),
 };
 

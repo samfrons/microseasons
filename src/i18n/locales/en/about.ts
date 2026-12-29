@@ -131,10 +131,6 @@ export const about = {
     title: 'Japan wrote seventy-two. Your school writes its own.',
     intro: 'A name, the sign that it has begun, and a prediction for the mud. These cards are examples of the worksheet, not a list to copy.',
     foldTitle: 'Three example cards',
-    number: 'Microseason {n}',
-    school: 'Your school',
-    begins: 'begins when',
-    predict: 'we predict',
   },
   jar: {
     kicker: 'The living part',

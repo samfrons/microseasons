@@ -140,10 +140,6 @@ export const about: AboutText = {
     title: 'Japan schrieb zweiundsiebzig. Ihre Schule schreibt ihre eigenen.',
     intro: 'Ein Name, das Zeichen, dass sie begonnen hat, und eine Vorhersage für den Schlamm. Diese Karten sind Beispiele für das Arbeitsblatt, keine Liste zum Abschreiben.',
     foldTitle: 'Drei Beispielkarten',
-    number: 'Jahreszeit {n}',
-    school: 'Ihre Schule',
-    begins: 'beginnt, wenn',
-    predict: 'wir sagen voraus',
   },
   jar: {
     kicker: 'Der lebendige Teil',

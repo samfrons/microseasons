@@ -483,20 +483,20 @@ export default function AboutPage({ params: { lang } }: Params) {
               {common.seasonCards.map((e, i) => (
                 <article key={e.name} className={`index-card min-w-0 ${tilt[i]} px-6 pb-7`}>
                   <div className="h-12 flex items-center justify-between label" style={{ color: 'var(--ink-3)' }}>
-                    <span>{fill(t.cards.number, { n: String(i + 1).padStart(2, '0') })}</span>
-                    <span>{t.cards.school}</span>
+                    <span>{fill(common.cardLabels.number, { n: String(i + 1).padStart(2, '0') })}</span>
+                    <span>{common.cardLabels.school}</span>
                   </div>
                   <div className="leading-[28px] pt-0">
                     <h3 className="serif italic text-[24px] leading-[28px] min-h-[56px]">{e.name}</h3>
                     <p className="mt-[28px] text-[15px] leading-[28px]">
                       <span className="mono text-[12px]" style={{ color: 'var(--ink-3)' }}>
-                        {t.cards.begins}{' '}
+                        {common.cardLabels.begins}{' '}
                       </span>
                       {e.signal}
                     </p>
                     <p className="text-[15px] leading-[28px]">
                       <span className="mono text-[12px]" style={{ color: 'var(--signal)' }}>
-                        {t.cards.predict}{' '}
+                        {common.cardLabels.predict}{' '}
                       </span>
                       {e.prediction}
                     </p>

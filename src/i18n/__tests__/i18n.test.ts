@@ -46,6 +46,8 @@ describe('German words', () => {
       if (de !== '') expect({ at, slots: slots(de as string) }).toEqual({ at, slots: slots(en) });
       return;
     }
+    // A number, or an empty value (a sensor idea with no study behind it), is the same in both.
+    if (en === null || typeof en !== 'object') return expect({ at, de }).toEqual({ at, de: en });
     if (Array.isArray(en)) expect((de as unknown[]).length).toBe(en.length);
     for (const k of Object.keys(en as object)) walk((en as Record<string, unknown>)[k], (de as Record<string, unknown>)[k], `${at}.${k}`);
   };
@@ -59,10 +61,10 @@ describe('German words', () => {
       expect({ id: d.id, f: figures(d.basis) }).toEqual({ id: d.id, f: figures(berlinSeasons[i].basis) });
     });
   });
-  test.each(['home', 'about', 'common'] as const)('%s keeps every figure, in German as in English', (page) => {
+  test.each(['home', 'about', 'common', 'classroom'] as const)('%s keeps every figure, in German as in English', (page) => {
     const figures = (s: string) => (s.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(',', '.')).sort();
     const pairs = (en: unknown, de: unknown, at: string): [string, string, string][] =>
-      typeof en === 'string' ? (de === '' || en === '' ? [] : [[at, en, de as string]]) : Object.keys(en as object).flatMap((k) => pairs((en as Record<string, unknown>)[k], (de as Record<string, unknown>)[k], `${at}.${k}`));
+      typeof en === 'string' ? (de === '' || en === '' ? [] : [[at, en, de as string]]) : en === null || typeof en !== 'object' ? [] : Object.keys(en as object).flatMap((k) => pairs((en as Record<string, unknown>)[k], (de as Record<string, unknown>)[k], `${at}.${k}`));
     for (const [at, en, de] of pairs(getDictionary('en')[page], getDictionary('de')[page], page)) expect({ at, f: figures(de) }).toEqual({ at, f: figures(en) });
   });
   test('all 72 traditional names and 24 terms are there', () => {

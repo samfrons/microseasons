@@ -44,6 +44,7 @@ export const common: CommonText = {
       { part: 'Spannungsmesser', note: 'Misst die Spannung am Widerstand, einmal in jeder Jahreszeit.' },
     ],
   },
+  cardLabels: { number: 'Jahreszeit {n}', school: 'Ihre Schule', begins: 'beginnt, wenn', predict: 'wir sagen voraus' },
   seasonCards: [
     { name: 'Erster Frost auf dem Sportplatz', signal: 'das Gras vor der ersten Stunde weiß ist', prediction: 'Unsere Zellen werden in der Kälte langsamer' },
     { name: 'Die Eiche am Tor treibt aus', signal: 'die Hälfte der Knospen offen ist', prediction: 'Der Schlamm wird wärmer, die Spannung steigt' },
