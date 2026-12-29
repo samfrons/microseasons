@@ -40,6 +40,7 @@ import {
   termPlan,
 } from '@/data/classroom';
 import { plates } from '@/data/plates';
+import { getDictionary } from '@/i18n/dictionary';
 
 const CONTACT = 'contact@microseasons.xyz';
 const PILOT_MAIL = `mailto:${CONTACT}?subject=${encodeURIComponent('Microseasons classroom pilot')}`;
@@ -174,7 +175,7 @@ export default function ClassroomPage() {
                 <span className="inline-block w-8 h-px" style={{ background: 'currentColor' }} />
                 The same cell as a drawing
               </p>
-              <MudCell />
+              <MudCell text={getDictionary('en').common.mudCell} />
             </Reveal>
             <Reveal delay={0.1} className="col-span-12 min-w-0 lg:col-span-5 lg:col-start-8 lg:self-center">
               <ol className="mb-8">

@@ -10,6 +10,7 @@ import { EnglishNote } from '@/i18n/EnglishNote';
 import type { Locale } from '@/i18n/config';
 import { chrome as de } from '@/i18n/locales/de/chrome';
 import { chrome as en } from '@/i18n/locales/en/chrome';
+import { fill } from '@/i18n/format';
 
 export function Container({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-[1400px] px-5 md:px-10 lg:px-14 ${className}`}>{children}</div>;
@@ -209,7 +210,7 @@ export function SiteFooter({ lang = 'en' }: { lang?: Locale } = {}) {
           <p className="col-span-12 md:col-span-4">七十二候 · Microseasons</p>
           <p className="col-span-12 md:col-span-8 md:text-right">
             {text.platesBefore} <em>Photographs of British Algae</em> {text.platesAfter}{' '}
-            <a className="link-u" href={plates.himanthalia.metUrl} title={plateCredit(plates.himanthalia)}>
+            <a className="link-u" href={plates.himanthalia.metUrl} title={lang === 'en' ? plateCredit(plates.himanthalia) : fill(text.plateCredit, { title: plates.himanthalia.title })}>
               {text.platesLink}
             </a>
             .

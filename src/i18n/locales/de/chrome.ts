@@ -47,6 +47,7 @@ export const chrome: Chrome = {
   footer: {
     line: 'Ein offener Almanach des lebendigen Bodens, geschrieben von den Orten, die ihn pflegen.',
     nav: 'Fußzeile',
+    plateCredit: '{title}. Anna Atkins, Cyanotypie, um 1853. The Metropolitan Museum of Art, gemeinfrei.',
     thisSite: 'Diese Website',
     classroom: 'Schule',
     lessons: 'Unterrichtsstunden',

@@ -48,6 +48,8 @@ export const chrome = {
   footer: {
     line: 'An open almanac of living ground, written by the places that keep it.',
     nav: 'Footer',
+    /** The hover note on the plate credit in the footer. */
+    plateCredit: '{title}. Anna Atkins, cyanotype, ca. 1853. The Metropolitan Museum of Art, public domain.',
     thisSite: 'This site',
     classroom: 'Classroom',
     lessons: 'Lessons',

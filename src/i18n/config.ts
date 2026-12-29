@@ -19,7 +19,7 @@ export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[
  * so, and /de/<page> sends the reader there. Add a page here once all its words
  * come from the dictionaries, and give the page `generateStaticParams = everyLocale`.
  */
-export const TRANSLATED_PAGES: readonly string[] = ['/', '/calendar'];
+export const TRANSLATED_PAGES: readonly string[] = ['/', '/about', '/calendar'];
 
 /** Where the language switch leads from a page that is English only: the German front page. */
 export const GERMAN_START = '/';

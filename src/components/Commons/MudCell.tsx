@@ -7,6 +7,8 @@
  * numbers match mudCellParts.
  */
 
+import type { CommonText } from '@/i18n/locales/en/common';
+
 const BONE = '#ffffff';
 const FAINT = '#b8b8b8';
 
@@ -38,14 +40,15 @@ const Callout = ({ x, y, n }: { x: number; y: number; n: number }) => (
   </g>
 );
 
-export function MudCell() {
+/** `text` gives the labels in the page's language. */
+export function MudCell({ text }: { text: CommonText['mudCell'] }) {
   const circuit = 'M360 441 H520 V330 l-10 -6 l20 -12 l-20 -12 l20 -12 l-20 -12 l20 -12 l-10 -6 V164 H360';
   return (
     <svg
       viewBox="-40 0 700 560"
       className="w-full h-auto"
       role="img"
-      aria-label="Cross-section of a mud cell: a lidded jar with water over mud, a cathode in the water, an anode buried in the mud, and a wire from the anode through a resistor to the cathode, with a voltmeter across the resistor."
+      aria-label={text.aria}
     >
       <defs>
         <pattern id="mc-felt" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -63,12 +66,19 @@ export function MudCell() {
       <g filter="url(#mc-rough)">
         {/* layer notes */}
         {[
-          { y: 40, t: 'air' },
-          { y: 158, t: 'water, with oxygen' },
-          { y: 380, t: 'mud, no oxygen' },
+          { y: 40, t: text.air },
+          { y: 158, t: text.water },
+          { y: 380, t: text.mud },
         ].map((l) => (
           <text key={l.t} x={116} y={l.y} className="mono" fontSize={11} fill={FAINT} textAnchor="end">
-            {l.t}
+            {/* A long label (German) breaks after its comma, so it stays inside the drawing. */}
+            {l.t.length > 20 && l.t.includes(', ')
+              ? l.t.split(', ').map((part, i, all) => (
+                  <tspan key={i} x={116} dy={i ? 14 : -7}>
+                    {part + (i < all.length - 1 ? ',' : '')}
+                  </tspan>
+                ))
+              : l.t}
           </text>
         ))}
 

@@ -9,13 +9,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { microseasons } from '@/data/microseasons';
 import { segmentIndexFor, wheelSegments } from '@/lib/yearWheel';
+import { fill } from '@/i18n/format';
+import type { CommonText } from '@/i18n/locales/en/common';
 
 const W = 1200;
 const TOP = 36;
 const BOT = 236;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH_DAYS = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const BASE = { spring: [107, 115, 73], summer: [169, 133, 56], autumn: [138, 74, 46], winter: [72, 89, 107] } as const;
 
 function rng(seed: number) {
@@ -23,9 +23,11 @@ function rng(seed: number) {
   return () => (s = (s * 9301 + 49297) % 233280) / 233280;
 }
 
-const fmt = (m: { month: number; day: number }) => `${m.day} ${MONTH_NAMES[m.month - 1].slice(0, 3)}`;
-
-export function CoreStrip() {
+/**
+ * `text` and `names` come from the page in its language (names: the 72 in order).
+ */
+export function CoreStrip({ text, names }: { text: CommonText['strata']; names?: string[] }) {
+  const fmt = (m: { month: number; day: number }) => fill(text.day, { d: m.day, m: text.months[m.month - 1] });
   const segs = useMemo(() => wheelSegments(), []);
   const [today, setToday] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
@@ -61,7 +63,7 @@ export function CoreStrip() {
         viewBox={`0 0 ${W} 280`}
         className="w-full h-auto touch-none"
         role="img"
-        aria-label="The 72 microseasons laid out as strata across one year, January to December."
+        aria-label={text.aria}
         onPointerLeave={() => setHover(null)}
       >
         <defs>
@@ -109,7 +111,7 @@ export function CoreStrip() {
           <g pointerEvents="none">
             <line x1={tx} x2={tx} y1={8} y2={BOT + 14} stroke="var(--signal)" strokeWidth={1.5} />
             <text x={tx + 6} y={18} className="mono" fontSize={12} fill="var(--signal)">
-              today
+              {text.today}
             </text>
           </g>
         )}
@@ -120,7 +122,7 @@ export function CoreStrip() {
             <g key={m} pointerEvents="none">
               <line x1={x} x2={x} y1={BOT + 14} y2={BOT + 22} stroke="var(--ink)" />
               <text x={x + 4} y={BOT + 36} className="mono" fontSize={12} fill="var(--ink-3)">
-                {MONTHS[m]}
+                {text.months[m]}
               </text>
             </g>
           );
@@ -129,9 +131,9 @@ export function CoreStrip() {
 
       <div className="mt-10 grid grid-cols-12 gap-x-6 gap-y-3 items-baseline min-h-[132px]" aria-live="polite">
         <p className="col-span-12 md:col-span-3 label" style={{ color: hover !== null && hover !== today ? 'var(--ink-3)' : 'var(--signal)' }}>
-          {ms ? `${hover !== null && hover !== today ? 'Kō' : 'Today, kō'} ${ms.id} of 72 · ${fmt(ms.startDate)} – ${fmt(ms.endDate)}` : 'Point at a stratum'}
+          {ms ? fill(hover !== null && hover !== today ? text.otherLabel : text.todayLabel, { id: ms.id, from: fmt(ms.startDate), to: fmt(ms.endDate) }) : text.point}
         </p>
-        <p className="col-span-12 md:col-span-6 display text-[clamp(2rem,3.6vw,3.2rem)]">{ms ? ms.nameEn : ' '}</p>
+        <p className="col-span-12 md:col-span-6 display text-[clamp(2rem,3.6vw,3.2rem)]">{ms ? (names?.[shown!] ?? ms.nameEn) : ' '}</p>
         <p className="col-span-12 md:col-span-3 serif text-[clamp(1.6rem,2.4vw,2.2rem)] md:text-right" lang="ja">
           {ms ? ms.nameJa : ' '}
         </p>
