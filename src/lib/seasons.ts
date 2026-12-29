@@ -4,6 +4,7 @@
  * has on the calendar page.
  */
 import { microseasons, type Microseason } from '@/data/microseasons';
+import type { Locale } from '@/i18n/config';
 
 /** Days from the middle of one microseason to the middle of the next. */
 export const KO_DAYS = 365.2422 / 72;
@@ -49,10 +50,15 @@ export function koOn(date: Date): number {
   return hit?.id ?? 1;
 }
 
-/** "7–11 Dec", or "28 Feb – 4 Mar" when it crosses a month. */
-export function dateRange(m: Microseason): string {
+const MONTHS_DE = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
+
+/** "7–11 Dec", or "28 Feb – 4 Mar" when it crosses a month; in German "7.–11. Dez." and "28. Feb. – 4. März". */
+export function dateRange(m: Microseason, lang: Locale = 'en'): string {
   const { startDate: s, endDate: e } = m;
-  return s.month === e.month ? `${s.day}–${e.day} ${MONTHS[s.month - 1]}` : `${s.day} ${MONTHS[s.month - 1]} – ${e.day} ${MONTHS[e.month - 1]}`;
+  const [months, dot] = lang === 'de' ? [MONTHS_DE, '.'] : [MONTHS, ''];
+  return s.month === e.month
+    ? `${s.day}${dot}–${e.day}${dot} ${months[s.month - 1]}`
+    : `${s.day}${dot} ${months[s.month - 1]} – ${e.day}${dot} ${months[e.month - 1]}`;
 }
 
 /** The short address of a microseason, e.g. "east-wind-melts-the-ice". */

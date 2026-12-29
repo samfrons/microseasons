@@ -8,12 +8,15 @@ import { signOut } from '@/components/Auth/session';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ACID, BLACK, INK, INK_2, LINE, monoLabel, navLabel } from '@/lib/design';
 
-import { groupHolds, isOutside, type NavGroup } from './links';
+import { EnglishNote } from '@/i18n/EnglishNote';
+import { useMenuText } from '@/i18n/LanguageProvider';
+import { fill } from '@/i18n/format';
+import { groupHolds, isOutside, type NavChild, type NavGroup } from './links';
 
 interface MobileMenuProps {
   groups: NavGroup[];
   /** The one action the menu singles out; it leads the list. */
-  make: { href: string; label: string };
+  make: NavChild;
   pathname: string;
   onClose: () => void;
   /** True for the moment the menu is sliding away. */
@@ -23,6 +26,7 @@ interface MobileMenuProps {
 export function MobileMenu({ groups, make, pathname, onClose, closing = false }: MobileMenuProps) {
   const { user, isInitialized, openAuthModal } = useAuthStore();
   const router = useRouter();
+  const text = useMenuText();
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // While the menu is open: Escape closes it, the page behind does not
@@ -52,7 +56,7 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
         id="site-menu"
         role="dialog"
         aria-modal="true"
-        aria-label="Site menu"
+        aria-label={text.siteMenu}
         className="obs-skin ms-menu-panel fixed top-0 right-0 bottom-0 z-50 w-[280px] max-w-full overflow-y-auto overscroll-contain xl:hidden"
         style={{ backgroundColor: '#fff', borderLeft: `1px solid ${LINE}` }}
       >
@@ -70,7 +74,7 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
               ref={closeRef}
               onClick={onClose}
               className="flex h-11 w-11 items-center justify-center"
-              aria-label="Close menu"
+              aria-label={text.close}
             >
               <svg
                 width="24"
@@ -88,7 +92,7 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
           </div>
 
           {/* Navigation Links */}
-          <nav className="flex-1" aria-label="Site">
+          <nav className="flex-1" aria-label={text.site}>
             <Link
               href={make.href}
               onClick={onClose}
@@ -96,7 +100,7 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
               style={{ ...navLabel, fontSize: 14, color: BLACK, backgroundColor: ACID, border: `1px solid ${INK}`, ['--i' as string]: 0 }}
               aria-current={pathname === make.href ? 'page' : undefined}
             >
-              {make.label}
+              {text.links[make.key]}
             </Link>
             <ul>
               {groups.map((group, index) => {
@@ -119,10 +123,10 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
                           marginLeft: -9,
                         }}
                       >
-                        {group.label}
+                        {text.links[group.key]}
                       </span>
                     </Link>
-                    <ul aria-label={`${group.label}: pages`}>
+                    <ul aria-label={fill(text.pagesOf, { group: text.links[group.key] })}>
                       {group.children.slice(1).map((c) => {
                         const cls = 'flex min-h-[44px] items-center pl-4 text-[15px]';
                         const style = { color: INK_2, lineHeight: 1.25 };
@@ -130,11 +134,13 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
                           <li key={c.href}>
                             {isOutside(c.href) ? (
                               <a href={c.href} className={cls} style={style}>
-                                {c.label}
+                                {text.links[c.key]}
+                                <EnglishNote href={c.href} />
                               </a>
                             ) : (
                               <Link href={c.href} onClick={onClose} className={cls} style={style} aria-current={pathname === c.href ? 'page' : undefined}>
-                                {c.label}
+                                {text.links[c.key]}
+                                <EnglishNote href={c.href} />
                               </Link>
                             )}
                           </li>
@@ -158,10 +164,10 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
                     {user.email}
                   </p>
                   <Link href="/account" onClick={onClose} className="flex min-h-[48px] items-center whitespace-nowrap border-b" style={{ ...navLabel, fontSize: 14, color: INK, borderColor: LINE }}>
-                    My calendars
+                    {text.myCalendars}
                   </Link>
                   <Link href="/generate" onClick={onClose} className="flex min-h-[48px] items-center whitespace-nowrap border-b" style={{ ...navLabel, fontSize: 14, color: INK, borderColor: LINE }}>
-                    Make a calendar
+                    {text.makeCalendar}
                   </Link>
                   <button
                     type="button"
@@ -174,7 +180,7 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
                       router.refresh();
                     }}
                   >
-                    Sign out
+                    {text.signOut}
                   </button>
                 </div>
               ) : (
@@ -187,7 +193,7 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
                   className="min-h-[44px] w-full whitespace-nowrap border py-3"
                   style={{ ...navLabel, color: INK, borderColor: INK, borderRadius: 999, backgroundColor: 'transparent' }}
                 >
-                  Sign in
+                  {text.signIn}
                 </button>
               )}
             </div>

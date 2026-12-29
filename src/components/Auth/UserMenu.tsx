@@ -6,6 +6,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ACID, BLACK, INK, INK_2, LINE, navLabel } from '@/lib/design';
+import { useMenuText } from '@/i18n/LanguageProvider';
+import { fill } from '@/i18n/format';
 import { signOut } from './session';
 
 /**
@@ -20,6 +22,7 @@ export function UserMenu({ dark = false }: { dark?: boolean } = {}) {
   const openAuthModal = useAuthStore((s) => s.openAuthModal);
   const router = useRouter();
   const pathname = usePathname();
+  const text = useMenuText();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -61,12 +64,12 @@ export function UserMenu({ dark = false }: { dark?: boolean } = {}) {
         className="inline-flex min-h-[44px] items-center whitespace-nowrap border px-4 transition-colors duration-200 hover:!bg-[#dfff3d] hover:!text-black"
         style={{ ...navLabel, color: ink, borderColor: ink, borderRadius: 999, backgroundColor: 'transparent' }}
       >
-        Sign in
+        {text.signIn}
       </button>
     );
   }
 
-  const email = user.email ?? 'Account';
+  const email = user.email ?? text.account;
   const item = 'flex min-h-[44px] w-full items-center whitespace-nowrap px-4 text-left hover:bg-[#f4f4f2]';
 
   return (
@@ -78,7 +81,7 @@ export function UserMenu({ dark = false }: { dark?: boolean } = {}) {
         aria-expanded={open}
         aria-controls={menuId}
         aria-haspopup="true"
-        aria-label={`Account menu for ${email}`}
+        aria-label={fill(text.accountFor, { email })}
         className="flex h-11 items-center gap-1.5 pl-1 pr-1"
         style={{ color: ink }}
       >
@@ -104,10 +107,10 @@ export function UserMenu({ dark = false }: { dark?: boolean } = {}) {
             {email}
           </p>
           <Link href="/account" onClick={() => close()} className={item} style={navLabel}>
-            My calendars
+            {text.myCalendars}
           </Link>
           <Link href="/generate" onClick={() => close()} className={item} style={navLabel}>
-            Make a calendar
+            {text.makeCalendar}
           </Link>
           <button
             type="button"
@@ -120,7 +123,7 @@ export function UserMenu({ dark = false }: { dark?: boolean } = {}) {
               router.refresh();
             }}
           >
-            Sign out
+            {text.signOut}
           </button>
         </div>
       )}
