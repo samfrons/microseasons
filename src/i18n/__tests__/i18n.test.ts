@@ -59,6 +59,12 @@ describe('German words', () => {
       expect({ id: d.id, f: figures(d.basis) }).toEqual({ id: d.id, f: figures(berlinSeasons[i].basis) });
     });
   });
+  test('the front page keeps every figure, in German as in English', () => {
+    const figures = (s: string) => (s.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(',', '.')).sort();
+    const pairs = (en: unknown, de: unknown, at: string): [string, string, string][] =>
+      typeof en === 'string' ? (de === '' || en === '' ? [] : [[at, en, de as string]]) : Object.keys(en as object).flatMap((k) => pairs((en as Record<string, unknown>)[k], (de as Record<string, unknown>)[k], `${at}.${k}`));
+    for (const [at, en, de] of pairs(getDictionary('en').home, getDictionary('de').home, 'home')) expect({ at, f: figures(de) }).toEqual({ at, f: figures(en) });
+  });
   test('all 72 traditional names and 24 terms are there', () => {
     expect(microseasonsDe).toHaveLength(microseasons.length);
     expect(Object.keys(SOLAR_TERM_DE)).toEqual(Object.keys(SOLAR_TERM_EN));

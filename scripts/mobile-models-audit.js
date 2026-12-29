@@ -19,6 +19,7 @@ const MODELS = [
   ['/installation', '#whole'],
   ['/', '#hall'],
   ['/', '#installation'],
+  ['/de', '#hall'],
   ['/observatory', '#hall'],
   ['/standing-calendar', '#model'],
   ['/inspiration', '#light-box'],

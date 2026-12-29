@@ -23,6 +23,10 @@ import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, LINE } from '@/lib/design';
 import { observatory } from '@/lib/observatory';
 import { koOn } from '@/lib/seasons';
 import { EXAMPLE_CALENDAR } from '@/data/exampleCalendar';
+import type { Locale } from '@/i18n/config';
+import { fill } from '@/i18n/format';
+import { EnglishNote } from '@/i18n/EnglishNote';
+import type { HomeText } from '@/i18n/locales/en/home';
 
 // The hall the page opens on: a still at once, the model over it when its code has arrived.
 const loadHall = () => import('@/components/Observatory/Hall');
@@ -33,7 +37,8 @@ const InstallationStages = dynamic(() => import('./InstallationStages'), { ssr: 
 export interface HomeSeason {
   id: number;
   slug: string;
-  nameEn: string;
+  /** The traditional name, in the page's language. */
+  name: string;
   nameJa: string;
   description: string;
   dates: string;
@@ -49,6 +54,9 @@ export interface HomeSeason {
 }
 
 interface Props {
+  lang: Locale;
+  /** Every word on the page, in its language (from the dictionaries, on the server). */
+  text: HomeText;
   seasons: HomeSeason[];
   /** The season holding the day the page was built; corrected on the reader's device. */
   initialKo: number;
@@ -75,15 +83,15 @@ const NIGHT = '#030303';
 const PALE = '#c9c9c9';
 
 /** The year as one row of 72 marks, each in the colour of its time of year, the one shown in acid. Starts at 4 February on the left. */
-function YearStrip({ seasons, ko, onPick }: { seasons: HomeSeason[]; ko: number; onPick: (ko: number) => void }) {
+function YearStrip({ seasons, ko, onPick, text }: { seasons: HomeSeason[]; ko: number; onPick: (ko: number) => void; text: HomeText['now'] }) {
   return (
-    <div role="group" aria-label="The year as 72 short seasons in a row. Choose one." className="flex w-full items-end" style={{ gap: 2, height: 44 }}>
+    <div role="group" aria-label={text.strip} className="flex w-full items-end" style={{ gap: 2, height: 44 }}>
       {seasons.map((x, i) => (
         <button
           key={x.id}
           type="button"
           onClick={() => onPick(x.id)}
-          aria-label={`Season ${x.id}, ${x.dates}`}
+          aria-label={fill(text.stripSeason, { id: x.id, dates: x.dates })}
           aria-pressed={i + 1 === ko}
           className="flex h-full min-w-0 flex-1 items-end"
           style={{ border: 0, padding: 0, background: 'transparent', cursor: 'pointer' }}
@@ -96,26 +104,15 @@ function YearStrip({ seasons, ko, onPick }: { seasons: HomeSeason[]; ko: number;
 }
 
 /** The year as a calendar sheet: 72 squares in rows of twelve, each in the colour of its time of year, the one shown in acid. Starts at 4 February, top left. */
-function YearSheet({ seasons, ko }: { seasons: HomeSeason[]; ko: number }) {
+function YearSheet({ seasons, ko, label }: { seasons: HomeSeason[]; ko: number; label: string }) {
   return (
-    <div role="img" aria-label={`The year as 72 microseasons in six rows of twelve; number ${ko} is marked`} style={{ display: 'grid', width: '100%', maxWidth: 260, gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', gap: 3 }}>
+    <div role="img" aria-label={label} style={{ display: 'grid', width: '100%', maxWidth: 260, gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', gap: 3 }}>
       {seasons.map((x, i) => (
         <span key={x.id} style={{ aspectRatio: '1', borderRadius: 2, background: i + 1 === ko ? ACID : x.colour, outline: i + 1 === ko ? `1.5px solid ${INK}` : undefined, outlineOffset: 1 }} />
       ))}
     </div>
   );
 }
-
-/** The four words the site uses for how far to trust a line. */
-const KINDS: [string, string][] = [
-  ['Recorded', 'a person or an instrument recorded it'],
-  ['Estimated', 'a model worked it out'],
-  ['Interpreted', 'we wrote it from the records'],
-  ['Proposed', 'designed, not built or tested'],
-];
-
-/** Small counts written as words at the start of a sentence. */
-const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', lineHeight: 1.6 };
 const Arrow = () => (
@@ -136,20 +133,14 @@ function Kind({ children, solid = false }: { children: ReactNode; solid?: boolea
 /** Whether a part of the project runs today (acid, solid) or is only designed (dashed). */
 function State({ live, children }: { live: boolean; children: ReactNode }) {
   return (
-    <span className="inline-block whitespace-nowrap rounded-full" style={{ ...mono, fontSize: 10, padding: '1px 8px', color: '#000', background: live ? ACID : 'transparent', border: live ? `1px solid ${ACID}` : `1px dashed ${INK}` }}>
+    <span className="inline-block max-w-full rounded-full" style={{ ...mono, fontSize: 10, padding: '1px 8px', color: '#000', background: live ? ACID : 'transparent', border: live ? `1px solid ${ACID}` : `1px dashed ${INK}` }}>
       {children}
     </span>
   );
 }
 
 /** The pages the five steps do not lead to. */
-const ALSO: [string, string][] = [
-  ['Overview of every part', '/overview'],
-  ['Sources and methods', '/methodology'],
-  ['A world out of sync', '/living-rhythms'],
-  ['Classroom programme', '/classroom'],
-  ['About the project', '/about'],
-];
+const ALSO = ['/overview', '/methodology', '/living-rhythms', '/classroom', '/about'];
 
 /**
  * Every other way the project can be looked at, each with a still: the 3D
@@ -157,16 +148,17 @@ const ALSO: [string, string][] = [
  * /inspiration and the installation page, not here. `at` is where the view
  * lives; a view inside the Observatory opens on the season being read.
  */
-const VIEWS: { img: string; kind: string; title: string; what: string; at: string; alt: string }[] = [
-  { img: '/images/models/table.jpg', kind: '3D model', title: 'One panel, built step by step', what: 'Assembled in the order it would be made.', at: '/installation#build', alt: 'One glass panel of green algae above an oak base' },
-  { img: '/images/models/panel-apart.jpg', kind: '3D model', title: 'One panel, taken apart', what: 'Every part, each with its material.', at: '/installation#parts', alt: 'The parts of one panel pulled apart in a line' },
-  { img: '/images/models/ring.jpg', kind: '3D model', title: 'Seventy-two in a ring', what: 'Each panel carrying a satellite picture of its own five days.', at: '/installation#whole', alt: 'Seventy-two panels hung in a ring' },
-  { img: '/images/models/standing-grid.jpg', kind: '3D model', title: 'The standing calendar', what: 'All 72 on one frame.', at: '/standing-calendar#model', alt: 'A grid of small glass panels on a steel stand' },
-  { img: 'field:', kind: '12 views', title: 'From orbit to a single cell', what: 'From an 11 km satellite square down to a microscope.', at: 'observatory:#scales', alt: 'The field seen from orbit' },
-  { img: '/images/observatory/decades/berlin-1985.jpg', kind: 'Satellite record', title: 'Forty years from orbit', what: 'The same place since 1985, beside its weather.', at: 'observatory:#time', alt: 'Berlin from orbit in 1985' },
+const VIEWS: { img: string; at: string }[] = [
+  { img: '/images/models/table.jpg', at: '/installation#build' },
+  { img: '/images/models/panel-apart.jpg', at: '/installation#parts' },
+  { img: '/images/models/ring.jpg', at: '/installation#whole' },
+  { img: '/images/models/standing-grid.jpg', at: '/standing-calendar#model' },
+  { img: 'field:', at: 'observatory:#scales' },
+  { img: '/images/observatory/decades/berlin-1985.jpg', at: 'observatory:#time' },
 ];
 
-export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props) {
+export function Home({ lang, text, seasons, initialKo, place, field, fieldKm, shown }: Props) {
+  const t = text;
   const [ko, setKo] = useState(initialKo);
   const [todayKo, setTodayKo] = useState(initialKo);
   // The page may have been built on another day: settle on the season that holds the reader's own date.
@@ -181,94 +173,78 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
   const observatoryHref = `/observatory/${s.slug}`;
   const sectionTitle = 'text-[clamp(1.9rem,3.6vw,3.2rem)]';
   const titleStyle: CSSProperties = { fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.02, margin: '10px 0 0' };
-  const dayOf = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const dayOf = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
   const wrap = 'mx-auto w-full max-w-[1400px] px-5 md:px-10 lg:px-14';
-  const round: CSSProperties = { ...mono, fontSize: 12, minHeight: 48, borderRadius: 999, padding: '0 22px', display: 'inline-flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap', border: `1px solid ${INK}`, color: INK };
+  // Long labels (German) wrap on a narrow phone rather than run off the screen.
+  const round: CSSProperties = { ...mono, fontSize: 12, minHeight: 48, maxWidth: '100%', borderRadius: 999, padding: '8px 22px', display: 'inline-flex', alignItems: 'center', gap: 10, whiteSpace: 'normal', border: `1px solid ${INK}`, color: INK };
   const arrowButton: CSSProperties = { width: 44, height: 44, borderRadius: 999, border: `1px solid ${INK}`, background: '#fff', color: INK, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' };
   const under = 'inline-flex min-h-[44px] items-center gap-2 underline underline-offset-4';
 
   /** The whole idea in five steps: the word for the step, the part of the project that does it, its picture and where it stands. */
+  const st = t.idea.steps;
   const steps: { word: string; part: string; line: string; live: boolean; state: string; href: string; cta: string; ground: string; pic: ReactNode }[] = [
     {
-      word: 'Rhythm',
-      part: 'The calendar',
-      line: 'An old Japanese calendar cuts the year into 72 seasons of about five days. That is the pace: short enough to notice a change.',
+      ...st.rhythm,
       live: true,
-      state: 'Live',
       href: '/calendar',
-      cta: 'All 72 seasons',
       ground: '#f4f4f2',
       pic: (
         <div className="flex h-full items-center justify-center p-4">
-          <YearSheet seasons={seasons} ko={ko} />
+          <YearSheet seasons={seasons} ko={ko} label={fill(t.now.sheet, { id: ko })} />
         </div>
       ),
     },
     {
-      word: 'Evidence',
-      part: 'The Observatory',
-      line: 'For each five days at one real place: what satellites and weather models report, what people saw, and what nobody saw.',
+      ...st.evidence,
       live: true,
-      state: 'Live · open source',
       href: observatoryHref,
-      cta: 'Open the Observatory',
       ground: '#0b0b0b',
       pic: (
         <div className="grid h-full grid-cols-2 grid-rows-2 gap-px">
           {field.slice(0, 4).map((f) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={f.day} src={f.src} alt={`${place.site} from orbit on ${dayOf(f.day)}`} width={480} height={480} loading="lazy" decoding="async" className="h-full min-h-0 w-full object-cover" />
+            <img key={f.day} src={f.src} alt={fill(t.idea.fieldAlt, { site: place.site, day: dayOf(f.day) })} width={480} height={480} loading="lazy" decoding="async" className="h-full min-h-0 w-full object-cover" />
           ))}
         </div>
       ),
     },
     {
-      word: 'Name',
-      part: `${place.name}’s 72 seasons`,
-      line: 'From those records each five days gets a name of its own, set beside the Japanese one. A reading of one year, not a rule.',
+      ...st.name,
+      part: fill(st.name.part, { place: place.name }),
+      cta: fill(st.name.cta, { place: place.name }),
       live: true,
-      state: 'Live',
       href: `/calendar#${s.slug}`,
-      cta: `The ${place.name} names`,
       ground: '#fff',
       pic: (
         <div className="flex h-full flex-col justify-center gap-1.5 p-3 lg:p-4">
-          <span lang="ja" className="hidden text-[15px] lg:block" style={{ color: INK_2, textDecoration: 'line-through', textDecorationThickness: 1 }}>
-            {s.nameJa} {s.nameEn}
+          <span lang="ja" className="hidden text-[15px] xl:block" style={{ color: INK_2, textDecoration: 'line-through', textDecorationThickness: 1 }}>
+            {s.nameJa} {s.name}
           </span>
-          <span className="text-[clamp(1rem,1.6vw,1.5rem)]" style={{ letterSpacing: '-0.02em', lineHeight: 1.1 }}>
+          <span className="text-[13px] sm:text-[clamp(1rem,1.6vw,1.5rem)]" style={{ letterSpacing: '-0.02em', lineHeight: 1.1 }}>
             {s.local.name}
           </span>
-          <span style={{ ...mono, fontSize: 10, color: INK_2 }}>{s.dates}</span>
+          <span className="whitespace-nowrap" style={{ ...mono, fontSize: 10, color: INK_2 }}>{s.dates}</span>
         </div>
       ),
     },
     {
-      word: 'Body',
-      part: 'The living installation',
-      line: 'Seventy-two glass panels of algae over mud, one for each season, so the year can be stood in front of.',
+      ...st.body,
       live: false,
-      state: 'Designed, not built',
       href: '#installation',
-      cta: 'See the design',
       ground: '#0b0b0b',
       // eslint-disable-next-line @next/next/no-img-element
-      pic: <img src="/images/models/ring.jpg" alt="Glass panels of algae over mud hung in a ring in a dark room" width={680} height={681} loading="lazy" decoding="async" className="h-full w-full object-cover" />,
+      pic: <img src="/images/models/ring.jpg" alt={st.body.alt} width={680} height={681} loading="lazy" decoding="async" className="h-full w-full object-cover" />,
     },
     {
-      word: 'Yours',
-      part: 'Make my calendar',
-      line: 'Name any town. The same method reads ten years of its records and writes its 72 seasons for you to correct.',
+      ...st.yours,
       live: true,
-      state: 'Live',
       href: '/generate',
-      cta: 'Make a calendar',
       ground: ACID,
       pic: (
         <div className="flex h-full flex-col justify-center gap-1 p-3 lg:p-4">
-          <span className="hidden lg:block" style={{ ...mono, fontSize: 10 }}>{EXAMPLE_CALENDAR.place}</span>
+          <span className="hidden xl:block" style={{ ...mono, fontSize: 10 }}>{EXAMPLE_CALENDAR.place}</span>
           {EXAMPLE_CALENDAR.rows.slice(1, 3).map((r, i) => (
-            <span key={r.name} className={`text-[clamp(0.95rem,1.3vw,1.2rem)] ${i ? 'hidden border-t lg:block' : 'border-t-0 lg:border-t'}`} style={{ letterSpacing: '-0.02em', lineHeight: 1.15, borderTopColor: '#000', borderTopStyle: 'solid', paddingTop: 6, marginTop: 4 }}>
+            <span key={r.name} lang="en" className={`text-[clamp(0.95rem,1.3vw,1.2rem)] ${i ? 'hidden border-t xl:block' : 'border-t-0 xl:border-t'}`} style={{ letterSpacing: '-0.02em', lineHeight: 1.15, borderTopColor: '#000', borderTopStyle: 'solid', paddingTop: 6, marginTop: 4 }}>
               {r.name}
             </span>
           ))}
@@ -283,20 +259,20 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
         {/* ── The opening: what this is, beside the hall of 72 panels ── */}
         <header className="grid min-h-[100svh] grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[minmax(0,1fr)_auto]" style={{ background: NIGHT, color: '#fff' }}>
           <div data-hero-top className="min-w-0 px-5 pb-6 pt-24 md:px-10 md:pt-28 lg:col-start-1 lg:row-start-1 lg:pb-8 lg:pl-14 lg:pr-0 lg:pt-36">
-            <p style={{ ...mono, color: PALE, margin: 0 }}>Microseasons · a calendar of 72 seasons</p>
+            <p style={{ ...mono, color: PALE, margin: 0 }}>{t.hero.eyebrow}</p>
             <h1 className="text-[clamp(2.5rem,5.2vw,4.9rem)]" style={{ fontWeight: 400, letterSpacing: '-0.04em', lineHeight: 0.98, margin: '12px 0 0', maxWidth: '11ch' }}>
-              The year in 72 short seasons.
+              {t.hero.title}
             </h1>
             <p className="text-[clamp(1.05rem,1.45vw,1.3rem)]" style={{ margin: '20px 0 0', lineHeight: 1.45, maxWidth: '40ch', color: '#ededed' }}>
-              Japan’s old calendar names a new season about every five days. This project names the same days again for one field in {place.name}, sets each name beside what
-              satellites and passers-by recorded there, and imagines the year as a room of 72 living panels.
+              {fill(t.hero.intro, { place: place.name })}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link href="/generate" className="transition-colors hover:bg-white" style={{ ...round, background: ACID, color: '#000', border: `1px solid ${ACID}` }}>
-                Make a calendar for my town <Arrow />
+                {t.hero.make}
+                <EnglishNote href="/generate" /> <Arrow />
               </Link>
               <a href="#idea" className="transition-colors hover:bg-white hover:text-black" style={{ ...round, color: '#fff', border: '1px solid #fff' }}>
-                The idea in five steps
+                {t.hero.idea}
               </a>
             </div>
           </div>
@@ -306,7 +282,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
               preload={loadHall}
               priority
               poster="/images/models/hall.jpg"
-              alt="A dark hall with 72 glass panels hung in three rings, each a cell of algae above patterned mud, with visitors standing among them"
+              alt={t.hero.hallAlt}
               style={{ position: 'absolute', inset: 0 }}
             >
               {(api) => <Hall {...api} place={observatory.places[place.key]} ko={ko} mode="all" written={[]} walking={false} layout="rings" onPick={setKo} />}
@@ -316,7 +292,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
             <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-7 lg:hidden" style={{ background: `linear-gradient(to bottom, ${NIGHT}, rgba(3,3,3,0))` }} />
             <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-7 lg:hidden" style={{ background: `linear-gradient(to top, ${NIGHT}, rgba(3,3,3,0))` }} />
             <p className="pointer-events-none absolute bottom-3 right-3 m-0 max-w-[calc(100%-24px)] rounded-full px-3 py-1.5 lg:bottom-6 lg:right-6" style={{ ...mono, fontSize: 9.5, background: 'rgba(0,0,0,0.7)', border: '1px solid #fff', color: '#fff' }}>
-              3D model of a design · not built
+              {t.hero.notBuilt}
             </p>
           </div>
 
@@ -324,14 +300,14 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
             <a href="#now" className="group grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 pt-4" style={{ borderTop: '1px solid #4a4a4a', maxWidth: 520 }}>
               <span className="min-w-0">
                 <span className="block" style={{ ...mono, color: PALE }}>
-                  {isToday ? 'Today · ' : ''}
-                  {s.dates} · season {s.id} of 72
+                  {isToday ? t.today : ''}
+                  {fill(t.seasonOf, { dates: s.dates, id: s.id })}
                 </span>
                 <span className="mt-1 block text-[clamp(1.25rem,1.9vw,1.7rem)] underline-offset-4 group-hover:underline" style={{ letterSpacing: '-0.02em', lineHeight: 1.15 }}>
                   {s.local.name}
                 </span>
                 <span className="mt-1 block text-[14px]" style={{ color: PALE, lineHeight: 1.4 }}>
-                  In Japan: <span lang="ja">{s.nameJa}</span> {s.nameEn}
+                  {t.hero.inJapan} <span lang="ja">{s.nameJa}</span> {s.name}
                 </span>
               </span>
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-full" style={{ border: '1px solid #fff', transform: 'rotate(90deg)' }}>
@@ -345,21 +321,21 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
         <section id="now" aria-labelledby="these-days" className={`${wrap} scroll-mt-20 py-12 md:py-16`}>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <h2 id="these-days" style={{ ...mono, margin: 0 }}>
-              {isToday ? 'Today · ' : ''}
-              {s.dates} · season {s.id} of 72
+              {isToday ? t.today : ''}
+              {fill(t.seasonOf, { dates: s.dates, id: s.id })}
             </h2>
             <div className="flex items-center gap-2">
               {!isToday && (
                 <button type="button" onClick={() => setKo(todayKo)} style={{ ...mono, minHeight: 44, padding: '0 14px', borderRadius: 999, border: `1px solid ${INK}`, background: ACID, color: '#000', cursor: 'pointer' }}>
-                  Today
+                  {t.now.todayButton}
                 </button>
               )}
-              <button type="button" onClick={() => step(-1)} aria-label="The five days before" style={arrowButton}>
+              <button type="button" onClick={() => step(-1)} aria-label={t.now.before} style={arrowButton}>
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                   <path d="M14 8H3M7 4L3 8l4 4" fill="none" stroke="currentColor" strokeWidth="1.4" />
                 </svg>
               </button>
-              <button type="button" onClick={() => step(1)} aria-label="The five days after" style={arrowButton}>
+              <button type="button" onClick={() => step(1)} aria-label={t.now.after} style={arrowButton}>
                 <Arrow />
               </button>
             </div>
@@ -367,7 +343,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
           <div className="mt-4 grid min-w-0 gap-3 md:grid-cols-2" aria-live="polite">
             <article className="min-w-0 rounded-2xl p-5 md:p-7" style={{ border: `1px solid ${INK}` }}>
               <div className="flex items-start justify-between gap-3">
-                <Kind solid>Japan · traditional</Kind>
+                <Kind solid>{t.now.japan}</Kind>
                 {/* The season's own mark: one line drawing for each of the 72, the same one its panel carries */}
                 <SeasonMark id={s.id} size={64} style={{ flexShrink: 0, marginTop: -4 }} />
               </div>
@@ -375,14 +351,14 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
                 {s.nameJa}
               </p>
               <h3 className="text-[clamp(1.35rem,2vw,1.8rem)]" style={{ fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.15, margin: '12px 0 0' }}>
-                {s.nameEn}
+                {s.name}
               </h3>
               <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.55, maxWidth: '52ch' }}>
-                <span style={{ ...mono, fontSize: 10, color: INK }}>Something to look for: </span>
+                <span style={{ ...mono, fontSize: 10, color: INK }}>{t.now.lookFor}</span>
                 {s.description}.
               </p>
               <p style={{ ...mono, fontSize: 10, color: INK_2, margin: '14px 0 0', textTransform: 'none', letterSpacing: '0.02em' }}>
-                Written for Japan centuries ago. {s.term}, one of 24 solar terms.
+                {fill(t.now.writtenFor, { term: s.term })}
               </p>
             </article>
             <article className="min-w-0 rounded-2xl p-5 md:p-7" style={{ border: `1px solid ${INK}`, background: '#f4f4f2' }}>
@@ -394,19 +370,21 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
               </h3>
               <p style={{ margin: '12px 0 0', lineHeight: 1.55, maxWidth: '52ch' }}>{s.local.line}</p>
               <p style={{ ...mono, fontSize: 10, color: INK_2, margin: '14px 0 0', textTransform: 'none', letterSpacing: '0.02em' }}>
-                <span style={{ color: INK }}>Interpreted</span> from the records of these days in {s.seenYear}: {s.local.basis}.
+                <span style={{ color: INK }}>{t.now.interpreted}</span>
+                {fill(t.now.fromRecords, { year: s.seenYear, basis: s.local.basis })}
               </p>
             </article>
           </div>
           <div className="mt-4">
-            <YearStrip seasons={seasons} ko={ko} onPick={setKo} />
+            <YearStrip seasons={seasons} ko={ko} onPick={setKo} text={t.now} />
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-6">
             <Link href={observatoryHref} className={under} style={mono}>
-              The records for these days <Arrow />
+              {t.now.records}
+              <EnglishNote href={observatoryHref} /> <Arrow />
             </Link>
             <Link href={`/calendar#${s.slug}`} className={under} style={mono}>
-              All 72 seasons <Arrow />
+              {t.now.all72} <Arrow />
             </Link>
           </div>
         </section>
@@ -414,60 +392,60 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
         {/* ── Why it matters, in three findings: what a season is, what the satellites saw of it, and what has stopped coming ── */}
         <section id="shown" aria-labelledby="shown-title" className="scroll-mt-16" style={{ background: NIGHT, color: '#fff' }}>
           <div className={`${wrap} py-16 md:py-24`}>
-            <p style={{ ...mono, color: PALE, margin: 0 }}>Why keep such a calendar</p>
+            <p style={{ ...mono, color: PALE, margin: 0 }}>{t.shown.eyebrow}</p>
             <h2 id="shown-title" className={sectionTitle} style={{ ...titleStyle, maxWidth: '16ch' }}>
-              A season is a meeting.
+              {t.shown.title}
             </h2>
             <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '58ch', color: '#ededed' }}>
-              A flower is in season when its bee is flying. A nest is in season when the caterpillars are fat. Warming moves the two sides by different amounts, so each still
-              happens but the meeting may not. Five days is short enough to see that, and short enough to show what our instruments miss.
+              {t.shown.intro}
             </p>
 
             <div className="mt-10 grid min-w-0 gap-x-10 gap-y-10 lg:grid-cols-2">
               <article className="min-w-0 pt-5" style={{ borderTop: '1px solid #fff' }}>
                 <p style={{ ...mono, color: PALE, margin: 0 }}>
-                  <span style={{ color: '#fff' }}>Recorded</span> · how much of a season a satellite sees
+                  <span style={{ color: '#fff' }}>{t.shown.recorded}</span>
+                  {t.shown.satelliteKicker}
                 </p>
                 <p className="m-0 mt-4 flex flex-wrap items-baseline gap-x-3 text-[clamp(2.6rem,6vw,4.6rem)] tabular-nums" style={{ letterSpacing: '-0.04em', lineHeight: 1 }}>
                   <span style={{ color: ACID }}>{shown.coarse}</span>
-                  <span className="text-[0.45em]" style={{ color: PALE, letterSpacing: '-0.01em' }}>and</span>
+                  <span className="text-[0.45em]" style={{ color: PALE, letterSpacing: '-0.01em' }}>{t.shown.and}</span>
                   <span>{shown.fine}</span>
-                  <span className="text-[0.45em]" style={{ color: PALE, letterSpacing: '-0.01em' }}>of 72</span>
+                  <span className="text-[0.45em]" style={{ color: PALE, letterSpacing: '-0.01em' }}>{t.shown.of72}</span>
                 </p>
                 <p style={{ margin: '14px 0 0', lineHeight: 1.55, maxWidth: '54ch', color: '#ededed' }}>
-                  Over {place.site} in {shown.year}, NASA’s vegetation record gave a usable look in {shown.coarse} of the 72 seasons, and Europe’s finer Sentinel-2 a clear one in{' '}
-                  {shown.fine}. The rest passed under cloud or between looks.
+                  {fill(t.shown.satellite, { site: place.site, year: shown.year, coarse: shown.coarse, fine: shown.fine })}
                 </p>
                 <p style={{ ...mono, fontSize: 10, color: PALE, margin: '12px 0 0', textTransform: 'none', letterSpacing: '0.02em', maxWidth: '64ch' }}>
-                  The limits: one {shown.coarseM} m square, one year, and a NASA record (MODIS MOD13Q1) that keeps a single best look per 16 days, so it cannot fill every five. It says
-                  nothing of other places or years.
+                  {fill(t.shown.satelliteLimits, { m: shown.coarseM })}
                 </p>
                 <Link href={`${observatoryHref}#instrument`} className={under} style={{ ...mono, marginTop: 6 }}>
-                  The same five days, four answers <Arrow />
+                  {t.shown.fourAnswers}
+                  <EnglishNote href={observatoryHref} /> <Arrow />
                 </Link>
               </article>
 
               {shown.frost && (
                 <article className="min-w-0 pt-5" style={{ borderTop: '1px solid #fff' }}>
                   <p style={{ ...mono, color: PALE, margin: 0 }}>
-                    <span style={{ color: '#fff' }}>Interpreted</span> · seasons that average below freezing
+                    <span style={{ color: '#fff' }}>{t.shown.interpreted}</span>
+                    {t.shown.frostKicker}
                   </p>
                   <p className="m-0 mt-4 flex flex-wrap items-baseline gap-x-3 text-[clamp(2.6rem,6vw,4.6rem)] tabular-nums" style={{ letterSpacing: '-0.04em', lineHeight: 1 }}>
                     <span>{shown.frost.then}</span>
                     <span aria-hidden style={{ color: PALE }}>→</span>
-                    <span className="sr-only">down to</span>
+                    <span className="sr-only">{t.shown.downTo}</span>
                     <span style={{ color: ACID }}>{shown.frost.now}</span>
                   </p>
                   <p style={{ margin: '14px 0 0', lineHeight: 1.55, maxWidth: '54ch', color: '#ededed' }}>
-                    {shown.frost.then === 1 ? 'One five-day season' : `${WORDS[shown.frost.then] ?? shown.frost.then} five-day seasons`} in {place.name} averaged below freezing over {shown.frost.base}. Over{' '}
-                    {shown.frost.recent}, {shown.frost.now === 0 ? 'none did' : `${shown.frost.now} did`}. Frost still comes, but the calendar can no longer count on it. A season that
-                    stops coming is kept and marked, never deleted.
+                    {fill(shown.frost.then === 1 ? t.shown.frostOne : t.shown.frostMany, { count: t.shown.words[shown.frost.then] ?? shown.frost.then, place: place.name, base: shown.frost.base })}{' '}
+                    {fill(shown.frost.now === 0 ? t.shown.frostNowNone : t.shown.frostNowSome, { recent: shown.frost.recent, now: shown.frost.now })} {t.shown.frostAfter}
                   </p>
                   <p style={{ ...mono, fontSize: 10, color: PALE, margin: '12px 0 0', textTransform: 'none', letterSpacing: '0.02em', maxWidth: '64ch' }}>
-                    The limits: our count from the {shown.frost.station} weather station’s daily record. An average over thirty years; it does not mean those days froze every year.
+                    {fill(t.shown.frostLimits, { station: shown.frost.station })}
                   </p>
                   <Link href="/living-rhythms#memory" className={under} style={{ ...mono, marginTop: 6 }}>
-                    The seasons we are losing <Arrow />
+                    {t.shown.losing}
+                    <EnglishNote href="/living-rhythms" /> <Arrow />
                   </Link>
                 </article>
               )}
@@ -478,13 +456,12 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
         {/* ── The whole idea, as five steps with a picture each ── */}
         <section id="idea" aria-labelledby="idea-title" className="scroll-mt-16" style={{ background: '#f4f4f2', borderTop: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
           <div className={`${wrap} py-16 md:py-24`}>
-            <p style={{ ...mono, color: INK_2, margin: 0 }}>The idea in five steps</p>
+            <p style={{ ...mono, color: INK_2, margin: 0 }}>{t.idea.eyebrow}</p>
             <h2 id="idea-title" className={sectionTitle} style={{ ...titleStyle, maxWidth: '20ch' }}>
-              Every five days, ask one place what changed.
+              {t.idea.title}
             </h2>
             <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '58ch' }}>
-              A calendar is a habit of paying attention. This one borrows an old rhythm, checks it against open records, gives the days a local name, and proposes a living object to
-              hold them. Then it hands you the method.
+              {t.idea.intro}
             </p>
 
             <ol className="mt-10 grid gap-x-4 gap-y-0 lg:grid-cols-5 lg:gap-x-5" style={{ listStyle: 'none', padding: 0 }}>
@@ -514,7 +491,8 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
                         {x.line}
                       </span>
                       <span className="mt-auto inline-flex min-h-[44px] items-center gap-2 pt-1 underline underline-offset-4 group-hover:no-underline" style={mono}>
-                        {x.cta} <Arrow />
+                        {x.cta}
+                        <EnglishNote href={x.href} /> <Arrow />
                       </span>
                     </span>
                   </Link>
@@ -522,11 +500,11 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
               ))}
             </ol>
 
-            <dl className="mt-8 flex flex-wrap gap-x-6 gap-y-2 pt-5" style={{ borderTop: `1px solid ${INK}` }} aria-label="The four words this site uses for how far to trust a line">
+            <dl className="mt-8 flex flex-wrap gap-x-6 gap-y-2 pt-5" style={{ borderTop: `1px solid ${INK}` }} aria-label={t.idea.kindsLabel}>
               <div className="w-full" style={{ ...mono, color: INK_2 }}>
-                Every line on this site says which of four things it is
+                {t.idea.kindsTitle}
               </div>
-              {KINDS.map(([k, what]) => (
+              {t.idea.kinds.map(([k, what]) => (
                 <div key={k} className="flex flex-wrap items-baseline gap-x-2">
                   <dt style={{ ...mono, fontSize: 10 }}>{k}</dt>
                   <dd className="m-0 text-[14px]" style={{ color: INK_2 }}>
@@ -540,10 +518,11 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
 
         {/* ── The installation, at three sizes; the engineering is on its own page ── */}
         <section id="installation" aria-labelledby="installation-title" className="scroll-mt-20">
-          <InstallationStages place={place.key} ko={ko} />
+          <InstallationStages place={place.key} ko={ko} text={t.installation} />
           <div className={`${wrap} flex flex-wrap items-center gap-x-8 pb-14 md:pb-20`}>
             <Link href="/installation" className={under} style={mono}>
-              What the installation would be <Arrow />
+              {t.installation.more}
+              <EnglishNote href="/installation" /> <Arrow />
             </Link>
           </div>
         </section>
@@ -551,28 +530,27 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
         {/* ── What the Berlin names rest on: the ground from orbit, and sightings people recorded ── */}
         <section aria-labelledby="two-ways" style={{ background: '#f4f4f2', borderTop: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
           <div className={`${wrap} py-16 md:py-24`}>
-            <p style={{ ...mono, color: INK_2, margin: 0 }}>The evidence · season {s.id} · {s.dates}</p>
+            <p style={{ ...mono, color: INK_2, margin: 0 }}>{fill(t.evidence.eyebrow, { id: s.id, dates: s.dates })}</p>
             <h2 id="two-ways" className={sectionTitle} style={{ ...titleStyle, maxWidth: '22ch' }}>
-              One year of records at one real place.
+              {t.evidence.title}
             </h2>
             <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '60ch' }}>
-              Each {place.name} name is written from what people recorded within {place.radiusKm} km of {place.site} in those five days, and from the weather a model gives for them. It is not a
-              rule for every year.
+              {fill(t.evidence.intro, { place: place.name, km: place.radiusKm, site: place.site })}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-2">
-              <Kind solid>Recorded</Kind>
+              <Kind solid>{t.evidence.recorded}</Kind>
               <span id="field" style={{ ...mono, color: INK_2 }}>
-                {place.site} from orbit, {field.length} times in {field[0]?.day.slice(0, 4)} · ESA Sentinel-2, true colour, {fieldKm.toFixed(1)} km across
+                {fill(t.evidence.field, { site: place.site, n: field.length, year: field[0]?.day.slice(0, 4) ?? '', km: lang === 'de' ? fieldKm.toFixed(1).replace('.', ',') : fieldKm.toFixed(1) })}
               </span>
             </div>
             <ol className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4" style={{ listStyle: 'none', padding: 0 }}>
               {field.map((f) => (
                 <li key={f.day} className="min-w-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={f.src} alt={`${place.site} from orbit on ${dayOf(f.day)}`} width={480} height={480} loading="lazy" decoding="async" className="aspect-square h-auto w-full rounded-xl object-cover" />
+                  <img src={f.src} alt={fill(t.idea.fieldAlt, { site: place.site, day: dayOf(f.day) })} width={480} height={480} loading="lazy" decoding="async" className="aspect-square h-auto w-full rounded-xl object-cover" />
                   <p style={{ ...mono, margin: '10px 0 0' }}>{dayOf(f.day)}</p>
-                  <p style={{ ...mono, fontSize: 10, margin: 0, color: INK_2 }}>{f.cloud}% cloud over the scene</p>
+                  <p style={{ ...mono, fontSize: 10, margin: 0, color: INK_2 }}>{fill(t.evidence.cloud, { n: f.cloud })}</p>
                 </li>
               ))}
             </ol>
@@ -581,30 +559,32 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
               {s.species > 0 && s.sighting ? (
                 <>
                   <p className="m-0 text-[clamp(2.2rem,4vw,3.4rem)] tabular-nums" style={{ lineHeight: 1 }}>
-                    {s.species} species
+                    {fill(t.evidence.species, { n: s.species })}
                   </p>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Kind solid>Recorded</Kind>
-                      <Kind>Near {place.name}</Kind>
+                      <Kind solid>{t.evidence.recorded}</Kind>
+                      <Kind>{fill(t.evidence.near, { place: place.name })}</Kind>
                     </div>
                     <h3 className="text-[clamp(1.3rem,2vw,1.7rem)]" style={{ fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.15, margin: '10px 0 0' }}>
-                      Seen most often: {s.sighting.name}
+                      {fill(t.evidence.seenMost, { name: s.sighting.name })}
                     </h3>
                     <p style={{ margin: '8px 0 0', color: INK_2, lineHeight: 1.6, maxWidth: '64ch' }}>
-                      Within {place.radiusKm} km of our {place.name} site, in these days of {s.seenYear}. <i>{s.sighting.latin}</i>, seen{' '}
-                      {s.sighting.count === 1 ? 'once' : `${s.sighting.count} times`}. From iNaturalist, for one place in Germany; it is not a report on where you are.
+                      {fill(t.evidence.within, { km: place.radiusKm, place: place.name, year: s.seenYear })}
+                      <i>{s.sighting.latin}</i>, {s.sighting.count === 1 ? t.evidence.once : fill(t.evidence.times, { n: s.sighting.count })}
+                      {t.evidence.source}
                     </p>
                   </div>
                 </>
               ) : (
                 <p className="md:col-span-2" style={{ margin: 0, color: INK_2, lineHeight: 1.6, maxWidth: '64ch' }}>
-                  Nobody recorded a species within {place.radiusKm} km of our {place.name} site in these days of {s.seenYear}. An empty record is a result too.
+                  {fill(t.evidence.nobody, { km: place.radiusKm, place: place.name, year: s.seenYear })}
                 </p>
               )}
             </article>
             <Link href={observatoryHref} className={`mt-4 ${under}`} style={mono}>
-              Compare five places, from {place.name} to Wainscott, in the Observatory <Arrow />
+              {fill(t.evidence.compare, { place: place.name })}
+              <EnglishNote href={observatoryHref} /> <Arrow />
             </Link>
           </div>
         </section>
@@ -613,21 +593,21 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
         <section aria-labelledby="yours" className={`${wrap} py-16 md:py-24`}>
           <div className="grid gap-5 rounded-3xl p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-12 lg:p-14" style={{ background: ACID, color: '#000' }}>
             <div className="min-w-0">
-              <p style={{ ...mono, margin: 0 }}>Make your own</p>
+              <p style={{ ...mono, margin: 0 }}>{t.yours.eyebrow}</p>
               <h2 id="yours" className={sectionTitle} style={{ ...titleStyle, maxWidth: '16ch' }}>
-                What would these five days be called in your town?
+                {t.yours.title}
               </h2>
               <p className="text-[clamp(1.05rem,1.5vw,1.25rem)]" style={{ margin: '18px 0 0', lineHeight: 1.5, maxWidth: '48ch' }}>
-                Name a place. The site reads ten years of its weather, the length of its days, and the plants and animals people have recorded there week by week, then writes its 72
-                seasons from those records. The first draft is written by a language model, for you to read and correct.
+                {t.yours.intro}
               </p>
               <Link href="/generate" className="mt-8 max-w-full transition-colors hover:bg-white hover:text-black" style={{ ...round, whiteSpace: 'normal', padding: '10px 22px', background: '#000', color: '#fff', border: '1px solid #000' }}>
-                Make a calendar for my town <Arrow />
+                {t.yours.make}
+                <EnglishNote href="/generate" /> <Arrow />
               </Link>
             </div>
             <figure className="m-0 min-w-0 self-center rounded-2xl p-5 md:p-7" style={{ background: '#fff', border: '1px solid #000' }}>
-              <figcaption style={{ ...mono, color: INK_2 }}>An example · {EXAMPLE_CALENDAR.place}</figcaption>
-              <ol className="mt-3" style={{ listStyle: 'none', padding: 0, margin: '12px 0 0' }}>
+              <figcaption style={{ ...mono, color: INK_2 }}>{fill(t.yours.example, { place: EXAMPLE_CALENDAR.place })}</figcaption>
+              <ol lang="en" className="mt-3" style={{ listStyle: 'none', padding: 0, margin: '12px 0 0' }}>
                 {EXAMPLE_CALENDAR.rows.map(({ dates, name }) => (
                   <li key={name} className="grid grid-cols-1 gap-x-4 py-3 sm:grid-cols-[6.5rem_minmax(0,1fr)]" style={{ borderTop: `1px solid ${LINE}` }}>
                     <span style={{ ...mono, color: INK_2, paddingTop: 5 }}>{dates}</span>
@@ -638,7 +618,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
                 ))}
               </ol>
               <p style={{ ...mono, fontSize: 10, color: INK_2, margin: '12px 0 0', textTransform: 'none', letterSpacing: '0.02em' }}>
-                {EXAMPLE_CALENDAR.note}
+                {t.yours.exampleLanguage || EXAMPLE_CALENDAR.note}
               </p>
             </figure>
           </div>
@@ -646,12 +626,13 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
 
         {/* ── Every other view: one still for each way of looking at the project, so none is buried ── */}
         <section aria-labelledby="views" className={`${wrap} pb-16 md:pb-24`}>
-          <p style={{ ...mono, color: INK_2, margin: 0 }}>More to look at</p>
+          <p style={{ ...mono, color: INK_2, margin: 0 }}>{t.views.eyebrow}</p>
           <h2 id="views" className={sectionTitle} style={{ ...titleStyle, maxWidth: '22ch' }}>
-            Models you can turn, and the same ground seen from orbit.
+            {t.views.title}
           </h2>
           <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-3 lg:gap-x-6" style={{ listStyle: 'none', padding: 0 }}>
-            {VIEWS.map((v) => {
+            {VIEWS.map((at, i) => {
+              const v = { ...at, kind: t.views.model, ...t.views.list[i] };
               const href = v.at.startsWith('observatory:') ? observatoryHref + v.at.slice('observatory:'.length) : v.at;
               const src = v.img === 'field:' ? field[0]?.src : v.img;
               return (
@@ -668,6 +649,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
                     </span>
                     <span className="mt-3 block text-[clamp(1.05rem,1.4vw,1.25rem)] underline-offset-4 group-hover:underline" style={{ letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                       {v.title}
+                      <EnglishNote href={href} />
                     </span>
                     <span className="mt-1 block text-[14px]" style={{ color: INK_2, lineHeight: 1.45 }}>
                       {v.what}
@@ -677,18 +659,19 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
               );
             })}
           </ul>
-          <nav aria-label="The rest of the project" className="mt-10 flex flex-wrap items-center gap-x-8 pt-3" style={{ borderTop: `1px solid ${INK}` }}>
-            <span style={{ ...mono, color: INK_2 }}>Written out in full</span>
-            {ALSO.map(([label, href]) => (
+          <nav aria-label={t.views.restLabel} className="mt-10 flex flex-wrap items-center gap-x-8 pt-3" style={{ borderTop: `1px solid ${INK}` }}>
+            <span style={{ ...mono, color: INK_2 }}>{t.views.rest}</span>
+            {ALSO.map((href, i) => (
               <Link key={href} href={href} className={under} style={mono}>
-                {label} <Arrow />
+                {t.views.also[i]}
+                <EnglishNote href={href} /> <Arrow />
               </Link>
             ))}
           </nav>
         </section>
 
         <div className="ms">
-          <SiteFooter />
+          <SiteFooter lang={lang} />
         </div>
       </main>
     </MotionConfig>
