@@ -5,7 +5,11 @@
 import { IntentLink as Link } from '@/components/Navigation/IntentLink';
 import { microseasons } from '@/data/microseasons';
 import { plateCredit, plates } from '@/data/plates';
-import { REPO_URL, status } from '@/data/status';
+import { REPO_URL } from '@/data/status';
+import { EnglishNote } from '@/i18n/EnglishNote';
+import type { Locale } from '@/i18n/config';
+import { chrome as de } from '@/i18n/locales/de/chrome';
+import { chrome as en } from '@/i18n/locales/en/chrome';
 
 export function Container({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-[1400px] px-5 md:px-10 lg:px-14 ${className}`}>{children}</div>;
@@ -119,37 +123,40 @@ export function KoMarquee() {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ lang = 'en' }: { lang?: Locale } = {}) {
+  const { footer: text, menu } = lang === 'de' ? de : en;
+  const { links } = menu;
   return (
     <footer className="pt-24 pb-10 border-t" style={{ borderColor: 'var(--ink)' }}>
       <Container>
         <div className="grid grid-cols-12 gap-x-6 gap-y-12">
           <div className="col-span-12 md:col-span-5">
             <p className="lead text-[clamp(1.5rem,2.4vw,2.1rem)] max-w-[22ch]">
-              An open almanac of living ground, written by the places that keep it.
+              {text.line}
             </p>
           </div>
-          <nav className="col-span-6 md:col-span-2 md:col-start-7" aria-label="Footer">
+          <nav className="col-span-6 md:col-span-2 md:col-start-7" aria-label={text.nav}>
             <p className="label mb-5" style={{ color: 'var(--ink-3)' }}>
-              This site
+              {text.thisSite}
             </p>
             <ul className="space-y-2.5 text-[15px]">
               {[
-                ['/overview', 'Overview of every part'],
-                ['/generate', 'Make my calendar'],
-                ['/calendar', 'The calendar'],
-                ['/observatory', 'Observatory'],
-                ['/methodology', 'Sources and methods'],
-                ['/installation', 'Living installation'],
-                ['/standing-calendar', 'Standing version'],
-                ['/about', 'About'],
-                ['/living-rhythms', 'A world out of sync'],
-                ['/loop', 'The Microseasons cycle'],
-                ['/classroom', 'Classroom programme'],
+                ['/overview', links.overview],
+                ['/generate', links.make],
+                ['/calendar', links.calendar],
+                ['/observatory', links.observatory],
+                ['/methodology', links.methodology],
+                ['/installation', links.living],
+                ['/standing-calendar', links.standing],
+                ['/about', links.about],
+                ['/living-rhythms', links.rhythms],
+                ['/loop', links.loop],
+                ['/classroom', links.classroom],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="hover:text-[color:var(--ink-2)] transition-colors">
                     {label}
+                    <EnglishNote href={href} />
                   </Link>
                 </li>
               ))}
@@ -157,16 +164,17 @@ export function SiteFooter() {
           </nav>
           <div className="col-span-6 md:col-span-2">
             <p className="label mb-5" style={{ color: 'var(--ink-3)' }}>
-              Classroom
+              {text.classroom}
             </p>
             <ul className="space-y-2.5 text-[15px]">
               {[
-                ['/classroom#lessons', 'Lessons'],
-                ['/classroom#pilot', 'Pilot it with your class'],
+                ['/classroom#lessons', text.lessons],
+                ['/classroom#pilot', text.pilot],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="hover:text-[color:var(--ink-2)] transition-colors">
                     {label}
+                    <EnglishNote href={href} />
                   </Link>
                 </li>
               ))}
@@ -174,17 +182,17 @@ export function SiteFooter() {
           </div>
           <div className="col-span-12 md:col-span-2">
             <p className="label mb-5" style={{ color: 'var(--ink-3)' }}>
-              Status
+              {text.status}
             </p>
             <p className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-              <span style={{ color: 'var(--ink)' }}>{status.working.label}:</span> the Observatory and the Berlin calendar.{' '}
-              <span style={{ color: 'var(--ink)' }}>{status.design.label}:</span> the installation and the mud cells.
+              <span style={{ color: 'var(--ink)' }}>{text.working}:</span> {text.workingWhat}{' '}
+              <span style={{ color: 'var(--ink)' }}>{text.design}:</span> {text.designWhat}
             </p>
             <a
               href={REPO_URL}
               className="mt-5 inline-flex items-center min-h-[44px] text-[15px] link-u whitespace-nowrap"
             >
-              Open source on GitHub
+              {text.github}
             </a>
           </div>
         </div>
@@ -200,10 +208,9 @@ export function SiteFooter() {
         <div className="mt-10 pt-6 border-t grid grid-cols-12 gap-6 label" style={{ borderColor: 'var(--rule)', color: 'var(--ink-3)' }}>
           <p className="col-span-12 md:col-span-4">七十二候 · Microseasons</p>
           <p className="col-span-12 md:col-span-8 md:text-right">
-            Plates: Anna Atkins, cyanotypes, 1843–54, from <em>Photographs of British Algae</em> and her plant studies. The Metropolitan
-            Museum of Art, Open Access, public domain.{' '}
+            {text.platesBefore} <em>Photographs of British Algae</em> {text.platesAfter}{' '}
             <a className="link-u" href={plates.himanthalia.metUrl} title={plateCredit(plates.himanthalia)}>
-              Records at metmuseum.org
+              {text.platesLink}
             </a>
             .
           </p>

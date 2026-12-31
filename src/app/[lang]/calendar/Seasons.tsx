@@ -18,27 +18,34 @@ import { useSearchParams } from 'next/navigation';
 import { SeasonMark } from '@/components/Commons/SeasonMark';
 import { ACID, FONT_MONO, INK, INK_2, LINE } from '@/lib/design';
 import { koOn } from '@/lib/seasons';
+import { EnglishNote } from '@/i18n/EnglishNote';
+import { fill } from '@/i18n/format';
+import type { CalendarText } from '@/i18n/locales/en/calendar';
 
 export interface CalendarRow {
   id: number;
   slug: string;
   dates: string;
   colour: string;
-  nameEn: string;
+  /** The traditional name, in the page's language. */
+  name: string;
   nameJa: string;
   description: string;
   local: { name: string; line: string; basis: string };
-  /** The same span read for Wainscott, New York. */
-  wainscott: { name: string; line: string; basis: string };
+  /** The same span read for Wainscott, New York; not on the German page. */
+  wainscott?: { name: string; line: string; basis: string };
 }
 export interface CalendarTerm {
-  en: string;
+  name: string;
   romaji: string;
   rows: CalendarRow[];
 }
 
 export type Reading = 'berlin' | 'wainscott' | 'japan';
 export const isReading = (v: string | null): v is Reading => v === 'berlin' || v === 'wainscott' || v === 'japan';
+
+/** What a season is called in a reading. */
+export const nameIn = (m: CalendarRow, r: Reading) => (r === 'japan' ? m.name : r === 'wainscott' && m.wainscott ? m.wainscott.name : m.local.name);
 
 /** Lets a link choose the reading: /calendar?reading=japan opens on the traditional names. */
 function ReadingFromAddress({ onReading }: { onReading: (r: Reading) => void }) {
@@ -50,11 +57,15 @@ function ReadingFromAddress({ onReading }: { onReading: (r: Reading) => void }) 
   }, [asked]);
   return null;
 }
+/** The quarters' ids, the same in every language, so a link to one works on both pages. */
+const QUARTER_IDS = ['q-Spring', 'q-Summer', 'q-Autumn', 'q-Winter'];
 const mono = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase' as const, lineHeight: 1.6 };
-const QUARTERS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 
-export function Seasons({ terms }: { terms: CalendarTerm[] }) {
-  const [reading, setReading] = useState<Reading>('berlin');
+export function Seasons({ terms, text, quarters }: { terms: CalendarTerm[]; text: CalendarText['seasons']; quarters: string[] }) {
+  const [chosen, setReading] = useState<Reading>('berlin');
+  // A reading this page does not have (Wainscott, in German) falls back to Berlin.
+  const readings = (['berlin', 'wainscott', 'japan'] as const).filter((r) => r !== 'wainscott' || terms[0].rows[0].wainscott);
+  const reading = readings.includes(chosen) ? chosen : 'berlin';
   // Someone who switched to another reading keeps it on their next visit.
   useEffect(() => {
     try {
@@ -75,7 +86,7 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
     window.dispatchEvent(new Event('ms-calendar-reading'));
   };
   // A place's own reading (Berlin or Wainscott), or none on the traditional one.
-  const localOf = (m: CalendarRow) => (reading === 'berlin' ? m.local : reading === 'wainscott' ? m.wainscott : null);
+  const localOf = (m: CalendarRow) => (reading === 'berlin' ? m.local : reading === 'wainscott' ? m.wainscott : undefined);
   const berlin = reading !== 'japan';
   // Today's microseason starts open. Worked out on the reader's device, after the page has loaded.
   const [today, setToday] = useState<number | null>(null);
@@ -87,15 +98,9 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
         <ReadingFromAddress onReading={choose} />
       </Suspense>
       <div className="mx-auto w-full max-w-[1400px] px-5 pb-6 md:px-10 lg:px-14">
-        <div role="group" aria-label="Read the calendar as" className="flex flex-wrap items-center gap-2">
-          <span style={{ ...mono, color: INK_2, marginRight: 4 }}>Read it as</span>
-          {(
-            [
-              ['berlin', 'Berlin, Tempelhofer Feld'],
-              ['wainscott', 'Wainscott, Long Island'],
-              ['japan', 'Traditional Japanese'],
-            ] as [Reading, string][]
-          ).map(([r, label]) => (
+        <div role="group" aria-label={text.readAsLabel} className="flex flex-wrap items-center gap-2">
+          <span style={{ ...mono, color: INK_2, marginRight: 4 }}>{text.readAs}</span>
+          {readings.map((r) => (
             <button
               key={r}
               type="button"
@@ -104,36 +109,32 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
               className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-4"
               style={{ ...mono, border: `1px solid ${INK}`, background: reading === r ? ACID : '#fff', color: INK, cursor: 'pointer' }}
             >
-              {label}
+              {text.readings[r]}
             </button>
           ))}
         </div>
         <p style={{ margin: '12px 0 0', color: INK_2, lineHeight: 1.55, maxWidth: '64ch' }}>
-          {reading === 'wainscott'
-            ? 'Written for this site for a farming hamlet on the Atlantic shore of Long Island, New York: from ten years of weather for each five days (2016 to 2025), the length of the day, the weeks in which people recorded each species nearby, and the holidays. In °F and inches, as Wainscott gives them. Open a season to see what its line rests on; "local knowledge" marks what the records cannot show and nobody there has yet checked.'
-            : berlin
-            ? 'Written for this site from one year at Tempelhofer Feld (February 2025 to February 2026): what people recorded within 3 km in each five days, and the weather a model gives for them. Open a season to see what its line rests on. One year at one place, not a rule.'
-            : 'The traditional names, written for Japan centuries ago. They describe Japan’s seasons, not Berlin’s or Wainscott’s. Open a season for its Berlin and Wainscott names.'}
+          {text.about[reading]}
         </p>
-        <nav aria-label="Jump to a part of the year" className="mt-3 flex flex-wrap items-center gap-x-5">
-          <span style={{ ...mono, color: INK_2 }}>Jump to</span>
-          {QUARTERS.map((q) => (
-            <a key={q} href={`#q-${q}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4" style={mono}>
+        <nav aria-label={text.jumpLabel} className="mt-3 flex flex-wrap items-center gap-x-5">
+          <span style={{ ...mono, color: INK_2 }}>{text.jump}</span>
+          {quarters.map((q, qi) => (
+            <a key={q} href={`#${QUARTER_IDS[qi]}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4" style={mono}>
               {q}
             </a>
           ))}
         </nav>
       </div>
 
-      {QUARTERS.map((q, qi) => (
-        <section key={q} aria-labelledby={`q-${q}`} className="mx-auto w-full max-w-[1400px] px-5 pb-12 md:px-10 lg:px-14">
-          <h2 id={`q-${q}`} className="scroll-mt-24 text-[clamp(1.6rem,3vw,2.4rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', margin: 0, padding: '18px 0 12px', borderBottom: `1px solid ${INK}` }}>
+      {quarters.map((q, qi) => (
+        <section key={q} aria-labelledby={QUARTER_IDS[qi]} className="mx-auto w-full max-w-[1400px] px-5 pb-12 md:px-10 lg:px-14">
+          <h2 id={QUARTER_IDS[qi]} className="scroll-mt-24 text-[clamp(1.6rem,3vw,2.4rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', margin: 0, padding: '18px 0 12px', borderBottom: `1px solid ${INK}` }}>
             {q}
           </h2>
           {terms.slice(qi * 6, qi * 6 + 6).map((t) => (
             <div key={t.romaji} className="grid grid-cols-1 gap-x-4 md:grid-cols-[13rem_minmax(0,1fr)] lg:gap-x-8" style={{ borderBottom: `1px solid ${LINE}` }}>
               <div className="pb-1 pt-5 md:pb-5">
-                <p style={{ ...mono, margin: 0 }}>{t.en}</p>
+                <p style={{ ...mono, margin: 0 }}>{t.name}</p>
                 <p style={{ ...mono, margin: 0, color: INK_2, textTransform: 'none' }}>{t.romaji}</p>
               </div>
               <ol className="min-w-0">
@@ -145,11 +146,11 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
                           <span className="row-span-3 tabular-nums sm:row-span-2" style={{ ...mono, color: INK_2, paddingTop: 4 }}>
                             {String(m.id).padStart(2, '0')}
                             {/* The drawing is of the traditional name, so it leads the entry only on that reading; on the Berlin one it sits beside the traditional name inside */}
-                            {!berlin && <SeasonMark id={m.id} size={34} title={`Drawing: ${m.nameEn}`} style={{ display: 'block', marginTop: 8, color: INK }} />}
+                            {!berlin && <SeasonMark id={m.id} size={34} title={fill(text.drawing, { name: m.name })} style={{ display: 'block', marginTop: 8, color: INK }} />}
                           </span>
                           <span className="fold-title col-start-2 min-w-0" style={{ fontSize: 'clamp(1.2rem, 2vw, 1.6rem)', fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                             <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: m.colour }} aria-hidden />
-                            {localOf(m)?.name ?? m.nameEn}
+                            {nameIn(m, reading)}
                           </span>
                           <span className="col-start-2 whitespace-nowrap sm:col-start-3 sm:row-start-1 sm:pt-1 sm:text-right" style={{ ...mono, color: INK_2 }}>
                             {m.dates}
@@ -171,20 +172,23 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
                         <div className="pb-3 pl-14 sm:pl-16">
                         {berlin ? (
                           <p style={{ ...mono, fontSize: 10, margin: 0, color: INK_2, textTransform: 'none', letterSpacing: '0.02em' }}>
-                            <span style={{ color: INK }}>Our reading.</span> From the record: {localOf(m)?.basis} ·{' '}
+                            <span style={{ color: INK }}>{text.ourReading}</span> {fill(text.fromRecord, { basis: localOf(m)?.basis ?? '' })} ·{' '}
                             <span className="whitespace-nowrap">
-                              Traditional: <SeasonMark id={m.id} size={18} style={{ display: 'inline-block', verticalAlign: '-4px', margin: '0 3px 0 2px' }} />
+                              {text.traditional} <SeasonMark id={m.id} size={18} style={{ display: 'inline-block', verticalAlign: '-4px', margin: '0 3px 0 2px' }} />
                               <span lang="ja">{m.nameJa}</span>
                             </span>{' '}
-                            {m.nameEn}
+                            {m.name}
                           </p>
                         ) : (
                           <p style={{ ...mono, fontSize: 10, margin: 0, color: INK_2, textTransform: 'none', letterSpacing: '0.02em' }}>
-                            <span style={{ color: INK }}>Our reading</span> for Berlin: {m.local.name} · for Wainscott: {m.wainscott.name}
+                            <span style={{ color: INK }}>{text.ourReadingFor}</span> {fill(text.forBerlin, { name: m.local.name })}
+                            {m.wainscott && <> · {fill(text.forWainscott, { name: m.wainscott.name })}</>}
                           </p>
                         )}
                         <Link href={`/observatory/${m.slug}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4" style={mono}>
-                          Open in the Observatory →
+                          {text.openObservatory}
+                          <EnglishNote href="/observatory" />
+                          &nbsp;→
                         </Link>
                         </div>
                       </div>
@@ -196,9 +200,11 @@ export function Seasons({ terms }: { terms: CalendarTerm[] }) {
           ))}
           {/* After each quarter: the same question for the reader's own town */}
           <p className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-2xl px-5 py-4" style={{ margin: '20px 0 0', background: '#f4f4f2' }}>
-            <span style={{ lineHeight: 1.4 }}>What would {q.toLowerCase()} be called where you live?</span>
-            <Link href="/generate" className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-5" style={{ ...mono, background: ACID, color: '#000', border: `1px solid ${INK}` }}>
-              Make a calendar for my town →
+            <span style={{ lineHeight: 1.4 }}>{text.ask[qi]}</span>
+            <Link href="/generate" className="inline-flex min-h-[44px] items-center rounded-full px-5 py-2 sm:whitespace-nowrap" style={{ ...mono, background: ACID, color: '#000', border: `1px solid ${INK}` }}>
+              {text.make}
+              <EnglishNote href="/generate" />
+              &nbsp;→
             </Link>
           </p>
         </section>

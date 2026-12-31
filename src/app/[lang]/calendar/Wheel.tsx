@@ -10,11 +10,11 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ACID, FONT_MONO, INK, INK_2, INK_3, LINE } from '@/lib/design';
 import { koOn } from '@/lib/seasons';
-import { isReading, type CalendarRow, type CalendarTerm, type Reading } from './Seasons';
+import { fill } from '@/i18n/format';
+import type { CalendarText } from '@/i18n/locales/en/calendar';
+import { isReading, nameIn, type CalendarTerm, type Reading } from './Seasons';
 
 const mono: CSSProperties = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', lineHeight: 1.5 };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const QUARTERS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 
 // Radii in the drawing's own units; the drawing is 260 across.
 const R_TERM = [66, 74];
@@ -40,7 +40,8 @@ function fromFeb4(month: number, day: number) {
 }
 
 
-export function Wheel({ terms }: { terms: CalendarTerm[] }) {
+/** `compact`: longer dates ("27.–31. Dez.") are set smaller, to stay inside the ring. */
+export function Wheel({ terms, text, compact = false }: { terms: CalendarTerm[]; text: CalendarText['wheel']; compact?: boolean }) {
   const rows = terms.flatMap((t, ti) => t.rows.map((r) => ({ ...r, term: t, ti })));
   const [today, setToday] = useState<number | null>(null);
   const [chosen, setChosen] = useState(1);
@@ -71,7 +72,6 @@ export function Wheel({ terms }: { terms: CalendarTerm[] }) {
 
   const shown = pointing ?? chosen;
   const m = rows[shown - 1];
-  const nameOf = (r: CalendarRow) => (reading === 'berlin' ? r.local.name : reading === 'wainscott' ? r.wainscott.name : r.nameEn);
 
   const move = useCallback((to: number) => {
     const ko = ((to - 1 + 72) % 72) + 1;
@@ -104,12 +104,12 @@ export function Wheel({ terms }: { terms: CalendarTerm[] }) {
           viewBox="-130 -130 260 260"
           className="absolute inset-0 h-full w-full"
           role="group"
-          aria-label="The year as a wheel of 72 microseasons, starting on 4 February at the top. Use the arrow keys to move round it."
+          aria-label={text.label}
           onPointerLeave={() => setPointing(null)}
         >
           {/* Quarters of the year, faint, behind everything. */}
-          {QUARTERS.map((q, qi) => (
-            <path key={q} d={arc(qi / 4, (qi + 1) / 4, R_TERM[0] - 4, R_KO[1] + 4)} fill={qi % 2 ? '#fafaf8' : '#f4f4f2'} aria-hidden />
+          {[0, 1, 2, 3].map((qi) => (
+            <path key={qi} d={arc(qi / 4, (qi + 1) / 4, R_TERM[0] - 4, R_KO[1] + 4)} fill={qi % 2 ? '#fafaf8' : '#f4f4f2'} aria-hidden />
           ))}
 
           {/* The 24 solar terms. */}
@@ -121,7 +121,7 @@ export function Wheel({ terms }: { terms: CalendarTerm[] }) {
           })}
 
           {/* Month names on the outside, each at the 1st of its month. */}
-          {MONTHS.map((mo, i) => {
+          {text.months.map((mo, i) => {
             const a = angleAt(fromFeb4(i + 1, 1) / 365);
             return (
               <g key={mo} aria-hidden>
@@ -145,7 +145,7 @@ export function Wheel({ terms }: { terms: CalendarTerm[] }) {
                   refs.current[i] = el as unknown as SVGAElement;
                 }}
                 tabIndex={ko === chosen ? 0 : -1}
-                aria-label={`${r.id}: ${nameOf(r)}, ${r.dates}${ko === today ? ', today' : ''}`}
+                aria-label={`${r.id}: ${nameIn(r, reading)}, ${r.dates}${ko === today ? `, ${text.today.toLowerCase()}` : ''}`}
                 onPointerEnter={(e) => e.pointerType === 'mouse' && setPointing(ko)}
                 onFocus={() => setChosen(ko)}
                 onClick={(e) => {
@@ -182,39 +182,39 @@ export function Wheel({ terms }: { terms: CalendarTerm[] }) {
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="flex w-[46%] flex-col items-center text-center" aria-live="polite">
             <p className="tabular-nums" style={{ ...mono, margin: 0, color: INK_2 }}>
-              {shown === today ? 'Today · ' : ''}
-              {String(m.id).padStart(2, '0')} of 72
+              {shown === today ? `${text.today} · ` : ''}
+              {fill(text.count, { n: String(m.id).padStart(2, '0') })}
             </p>
-            <p className="text-[clamp(1.6rem,7vw,3.4rem)] tabular-nums" style={{ margin: '2px 0 0', lineHeight: 1, letterSpacing: '-0.04em' }}>
+            <p className={`${compact ? 'text-[clamp(1.05rem,4.4vw,1.9rem)] lg:text-[1.4rem] xl:text-[1.9rem]' : 'text-[clamp(1.6rem,7vw,3.4rem)]'} tabular-nums`} style={{ margin: '2px 0 0', lineHeight: 1, letterSpacing: '-0.04em' }}>
               {m.dates}
             </p>
             <p className="text-[clamp(0.85rem,2.6vw,1.15rem)] [overflow-wrap:anywhere]" style={{ margin: '8px 0 0', lineHeight: 1.25, letterSpacing: '-0.01em' }}>
-              {nameOf(m)}
+              {nameIn(m, reading)}
             </p>
             <p className="hidden sm:block" style={{ ...mono, fontSize: 10, margin: '6px 0 0', color: INK_2 }}>
-              {m.term.en}
+              {m.term.name}
             </p>
             <a
               href={`#${m.slug}`}
               className="pointer-events-auto mt-2 inline-flex min-h-[44px] items-center whitespace-nowrap underline underline-offset-4"
               style={{ ...mono, color: INK }}
             >
-              Read it below ↓
+              {text.read} ↓
             </a>
           </div>
         </div>
       </div>
 
       <figcaption className="mt-3 flex flex-wrap items-center justify-center gap-2">
-        <button type="button" onClick={() => move(chosen - 1)} aria-label="Previous microseason" className="inline-flex h-11 w-11 items-center justify-center rounded-full" style={{ ...mono, border: `1px solid ${INK}`, background: '#fff', color: INK, cursor: 'pointer' }}>
+        <button type="button" onClick={() => move(chosen - 1)} aria-label={text.previous} className="inline-flex h-11 w-11 items-center justify-center rounded-full" style={{ ...mono, border: `1px solid ${INK}`, background: '#fff', color: INK, cursor: 'pointer' }}>
           ←
         </button>
-        <button type="button" onClick={() => move(chosen + 1)} aria-label="Next microseason" className="inline-flex h-11 w-11 items-center justify-center rounded-full" style={{ ...mono, border: `1px solid ${INK}`, background: '#fff', color: INK, cursor: 'pointer' }}>
+        <button type="button" onClick={() => move(chosen + 1)} aria-label={text.next} className="inline-flex h-11 w-11 items-center justify-center rounded-full" style={{ ...mono, border: `1px solid ${INK}`, background: '#fff', color: INK, cursor: 'pointer' }}>
           →
         </button>
         {today !== null && chosen !== today && (
           <button type="button" onClick={() => move(today)} className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-4" style={{ ...mono, border: `1px solid ${INK}`, background: ACID, color: INK, cursor: 'pointer' }}>
-            Back to today
+            {text.back}
           </button>
         )}
       </figcaption>

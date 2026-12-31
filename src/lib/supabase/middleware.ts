@@ -6,15 +6,16 @@ import { NextResponse, type NextRequest } from 'next/server';
  * to know who is asking. An access token lasts an hour; this swaps it for a new
  * one and writes the new cookie to both the request and the response.
  */
-export async function updateSession(request: NextRequest) {
+export async function updateSession(request: NextRequest, /** Where the page is served from (see src/middleware.ts). */ inside: URL) {
+  const pass = () => NextResponse.rewrite(inside, { request });
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseAnonKey) return NextResponse.next({ request });
+  if (!supabaseUrl || !supabaseAnonKey) return pass();
 
   // No session cookie, nobody to refresh: skip the round trip to the database.
-  if (!request.cookies.getAll().some((c) => c.name.startsWith('sb-'))) return NextResponse.next({ request });
+  if (!request.cookies.getAll().some((c) => c.name.startsWith('sb-'))) return pass();
 
-  let response = NextResponse.next({ request });
+  let response = pass();
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
@@ -23,7 +24,7 @@ export async function updateSession(request: NextRequest) {
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = pass();
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },

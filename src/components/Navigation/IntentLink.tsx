@@ -9,14 +9,20 @@
  * the reader scrolled past: seven pages, 370 kB, on one text-only page.
  * Use it everywhere in place of next/link; `npm run test:load` fails if a page
  * fetches another page without being asked.
+ * It also keeps the reader's language: on a German page a link to /calendar goes
+ * to /de/calendar. `asWritten` turns that off (the language switcher needs it).
  */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ComponentProps } from 'react';
+import { useLang } from '@/i18n/LanguageProvider';
+import { localeHref } from '@/i18n/paths';
 
-type Props = Omit<ComponentProps<typeof Link>, 'href' | 'prefetch'> & { href: string };
+type Props = Omit<ComponentProps<typeof Link>, 'href' | 'prefetch'> & { href: string; asWritten?: boolean };
 
-export function IntentLink({ href, onMouseEnter, onFocus, onTouchStart, ...rest }: Props) {
+export function IntentLink({ href: page, asWritten = false, onMouseEnter, onFocus, onTouchStart, ...rest }: Props) {
+  const lang = useLang();
+  const href = asWritten ? page : localeHref(lang, page);
   const router = useRouter();
   const warm = () => {
     // Only the site's own pages, and not the page the reader is already on (a link to a section of it).

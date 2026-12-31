@@ -6,15 +6,19 @@
  * it could become, who is behind it, and how to make their own.
  */
 import { REPO_URL } from '@/data/status';
+import type { Chrome } from '@/i18n/locales/en/chrome';
+
+/** Which label a link carries; the labels are in src/i18n/locales/<language>/chrome.ts. */
+export type LinkKey = keyof Chrome['menu']['links'];
 
 export interface NavChild {
   href: string;
-  label: string;
+  key: LinkKey;
 }
 
 export interface NavGroup {
   href: string;
-  label: string;
+  key: LinkKey;
   /** Pages that belong to this group. The first is the group's own page. */
   children: NavChild[];
 }
@@ -24,47 +28,47 @@ export const CONTACT_EMAIL = 'contact@microseasons.xyz';
 export const NAV_GROUPS: NavGroup[] = [
   {
     href: '/calendar',
-    label: 'The calendar',
+    key: 'calendar',
     children: [
-      { href: '/calendar', label: 'Berlin’s 72 seasons' },
-      { href: '/calendar?reading=japan', label: 'Traditional Japanese calendar' },
+      { href: '/calendar', key: 'berlin' },
+      { href: '/calendar?reading=japan', key: 'japan' },
     ],
   },
   {
     href: '/observatory',
-    label: 'Observatory',
+    key: 'observatory',
     children: [
-      { href: '/observatory', label: 'Explore the records' },
-      { href: '/methodology', label: 'Sources and methods' },
+      { href: '/observatory', key: 'records' },
+      { href: '/methodology', key: 'methodology' },
     ],
   },
   {
     href: '/installation',
-    label: 'Living installation',
+    key: 'living',
     children: [
-      { href: '/installation', label: 'The installation' },
-      { href: '/standing-calendar', label: 'Standing version' },
-      { href: '/installation#study', label: 'Engineering study' },
-      { href: '/installation#versions', label: 'Earlier designs' },
+      { href: '/installation', key: 'installation' },
+      { href: '/standing-calendar', key: 'standing' },
+      { href: '/installation#study', key: 'study' },
+      { href: '/installation#versions', key: 'versions' },
     ],
   },
   {
     href: '/about',
-    label: 'About',
+    key: 'about',
     children: [
-      { href: '/about', label: 'The project' },
-      { href: '/overview', label: 'Overview of every part' },
-      { href: '/living-rhythms', label: 'A world out of sync' },
-      { href: '/loop', label: 'The Microseasons cycle' },
-      { href: '/classroom', label: 'Classroom programme' },
-      { href: REPO_URL, label: 'Open source' },
-      { href: `mailto:${CONTACT_EMAIL}`, label: 'Contact' },
+      { href: '/about', key: 'project' },
+      { href: '/overview', key: 'overview' },
+      { href: '/living-rhythms', key: 'rhythms' },
+      { href: '/loop', key: 'loop' },
+      { href: '/classroom', key: 'classroom' },
+      { href: REPO_URL, key: 'source' },
+      { href: `mailto:${CONTACT_EMAIL}`, key: 'contact' },
     ],
   },
 ];
 
 /** The one action the menu singles out. */
-export const MAKE_LINK = { href: '/generate', label: 'Make my calendar' };
+export const MAKE_LINK: NavChild = { href: '/generate', key: 'make' };
 
 const pathOf = (href: string) => href.split(/[?#]/)[0];
 const isPage = (href: string) => href.startsWith('/');

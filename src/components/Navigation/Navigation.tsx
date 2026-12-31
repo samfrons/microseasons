@@ -9,6 +9,11 @@ import { ACID, BLACK, INK, LINE, WHITE, navLabel, titleType } from '@/lib/design
 import { REPO_URL } from '@/data/status';
 import { GitHubMark } from './GitHubMark';
 
+import { EnglishNote } from '@/i18n/EnglishNote';
+import { useMenuText } from '@/i18n/LanguageProvider';
+import { fill } from '@/i18n/format';
+import { stripLocale } from '@/i18n/paths';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { MAKE_LINK, NAV_GROUPS, groupHolds, isOutside } from './links';
 
 /**
@@ -23,7 +28,9 @@ const DARK_HERO_PAGES = ['/', '/about', '/observatory', '/las', '/living-rhythms
 const isDarkHero = (p: string) => DARK_HERO_PAGES.includes(p) || (p.startsWith('/observatory/') && p !== '/observatory/instrument');
 
 export function Navigation() {
-  const pathname = usePathname();
+  // The page without its language, so /calendar and /de/calendar light the same group.
+  const pathname = stripLocale(usePathname());
+  const text = useMenuText();
   const [isScrolled, setIsScrolled] = useState(false);
   // The menu slides out before it is removed, so closing has a short state of its own.
   const [menu, setMenu] = useState<'closed' | 'open' | 'closing'>('closed');
@@ -67,7 +74,7 @@ export function Navigation() {
           borderBottom: isScrolled ? `1px solid ${LINE}` : '1px solid transparent',
         }}
       >
-        <nav className="container mx-auto px-6 lg:px-10 2xl:px-20 max-w-[1600px]" aria-label="Site">
+        <nav className="container mx-auto px-6 lg:px-10 2xl:px-20 max-w-[1600px]" aria-label={text.site}>
           <div className="flex items-center justify-between h-16 lg:h-20">
             {/* Logo */}
             <Link href="/" className="flex min-h-[44px] shrink-0 items-center gap-2 group">
@@ -116,7 +123,10 @@ export function Navigation() {
                       }}
                       aria-current={pathname === group.href ? 'page' : undefined}
                     >
-                      <span className="relative z-10">{group.label}</span>
+                      <span className="relative z-10">
+                        {text.links[group.key]}
+                        <EnglishNote href={group.href} />
+                      </span>
                       {isActive && (
                         <span
                           aria-hidden="true"
@@ -125,7 +135,7 @@ export function Navigation() {
                         />
                       )}
                     </Link>
-                    <ul className="ms-nav-sub" aria-label={`${group.label}: pages`} style={{ backgroundColor: WHITE, border: `1px solid ${INK}`, borderRadius: 14 }}>
+                    <ul className="ms-nav-sub" aria-label={fill(text.pagesOf, { group: text.links[group.key] })} style={{ backgroundColor: WHITE, border: `1px solid ${INK}`, borderRadius: 14 }}>
                       {group.children.map((c) => {
                         const here = !isOutside(c.href) && !/[?#]/.test(c.href) && pathname === c.href;
                         const style = { ...navLabel, color: INK };
@@ -134,11 +144,13 @@ export function Navigation() {
                           <li key={c.href}>
                             {isOutside(c.href) ? (
                               <a href={c.href} className={cls} style={style}>
-                                {c.label}
+                                {text.links[c.key]}
+                                <EnglishNote href={c.href} />
                               </a>
                             ) : (
                               <Link href={c.href} className={cls} style={style} aria-current={here ? 'page' : undefined}>
-                                {c.label}
+                                {text.links[c.key]}
+                                <EnglishNote href={c.href} />
                               </Link>
                             )}
                           </li>
@@ -156,7 +168,8 @@ export function Navigation() {
                 style={{ ...navLabel, color: BLACK, backgroundColor: ACID, border: `1px solid ${onDarkPlate ? ACID : INK}` }}
                 aria-current={pathname === MAKE_LINK.href ? 'page' : undefined}
               >
-                {MAKE_LINK.label}
+                {text.links[MAKE_LINK.key]}
+                <EnglishNote href={MAKE_LINK.href} />
               </Link>
 
               {/* The code and the data, one click from every page */}
@@ -166,11 +179,13 @@ export function Navigation() {
                 style={{ color: inkSecondary }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = inkPrimary)}
                 onMouseLeave={(e) => (e.currentTarget.style.color = inkSecondary)}
-                aria-label="Code and data on GitHub"
-                title="Code and data on GitHub"
+                aria-label={text.github}
+                title={text.github}
               >
                 <GitHubMark />
               </a>
+
+              <LanguageSwitcher className="inline-flex h-11 min-w-11 items-center justify-center" style={{ ...navLabel, color: inkSecondary }} />
 
               {/* User menu / Sign in */}
               <div className="ml-2 2xl:ml-4">
@@ -185,12 +200,14 @@ export function Navigation() {
               className="hidden min-h-[44px] items-center whitespace-nowrap rounded-full px-5 sm:inline-flex"
               style={{ ...navLabel, color: BLACK, backgroundColor: ACID, border: `1px solid ${onDarkPlate ? ACID : INK}` }}
             >
-              {MAKE_LINK.label}
+              {text.links[MAKE_LINK.key]}
+              <EnglishNote href={MAKE_LINK.href} />
             </Link>
+            <LanguageSwitcher className="inline-flex h-11 min-w-11 items-center justify-center" style={{ ...navLabel, color: inkPrimary }} />
             <button
               onClick={() => (isMobileMenuOpen ? closeMenu() : setMenu('open'))}
               className="-mr-2.5 flex h-11 w-11 items-center justify-center"
-              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={isMobileMenuOpen ? text.close : text.open}
               aria-expanded={isMobileMenuOpen}
               aria-controls="site-menu"
             >
