@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ACID, BLACK, INK, INK_2, LINE, navLabel } from '@/lib/design';
+import { EnglishNote } from '@/i18n/EnglishNote';
 import { useMenuText } from '@/i18n/LanguageProvider';
 import { fill } from '@/i18n/format';
 import { signOut } from './session';
@@ -108,9 +109,11 @@ export function UserMenu({ dark = false }: { dark?: boolean } = {}) {
           </p>
           <Link href="/account" onClick={() => close()} className={item} style={navLabel}>
             {text.myCalendars}
+            <EnglishNote href="/account" />
           </Link>
           <Link href="/generate" onClick={() => close()} className={item} style={navLabel}>
             {text.makeCalendar}
+            <EnglishNote href="/generate" />
           </Link>
           <button
             type="button"

@@ -123,7 +123,10 @@ export function Navigation() {
                       }}
                       aria-current={pathname === group.href ? 'page' : undefined}
                     >
-                      <span className="relative z-10">{text.links[group.key]}</span>
+                      <span className="relative z-10">
+                        {text.links[group.key]}
+                        <EnglishNote href={group.href} />
+                      </span>
                       {isActive && (
                         <span
                           aria-hidden="true"
@@ -166,6 +169,7 @@ export function Navigation() {
                 aria-current={pathname === MAKE_LINK.href ? 'page' : undefined}
               >
                 {text.links[MAKE_LINK.key]}
+                <EnglishNote href={MAKE_LINK.href} />
               </Link>
 
               {/* The code and the data, one click from every page */}
@@ -197,6 +201,7 @@ export function Navigation() {
               style={{ ...navLabel, color: BLACK, backgroundColor: ACID, border: `1px solid ${onDarkPlate ? ACID : INK}` }}
             >
               {text.links[MAKE_LINK.key]}
+              <EnglishNote href={MAKE_LINK.href} />
             </Link>
             <LanguageSwitcher className="inline-flex h-11 min-w-11 items-center justify-center" style={{ ...navLabel, color: inkPrimary }} />
             <button

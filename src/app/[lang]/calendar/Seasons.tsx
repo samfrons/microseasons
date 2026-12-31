@@ -57,6 +57,8 @@ function ReadingFromAddress({ onReading }: { onReading: (r: Reading) => void }) 
   }, [asked]);
   return null;
 }
+/** The quarters' ids, the same in every language, so a link to one works on both pages. */
+const QUARTER_IDS = ['q-Spring', 'q-Summer', 'q-Autumn', 'q-Winter'];
 const mono = { fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase' as const, lineHeight: 1.6 };
 
 export function Seasons({ terms, text, quarters }: { terms: CalendarTerm[]; text: CalendarText['seasons']; quarters: string[] }) {
@@ -116,8 +118,8 @@ export function Seasons({ terms, text, quarters }: { terms: CalendarTerm[]; text
         </p>
         <nav aria-label={text.jumpLabel} className="mt-3 flex flex-wrap items-center gap-x-5">
           <span style={{ ...mono, color: INK_2 }}>{text.jump}</span>
-          {quarters.map((q) => (
-            <a key={q} href={`#q-${q}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4" style={mono}>
+          {quarters.map((q, qi) => (
+            <a key={q} href={`#${QUARTER_IDS[qi]}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4" style={mono}>
               {q}
             </a>
           ))}
@@ -125,8 +127,8 @@ export function Seasons({ terms, text, quarters }: { terms: CalendarTerm[]; text
       </div>
 
       {quarters.map((q, qi) => (
-        <section key={q} aria-labelledby={`q-${q}`} className="mx-auto w-full max-w-[1400px] px-5 pb-12 md:px-10 lg:px-14">
-          <h2 id={`q-${q}`} className="scroll-mt-24 text-[clamp(1.6rem,3vw,2.4rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', margin: 0, padding: '18px 0 12px', borderBottom: `1px solid ${INK}` }}>
+        <section key={q} aria-labelledby={QUARTER_IDS[qi]} className="mx-auto w-full max-w-[1400px] px-5 pb-12 md:px-10 lg:px-14">
+          <h2 id={QUARTER_IDS[qi]} className="scroll-mt-24 text-[clamp(1.6rem,3vw,2.4rem)]" style={{ fontWeight: 400, letterSpacing: '-0.03em', margin: 0, padding: '18px 0 12px', borderBottom: `1px solid ${INK}` }}>
             {q}
           </h2>
           {terms.slice(qi * 6, qi * 6 + 6).map((t) => (

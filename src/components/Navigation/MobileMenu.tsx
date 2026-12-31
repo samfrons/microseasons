@@ -101,6 +101,7 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
               aria-current={pathname === make.href ? 'page' : undefined}
             >
               {text.links[make.key]}
+              <EnglishNote href={make.href} />
             </Link>
             <ul>
               {groups.map((group, index) => {
@@ -124,6 +125,7 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
                         }}
                       >
                         {text.links[group.key]}
+                        <EnglishNote href={group.href} />
                       </span>
                     </Link>
                     <ul aria-label={fill(text.pagesOf, { group: text.links[group.key] })}>
@@ -165,9 +167,11 @@ export function MobileMenu({ groups, make, pathname, onClose, closing = false }:
                   </p>
                   <Link href="/account" onClick={onClose} className="flex min-h-[48px] items-center whitespace-nowrap border-b" style={{ ...navLabel, fontSize: 14, color: INK, borderColor: LINE }}>
                     {text.myCalendars}
+                    <EnglishNote href="/account" />
                   </Link>
                   <Link href="/generate" onClick={onClose} className="flex min-h-[48px] items-center whitespace-nowrap border-b" style={{ ...navLabel, fontSize: 14, color: INK, borderColor: LINE }}>
                     {text.makeCalendar}
+                    <EnglishNote href="/generate" />
                   </Link>
                   <button
                     type="button"
