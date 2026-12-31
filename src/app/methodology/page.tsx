@@ -16,6 +16,7 @@ import { BASE, KO_DAYS, RECENT, history } from '@/lib/history';
 import { observatory, placeKeys } from '@/lib/observatory';
 import { DATA, GROUPS, rawUrl, type Source } from '@/lib/sources';
 import { REPO_URL } from '@/data/status';
+import { sized } from '@/lib/img';
 
 export const metadata: Metadata = {
   title: 'Sources and methods | Microseasons',
@@ -113,7 +114,7 @@ function Section({ id, kicker, title, picture, children }: { id: string; kicker:
             <figure className="order-1 m-0 min-w-0 self-start lg:sticky lg:top-24 lg:order-2">
               <Link href={picture.href} className="group relative block overflow-hidden rounded-2xl" style={{ border: '1px solid var(--rule)', background: '#efece6', aspectRatio: '4 / 3' }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={picture.src} alt={picture.alt} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none ${picture.contain ? 'object-contain' : 'object-cover'}`} />
+                <img {...sized(picture.src, '(min-width: 1024px) 40vw, 100vw')} alt={picture.alt} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none ${picture.contain ? 'object-contain' : 'object-cover'}`} />
                 <span className="label absolute left-3 top-3 rounded-full px-2 py-1" style={{ background: '#fff', border: '1px solid var(--ink)', fontSize: 10 }}>
                   {picture.kind}
                 </span>
@@ -355,7 +356,12 @@ export default function MethodologyPage() {
         </FoldList>
       </Section>
 
-      <Section id="sources" kicker="2 · Data sources" title="What was read, and from whom.">
+      <Section
+        id="sources"
+        kicker="2 · Data sources"
+        title="What was read, and from whom."
+        picture={{ src: '/images/observatory/decades/berlin-1985.jpg', alt: 'Berlin from orbit in 1985, the airfield a pale oval among streets', kind: 'Recorded · satellite', caption: 'One of the sources: Berlin from orbit in 1985, the first of forty years of pictures of the same ground.', href: '/observatory#time', cta: 'See all forty years' }}
+      >
         <Prose>
           <p>
             Each source is one of seven kinds of knowledge, and the pages never merge kinds: a measured value and a modelled one are shown
@@ -648,7 +654,12 @@ T = outdoor mean of the span + 0 to 5 °C          in an unheated hall`}</Formul
         </FoldList>
       </Section>
 
-      <Section id="results" kicker="7 · Results" title="What the models say.">
+      <Section
+        id="results"
+        kicker="7 · Results"
+        title="What the models say."
+        picture={{ src: '/images/overview/instrument.jpg', alt: 'The instrument: a hall of 72 panels with a chart of the year above it', kind: 'Modelled · on screen', caption: 'Every result below can be tried in the instrument: pick a place, a season and a year.', href: '/observatory/instrument', cta: 'Open the instrument' }}
+      >
         <Prose>
           <p>
             Computed when this page was built, from the same code the other pages use. Bands are 5% to 95% of the runs. Every row is a model
@@ -719,7 +730,12 @@ T = outdoor mean of the span + 0 to 5 °C          in an unheated hall`}</Formul
         </FoldList>
       </Section>
 
-      <Section id="mine" kicker="8 · The mine site" title="One pixel, before and after.">
+      <Section
+        id="mine"
+        kicker="8 · The mine site"
+        title="One pixel, before and after."
+        picture={{ src: '/images/observatory/s2/marl-1-wide.jpg', alt: 'The pit yard of the closed Auguste Victoria mine in Marl seen from orbit', kind: 'Recorded · Sentinel-2', caption: 'The pit yard at Marl from orbit. The figures below follow one square of this ground before and after the mine closed.', href: '/observatory#scales', cta: 'See it in the Observatory' }}
+      >
         <Prose>
           <p>
             For the mine site the observatory adds one series: the greenness of the satellite pixel over the pit yard, averaged over the

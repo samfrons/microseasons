@@ -29,11 +29,16 @@ function Switch({ on, onClick, children, colour }: { on: boolean; onClick: () =>
   );
 }
 
+/** How many records the list opens on. */
+const FIRST = 12;
+
 export function Browser({ items }: { items: Tile[] }) {
   const [system, setSystem] = useState<System | 'all'>('all');
   const [kind, setKind] = useState<Kind | 'all'>('all');
   const [firm, setFirm] = useState<Firm>('all');
   const [berlin, setBerlin] = useState(false);
+  // The page opens on the first dozen; the rest come on request, or as soon as the reader narrows the list.
+  const [whole, setWhole] = useState(false);
 
   const shown = useMemo(
     () =>
@@ -49,6 +54,7 @@ export function Browser({ items }: { items: Tile[] }) {
   );
   const count = (f: (t: Tile) => boolean) => items.filter(f).length;
   const narrowed = system !== 'all' || kind !== 'all' || firm !== 'all' || berlin;
+  const visible = narrowed || whole ? shown : shown.slice(0, FIRST);
   const clear = () => {
     setSystem('all');
     setKind('all');
@@ -91,7 +97,7 @@ export function Browser({ items }: { items: Tile[] }) {
       </div>
 
       <p className="label mt-8 flex flex-wrap items-center gap-x-4 gap-y-2" style={{ color: 'var(--ink-2)' }} aria-live="polite">
-        Showing {shown.length} of {items.length}
+        Showing {visible.length} of {items.length}
         {narrowed && (
           <button type="button" onClick={clear} className="label link-u min-h-[44px]" style={{ color: 'var(--ink)' }}>
             Show all
@@ -100,7 +106,7 @@ export function Browser({ items }: { items: Tile[] }) {
       </p>
 
       <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {shown.map((t) => {
+        {visible.map((t) => {
           const s = systemOf(t.system);
           return (
             <li key={t.id} className="min-w-0">
@@ -150,6 +156,18 @@ export function Browser({ items }: { items: Tile[] }) {
           );
         })}
       </ul>
+      {visible.length < shown.length && (
+        <p className="mt-6">
+          <button
+            type="button"
+            onClick={() => setWhole(true)}
+            className="label inline-flex min-h-[48px] items-center gap-3 rounded-full px-6"
+            style={{ background: 'var(--acid)', color: '#000', border: '1px solid var(--ink)' }}
+          >
+            Show all {shown.length} records <span aria-hidden="true">+</span>
+          </button>
+        </p>
+      )}
       {shown.length === 0 && (
         <p className="mt-6 rounded-2xl p-6 text-[15px]" style={{ background: 'var(--paper-2)' }}>
           Nothing in the list matches all of these at once.

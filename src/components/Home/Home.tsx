@@ -22,6 +22,7 @@ import { SiteFooter } from '@/components/Commons/ui';
 import { ACID, FONT_MONO, FONT_TITLE, INK, INK_2, LINE } from '@/lib/design';
 import { observatory } from '@/lib/observatory';
 import { koOn } from '@/lib/seasons';
+import { sized } from '@/lib/img';
 import { EXAMPLE_CALENDAR } from '@/data/exampleCalendar';
 
 // The hall the page opens on: a still at once, the model over it when its code has arrived.
@@ -456,7 +457,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
                     <Link href={href} className="group relative block h-full overflow-hidden" style={{ borderRadius: 16, border: `1px solid ${v.dark ? '#000' : LINE}`, background: v.dark ? '#000' : v.fit === 'contain' ? '#efece6' : '#fff' }}>
                       {src && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={src} alt={v.alt} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${v.fit === 'contain' ? 'object-contain pb-16' : 'object-cover'}`} />
+                        <img {...sized(src, v.span.includes('col-span-2') ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw')} alt={v.alt} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${v.fit === 'contain' ? 'object-contain pb-16' : 'object-cover'}`} />
                       )}
                       <span className="absolute left-2.5 top-2.5 rounded-full px-2 py-1" style={{ ...mono, fontSize: 10, background: '#fff', border: `1px solid ${INK}`, color: INK }}>
                         {v.kind}
