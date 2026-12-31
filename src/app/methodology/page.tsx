@@ -91,12 +91,44 @@ function Prose({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Section({ id, kicker, title, children }: { id: string; kicker: string; title: string; children: React.ReactNode }) {
+/** A picture that stands beside a section's text: a model still or a satellite view, with what it is and where the live one sits. */
+interface Picture {
+  src: string;
+  alt: string;
+  kind: string;
+  caption: string;
+  href: string;
+  cta: string;
+  contain?: boolean;
+}
+
+function Section({ id, kicker, title, picture, children }: { id: string; kicker: string; title: string; picture?: Picture; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 border-t py-20 lg:py-28" style={{ borderColor: 'var(--rule)' }}>
       <Container>
         <SectionHead kicker={kicker} title={title} />
-        {children}
+        {picture ? (
+          <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <div className="order-2 min-w-0 lg:order-1">{children}</div>
+            <figure className="order-1 m-0 min-w-0 self-start lg:sticky lg:top-24 lg:order-2">
+              <Link href={picture.href} className="group relative block overflow-hidden rounded-2xl" style={{ border: '1px solid var(--rule)', background: '#efece6', aspectRatio: '4 / 3' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={picture.src} alt={picture.alt} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none ${picture.contain ? 'object-contain' : 'object-cover'}`} />
+                <span className="label absolute left-3 top-3 rounded-full px-2 py-1" style={{ background: '#fff', border: '1px solid var(--ink)', fontSize: 10 }}>
+                  {picture.kind}
+                </span>
+              </Link>
+              <figcaption className="mt-3 text-[14px] leading-[1.5]" style={{ color: 'var(--ink-2)' }}>
+                {picture.caption}{' '}
+                <Link href={picture.href} className="inline-flex min-h-[44px] items-center underline underline-offset-4" style={{ color: 'var(--ink)' }}>
+                  {picture.cta}
+                </Link>
+              </figcaption>
+            </figure>
+          </div>
+        ) : (
+          children
+        )}
       </Container>
     </section>
   );
@@ -270,7 +302,12 @@ export default function MethodologyPage() {
         </Container>
       </nav>
 
-      <Section id="places" kicker="1 · Places" title="Four points on the ground.">
+      <Section
+        id="places"
+        kicker="1 · Places"
+        title="Four points on the ground."
+        picture={{ src: '/images/observatory/s2/berlin-1-wide.jpg', alt: 'Tempelhofer Feld in Berlin seen from orbit, a pale field among streets', kind: 'Recorded · Sentinel-2', caption: 'The Berlin point: Tempelhofer Feld from orbit in June. Every figure for Berlin is taken at the centre of this field.', href: '/observatory#scales', cta: 'See it at twelve scales' }}
+      >
         <Prose>
           <p>
             Every series is taken at one point per place: the centre of one satellite pixel, of the weather-model cell that contains it and
@@ -466,7 +503,12 @@ where it is under 0.06 °C per day (midsummer, midwinter) no answer is given`}</
         </FoldList>
       </Section>
 
-      <Section id="cell" kicker="4 · The mud-cell model" title="A voltage from soil temperature.">
+      <Section
+        id="cell"
+        kicker="4 · The mud-cell model"
+        title="A voltage from soil temperature."
+        picture={{ src: '/images/models/jar.jpg', alt: 'A glass jar of layered mud cut open, with one electrode buried, one near the air, and a meter', kind: '3D model · designed, not built', caption: 'The cell the model stands for: a jar of wet soil, one electrode buried and one near the air.', href: '/classroom#cell', cta: 'Turn the model', contain: true }}
+      >
         <Prose>
           <p>
             A mud cell is a jar of wet soil with one electrode buried and one near the air. Bacteria on the buried electrode pass it
@@ -524,7 +566,12 @@ q         how many times the output rises per 10 °C (a Q10)`}</Formula>
         </FoldList>
       </Section>
 
-      <Section id="calendar" kicker="5 · The calendar model" title="Watts from a room's temperature.">
+      <Section
+        id="calendar"
+        kicker="5 · The calendar model"
+        title="Watts from a room's temperature."
+        picture={{ src: '/images/models/standing-grid.jpg', alt: 'A grid of small glass panels on a steel stand, fed from one vessel of algae', kind: '3D model · designed, not built', caption: 'The array the model adds up: 72 panels on one stand, each a fuel cell behind a chamber of algae.', href: '/standing-calendar#model', cta: 'Turn the model', contain: true }}
+      >
         <Prose>
           <p>
             Each of the calendar&apos;s {CALENDAR_DESIGN.cells} panels holds a microbial fuel cell fed with acetate, behind a chamber of

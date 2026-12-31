@@ -62,11 +62,14 @@ interface Props {
     /** Of 72 seasons, how many hold a usable look from the coarse satellite, and a clear one from the finer. */
     coarse: number;
     fine: number;
+    /** The same, season by season: a string of 72 ones and noughts. */
+    coarseIn: string;
+    fineIn: string;
     /** Width of the coarse satellite's square, in metres. */
     coarseM: number;
     year: string;
     /** Seasons averaging below freezing in the earlier and the recent thirty years; null if the station cannot fill both. */
-    frost: { then: number; now: number; base: string; recent: string; station: string } | null;
+    frost: { then: number; now: number; thenKo: number[]; nowKo: number[]; base: string; recent: string; station: string } | null;
   };
 }
 
@@ -114,6 +117,33 @@ const KINDS: [string, string][] = [
   ['Proposed', 'designed, not built or tested'],
 ];
 
+/** The year as 72 marks in a row, lit where something was seen or true; the rest left as outlines. */
+function Marks({ on, label, tone = '#fff' }: { on: (i: number) => boolean; label: string; tone?: string }) {
+  return (
+    <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
+      <span style={{ fontFamily: FONT_MONO, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', lineHeight: 1.3, color: '#c9c9c9' }}>{label}</span>
+      <span aria-hidden className="flex w-full" style={{ gap: 2, height: 22 }}>
+        {Array.from({ length: 72 }, (_, i) => (
+          <span key={i} className="min-w-0 flex-1" style={{ borderRadius: 2, background: on(i) ? tone : 'transparent', boxShadow: on(i) ? undefined : 'inset 0 0 0 1px #4a4a4a' }} />
+        ))}
+      </span>
+    </div>
+  );
+}
+
+/** The models and views the page shows large: where each sits in the mosaic, and the page that holds the live one. */
+const GALLERY: { img: string; kind: string; title: string; what: string; at: string; alt: string; span: string; dark?: boolean; fit?: 'contain' }[] = [
+  { img: '/images/models/ring.jpg', kind: '3D model', title: 'Seventy-two in a ring', what: 'Each panel carries a satellite picture of its own five days.', at: '/installation#whole', alt: 'Seventy-two panels hung in a ring in a dark room', span: 'col-span-2 row-span-2', dark: true },
+  { img: '/images/models/jar-portrait.jpg', kind: '3D model', title: 'The classroom mud cell', what: 'A jar of mud and two electrodes, cut open.', at: '/classroom#cell', alt: 'A glass jar of layered mud with two electrodes wired to a meter', span: 'row-span-2', fit: 'contain' },
+  { img: '/images/models/panel-apart.jpg', kind: '3D model', title: 'One panel, taken apart', what: 'Every part, each with its material.', at: '/installation#parts', alt: 'The parts of one panel pulled apart in a line', span: '' },
+  { img: '/images/models/table.jpg', kind: '3D model', title: 'One panel, built step by step', what: 'In the order it would be made.', at: '/installation#build', alt: 'One glass panel of green algae above an oak base', span: '' },
+  { img: '/images/models/light-box.jpg', kind: '3D model', title: 'The light boxes', what: 'An earlier design: the ground of a place cut in layers of oak.', at: '/inspiration', alt: 'Two oak boxes with layered relief maps lit from behind', span: 'col-span-2' },
+  { img: '/images/models/standing-grid.jpg', kind: '3D model', title: 'The standing calendar', what: 'All 72 on one frame.', at: '/standing-calendar#model', alt: 'A grid of small glass panels on a steel stand', span: '' },
+  { img: '/images/models/hall-day.jpg', kind: '3D model', title: 'The hall by day', what: 'Walk between the panels.', at: 'observatory:', alt: 'Seventy-two panels hung in a bright hall', span: '' },
+  { img: 'field:', kind: '12 views', title: 'From orbit to a single cell', what: 'From an 11 km satellite square down to a microscope.', at: 'observatory:#scales', alt: 'The field seen from orbit', span: 'col-span-2' },
+  { img: '/images/observatory/decades/berlin-1985.jpg', kind: 'Satellite record', title: 'Forty years from orbit', what: 'The same place since 1985, beside its weather.', at: 'observatory:#time', alt: 'Berlin from orbit in 1985', span: 'col-span-2' },
+];
+
 /** Small counts written as words at the start of a sentence. */
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
@@ -157,14 +187,6 @@ const ALSO: [string, string][] = [
  * /inspiration and the installation page, not here. `at` is where the view
  * lives; a view inside the Observatory opens on the season being read.
  */
-const VIEWS: { img: string; kind: string; title: string; what: string; at: string; alt: string }[] = [
-  { img: '/images/models/table.jpg', kind: '3D model', title: 'One panel, built step by step', what: 'Assembled in the order it would be made.', at: '/installation#build', alt: 'One glass panel of green algae above an oak base' },
-  { img: '/images/models/panel-apart.jpg', kind: '3D model', title: 'One panel, taken apart', what: 'Every part, each with its material.', at: '/installation#parts', alt: 'The parts of one panel pulled apart in a line' },
-  { img: '/images/models/ring.jpg', kind: '3D model', title: 'Seventy-two in a ring', what: 'Each panel carrying a satellite picture of its own five days.', at: '/installation#whole', alt: 'Seventy-two panels hung in a ring' },
-  { img: '/images/models/standing-grid.jpg', kind: '3D model', title: 'The standing calendar', what: 'All 72 on one frame.', at: '/standing-calendar#model', alt: 'A grid of small glass panels on a steel stand' },
-  { img: 'field:', kind: '12 views', title: 'From orbit to a single cell', what: 'From an 11 km satellite square down to a microscope.', at: 'observatory:#scales', alt: 'The field seen from orbit' },
-  { img: '/images/observatory/decades/berlin-1985.jpg', kind: 'Satellite record', title: 'Forty years from orbit', what: 'The same place since 1985, beside its weather.', at: 'observatory:#time', alt: 'Berlin from orbit in 1985' },
-];
 
 export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props) {
   const [ko, setKo] = useState(initialKo);
@@ -411,6 +433,55 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
           </div>
         </section>
 
+        {/* ── The models, large: every 3D view and satellite view the project has, each a way into its page ── */}
+        <section id="models" aria-labelledby="models-title" className="scroll-mt-16" style={{ background: '#f4f4f2', borderTop: `1px solid ${LINE}` }}>
+          <div className={`${wrap} py-14 md:py-20`}>
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+              <div className="min-w-0">
+                <p style={{ ...mono, color: INK_2, margin: 0 }}>Look first</p>
+                <h2 id="models-title" className={sectionTitle} style={{ ...titleStyle, maxWidth: '22ch' }}>
+                  Models you can turn, and the same ground from orbit.
+                </h2>
+              </div>
+              <p className="m-0 rounded-full px-3 py-1.5" style={{ ...mono, fontSize: 10, border: `1px dashed ${INK}` }}>
+                The models are designs · nothing here is built
+              </p>
+            </div>
+            <ul className="mt-8 grid grid-flow-dense grid-cols-2 gap-3 [grid-auto-rows:minmax(0,46vw)] md:grid-cols-4 md:gap-4 md:[grid-auto-rows:clamp(190px,21vw,300px)]" style={{ listStyle: 'none', padding: 0 }}>
+              {GALLERY.map((v) => {
+                const href = v.at.startsWith('observatory:') ? observatoryHref + v.at.slice('observatory:'.length) : v.at;
+                const src = v.img === 'field:' ? field[0]?.src : v.img;
+                return (
+                  <li key={v.title} className={`min-w-0 ${v.span}`}>
+                    <Link href={href} className="group relative block h-full overflow-hidden" style={{ borderRadius: 16, border: `1px solid ${v.dark ? '#000' : LINE}`, background: v.dark ? '#000' : v.fit === 'contain' ? '#efece6' : '#fff' }}>
+                      {src && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={src} alt={v.alt} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${v.fit === 'contain' ? 'object-contain pb-16' : 'object-cover'}`} />
+                      )}
+                      <span className="absolute left-2.5 top-2.5 rounded-full px-2 py-1" style={{ ...mono, fontSize: 10, background: '#fff', border: `1px solid ${INK}`, color: INK }}>
+                        {v.kind}
+                      </span>
+                      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 md:p-4" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.82), rgba(0,0,0,0))', color: '#fff', paddingTop: 44 }}>
+                        <span className="min-w-0">
+                          <span className="block text-[clamp(1rem,1.5vw,1.3rem)] underline-offset-4 group-hover:underline" style={{ letterSpacing: '-0.02em', lineHeight: 1.15 }}>
+                            {v.title}
+                          </span>
+                          <span className="mt-1 hidden text-[13px] sm:block" style={{ color: '#e4e4e4', lineHeight: 1.35 }}>
+                            {v.what}
+                          </span>
+                        </span>
+                        <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full md:inline-flex" style={{ border: '1px solid #fff' }}>
+                          <Arrow />
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+
         {/* ── Why it matters, in three findings: what a season is, what the satellites saw of it, and what has stopped coming ── */}
         <section id="shown" aria-labelledby="shown-title" className="scroll-mt-16" style={{ background: NIGHT, color: '#fff' }}>
           <div className={`${wrap} py-16 md:py-24`}>
@@ -434,6 +505,10 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
                   <span>{shown.fine}</span>
                   <span className="text-[0.45em]" style={{ color: PALE, letterSpacing: '-0.01em' }}>of 72</span>
                 </p>
+                <div className="mt-5 grid gap-2" role="img" aria-label={`The 72 seasons of ${shown.year} in two rows: lit where the coarse satellite got a usable look (${shown.coarse}) and where the finer one got a clear look (${shown.fine})`}>
+                  <Marks label="NASA, coarse" tone={ACID} on={(i) => shown.coarseIn[i] === '1'} />
+                  <Marks label="Sentinel-2, fine" on={(i) => shown.fineIn[i] === '1'} />
+                </div>
                 <p style={{ margin: '14px 0 0', lineHeight: 1.55, maxWidth: '54ch', color: '#ededed' }}>
                   Over {place.site} in {shown.year}, NASA’s vegetation record gave a usable look in {shown.coarse} of the 72 seasons, and Europe’s finer Sentinel-2 a clear one in{' '}
                   {shown.fine}. The rest passed under cloud or between looks.
@@ -458,6 +533,10 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
                     <span className="sr-only">down to</span>
                     <span style={{ color: ACID }}>{shown.frost.now}</span>
                   </p>
+                  <div className="mt-5 grid gap-2" role="img" aria-label={`The 72 seasons in two rows: lit where the season averaged below freezing, ${shown.frost.then} in ${shown.frost.base} and ${shown.frost.now} in ${shown.frost.recent}`}>
+                    <Marks label={shown.frost.base} on={(i) => shown.frost!.thenKo.includes(i + 1)} />
+                    <Marks label={shown.frost.recent} tone={ACID} on={(i) => shown.frost!.nowKo.includes(i + 1)} />
+                  </div>
                   <p style={{ margin: '14px 0 0', lineHeight: 1.55, maxWidth: '54ch', color: '#ededed' }}>
                     {shown.frost.then === 1 ? 'One five-day season' : `${WORDS[shown.frost.then] ?? shown.frost.then} five-day seasons`} in {place.name} averaged below freezing over {shown.frost.base}. Over{' '}
                     {shown.frost.recent}, {shown.frost.now === 0 ? 'none did' : `${shown.frost.now} did`}. Frost still comes, but the calendar can no longer count on it. A season that
@@ -646,38 +725,8 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
 
         {/* ── Every other view: one still for each way of looking at the project, so none is buried ── */}
         <section aria-labelledby="views" className={`${wrap} pb-16 md:pb-24`}>
-          <p style={{ ...mono, color: INK_2, margin: 0 }}>More to look at</p>
-          <h2 id="views" className={sectionTitle} style={{ ...titleStyle, maxWidth: '22ch' }}>
-            Models you can turn, and the same ground seen from orbit.
-          </h2>
-          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-3 lg:gap-x-6" style={{ listStyle: 'none', padding: 0 }}>
-            {VIEWS.map((v) => {
-              const href = v.at.startsWith('observatory:') ? observatoryHref + v.at.slice('observatory:'.length) : v.at;
-              const src = v.img === 'field:' ? field[0]?.src : v.img;
-              return (
-                <li key={v.title} className="min-w-0">
-                  <Link href={href} className="group block">
-                    <span className="relative block overflow-hidden" style={{ borderRadius: 12, border: `1px solid ${LINE}`, background: '#f4f4f2', aspectRatio: '4 / 3' }}>
-                      {src && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={src} alt={v.alt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
-                      )}
-                      <span className="absolute left-2 top-2 rounded-full px-2 py-1" style={{ ...mono, fontSize: 10, background: '#fff', border: `1px solid ${INK}` }}>
-                        {v.kind}
-                      </span>
-                    </span>
-                    <span className="mt-3 block text-[clamp(1.05rem,1.4vw,1.25rem)] underline-offset-4 group-hover:underline" style={{ letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-                      {v.title}
-                    </span>
-                    <span className="mt-1 block text-[14px]" style={{ color: INK_2, lineHeight: 1.45 }}>
-                      {v.what}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <nav aria-label="The rest of the project" className="mt-10 flex flex-wrap items-center gap-x-8 pt-3" style={{ borderTop: `1px solid ${INK}` }}>
+          <h2 id="views" className="sr-only">The rest of the project</h2>
+          <nav aria-label="The rest of the project" className="flex flex-wrap items-center gap-x-8 pt-3" style={{ borderTop: `1px solid ${INK}` }}>
             <span style={{ ...mono, color: INK_2 }}>Written out in full</span>
             {ALSO.map(([label, href]) => (
               <Link key={href} href={href} className={under} style={mono}>
