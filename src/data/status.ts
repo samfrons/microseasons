@@ -15,8 +15,8 @@ export const status = {
     what: 'The Observatory and the Berlin calendar: live software on open satellite, weather, soil and citizen data, with its code and data in the open.',
   },
   design: {
-    label: 'Designed, not built',
-    short: 'Design study, not built',
+    label: 'Designed',
+    short: 'Design study',
     what: 'The installation and the mud cells: an open design study. The first jars of mud are to be built and measured in the fellowship year.',
   },
 } as const;

@@ -274,7 +274,7 @@ export default function ObservatoryLongRead({ analysis, place, setPlace, ko, set
                         .join(' and ')}.`
                     : 'Nobody shared a sighting within 3 km.',
                 ],
-                ['Not measured', 'ghost', `Nobody measured the soil. The mud-cell reading, ${num(volts, 2)} V, is a model: no jar has been built yet.`],
+                ['Not measured', 'ghost', `Nobody measured the soil. The mud-cell reading, ${num(volts, 2)} V, is a model.`],
               ] as [string, 'solid' | 'line' | 'acid' | 'ghost', string][]
             ).map(([chip, tone, text]) => (
               <li key={chip} className="obs-card min-w-0" style={tone === 'ghost' ? { background: '#fff', border: '1px dashed var(--obs-ink)' } : undefined}>

@@ -52,7 +52,7 @@ export default function SeasonPanel({ place, ko, drawing = false, paused = false
         ['Days', `${dm(t.from)} to ${dm(t.to)}`],
         ['Satellite', t.ndvi !== null ? `NDVI ${t.ndvi.toFixed(2)}, ${t.clear} clear` : 'no clear pass'],
         band !== null ? ['Sediment', `${SEDIMENTS[band].name}, ${Math.round(ground.range[band][0])} to ${Math.round(ground.range[band][1])} m`] : ['Proposed', su.organism.name],
-        ['Voltage', 'not built: no reading'],
+        ['Voltage', 'no reading'],
       ] as [string, string][],
       foot: 'Design | figures from the satellite record',
       // A picked sediment is named in words; otherwise the screen shows its view.

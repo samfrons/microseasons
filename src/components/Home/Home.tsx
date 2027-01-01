@@ -115,7 +115,7 @@ const KINDS: [string, string][] = [
   ['Recorded', 'a person or an instrument recorded it'],
   ['Estimated', 'a model worked it out'],
   ['Interpreted', 'we wrote it from the records'],
-  ['Proposed', 'designed, not built or tested'],
+  ['Proposed', 'a design, still to be tested'],
 ];
 
 /** The year as 72 marks in a row, lit where something was seen or true; the rest left as outlines. */
@@ -271,7 +271,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
       part: 'The living installation',
       line: 'Seventy-two glass panels of algae over mud, one for each season, so the year can be stood in front of.',
       live: false,
-      state: 'Designed, not built',
+      state: 'Designed',
       href: '#installation',
       cta: 'See the design',
       ground: '#0b0b0b',
@@ -339,7 +339,7 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
             <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-7 lg:hidden" style={{ background: `linear-gradient(to bottom, ${NIGHT}, rgba(3,3,3,0))` }} />
             <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-7 lg:hidden" style={{ background: `linear-gradient(to top, ${NIGHT}, rgba(3,3,3,0))` }} />
             <p className="pointer-events-none absolute bottom-3 right-3 m-0 max-w-[calc(100%-24px)] rounded-full px-3 py-1.5 lg:bottom-6 lg:right-6" style={{ ...mono, fontSize: 9.5, background: 'rgba(0,0,0,0.7)', border: '1px solid #fff', color: '#fff' }}>
-              3D model of a design · not built
+              3D model of a design
             </p>
           </div>
 
@@ -444,9 +444,6 @@ export function Home({ seasons, initialKo, place, field, fieldKm, shown }: Props
                   Models you can turn, and the same ground from orbit.
                 </h2>
               </div>
-              <p className="m-0 rounded-full px-3 py-1.5" style={{ ...mono, fontSize: 10, border: `1px dashed ${INK}` }}>
-                The models are designs · nothing here is built
-              </p>
             </div>
             <ul className="mt-8 grid grid-flow-dense grid-cols-2 gap-3 [grid-auto-rows:minmax(0,46vw)] md:grid-cols-4 md:gap-4 md:[grid-auto-rows:clamp(190px,21vw,300px)]" style={{ listStyle: 'none', padding: 0 }}>
               {GALLERY.map((v) => {

@@ -34,6 +34,7 @@ This applies to every page, nav, and component, new or changed. Not done until i
 **Long pages fold**
 - A section shows its heading, one or two sentences that give the answer, and its one key picture or figure. Tables, long lists, method notes and per-item detail go in a `Fold` (`src/components/Commons/Fold.tsx`, a plain `<details>`) whose title says what is inside ("All 24 sources", never "More").
 - What must stay in view, never folded: whether a thing is built, measured, modelled or only designed, and the limits of a figure.
+- Say what a thing is ("Design", "3D model", "Modelled") and stop there. Don't add "not built" or "not built yet" to labels, captions or sentences: the owner found the repetition odd (1 January 2027).
 - Keep every `id`. A link to an id inside a shut fold opens it (`FoldOpener`, mounted in the layout); printing opens all folds.
 - A page over about 3,000 words on first view needs more folding. `npm run test:load` prints the count.
 

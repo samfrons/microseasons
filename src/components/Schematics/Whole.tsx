@@ -84,7 +84,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
         ['Days', `${dayMonth(t.from)} to ${dayMonth(t.to)}`],
         ['Satellite', t.ndvi !== null ? `NDVI ${t.ndvi.toFixed(2)}, ${t.clear} clear` : 'no clear pass'],
         band !== null ? ['Sediment', `${SEDIMENTS[band].name}, ${Math.round(ground.range[band][0])} to ${Math.round(ground.range[band][1])} m`] : ['Sediments', `${SEDIMENTS.length} channels`],
-        ['Voltage', 'not built: no reading'],
+        ['Voltage', 'no reading'],
       ] as [string, string][],
       foot: 'Projection | figures from the satellite record',
     };
@@ -117,7 +117,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
               ['Idea', `The hanging panel, same size, with its bottom ${BASE.h / 10} cm built as a dark oak cabinet. Where the plain panel has one bed of mud, this one has the ground around the site cut along its contours into five channels.`],
               ['Sediments', `One kind to a channel, lowest ground first: ${SEDIMENTS.map((x) => x.name.toLowerCase()).join(', ')}. Under the same water, light and temperature, the base becomes a comparison of grounds.`],
               ['Cell', 'Each channel has its own anode in its own sediment. Whether the channels open into the water above and share one cathode there, or are sealed with their own, is not decided: shared water is simpler and lets each anode be read against the same cathode, but the sediments would slowly mix.'],
-              ['Screen', `Not a display: a piece of semi-rigid fabric, ${SCREEN.w / 10} × ${SCREEN.h / 10} cm and about ${Math.round(SCREEN.opacity * 100)}% opaque, stretched in a thin metal frame and hung on two wires ${SCREEN.off / 10} cm in front of the glass. A projector throws the panel's microseason, its days, what the satellite saw and the chosen channel onto it; the culture shows faintly through. The projector is mains-fed, and where it sits is not decided. The voltage line reads "not built" because there is nothing to read.`],
+              ['Screen', `Not a display: a piece of semi-rigid fabric, ${SCREEN.w / 10} × ${SCREEN.h / 10} cm and about ${Math.round(SCREEN.opacity * 100)}% opaque, stretched in a thin metal frame and hung on two wires ${SCREEN.off / 10} cm in front of the glass. A projector throws the panel's microseason, its days, what the satellite saw and the chosen channel onto it; the culture shows faintly through. The projector is mains-fed, and where it sits is not decided. The voltage line reads "no reading" because there is nothing to read.`],
               ['Ground', `${observatory.places[place].name}: a strip through the middle of the ${areas[place].km} km square, ${Math.round(ground.lo)} to ${Math.round(ground.hi)} m above sea level. The bands are of equal area, so flat ground still gives five channels.`],
               ['Current', 'Each channel is one cell, read on its own. Expect about half a volt each and microwatts to a few milliwatts; which sediment gives most is what the table would show, not something known here.'],
             ],
@@ -148,7 +148,7 @@ export function Whole({ panels, today }: { panels: CalendarPanel[]; today: Calen
             </ModelFrame>
           )}
           <span style={{ ...mono, position: 'absolute', left: 10, top: 10, background: '#fff', padding: '3px 8px', border: `1px solid ${INK}`, borderRadius: 999 }}>
-            {form === 'ring' ? `Concept model | not built | ring ${HALL.radius * 2} m across, ${panels.length} panels of ${Math.round(HALL.panelW * 100)} × ${Math.round(HALL.panelH * 100)} cm` : form === 'table' ? `${now ? 'Variation' : 'Earlier version'} | not built | ${now ? `${PANEL.w} × ${PANEL.h} × ${PANEL.d} mm, oak base ${BASE.h} mm` : VERSIONS.find((v) => v.key === version)!.size} | ground of ${observatory.places[place].name}, ${areas[place].km} km across` : `Design model | not built | ${env.wMm} × ${env.hMm} × ${env.dMm} mm`}
+            {form === 'ring' ? `Concept model | ring ${HALL.radius * 2} m across, ${panels.length} panels of ${Math.round(HALL.panelW * 100)} × ${Math.round(HALL.panelH * 100)} cm` : form === 'table' ? `${now ? 'Variation' : 'Earlier version'} | ${now ? `${PANEL.w} × ${PANEL.h} × ${PANEL.d} mm, oak base ${BASE.h} mm` : VERSIONS.find((v) => v.key === version)!.size} | ground of ${observatory.places[place].name}, ${areas[place].km} km across` : `Design model | ${env.wMm} × ${env.hMm} × ${env.dMm} mm`}
           </span>
           {sel && form === 'ring' && (
             <button onClick={() => setSel(null)} style={{ ...mono, position: 'absolute', left: 10, bottom: 10, background: '#fff', color: INK, padding: '5px 10px', border: `1px solid ${INK}`, borderRadius: 999, cursor: 'pointer' }}>
