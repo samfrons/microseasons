@@ -54,7 +54,7 @@ export const chrome: Chrome = {
     status: 'Stand',
     working: 'Schon in Betrieb',
     workingWhat: 'das Observatorium und der Berliner Kalender.',
-    design: 'Entworfen, nicht gebaut',
+    design: 'Entworfen',
     designWhat: 'die Installation und die Schlammzellen.',
     github: 'Quellcode auf GitHub',
     platesBefore: 'Bildtafeln: Anna Atkins, Cyanotypien, 1843–54, aus',

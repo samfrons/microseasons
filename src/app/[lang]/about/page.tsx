@@ -63,7 +63,7 @@ const principles = [
   ],
 ];
 
-type LedgerItem = [title: string, what: string, href: string];
+type LedgerItem = [title: string, what: string, href: string, img?: string];
 
 /** Where the project stands. `more` holds the rows of a group that open on a tap. */
 const ledger: { state: string; color: string; items: LedgerItem[]; more?: { title: string; note: string; items: LedgerItem[] } }[] = [
@@ -71,28 +71,29 @@ const ledger: { state: string; color: string; items: LedgerItem[]; more?: { titl
     state: 'Live',
     color: 'var(--cyan)',
     items: [
-      ['The Observatory', 'Five places, 72 microseasons each: satellites, a weather model, soil maps and people’s sightings side by side, every item labelled by kind.', '/observatory'],
-      ['The Berlin calendar', 'All 72 microseasons named again for Tempelhofer Feld, each resting on that year’s records. A first draft, written by one person.', '/calendar'],
+      ['The Observatory', 'Five places, 72 microseasons each: satellites, a weather model, soil maps and people’s sightings side by side, every item labelled by kind.', '/observatory', '/images/overview/observatory.jpg'],
+      ['The Berlin calendar', 'All 72 microseasons named again for Tempelhofer Feld, each resting on that year’s records. A first draft, written by one person.', '/calendar', '/images/overview/calendar.jpg'],
       ['Open source', 'The site, data scripts, models, drawings and lessons, in one public repository on GitHub.', 'https://github.com/samfrons/microseasons'],
-      ['Digital twin and drawing set', 'The full 72-panel calendar as an engineering twin: elevations, P&ID sheets, a parameters table.', '/installation#drawings'],
-      ['Classroom blueprint', 'Kit, reading record, term plan, lessons and safety, on one page.', '/classroom'],
+      ['Digital twin and drawing set', 'The full 72-panel calendar as an engineering twin: elevations, P&ID sheets, a parameters table.', '/installation#drawings', '/images/models/panel-apart.jpg'],
+      ['Classroom blueprint', 'Kit, reading record, term plan, lessons and safety, on one page.', '/classroom', '/images/overview/classroom.jpg'],
     ],
   },
   {
-    state: 'Drawn, not built',
+    state: 'Drawn',
     color: 'var(--ink-3)',
-    items: [['The 72-panel installation', 'Marked concept, not for construction. Every number on the sheets carries its basis.', '/installation']],
+    items: [['The 72-panel installation', 'Marked concept, not for construction. Every number on the sheets carries its basis.', '/installation', '/images/models/ring.jpg']],
   },
   {
     state: 'Next',
     color: 'var(--signal)',
     items: [
-      ['The first measured jars', 'A few jars of mud at Berlin sites, read through the year, with the calibration and every failure published.', '/observatory#entry'],
+      ['The first measured jars', 'A few jars of mud at Berlin sites, read through the year, with the calibration and every failure published.', '/observatory#entry', '/images/models/jar.jpg'],
       ['Classroom pilot, 2027–28', 'A few schools build cells from their own mud and send the first measured readings.', '/classroom#pilot'],
       [
         'A season-writing tool on an open model',
         'Today the tool that drafts a place’s 72 seasons calls a hosted commercial model. Next it moves to an open one a school can run itself.',
         '/generate',
+        '/images/overview/generate.jpg',
       ],
     ],
     more: {
@@ -119,9 +120,13 @@ const ledger: { state: string; color: string; items: LedgerItem[]; more?: { titl
 const tilt = ['-rotate-[1.2deg]', 'rotate-[0.8deg] md:translate-y-10', '-rotate-[0.4deg] md:translate-y-3'];
 
 /** One line of the ledger: what it is, one sentence on it, and where it lives. */
-function LedgerRow({ item: [t, d, href] }: { item: LedgerItem }) {
+function LedgerRow({ item: [t, d, href, img] }: { item: LedgerItem }) {
   return (
-    <a href={href} className="group grid md:grid-cols-[1fr_1.3fr_auto] gap-x-8 gap-y-1 py-6 lg:py-8 items-baseline">
+    <a href={href} className={`group grid gap-x-8 gap-y-1 py-6 lg:py-8 ${img ? 'grid-cols-[5.5rem_minmax(0,1fr)] items-center md:grid-cols-[9rem_1fr_1.3fr_auto]' : 'items-baseline md:grid-cols-[1fr_1.3fr_auto]'}`}>
+      {img && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={img} alt="" width={288} height={216} loading="lazy" decoding="async" className="row-span-2 aspect-[4/3] w-full rounded-lg object-cover md:row-span-1" style={{ border: '1px solid var(--rule)', background: '#efece6' }} />
+      )}
       <span className="serif text-[clamp(1.4rem,2vw,1.75rem)] leading-tight transition-colors duration-300 group-hover:text-[color:var(--ink-2)]">{t}</span>
       <span className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
         {d}
@@ -153,7 +158,7 @@ export default function AboutPage() {
               <a href={plates.himanthalia.metUrl} className="link-u">
                 Pl. 1 — Himanthalia lorea, Anna Atkins, cyanotype, ca. 1853
               </a>
-              <span>About Microseasons · observatory working · installation designed, not built · classroom pilot 2027–28</span>
+              <span>About Microseasons · observatory working · installation designed · classroom pilot 2027–28</span>
             </div>
           </Container>
           <Container className="mt-auto pb-12 lg:pb-16">
@@ -368,7 +373,7 @@ export default function AboutPage() {
                   What comes next
                 </p>
                 <p className="mt-4 text-[16px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
-                  Aims, not agreements. The installation and the mud cells are not built, so nothing has been measured by the project yet.
+                  Aims, not agreements. The installation and the mud cells are designs, so nothing has been measured by the project yet.
                 </p>
                 <Fold className="mt-6" title="The four steps, in order" note="A first classroom pilot in 2027–28, then three more." bodyClassName="!pb-2">
                   <ol>

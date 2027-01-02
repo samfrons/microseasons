@@ -30,7 +30,7 @@ type State = 'working' | 'research' | 'design' | 'planned';
 const STATES: Record<State, { label: string; what: string; colour: string }> = {
   working: { label: 'Working now', what: 'Software you can use today, on open records.', colour: 'var(--acid)' },
   research: { label: 'Reading of published research', what: 'Other people’s studies, summarised and sourced. Nothing measured by this project.', colour: '#bcd7ff' },
-  design: { label: 'Designed, not built', what: 'Drawings and models. No panel exists and nothing has been measured.', colour: '#ffd9a8' },
+  design: { label: 'Designed', what: 'Drawings and models. Nothing has been measured yet.', colour: '#ffd9a8' },
   planned: { label: 'Planned for 2027–28', what: 'Written and ready to try. No class has run it yet.', colour: '#e7e7e3' },
 };
 
@@ -141,7 +141,7 @@ const PARTS: Part[] = [
     id: 'installation',
     short: 'The installation',
     title: 'The calendar as a room of living panels.',
-    text: 'A proposal for 72 glass panels, one per season, each holding algae over mud whose bacteria make a small electric current. It is drawn in full and checked against published results, and it is not built.',
+    text: 'A proposal for 72 glass panels, one per season, each holding algae over mud whose bacteria make a small electric current. It is drawn in full and checked against published results.',
     state: 'design',
     cards: [
       {

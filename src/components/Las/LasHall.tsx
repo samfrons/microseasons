@@ -71,7 +71,7 @@ export function LasHall({ names, start, seen }: { /** The 72 season names, in or
         </div>
       </div>
       <p className="obs-label mt-4" style={{ color: '#9a9a9a', textTransform: 'none' }}>
-        3D model of a design, not built. Drag to turn it; choose a panel to walk up to it. Records: Berlin, 4 Feb 2025 – 3 Feb 2026.
+        3D model of a design. Drag to turn it; choose a panel to walk up to it. Records: Berlin, 4 Feb 2025 – 3 Feb 2026.
       </p>
     </div>
   );

@@ -18,6 +18,7 @@ import { LoggerPlanner, SeasonCardMaker } from '@/components/Classroom/Makers';
 import { Fold, FoldList } from '@/components/Commons/Fold';
 import { MudCell, mudCellParts } from '@/components/Commons/MudCell';
 import { Plate } from '@/components/Commons/Plate';
+import { sized } from '@/lib/img';
 import { Reveal } from '@/components/Commons/Reveal';
 import { Container, PrimaryLink, SectionHead, SiteFooter, TextLink } from '@/components/Commons/ui';
 import {
@@ -96,6 +97,14 @@ const tryLinks: Record<string, [string, string]> = {
   'lesson-best-load': ['#try-load', 'Try it on screen: find the best load'],
   'lesson-uncertainty': ['#try-twins', 'Try it on screen: read twin cells'],
 };
+
+/** One picture for each of the four steps: the calendar, the jar as built, the jar being read, and the shared record. */
+const STEP_PICTURES = [
+  { src: '/images/overview/calendar.jpg', alt: 'The year drawn as a wheel of 72 named seasons' },
+  { src: '/images/models/jar-whole.jpg', alt: 'A glass jar of mud under water, wired to a small meter' },
+  { src: '/images/models/jar-open-circuit.jpg', alt: 'The same jar cut open, its meter reading 0.60 volts' },
+  { src: '/images/overview/observatory.jpg', alt: 'The Observatory, where readings from many places sit side by side' },
+];
 
 export default function ClassroomPage() {
   return (
@@ -220,7 +229,9 @@ export default function ClassroomPage() {
                 delay={i * 0.07}
                 className={`min-w-0 pt-8 pb-4 lg:pr-8 border-[color:var(--rule)] ${i > 0 ? 'lg:border-l lg:pl-8' : ''} ${i % 2 === 1 ? 'md:border-l md:pl-8' : ''}`}
               >
-                <p className="serif italic text-[44px] leading-none mb-4 lg:mb-8" style={{ color: 'var(--cyan)' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img {...sized(STEP_PICTURES[i].src, '(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw')} alt={STEP_PICTURES[i].alt} width={800} height={600} loading="lazy" decoding="async" className="mb-5 aspect-[4/3] w-full rounded-xl object-cover" style={{ border: '1px solid var(--rule)', background: '#efece6' }} />
+                <p className="serif italic text-[32px] leading-none mb-2" style={{ color: 'var(--cyan)' }}>
                   {['i.', 'ii.', 'iii.', 'iv.'][i]}
                 </p>
                 <Fold className="!border-y-0" title={<span className="display block py-1 text-[clamp(1.8rem,2.4vw,2.2rem)] !leading-[1.05]">{s.title}</span>}>
@@ -259,10 +270,8 @@ export default function ClassroomPage() {
               ))}
             </ol>
             <Reveal className="col-span-12 min-w-0 lg:col-span-4 lg:col-start-9" delay={0.1}>
-              <p className="label mb-4" style={{ color: 'var(--ink-3)' }}>
-                Borrowed from research
-              </p>
-              <dl className="border-t" style={{ borderColor: 'var(--ink)' }}>
+              <Fold title={`The ${borrowed.length} things borrowed from research`} note="What each is, and whose work it comes from." bodyClassName="!pt-0">
+                <dl>
                 {borrowed.map((b) => (
                   <div key={b.what} className="border-b py-3 border-[color:var(--rule)]">
                     <dt className="text-[16px] leading-snug">{b.what}</dt>
@@ -272,6 +281,7 @@ export default function ClassroomPage() {
                   </div>
                 ))}
               </dl>
+              </Fold>
               <TextLink href="#sources" className="mt-5 min-h-[44px]">
                 All {sources.length} sources
               </TextLink>
@@ -348,19 +358,28 @@ export default function ClassroomPage() {
               </figcaption>
             </Reveal>
           </div>
-          <div className="border-t" style={{ borderColor: 'var(--ink)' }}>
-            {cellExpectations.map((e, i) => (
-              <Reveal key={e.label} delay={i * 0.05} className="grid grid-cols-12 gap-x-6 gap-y-2 py-8 border-b border-[color:var(--rule)]">
-                <p className="col-span-12 md:col-span-3 label pt-3" style={{ color: 'var(--ink-3)' }}>
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5" style={{ listStyle: 'none', padding: 0 }}>
+            {cellExpectations.map((e) => (
+              <li key={e.label} className="min-w-0 rounded-2xl p-5" style={{ border: '1px solid var(--rule)' }}>
+                <p className="label" style={{ color: 'var(--ink-3)' }}>
                   {e.label}
                 </p>
-                <p className="col-span-12 md:col-span-4 display text-[clamp(1.9rem,3vw,2.7rem)] !leading-[1.05]">{e.value}</p>
-                <p className="col-span-12 md:col-span-5 text-[15px] leading-[1.75] md:pt-1" style={{ color: 'var(--ink-2)' }}>
-                  {e.note}
-                </p>
-              </Reveal>
+                <p className="display mt-3 text-[clamp(1.35rem,2vw,1.8rem)] !leading-[1.08]">{e.value}</p>
+              </li>
             ))}
-          </div>
+          </ul>
+          <Fold className="mt-6" title="Why each of the five figures is what it is" note="One or two sentences for each, with the study it comes from." bodyClassName="!pb-2">
+            <dl>
+              {cellExpectations.map((e) => (
+                <div key={e.label} className="grid grid-cols-12 gap-x-6 gap-y-1 border-b py-5 border-[color:var(--rule)]">
+                  <dt className="col-span-12 md:col-span-4 text-[17px] leading-snug">{e.value}</dt>
+                  <dd className="col-span-12 md:col-span-8 text-[15px] leading-[1.75]" style={{ color: 'var(--ink-2)' }}>
+                    {e.note}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Fold>
         </Container>
       </section>
 
@@ -697,11 +716,14 @@ export default function ClassroomPage() {
           <Reveal>
             <SectionHead kicker="Safety" title="Mud, handled carefully." />
           </Reveal>
-          <ul className="grid sm:grid-cols-2 lg:grid-cols-4 border-t" style={{ borderColor: 'var(--ink)' }}>
+          <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img {...sized('/images/models/jar-covered.jpg', '(min-width: 1024px) 33vw, 100vw')} alt="The jar with its lid on and a cover over it" width={1000} height={799} loading="lazy" decoding="async" className="aspect-[4/3] w-full min-w-0 rounded-2xl object-cover" style={{ border: '1px solid var(--rule)', background: '#efece6' }} />
+          <ul className="grid min-w-0 sm:grid-cols-2 border-t" style={{ borderColor: 'var(--ink)' }}>
             {safety.map((s, i) => (
               <li
                 key={s}
-                className={`pt-6 pb-8 pr-6 text-[15px] leading-[1.7] border-[color:var(--rule)] ${i > 0 ? 'lg:border-l lg:pl-6' : ''}`}
+                className={`pt-6 pb-8 pr-6 text-[15px] leading-[1.7] border-[color:var(--rule)] ${i % 2 === 1 ? 'sm:border-l sm:pl-6' : ''}`}
                 style={{ color: 'var(--ink-2)' }}
               >
                 <span className="block label mb-5" style={{ color: 'var(--ink-3)' }}>
@@ -711,6 +733,7 @@ export default function ClassroomPage() {
               </li>
             ))}
           </ul>
+          </div>
         </Container>
       </section>
 

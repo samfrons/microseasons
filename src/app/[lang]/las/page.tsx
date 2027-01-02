@@ -65,7 +65,7 @@ const sections = [
 type Stage = 'working' | 'design' | 'planned';
 const STAGES: Record<Stage, { label: string; chip: string }> = {
   working: { label: 'Working now', chip: 'acid' },
-  design: { label: 'Designed, not built', chip: 'ghost' },
+  design: { label: 'Designed', chip: 'ghost' },
   planned: { label: 'Planned for 2027–28', chip: 'ghost' },
 };
 
@@ -140,7 +140,7 @@ function Footprints() {
     { name: 'Coarse satellite pixel', m: observatory.places.berlin.pixelM, kind: 'Measured', note: 'MODIS MOD13Q1, 16-day best look' },
     { name: 'Fine satellite, site box', m: fine.berlin.boxM, kind: 'Measured', note: 'Sentinel-2, 10 m pixels' },
     { name: 'Fine satellite pixel', m: 10, kind: 'Measured', note: 'Sentinel-2 L2A' },
-    { name: 'Mud cell', m: 0.1, kind: 'Design', note: 'A jar of local soil. Not built yet' },
+    { name: 'Mud cell', m: 0.1, kind: 'Design', note: 'A jar of local soil' },
   ];
   const lo = Math.log10(0.05);
   const hi = Math.log10(20000);
@@ -183,7 +183,7 @@ function Footprints() {
         </div>
       </div>
       <figcaption className="obs-label mt-6" style={{ color: 'var(--obs-2)', textTransform: 'none' }}>
-        Width of one look, log scale, Berlin. Filled: measured by instrument. Outline: model. Acid: what people recorded. Dashed: design, not built.
+        Width of one look, log scale, Berlin. Filled: measured by instrument. Outline: model. Acid: what people recorded. Dashed: design.
       </figcaption>
     </figure>
   );
@@ -437,7 +437,7 @@ export default function LasPage() {
           </div>
         </div>
         <p className="obs-label relative z-10 px-5 pb-6 md:px-10" style={{ color: '#7a7a7a', textTransform: 'none' }}>
-          The hall as the observatory renders it: Berlin, 4 Feb 2025 – 3 Feb 2026. Concept render; the installation is not built yet.
+          The hall as the observatory renders it: Berlin, 4 Feb 2025 – 3 Feb 2026. Concept render.
         </p>
       </section>
 
@@ -778,7 +778,7 @@ export default function LasPage() {
           <p className="col-span-12 min-w-0 leading-[1.5] lg:col-span-6" style={{ color: '#d0d0d0' }}>
             72 hanging panels of algae and mud, 55 by 86 cm, in a ring 16 m across. Each panel is one microseason. The hall can be lit by what the
             satellite saw, or by what visitors wrote; an unread season stays dark. The light is a mains backlight; the cells are measured, not used
-            for power. <span style={{ color: '#fff' }}>The installation is not built yet:</span> the drawing set is on{' '}
+            for power. <span style={{ color: '#fff' }}>The installation is a design:</span> the drawing set is on{' '}
             <Link href="/installation" className="underline underline-offset-4">
               the installation page
             </Link>

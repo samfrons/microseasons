@@ -14,7 +14,7 @@ import SchematicsClient from './SchematicsClient';
 export const metadata: Metadata = {
   title: 'The living installation | Microseasons',
   description:
-    'A proposed room of 72 living panels of algae and mud, one for each five-day season: what it would be, then how a panel would be built, the drawings, the numbers behind them and the earlier designs. A design; nothing is built.',
+    'A proposed room of 72 living panels of algae and mud, one for each five-day season: what it would be, then how a panel would be built, the drawings, the numbers behind them and the earlier designs. A design.',
 };
 
 export default function SchematicsPage() {

@@ -85,7 +85,7 @@ export default function InstallationStages({ place, ko }: { place: PlaceKey; ko:
             </motion.div>
           </AnimatePresence>
           <span className="pointer-events-none absolute bottom-3 right-3 rounded-full px-3 py-1.5" style={{ ...mono, fontSize: 9.5, background: 'rgba(255,255,255,0.88)', color: INK }}>
-            Design, not built yet
+            Design
           </span>
         </div>
       </div>

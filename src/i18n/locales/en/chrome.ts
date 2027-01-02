@@ -55,7 +55,7 @@ export const chrome = {
     status: 'Status',
     working: 'Working now',
     workingWhat: 'the Observatory and the Berlin calendar.',
-    design: 'Designed, not built',
+    design: 'Designed',
     designWhat: 'the installation and the mud cells.',
     github: 'Open source on GitHub',
     platesBefore: 'Plates: Anna Atkins, cyanotypes, 1843–54, from',

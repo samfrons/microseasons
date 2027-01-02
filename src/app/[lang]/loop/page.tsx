@@ -642,7 +642,8 @@ export default function LoopPage() {
                 Cycles inside cycles
               </p>
               <p className="lead max-w-[24ch] text-[clamp(1.4rem,2.3vw,2rem)]">Not every change fits in five days. Eight spans of time turn at once.</p>
-              <ul className="mt-6">
+              <Fold className="mt-6" title="The eight spans, from five days to generations" note={`${scales[0].span} to ${scales[scales.length - 1].span}: what each one is for.`}>
+              <ul>
                 {scales.map((s) => (
                   <li key={s.span} className="grid grid-cols-[1.25rem_1fr] items-baseline gap-x-3 border-t py-3 sm:grid-cols-[1.25rem_1fr_1.2fr]" style={{ borderColor: 'rgba(0,0,0,0.12)' }}>
                     <span className="inline-block h-3 w-3 translate-y-[1px] rounded-full" style={{ background: s.colour }} />
@@ -653,6 +654,7 @@ export default function LoopPage() {
                   </li>
                 ))}
               </ul>
+              </Fold>
             </Reveal>
           </div>
         </Container>
@@ -782,7 +784,7 @@ export default function LoopPage() {
               </p>
               <p className="mt-5 flex flex-wrap gap-2">
                 <Kind>Working now: observe</Kind>
-                <Kind>Designed, not built: the rest</Kind>
+                <Kind>Designed: the rest</Kind>
               </p>
             </Reveal>
             <Reveal className="col-span-12 min-w-0 lg:col-span-6 lg:col-start-7" delay={0.1}>

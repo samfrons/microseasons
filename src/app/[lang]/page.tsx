@@ -9,8 +9,8 @@
 import type { Metadata } from 'next';
 import { microseasons } from '@/data/microseasons';
 import { PICTURE_ROOT, fine, witnessed } from '@/lib/place';
-import { coverage, observatory } from '@/lib/observatory';
-import { fineSeen } from '@/lib/fine';
+import { coverage, lookFor, observatory } from '@/lib/observatory';
+import { fineLooks, fineSeen, fineSummary } from '@/lib/fine';
 import { frostSeasons } from '@/lib/drift';
 import { BASE, RECENT, history } from '@/lib/history';
 import { yearColour } from '@/lib/yearColour';
@@ -55,10 +55,12 @@ export default function HomePage() {
     <Home
       shown={{
         coarse: coverage(here),
+        coarseIn: here.spans.map((s) => (lookFor(here.looks, s.from, s.to).inSpan ? 1 : 0)).join(''),
+        fineIn: here.spans.map((s) => (fineSummary(fineLooks(PLACE, s.from, s.to)).clear > 0 ? 1 : 0)).join(''),
         fine: fineSeen(PLACE, here.spans),
         coarseM: here.pixelM,
         year: here.spans[0].from.slice(0, 4),
-        frost: frost && { then: frost.then.length, now: frost.now.length, base: `${BASE[0]}–${BASE[1]}`, recent: `${RECENT[0]}–${RECENT[1]}`, station: history[PLACE].station.name },
+        frost: frost && { then: frost.then.length, now: frost.now.length, thenKo: frost.then, nowKo: frost.now, base: `${BASE[0]}–${BASE[1]}`, recent: `${RECENT[0]}–${RECENT[1]}`, station: history[PLACE].station.name },
       }}
       seasons={seasons}
       initialKo={koOn(new Date())}

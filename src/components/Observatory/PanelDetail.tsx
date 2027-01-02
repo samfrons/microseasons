@@ -263,7 +263,7 @@ export default function PanelDetail({
             <p style={{ margin: '6px 0 0', lineHeight: 1.45 }}>{part('anode').role}</p>
             <p style={{ ...mono, margin: '12px 0 0' }}>What it might give in these days<Chip k="Modelled" /></p>
             <p style={{ margin: '4px 0 0', lineHeight: 1.45 }}>
-              About {v.toFixed(2)} V under load, somewhere between {vb.p05.toFixed(2)} and {vb.p95.toFixed(2)} V, with the soil at {one(span.soilT)} °C. No panel is built yet, so nothing has been read; <Link href="/methodology" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>how this is worked out</Link>.
+              About {v.toFixed(2)} V under load, somewhere between {vb.p05.toFixed(2)} and {vb.p95.toFixed(2)} V, with the soil at {one(span.soilT)} °C. A modelled figure, not a reading; <Link href="/methodology" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>how this is worked out</Link>.
             </p>
           </>
         )}
@@ -303,7 +303,7 @@ export default function PanelDetail({
               ['Coil', 'A glass coil on the outer face passes the culture three times across the light before it goes on to the next panel.'],
               ['Under the lens', `Drawn, not photographed: round green cells of the Chlorella kind, about as many as the greenness ${greenMeasured ? 'measured in these days' : 'of the nearest clear look'} suggests.`],
               ['Light', 'The backlight and the projection run from the mains. A cell of this kind gives microwatts to a few milliwatts.'],
-              ['Voltage', 'Not built, so no reading. The figure under Anode is a model.'],
+              ['Voltage', 'No reading. The figure under Anode is a model.'],
             ] as [string, string][]
           ).map(([k, v]) => (
             <div key={k}>

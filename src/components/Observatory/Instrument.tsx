@@ -687,7 +687,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                     </motion.div>
                   )}
                 </AnimatePresence>
-                {!drawing && (<span className="hidden sm:inline" style={{ ...mono, fontSize: 9.5, position: 'absolute', right: 14, bottom: 64, zIndex: 3, color: INK, background: 'rgba(255,255,255,0.85)', borderRadius: 999, padding: '4px 9px', pointerEvents: 'none' }}>Design model, not built | drag to turn</span>)}
+                {!drawing && (<span className="hidden sm:inline" style={{ ...mono, fontSize: 9.5, position: 'absolute', right: 14, bottom: 64, zIndex: 3, color: INK, background: 'rgba(255,255,255,0.85)', borderRadius: 999, padding: '4px 9px', pointerEvents: 'none' }}>Design model | drag to turn</span>)}
               </motion.div>
             )}
           </AnimatePresence>
@@ -727,7 +727,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                   {(api) => <PanelModel {...api} present={ALL_PARTS} explode={explode} cut={cut} selected={sel} onSelect={setSel} balloons={balloons} />}
                 </ModelFrame>
                 <div style={{ position: 'absolute', left: 10, right: 10, bottom: 10, display: 'flex', justifyContent: 'flex-end', pointerEvents: 'none' }}>
-                  <span style={{ ...mono, fontSize: 9.5, color: INK, background: 'rgba(255,255,255,0.85)', borderRadius: 999, padding: '4px 9px', textAlign: 'right' }}>Panel {ko} taken apart | design model, not built</span>
+                  <span style={{ ...mono, fontSize: 9.5, color: INK, background: 'rgba(255,255,255,0.85)', borderRadius: 999, padding: '4px 9px', textAlign: 'right' }}>Panel {ko} taken apart | design model</span>
                 </div>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
@@ -814,7 +814,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                     <br />
                     Each panel&apos;s texture is drawn from that microseason&apos;s modelled weather. Its colours follow the organisms proposed to lead those days: a design proposal, not a measured succession.
                     <br />
-                    72 panels, 55 by 86 cm, in 24 solar terms of three. 72 visitors for scale. The installation is not built yet.
+                    72 panels, 55 by 86 cm, in 24 solar terms of three. 72 visitors for scale.
                   </p>
                 </div>
               </div>
@@ -837,7 +837,7 @@ export function Instrument({ embedded = false, ko: koIn, onKo, place: placeIn, o
                 <button style={darkPill(false)} onClick={() => setWalking((w) => !w)}>{walking ? 'Step back' : 'Walk up'}</button>
               </span>
               {open ? (
-                <span className="hidden xl:block" style={{ ...mono, color: '#8a8a8a', textAlign: 'right' }}>Concept render | installation not built yet</span>
+                <span className="hidden xl:block" style={{ ...mono, color: '#8a8a8a', textAlign: 'right' }}>Concept render</span>
               ) : (
                 <span style={{ ...mono, color: '#d0d0d0', textAlign: 'right', pointerEvents: 'auto', display: 'inline-flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'flex-end' }}>
                   <span aria-live="polite">Panel {ko} | {ms.nameEn}</span>

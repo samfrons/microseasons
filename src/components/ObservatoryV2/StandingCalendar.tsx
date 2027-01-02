@@ -48,7 +48,7 @@ export function StandingCalendar() {
 
       <section className="px-5 pb-10 pt-16 md:px-10 md:pt-24">
         <p className="obs-label" style={{ color: 'var(--obs-2)' }}>
-          Installation | concept model | nothing here is built
+          Installation | concept model
         </p>
         <h1 className="obs-title mt-4 max-w-[14ch] text-[clamp(2.6rem,8vw,7rem)]">The standing calendar</h1>
         <p className="mt-6 max-w-[52ch] text-[clamp(1.05rem,1.5vw,1.3rem)] leading-[1.5]" style={{ color: 'var(--obs-2)' }}>
