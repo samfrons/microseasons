@@ -157,7 +157,7 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
           <p style={{ maxWidth: 720, lineHeight: 1.55, margin: 0, color: '#374151', fontSize: 'clamp(1.05rem, 1.5vw, 1.2rem)' }}>
             The calendar brought indoors: seventy-two glass panels of algae over mud, one for each five-day season, lit so the year can be read across a room. It is a design.
           </p>
-          <p style={{ ...mono, margin: '16px 0 0', padding: '8px 10px', border: `1px dashed ${INK}`, display: 'inline-block' }}>A design, not a record | nothing has been cut or measured | every time is an estimate</p>
+          <p style={{ ...mono, margin: '16px 0 0', padding: '8px 10px', border: `1px dashed ${INK}`, display: 'inline-block' }}>A design, not a record | every time is an estimate</p>
 
           <div className="mt-8 grid min-w-0 gap-3 md:grid-cols-3">
             {[
@@ -179,7 +179,7 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
             ))}
           </div>
 
-          <dl className="mt-8 grid min-w-0 gap-x-8 md:grid-cols-2" style={{ borderTop: `1px solid ${INK}` }}>
+          <div className="mt-8 grid min-w-0 gap-x-8 md:grid-cols-2" style={{ borderTop: `1px solid ${INK}` }}>
             {[
               ['What you would see', 'Seventy-two panels, one for each microseason, in the order of the year from 4 February. Today’s panel is the lit one. Each carries a small screen that moves through what was measured, seen and modelled in its five days.'],
               ['What is alive', 'Each panel is a small living cell between two panes of glass: microbes on an electrode buried in mud, and algae in the water above it.'],
@@ -188,12 +188,11 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
               ['What exists today', 'The models, the drawings and the numbers on this page, with the checks that show where the design breaks against the physics. The first thing to be built is smaller: a jar of mud, measured.'],
               ['How long a panel would take', `About ${Math.round(t.hands / 60)} hours of work for one panel, estimated, in ${STEPS.length} steps.`],
             ].map(([k, v]) => (
-              <div key={k} className="min-w-0 py-4" style={{ borderBottom: '1px solid #e5e7eb' }}>
-                <dt style={{ ...mono, color: INK }}>{k}</dt>
-                <dd style={{ margin: '6px 0 0', lineHeight: 1.55, color: '#374151', maxWidth: '60ch' }}>{v}</dd>
-              </div>
+              <Fold key={k} title={k} className="min-w-0 !border-t-0">
+                <p style={{ margin: 0, lineHeight: 1.55, color: '#374151', maxWidth: '60ch' }}>{v}</p>
+              </Fold>
             ))}
-          </dl>
+          </div>
         </div>
       </header>
 
@@ -221,10 +220,6 @@ export default function SchematicsClient({ analysis }: { analysis: TwinAnalysis 
                   <a href="#drawings" style={{ color: INK, textDecoration: 'underline' }}>06 to 08</a>.
                 </li>
               </ul>
-              <p style={{ margin: '10px 0 0', lineHeight: 1.55, color: '#374151' }}>
-                Both stay public, with the checks that show where each breaks against the physics. The first thing to be built is smaller than either: a jar of mud, measured, in the
-                fellowship year.
-              </p>
             </div>
             <a
               href="#checks"

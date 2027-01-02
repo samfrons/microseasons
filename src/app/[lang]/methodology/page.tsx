@@ -17,6 +17,7 @@ import { observatory, placeKeys } from '@/lib/observatory';
 import { DATA, GROUPS, rawUrl, type Source } from '@/lib/sources';
 import { REPO_URL } from '@/data/status';
 import { sized } from '@/lib/img';
+import { yearColour } from '@/lib/yearColour';
 
 export const metadata: Metadata = {
   title: 'Sources and methods | Microseasons',
@@ -92,6 +93,60 @@ function Prose({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** The year as 24 solar terms of three microseasons each: 72 marks in the colour of their time of year. */
+function YearGrid() {
+  return (
+    <>
+      <div role="img" aria-label="The year drawn as 72 marks in 24 groups of three, coloured from late winter through summer and back" className="grid grid-cols-6 gap-x-3 gap-y-4 rounded-2xl p-5" style={{ border: '1px solid var(--rule)', background: '#fff' }}>
+        {Array.from({ length: 24 }, (_, t) => (
+          <span key={t} className="flex min-w-0" style={{ gap: 2 }}>
+            {[1, 2, 3].map((k) => (
+              <span key={k} className="min-w-0 flex-1" style={{ height: 34, borderRadius: 3, background: yearColour(t * 3 + k) }} />
+            ))}
+          </span>
+        ))}
+      </div>
+      <figcaption className="mt-3 text-[14px] leading-[1.5]" style={{ color: 'var(--ink-2)' }}>
+        The 72 spans in order from 4 February, top left: 24 solar terms, each cut in three. Each mark is four to seven days.
+      </figcaption>
+    </>
+  );
+}
+
+/** One year of a model as a band: the middle of the runs as a line, and the span 90% of them fall in as a fill. */
+function BandFigure({ kos, place, year }: { kos: { band: { p05: number; p50: number; p95: number } | null }[]; place: string; year: string }) {
+  const W = 360;
+  const H = 200;
+  const top = Math.max(0.1, ...kos.map((k) => k.band?.p95 ?? 0));
+  const x = (i: number) => +((i / (kos.length - 1)) * W).toFixed(1);
+  const y = (v: number) => +(H - (v / top) * (H - 12)).toFixed(1);
+  const has = kos.map((k, i) => ({ i, b: k.band })).filter((k): k is { i: number; b: { p05: number; p50: number; p95: number } } => k.b !== null);
+  const area = `M${has.map((k) => `${x(k.i)},${y(k.b.p95)}`).join('L')}L${[...has].reverse().map((k) => `${x(k.i)},${y(k.b.p05)}`).join('L')}Z`;
+  const line = `M${has.map((k) => `${x(k.i)},${y(k.b.p50)}`).join('L')}`;
+  return (
+    <>
+      <div className="rounded-2xl p-5" style={{ border: '1px solid var(--rule)', background: '#fff' }}>
+        <p className="label mb-3" style={{ color: 'var(--ink-2)', fontSize: 10 }}>
+          Modelled · mud-cell voltage · {place}, {year}
+        </p>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The modelled mud-cell voltage through the 72 microseasons at ${place}: a wide band, highest in summer at up to ${top.toFixed(2)} volts, and zero when the soil freezes`} style={{ display: 'block', width: '100%', height: 'auto', overflow: 'visible' }}>
+          <path d={area} fill="var(--acid)" />
+          <path d={line} fill="none" stroke="var(--ink)" strokeWidth="1.6" />
+          <line x1="0" x2={W} y1={H} y2={H} stroke="var(--ink)" strokeWidth="1" />
+        </svg>
+        <p className="label mt-2 flex justify-between" style={{ color: 'var(--ink-2)', fontSize: 10 }}>
+          <span>4 Feb</span>
+          <span>summer</span>
+          <span>3 Feb</span>
+        </p>
+      </div>
+      <figcaption className="mt-3 text-[14px] leading-[1.5]" style={{ color: 'var(--ink-2)' }}>
+        What a band looks like. The line is the middle of 1,500 runs; nine runs in ten fall inside the fill, which reaches {top.toFixed(2)} V at its widest. A model, not a reading.
+      </figcaption>
+    </>
+  );
+}
+
 /** A picture that stands beside a section's text: a model still or a satellite view, with what it is and where the live one sits. */
 interface Picture {
   src: string;
@@ -103,7 +158,7 @@ interface Picture {
   contain?: boolean;
 }
 
-function Section({ id, kicker, title, picture, children }: { id: string; kicker: string; title: string; picture?: Picture; children: React.ReactNode }) {
+function Section({ id, kicker, title, picture, aside, children }: { id: string; kicker: string; title: string; picture?: Picture; /** A drawn figure that stands beside the text in place of a picture. */ aside?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 border-t py-20 lg:py-28" style={{ borderColor: 'var(--rule)' }}>
       <Container>
@@ -126,6 +181,11 @@ function Section({ id, kicker, title, picture, children }: { id: string; kicker:
                 </Link>
               </figcaption>
             </figure>
+          </div>
+        ) : aside ? (
+          <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <div className="order-2 min-w-0 lg:order-1">{children}</div>
+            <figure className="order-1 m-0 min-w-0 self-start lg:sticky lg:top-24 lg:order-2">{aside}</figure>
           </div>
         ) : (
           children
@@ -266,6 +326,14 @@ export default function MethodologyPage() {
           <SectionHead kicker="Start here · The Berlin names" title="How the Berlin calendar was written." />
           <Prose>
             <p>
+              One person wrote the <Link href="/calendar" className="link-u">Berlin calendar</Link>, from what people recorded within 3 km of Tempelhofer Feld in each five days of 2025–26 and from the weather a model
+              gives for those days. A name is an interpretation of one year at one place: a first draft, not a rule for every year.
+            </p>
+          </Prose>
+          <FoldList className="mt-10">
+            <Fold title="What each Berlin name rests on, and what is the writer’s own" note="Sightings from iNaturalist, weather from ERA5-Land, and wording that is a reading of them.">
+              <Prose>
+            <p>
               The <Link href="/calendar" className="link-u">Berlin calendar</Link> gives each of the 72 spans of the traditional calendar a new name and one line, in the manner of the Japanese names. One
               person wrote them, for this site. Each rests on what people recorded within 3 km of Tempelhofer Feld in those five days of the 2025–26 cycle (sightings shared on iNaturalist),
               or on the weather a model gives for those days (ERA5-Land), and each entry says which under the words “from the record”.
@@ -276,7 +344,7 @@ export default function MethodologyPage() {
               rewriting it with the people the records come from is under <a href="#review" className="link-u">review and keeping</a>.
             </p>
           </Prose>
-          <FoldList className="mt-10">
+            </Fold>
             <Fold title="How a make-your-own calendar is written" note="A language model drafts it, a second pass checks it against the records, and the person who asked corrects it.">
               <Prose>
                 <p>
@@ -385,7 +453,8 @@ export default function MethodologyPage() {
                 </p>
               </div>
               {list.length > 0 && (
-                <FoldList className="col-span-12 min-w-0 md:col-span-8">
+                <Fold className="col-span-12 min-w-0 self-start md:col-span-8" title={`${GROUPS[g].label}: ${list.length === 1 ? 'the one source' : `all ${list.length} sources`}`} note={list.length > 2 ? `${list.slice(0, 2).map((x) => x.title).join('; ')}; and ${list.length - 2} more.` : list.map((x) => x.title).join('; ')} bodyClassName="!pt-0">
+                <FoldList>
                   {list.map((s) => (
                     <Fold key={s.id} id={`src-${s.id}`} className="scroll-mt-24" title={s.title} note={s.resolution ?? s.provider}>
                       <div className="space-y-2 text-[15px] leading-[1.6]" style={{ color: 'var(--ink-2)' }}>
@@ -440,13 +509,14 @@ export default function MethodologyPage() {
                     </Fold>
                   ))}
                 </FoldList>
+                </Fold>
               )}
             </div>
           );
         })}
       </Section>
 
-      <Section id="spans" kicker="3 · Days into microseasons" title="How 365 days become 72 spans.">
+      <Section id="spans" kicker="3 · Days into microseasons" title="How 365 days become 72 spans." aside={<YearGrid />}>
         <Prose>
           <p>
             The 72 microseasons keep fixed calendar dates, 4 February to 3 February, each four to seven days long. A cycle year named 2025
@@ -616,7 +686,7 @@ T = outdoor mean of the span + 0 to 5 °C          in an unheated hall`}</Formul
         </FoldList>
       </Section>
 
-      <Section id="ranges" kicker="6 · Ranges and runs" title="A band instead of a figure.">
+      <Section id="ranges" kicker="6 · Ranges and runs" title="A band instead of a figure." aside={<BandFigure kos={results[0].mud.cycle.kos} place={results[0].p.name} year={results[0].p.spans[0].from.slice(0, 4)} />}>
         <Prose>
           <p>
             Every uncertain input is a range: the lowest and highest values a careful reader of the sources would defend, and the value
